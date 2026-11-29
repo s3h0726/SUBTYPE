@@ -124,6 +124,12 @@ if(process.argv.includes('--publish')&&!rejected.length){
       typeof approvedLabel==='string'&&journey.nameKo===approvedLabel){
     const withoutLabel={...journey};
     delete withoutLabel.nameKo;
+    // The same service editor override also materializes patternName.ko.
+    // Compare with the canonical label ONLY for this explicitly approved
+    // presentation field; every other pattern field must still match.
+    if(withoutLabel.patternName?.ko===approvedLabel&&retained.patternName&&
+       typeof retained.patternName.ko==='string')
+      withoutLabel.patternName={...withoutLabel.patternName,ko:retained.patternName.ko};
     if(JSON.stringify(withoutLabel)===JSON.stringify(retained)){
      // Exact structural match apart from the user-edited display label.
      // Keep the existing published property order and compressed payload stable.
