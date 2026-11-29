@@ -1,108 +1,79 @@
 /* SUBTYPE · 2026-11-25 cockpit / route studio redesign.
    Presentation-only layer: preserve all station, route and game IDs. */
 
-/* 1. Type directly on the station sign, using the existing answer cells
-   and the original (IME-compatible) native typing input. */
-#screen-game.active .station-current .nameplate-write-zone{
-  --write-color:var(--route-color,#27b77a);
-  position:relative!important;display:grid!important;place-items:center!important;
-  align-self:center!important;justify-self:center!important;
-  width:min(94%,720px)!important;min-width:0!important;
-  min-height:45px!important;height:clamp(45px,6.1dvh,57px)!important;
-  margin:5px auto 2px!important;padding:4px 12px!important;
-  box-sizing:border-box!important;border-radius:8px!important;
-  border:1px solid color-mix(in srgb,var(--write-color) 35%,transparent)!important;
-  background:color-mix(in srgb,var(--surface,#fff) 8%,transparent)!important;
-  isolation:isolate;overflow:visible!important;
-  cursor:text;transition:box-shadow .16s ease,border-color .16s ease;
+/* 1. Restore the original operator-specific station-sign layout.
+ * The answer cells and input are direct children again so each template's
+ * order/grid rules apply. No extra frame, fill, floating caption or focus box. */
+#screen-game.active #station-sign .station-current .station-sign-input,
+#screen-game.active #station-sign .station-current .station-sign-input:focus-within{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
 }
-#screen-game.active .station-current .nameplate-write-zone:focus-within{
-  border-color:var(--write-color)!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--write-color) 24%,transparent)!important;
+#screen-game.active #station-sign .station-current .station-sign-input::before,
+#screen-game.active #station-sign .station-current .station-sign-input::after{
+  content:none!important;
+  display:none!important;
 }
-#screen-game.active .station-current .nameplate-write-zone::before{
-  content:"역명판에 직접 입력";position:absolute;top:-9px;left:12px;
-  padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.025em;
-  color:inherit;background:var(--surface,#f8faf8);z-index:2;
+#screen-game.active #station-sign .station-current .station-sign-input #typing-input{
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  caret-color:currentColor!important;
+  text-align:center!important;
 }
-#screen-game.active .station-current .nameplate-write-zone #ko-progress{
-  display:flex!important;position:relative!important;grid-area:1/1!important;
-  align-items:center!important;justify-content:center!important;
-  width:100%!important;height:100%!important;min-height:32px!important;
-  margin:0!important;padding:0 7px!important;box-sizing:border-box!important;
-  overflow:hidden!important;visibility:visible!important;opacity:1!important;
-  pointer-events:none!important;z-index:1!important;
+#screen-game.active #station-sign .station-current .station-sign-input #input-status{
+  display:none!important;
 }
-#screen-game.active .station-current .nameplate-write-zone #ko-progress .input-cell{
-  display:grid!important;place-items:center!important;
-  flex:0 1 var(--cell-size,29px)!important;
-  min-width:0!important;min-height:28px!important;
-  font-weight:800!important;font-size:clamp(13px,2vw,24px)!important;
-  border-bottom:3px solid currentColor!important;
-  color:inherit!important;white-space:nowrap!important;
+#screen-game.active #station-sign .station-current #ko-progress .input-cell{
+  background:transparent!important;
 }
-#screen-game.active .station-current .nameplate-write-zone .station-sign-input{
-  display:block!important;position:absolute!important;inset:0!important;
-  width:100%!important;height:100%!important;min-height:0!important;
-  margin:0!important;padding:0!important;border:0!important;
-  border-radius:8px!important;background:transparent!important;
-  box-shadow:none!important;clip:auto!important;transform:none!important;
-  opacity:1!important;visibility:visible!important;overflow:visible!important;
-  pointer-events:auto!important;z-index:3!important;
+/* The native IME input remains focusable and editable even when the existing
+ * answer cells are the visible typing surface. Do not reserve a second row. */
+#screen-game.active #station-sign .station-current.answer-cells-visible .station-sign-input{
+  position:absolute!important;
+  inset:auto!important;
+  width:1px!important;
+  height:1px!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:1px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  clip-path:inset(50%)!important;
+  white-space:nowrap!important;
 }
-#screen-game.active .station-current .nameplate-write-zone .station-sign-input input{
-  display:block!important;position:absolute!important;inset:0!important;
-  box-sizing:border-box!important;width:100%!important;height:100%!important;
-  margin:0!important;padding:5px 12px!important;border:0!important;
-  outline:0!important;background:transparent!important;
-  color:transparent!important;-webkit-text-fill-color:transparent!important;
-  caret-color:var(--write-color)!important;font-size:22px!important;
-  opacity:1!important;cursor:text!important;
+#screen-game.active #station-sign .station-current.answer-cells-visible .station-sign-input #typing-input{
+  width:1px!important;
+  height:1px!important;
+  min-height:0!important;
+  padding:0!important;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
 }
-#screen-game.active .station-current .nameplate-write-zone .station-sign-input input::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
-#screen-game.active .station-current .nameplate-write-zone .station-sign-input #input-status{display:none!important}
-#screen-game.active .station-current .nameplate-write-zone #ko-progress:empty + .station-sign-input input{
-  color:inherit!important;-webkit-text-fill-color:currentColor!important;text-align:center!important;
+#screen-game.active #station-sign .station-current.answer-cells-visible #ko-progress{
+  cursor:text;
 }
-#screen-game.active .station-current .nameplate-write-zone .sr-only{position:absolute!important;clip:rect(0,0,0,0)!important}
-#screen-game.active .station-current .next-station-button{position:relative;z-index:4}
-#screen-game.active.free-drive-active .station-current{
-  grid-template-rows:14px minmax(27px,1fr) minmax(21px,auto) 13px 54px!important;
+/* Templates that intentionally hide the progress cells (including free
+ * drive) retain the original native-input row, as text on the sign. */
+#screen-game.active #station-sign .station-current:not(.answer-cells-visible) .station-sign-input #typing-input{
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
 }
-#screen-game.active.free-drive-active .station-current .nameplate-write-zone{
-  grid-column:1!important;grid-row:5!important;
-  width:min(96%,720px)!important;height:49px!important;margin:0 auto!important;
+#screen-game.active #station-sign .station-current:not(.answer-cells-visible) .station-sign-input{
+  color:inherit!important;
+  border-bottom:1px solid currentColor!important;
+  grid-template-columns:minmax(0,1fr)!important;
 }
-#screen-game.active.free-drive-active .station-current .nameplate-write-zone #ko-progress{
-  display:flex!important;
+#screen-game.active #station-sign .station-current .station-sign-input #typing-input::placeholder{
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
 }
-#screen-game.active .station-sign[data-photo-sign] .station-current .nameplate-write-zone,
-#screen-game.active .station-sign[data-sign-style="kr-korail"] .station-current .nameplate-write-zone{
-  color:#fff!important;--surface:#061b4a;
-}
-#screen-game.active .station-sign[data-photo-sign] .station-current .nameplate-write-zone .station-sign-input,
-#screen-game.active .station-sign[data-photo-sign] .station-current .nameplate-write-zone .station-sign-input input{
-  display:block!important;visibility:visible!important;opacity:1!important;
-}
-#screen-game.active .station-sign[data-photo-sign] .station-current .nameplate-write-zone #ko-progress{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-}
-@media(max-width:760px){
-  #screen-game.active .station-current .nameplate-write-zone{
-    grid-column:1!important;grid-row:6!important;
-    width:min(100%,520px)!important;height:48px!important;
-    margin:8px auto 2px!important;
-  }
-  #screen-game.active.free-drive-active .station-current .nameplate-write-zone{
-    grid-row:5!important;height:49px!important;
-  }
-}
-@media(max-width:440px){
-  #screen-game.active .station-current .nameplate-write-zone{padding:2px 5px!important;height:46px!important}
-  #screen-game.active .station-current .nameplate-write-zone::before{font-size:9px}
-  #screen-game.active .station-current .nameplate-write-zone #ko-progress .input-cell{font-size:clamp(12px,4vw,20px)!important}
-}
-@media(prefers-reduced-motion:reduce){#screen-game.active .station-current .nameplate-write-zone{transition:none}}
 
 /* 2. FREE DRIVE — full-size rail navigator cockpit. */
 #screen-free-drive.free-drive-screen{

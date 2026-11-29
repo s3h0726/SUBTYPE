@@ -5,15 +5,26 @@
   'use strict';
 
   const typingInput = document.getElementById('typing-input');
-  const signWriteZone = document.querySelector('#station-sign .nameplate-write-zone');
-  if (typingInput && signWriteZone) {
-    // The blank cells, not a separate textbox, are the visible writing surface.
-    // Keep the real input untouched for native Korean IME composition.
-    signWriteZone.addEventListener('click', (event) => {
-      if (event.target === typingInput || typingInput.disabled) return;
+  const progress = document.getElementById('ko-progress');
+  const current = progress?.closest('.station-current');
+  if (typingInput && progress && current) {
+    // Respect each operator's original layout, including responsive styles.
+    // Only hide the separate input row when actual answer cells are visible.
+    const syncInputSurface = () => {
+      const style = getComputedStyle(progress);
+      const visible = !progress.hidden && progress.getClientRects().length > 0 &&
+        progress.clientHeight > 0 && style.visibility !== 'hidden' &&
+        style.display !== 'none' && Number(style.opacity) !== 0;
+      current.classList.toggle('answer-cells-visible', visible);
+    };
+    new ResizeObserver(syncInputSurface).observe(progress);
+    new MutationObserver(syncInputSurface).observe(progress, {attributes:true, attributeFilter:['hidden','class']});
+    progress.addEventListener('click', () => {
+      if (typingInput.disabled) return;
       if (!document.getElementById('screen-game')?.classList.contains('active')) return;
-      typingInput.focus({ preventScroll: true });
+      typingInput.focus({preventScroll:true});
     });
+    syncInputSurface();
   }
 
   const stationSelect = document.getElementById('free-drive-start-station');
