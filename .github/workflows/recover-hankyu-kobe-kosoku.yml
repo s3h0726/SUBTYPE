@@ -5,6 +5,12 @@ on:
     paths:
       - .github/workflows/recover-hankyu-kobe-kosoku.yml
       - tools/recover-hankyu-kobe-kosoku-osm.py
+  pull_request:
+    paths:
+      - .github/workflows/recover-hankyu-kobe-kosoku.yml
+      - tools/recover-hankyu-kobe-kosoku-osm.py
+      - data/lines/hankyudentetsu/hankyukobekosokusen/geometry.json
+      - data/generated/routes/line-hankyu-kobe-kosoku.json
   workflow_dispatch:
   schedule:
     - cron: '17 4 * * *'
