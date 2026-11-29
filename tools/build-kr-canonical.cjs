@@ -122,14 +122,26 @@ if(process.argv.includes('--publish')&&!rejected.length){
    const approvedLabel=serviceOverrides[journey.id];
    if(retained&&!Object.hasOwn(retained,'nameKo')&&
       typeof approvedLabel==='string'&&journey.nameKo===approvedLabel){
-    const withoutLabel={...journey};
-    delete withoutLabel.nameKo;
-    // The same service editor override also materializes patternName.ko.
-    // Compare with the canonical label ONLY for this explicitly approved
-    // presentation field; every other pattern field must still match.
-    if(withoutLabel.patternName?.ko===approvedLabel&&retained.patternName&&
-       typeof retained.patternName.ko==='string')
-      withoutLabel.patternName={...withoutLabel.patternName,ko:retained.patternName.ko};
+    const withoutLabel=structuredClone(journey);
+    // Materialization writes the SAME approved Korean service label to
+    // journey, patternName and nested service display fields. Normalize
+    // those fields to the source values for this comparison ONLY; do not
+    // ignore differences in service stops, operating dates or OSM edges.
+    const compareEditorField=(published,rebuilt,key)=>{
+     if(!published||!rebuilt||typeof published!=='object'||typeof rebuilt!=='object')return;
+     if(published[key]!==approvedLabel)return;
+     if(Object.hasOwn(rebuilt,key))published[key]=rebuilt[key];
+     else delete published[key];
+    };
+    compareEditorField(withoutLabel,retained,'nameKo');
+    compareEditorField(withoutLabel,retained,'ko');
+    compareEditorField(withoutLabel.names,retained.names,'ko');
+    compareEditorField(withoutLabel.displayNames,retained.displayNames,'ko');
+    compareEditorField(withoutLabel.patternName,retained.patternName,'ko');
+    compareEditorField(withoutLabel.service,retained.service,'nameKo');
+    compareEditorField(withoutLabel.service,retained.service,'ko');
+    compareEditorField(withoutLabel.service?.names,retained.service?.names,'ko');
+    compareEditorField(withoutLabel.service?.displayNames,retained.service?.displayNames,'ko');
     if(JSON.stringify(withoutLabel)===JSON.stringify(retained)){
      // Exact structural match apart from the user-edited display label.
      // Keep the existing published property order and compressed payload stable.
