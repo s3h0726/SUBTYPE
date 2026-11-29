@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.2] — 2026-11-29
+
+- ci(hankyu): verify published OSM geometry offline on schedule (#129) * ci(hankyu): validate committed OSM track offline on daily schedule * ci(hankyu): verify committed track in PR
+
 ## [v0.20.0.1] — 2026-11-29
 
 - ci(free-drive): restore complete PR and main regression triggers (#128)
