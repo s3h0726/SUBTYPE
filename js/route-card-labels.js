@@ -17,7 +17,7 @@
     const components = [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16) / 255)
       .map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
     return components[0] * 0.2126 + components[1] * 0.7152 + components[2] * 0.0722 > 0.179
-      ? '#142337' : '#FFFFFF';
+      ? '#000000' : '#FFFFFF';
   }
   function effectiveLabelLines(source) {
     const lines = {...(source?.lines || {})};
@@ -83,20 +83,47 @@
   function decorate(grid) {
     for (const card of grid.querySelectorAll(':scope > .line-card')) {
       const badge = badgeFor(card);
-      let node = card.querySelector(':scope > .route-user-label');
-      if (!badge) { if (node) node.remove(); continue; }
+      const identity = card.querySelector(':scope > .line-card-identity');
+      const operator = identity?.querySelector(':scope > .operator');
+      let node = identity?.querySelector(':scope > .route-user-label');
+      if (!badge || !operator) { if (node) node.remove(); continue; }
       if (!node) {
         node = document.createElement('span');
         node.className = 'route-user-label';
-        node.setAttribute('aria-label', '노선 라벨');
-        card.prepend(node);
+        operator.after(node);
       }
       node.textContent = badge.label;
+      node.setAttribute('aria-label', '노선 라벨: ' + badge.label);
       node.style.setProperty('--route-label-bg', badge.color);
       node.style.setProperty('--route-label-fg', badge.foreground);
     }
   }
+  // The full selected-line panel uses Korean as its primary title.
+  // Japan and Taiwan previously rendered Korean in the subtitle; other
+  // countries already have the Korean-first order. Never change list titles.
+  function normalizeSelectedTitle(panel) {
+    const card = panel.querySelector(':scope > .selected-line-card');
+    const heading = card?.querySelector(':scope > #selected-line-heading');
+    const korean = card?.querySelector(':scope > .selected-line-korean-name');
+    if (!heading || !korean || !korean.textContent.trim()) return;
+    const native = heading.textContent.trim();
+    const nativeLang = heading.getAttribute('lang') || 'ja';
+    heading.textContent = korean.textContent.trim();
+    heading.setAttribute('lang', 'ko');
+    if (!native || native === heading.textContent) { korean.remove(); return; }
+    korean.textContent = native;
+    korean.classList.replace('selected-line-korean-name', 'selected-line-native-name');
+    korean.setAttribute('lang', nativeLang);
+  }
+
   function init() {
+    const panel = document.getElementById('selected-line-preview');
+    if (panel) {
+      const updateSelected = () => normalizeSelectedTitle(panel);
+      // The app replaces the card on selection; own edits are below this level.
+      new MutationObserver(updateSelected).observe(panel, {childList: true});
+      updateSelected();
+    }
     const grid = document.getElementById('route-grid');
     if (!grid) return;
     const refresh = () => decorate(grid);

@@ -1,40 +1,54 @@
-/* Custom route-card labels edited in reports/korean-names/editor.html.
-   Keep the badge in the top-right, separate from operator branding. */
-#screen-select #route-grid.line-card-grid > .line-card > .route-user-label{
-  position:absolute;
-  z-index:3;
-  top:8px;
-  right:8px;
+/* User-defined RGB route badges: share the operator row, never cover the title.
+   The card list keeps its current name order; only the selected detail changes. */
+#screen-select #route-grid.line-card-grid > .line-card > .line-card-identity:has(> .route-user-label){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,auto)!important;
+  grid-template-rows:auto auto;
+  align-items:start!important;
+  justify-items:start;
+  column-gap:5px!important;
+  row-gap:4px!important;
+  padding:0!important;
+}
+#screen-select #route-grid.line-card-grid > .line-card > .line-card-identity:has(> .route-user-label) > .operator{
+  grid-column:1;
+  grid-row:1;
+  align-self:center;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box;
+}
+#screen-select #route-grid.line-card-grid > .line-card > .line-card-identity > .route-user-label{
+  grid-column:2;
+  grid-row:1;
+  justify-self:end;
+  align-self:center;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   box-sizing:border-box;
-  max-width:min(48%,120px);
-  min-height:21px;
-  padding:4px 7px;
-  border-radius:7px;
-  border:1px solid color-mix(in srgb,var(--route-label-bg) 75%,var(--route-label-fg) 25%);
+  max-width:66px;
+  min-width:0;
+  padding:3px 6px;
+  border-radius:4px;
+  border:1px solid color-mix(in srgb,var(--route-label-bg,#2676BA) 85%,var(--route-label-fg,#FFFFFF) 15%);
   background:var(--route-label-bg,#2676BA);
   color:var(--route-label-fg,#FFFFFF);
-  font:800 10px/1.25 system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  font:750 11px/1.25 "Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
   letter-spacing:0;
   text-align:center;
   white-space:normal;
   word-break:keep-all;
   overflow-wrap:anywhere;
-  box-shadow:0 2px 7px #00000016;
   pointer-events:none;
 }
-#screen-select #route-grid.line-card-grid > .line-card:has(> .route-user-label) .line-card-identity > .operator{
-  max-width:50%!important;
+#screen-select #route-grid.line-card-grid > .line-card > .line-card-identity:has(> .route-user-label) > :not(.operator):not(.route-user-label){
+  grid-column:1/-1;
 }
-#screen-select #route-grid.line-card-grid > .line-card:has(> .route-user-label).selected::after,
-#screen-select #route-grid.line-card-grid > .line-card:has(> .route-user-label)[aria-pressed="true"]::after{
+#screen-select #route-grid.line-card-grid > .line-card > .line-card-identity:has(> .route-user-label) > h3{
+  grid-row:2;
+}
+#screen-select #route-grid.line-card-grid > .line-card:has(.route-user-label).selected::after,
+#screen-select #route-grid.line-card-grid > .line-card:has(.route-user-label)[aria-pressed="true"]::after{
   display:none!important;
-}
-@media(max-width:460px){
-  #screen-select #route-grid.line-card-grid > .line-card > .route-user-label{
-    max-width:min(52%,150px);
-    font-size:11px;
-  }
 }
