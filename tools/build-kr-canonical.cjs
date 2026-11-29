@@ -84,12 +84,41 @@ if(process.argv.includes('--publish')&&!rejected.length){
   &&!newJourney.ktxTrackCorrection
   &&newJourney.sourceEdgeRefs?.length===newJourney.geometry?.length-1
   &&JSON.stringify(withoutGeometry(oldJourney))===JSON.stringify(withoutGeometry(newJourney));
+ // Diagnose immutable-publication failures without relaxing the protection.
+ // Limit output to the FIRST differing field so a large geometry cannot flood CI logs.
+ const describe=value=>value===undefined?'(missing)':JSON.stringify(value)?.slice(0,140);
+ const firstDifference=(before,after,at='journey')=>{
+  if(Object.is(before,after))return null;
+  if(before===null||after===null||typeof before!=='object'||typeof after!=='object')
+   return {field:at,published:describe(before),rebuilt:describe(after)};
+  if(Array.isArray(before)!==Array.isArray(after))
+   return {field:at,publishedType:Array.isArray(before)?'array':'object',rebuiltType:Array.isArray(after)?'array':'object'};
+  if(Array.isArray(before)){
+   if(before.length!==after.length)return {field:at+'.length',published:before.length,rebuilt:after.length};
+   for(let i=0;i<before.length;i++){const delta=firstDifference(before[i],after[i],at+'['+i+']');if(delta)return delta}
+  }else{
+   for(const key of [...new Set([...Object.keys(before),...Object.keys(after)])].sort()){
+    const field=at+'.'+key;
+    if(!Object.hasOwn(before,key)||!Object.hasOwn(after,key))
+     return {field,published:describe(before[key]),rebuilt:describe(after[key])};
+    const delta=firstDifference(before[key],after[key],field);
+    if(delta)return delta;
+   }
+  }
+  return null;
+ };
  const unchangedPayloads=new Set;
  const oldFile=path.join(root,'data/kr/generated/index.json');
  if(fs.existsSync(oldFile))for(const old of JSON.parse(fs.readFileSync(oldFile,'utf8')).routes||[]){
   const next=accepted.find(r=>r.id===old.id);if(!next)throw Error('기존 공개 노선 손실 차단: '+old.id);
   const stored=JSON.parse(fs.readFileSync(path.join(root,old.lazySource),'utf8')),oldPayload=decode(stored).route;
-  for(const journey of oldPayload.verifiedJourneys||[]){const retained=next.verifiedJourneys.find(j=>j.id===journey.id);if(!retained||(JSON.stringify(retained)!==JSON.stringify(journey)&&!approvedEasternBypass(old.id,journey,retained)&&!approvedKtxCorrection(old.id,journey,retained)&&!approvedKtxRollback(old.id,journey,retained)))throw Error('기존 공개 운행계통 변경 차단: '+journey.id)}
+  for(const journey of oldPayload.verifiedJourneys||[]){
+   const retained=next.verifiedJourneys.find(j=>j.id===journey.id);
+   const exact=retained&&JSON.stringify(retained)===JSON.stringify(journey);
+   if(exact||retained&&(approvedEasternBypass(old.id,journey,retained)||approvedKtxCorrection(old.id,journey,retained)||approvedKtxRollback(old.id,journey,retained)))continue;
+   const diff=retained?(firstDifference(journey,retained)||{field:'journey',reason:'JSON property-order difference'}):{field:'journey',reason:'rebuilt journey missing'};
+   throw Error('기존 공개 운행계통 변경 차단: '+journey.id+'; route='+old.id+'; firstDifference='+JSON.stringify(diff));
+  }
   // 내용과 무손실 압축 형식이 같은 파일은 다시 쓰지 않는다.
   if(stored.encoding==='subtype-route-gzip-v1'&&JSON.stringify(next)===JSON.stringify(oldPayload))unchangedPayloads.add(old.id);
  }
