@@ -110,47 +110,75 @@ if(process.argv.includes('--publish')&&!rejected.length){
  // Retain only a previously published, explicitly edited Korean service
  // label when recompilation has lost that presentation-only field. Never
  // carry over changed stops, timetable metadata, track geometry or proofs.
- const serviceOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/editor-overrides.json'),'utf8')).services||{};
+ const editorOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/editor-overrides.json'),'utf8'));
+ const serviceOverrides=editorOverrides.services||{};
  const unchangedPayloads=new Set;
  const oldFile=path.join(root,'data/kr/generated/index.json');
  if(fs.existsSync(oldFile))for(const old of JSON.parse(fs.readFileSync(oldFile,'utf8')).routes||[]){
   const next=accepted.find(r=>r.id===old.id);if(!next)throw Error('기존 공개 노선 손실 차단: '+old.id);
   const stored=JSON.parse(fs.readFileSync(path.join(root,old.lazySource),'utf8')),oldPayload=decode(stored).route;
+  const stationOverrides={...(editorOverrides.stations?.[next.canonicalLineId]||{}),
+   ...(editorOverrides.stations?.[old.id]||{})};
+  const hasStationOverrides=Object.keys(stationOverrides).length>0;
   for(const journey of oldPayload.verifiedJourneys||[]){
    const i=next.verifiedJourneys.findIndex(j=>j.id===journey.id);
    let retained=i<0?null:next.verifiedJourneys[i];
-   const approvedLabel=serviceOverrides[journey.id];
-   if(retained&&!Object.hasOwn(retained,'nameKo')&&
-      typeof approvedLabel==='string'&&journey.nameKo===approvedLabel){
-    const withoutLabel=structuredClone(journey);
-    // Materialization writes the SAME approved Korean service label to
-    // journey, patternName and nested service display fields. Normalize
-    // those fields to the source values for this comparison ONLY; do not
-    // ignore differences in service stops, operating dates or OSM edges.
-    const compareEditorField=(published,rebuilt,key)=>{
+   const approvedLabel=serviceOverrides[journey.id]||serviceOverrides[journey.service?.id];
+   if(retained&&(approvedLabel||hasStationOverrides)){
+    // Reconstruct the unedited counterpart for comparison. Only explicit
+    // editor overrides may be projected away; source tracks, timetables,
+    // station IDs and every other field remain strictly protected.
+    const baseline=structuredClone(journey);
+    const restore=(published,rebuilt,key,want)=>{
      if(!published||!rebuilt||typeof published!=='object'||typeof rebuilt!=='object')return;
-     if(published[key]!==approvedLabel)return;
+     if(published[key]!==want)return;
      if(Object.hasOwn(rebuilt,key))published[key]=rebuilt[key];
      else delete published[key];
     };
-    compareEditorField(withoutLabel,retained,'nameKo');
-    compareEditorField(withoutLabel,retained,'ko');
-    compareEditorField(withoutLabel.names,retained.names,'ko');
-    compareEditorField(withoutLabel.displayNames,retained.displayNames,'ko');
-    compareEditorField(withoutLabel.patternName,retained.patternName,'ko');
-    compareEditorField(withoutLabel.service,retained.service,'nameKo');
-    compareEditorField(withoutLabel.service,retained.service,'ko');
-    compareEditorField(withoutLabel.service?.names,retained.service?.names,'ko');
-    compareEditorField(withoutLabel.service?.displayNames,retained.service?.displayNames,'ko');
-    if(JSON.stringify(withoutLabel)===JSON.stringify(retained)){
-     // Exact structural match apart from the user-edited display label.
-     // Keep the existing published property order and compressed payload stable.
+    if(typeof approvedLabel==='string'&&approvedLabel.trim()){
+     restore(baseline,retained,'nameKo',approvedLabel);
+     restore(baseline,retained,'ko',approvedLabel);
+     restore(baseline.names,retained.names,'ko',approvedLabel);
+     restore(baseline.displayNames,retained.displayNames,'ko',approvedLabel);
+     restore(baseline.patternName,retained.patternName,'ko',approvedLabel);
+     restore(baseline.service,retained.service,'nameKo',approvedLabel);
+     restore(baseline.service,retained.service,'ko',approvedLabel);
+     restore(baseline.service?.names,retained.service?.names,'ko',approvedLabel);
+     restore(baseline.service?.displayNames,retained.service?.displayNames,'ko',approvedLabel);
+    }
+    if(hasStationOverrides&&Array.isArray(baseline.stations)&&
+       baseline.stations.length===retained.stations?.length){
+     for(let n=0;n<baseline.stations.length;n++){
+      const published=baseline.stations[n],rebuilt=retained.stations[n];
+      if(published.id!==rebuilt.id)continue;
+      const want=[published.id,published.station_id,published.stationMasterId,
+       published.ja,published.en].map(key=>stationOverrides[key]).find(x=>typeof x==='string'&&x.trim());
+      if(!want||published.ko!==want)continue;
+      if(Object.hasOwn(published,'canonicalStationNames')&&!Object.hasOwn(rebuilt,'canonicalStationNames')){
+       const expected={ko:rebuilt.ko||'',ja:rebuilt.ja||'',kana:rebuilt.kana||'',en:rebuilt.en||rebuilt.romaji||''};
+       if(JSON.stringify(published.canonicalStationNames)!==JSON.stringify(expected))continue;
+       delete published.canonicalStationNames;
+      }
+      restore(published,rebuilt,'ko',want);
+      restore(published,rebuilt,'nameKo',want);
+      restore(published.names,rebuilt.names,'ko',want);
+      // These two flags are inserted by patchStation exclusively for an
+      // explicitly edited stop and cannot justify any physical data change.
+      for(const flag of ['routeSpecificStationName','editorStationNameOverride']){
+       if(published[flag]===true){
+        if(Object.hasOwn(rebuilt,flag))published[flag]=rebuilt[flag];
+        else delete published[flag];
+       }
+      }
+     }
+    }
+    if(JSON.stringify(baseline)===JSON.stringify(retained)){
+     // Retain the exact previously published display edits and property
+     // order; prevents generated payload churn while protecting all operations.
      next.verifiedJourneys[i]=journey;
      retained=journey;
     }else{
-     // A cosmetic label is not permission to replace a different physical
-     // route or service definition. Identify that second change separately.
-     console.error('PUBLISH_EDITED_SERVICE_ADDITIONAL_DIFF '+journey.id+' '+JSON.stringify(firstDifference(withoutLabel,retained)||{reason:'JSON property-order difference'}));
+     console.error('PUBLISH_APPROVED_EDITOR_REMAINING_DIFF '+journey.id+' '+JSON.stringify(firstDifference(baseline,retained)||{reason:'JSON property-order difference'}));
     }
    }
    const exact=retained&&JSON.stringify(retained)===JSON.stringify(journey);
