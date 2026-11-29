@@ -107,13 +107,30 @@ if(process.argv.includes('--publish')&&!rejected.length){
   }
   return null;
  };
+ // Retain only a previously published, explicitly edited Korean service
+ // label when recompilation has lost that presentation-only field. Never
+ // carry over changed stops, timetable metadata, track geometry or proofs.
+ const serviceOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/editor-overrides.json'),'utf8')).services||{};
  const unchangedPayloads=new Set;
  const oldFile=path.join(root,'data/kr/generated/index.json');
  if(fs.existsSync(oldFile))for(const old of JSON.parse(fs.readFileSync(oldFile,'utf8')).routes||[]){
   const next=accepted.find(r=>r.id===old.id);if(!next)throw Error('기존 공개 노선 손실 차단: '+old.id);
   const stored=JSON.parse(fs.readFileSync(path.join(root,old.lazySource),'utf8')),oldPayload=decode(stored).route;
   for(const journey of oldPayload.verifiedJourneys||[]){
-   const retained=next.verifiedJourneys.find(j=>j.id===journey.id);
+   const i=next.verifiedJourneys.findIndex(j=>j.id===journey.id);
+   let retained=i<0?null:next.verifiedJourneys[i];
+   const approvedLabel=serviceOverrides[journey.id];
+   if(retained&&!Object.hasOwn(retained,'nameKo')&&
+      typeof approvedLabel==='string'&&journey.nameKo===approvedLabel){
+    const withoutLabel={...journey};
+    delete withoutLabel.nameKo;
+    if(JSON.stringify(withoutLabel)===JSON.stringify(retained)){
+     // Exact structural match apart from the user-edited display label.
+     // Keep the existing published property order and compressed payload stable.
+     next.verifiedJourneys[i]=journey;
+     retained=journey;
+    }
+   }
    const exact=retained&&JSON.stringify(retained)===JSON.stringify(journey);
    if(exact||retained&&(approvedEasternBypass(old.id,journey,retained)||approvedKtxCorrection(old.id,journey,retained)||approvedKtxRollback(old.id,journey,retained)))continue;
    const diff=retained?(firstDifference(journey,retained)||{field:'journey',reason:'JSON property-order difference'}):{field:'journey',reason:'rebuilt journey missing'};
