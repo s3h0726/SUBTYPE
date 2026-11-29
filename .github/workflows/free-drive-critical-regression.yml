@@ -6,23 +6,37 @@ on:
       - 'js/free-drive.js'
       - 'js/app.js'
       - 'js/route-editor.js'
+      - 'js/route-integrity.js'
+      - 'js/app.bundle.js'
+      - 'js/line-workspace-data.js'
       - 'tools/test-custom-country-station-loading.cjs'
       - 'css/free-drive.css'
       - 'index.html'
       - 'tools/test-free-drive-step-flow.cjs'
       - 'tools/test-free-drive-target-selection.cjs'
+      - 'tools/test-free-drive-transfers.cjs'
       - 'tools/test-free-drive-layout-browser.cjs'
       - 'tools/free-drive-layout-fixture.html'
+      - '.github/workflows/free-drive-critical-regression.yml'
   push:
     branches: [main]
     paths:
       - 'js/game.js'
       - 'js/free-drive.js'
       - 'js/app.js'
+      - 'js/route-editor.js'
+      - 'js/route-integrity.js'
+      - 'js/app.bundle.js'
+      - 'js/line-workspace-data.js'
+      - 'tools/test-custom-country-station-loading.cjs'
       - 'css/free-drive.css'
       - 'index.html'
       - 'tools/test-free-drive-step-flow.cjs'
       - 'tools/test-free-drive-target-selection.cjs'
+      - 'tools/test-free-drive-transfers.cjs'
+      - 'tools/test-free-drive-layout-browser.cjs'
+      - 'tools/free-drive-layout-fixture.html'
+      - '.github/workflows/free-drive-critical-regression.yml'
 permissions:
   contents: read
 jobs:
