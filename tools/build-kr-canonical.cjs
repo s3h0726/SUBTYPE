@@ -129,6 +129,10 @@ if(process.argv.includes('--publish')&&!rejected.length){
      // Keep the existing published property order and compressed payload stable.
      next.verifiedJourneys[i]=journey;
      retained=journey;
+    }else{
+     // A cosmetic label is not permission to replace a different physical
+     // route or service definition. Identify that second change separately.
+     console.error('PUBLISH_EDITED_SERVICE_ADDITIONAL_DIFF '+journey.id+' '+JSON.stringify(firstDifference(withoutLabel,retained)||{reason:'JSON property-order difference'}));
     }
    }
    const exact=retained&&JSON.stringify(retained)===JSON.stringify(journey);
