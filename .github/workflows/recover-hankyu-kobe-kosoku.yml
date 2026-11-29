@@ -24,8 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # Network-dependent source refresh is manual; scheduled runs validate
+      # the already source-backed, committed geometry without Overpass outages.
       - name: Download original OSM underground rail ways and reconstruct all three segments
-        if: ${{ !cancelled() }}
+        if: github.event_name == 'workflow_dispatch'
         run: python tools/recover-hankyu-kobe-kosoku-osm.py
       - name: Verify all three segments are actual sourced railway ways
         run: |
@@ -45,6 +47,7 @@ jobs:
           node tools/audit-recent-tram-and-kobe-geometry.js
           node tools/test-single-source.js
       - name: Commit geometry and provenance to main
+        if: github.event_name == 'workflow_dispatch'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
