@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.4] — 2026-11-29
+
+- Restore original station sign layout and remove boxed typing surface worldwide
+
 ## [v0.20.0.3] — 2026-11-29
 
 - Align custom route labels with operator and prioritize Korean in selected details
