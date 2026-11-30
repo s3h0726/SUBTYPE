@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.11] — 2026-11-30
+
+- v0.8 test(jp): cover eight more verified interchanges
+
 ## [v0.20.0.10] — 2026-11-30
 
 - data: apply unified Korean name editor changes to game
