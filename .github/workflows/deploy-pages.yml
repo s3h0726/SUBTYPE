@@ -42,6 +42,57 @@ jobs:
         run: node --test tools/test-free-drive-layout-browser.cjs
       - name: Prevent clipped Korean station nameplates in production
         run: node --test tools/test-kr-nameplate-layout-browser.cjs
+      - name: Regenerate canonical Japanese route selector before publishing
+        run: |
+          node tools/build-line-workspaces.js
+          node tools/build-japan-lazy-catalog.cjs
+          node - <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
+          let html=fs.readFileSync('index.html','utf8');
+          for(const file of ['js/line-workspace-data.js','js/japan-lite-index.js']){
+            const source='./'+file,start=html.indexOf(source);
+            if(start<0)throw Error('Missing runtime script reference: '+file);
+            const end=html.indexOf('"',start);
+            if(end<0)throw Error('Unterminated runtime script reference: '+file);
+            html=html.slice(0,start)+source+'?v='+digest(file)+html.slice(end);
+          }
+          fs.writeFileSync('index.html',html);
+          NODE
+      - name: Verify independent Kagoshima Main Line sections at Arao
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const read=(file,prefix)=>{
+            const text=fs.readFileSync(file,'utf8'),start=text.indexOf(prefix);
+            if(start<0)throw Error('Missing generated assignment: '+file);
+            return JSON.parse(text.slice(start+prefix.length).trim().replace(/;\s*$/,''));
+          };
+          const workspace=read('js/line-workspace-data.js','window.TRT_EMBEDDED_LINE_WORKSPACES=');
+          const lite=read('js/japan-lite-index.js','window.TRT_JAPAN_LITE_INDEX=');
+          const specs=[
+            {id:'line-11903',name:'가고시마 본선(하카타~아라오)',count:29,segments:28,start:'博多',end:'荒尾'},
+            {id:'line-kagoshima-arao-yatsushiro',name:'가고시마 본선(아라오~야스시로)',count:23,segments:22,start:'荒尾',end:'八代'}
+          ];
+          const checked=[];
+          for(const spec of specs){
+            const route=workspace.routes.find(item=>item.id===spec.id);
+            const card=lite.routes.find(item=>item.id===spec.id);
+            if(!route||!card)throw Error('Missing independent route/card: '+spec.id);
+            if(route.stations.length!==spec.count||route.stations[0]?.ja!==spec.start||route.stations.at(-1)?.ja!==spec.end)
+              throw Error('Wrong station boundary/count: '+spec.id);
+            if(route.geometryReady!==true||route.directedSegments.length!==spec.segments||route.missingSegments?.length)
+              throw Error('Incomplete track geometry: '+spec.id);
+            if(card.line?.ko!==spec.name||card.stationCount!==spec.count||!card.lazySource||card.playable!==true)
+              throw Error('Route selector card mismatch: '+spec.id);
+            checked.push({id:spec.id,stations:route.stations.length,segments:route.directedSegments.length,start:spec.start,end:spec.end});
+          }
+          const first=workspace.routes.find(item=>item.id===specs[0].id).stations.at(-1);
+          const second=workspace.routes.find(item=>item.id===specs[1].id).stations[0];
+          if(first.id!==second.id||first.ja!=='荒尾'||second.ja!=='荒尾')
+            throw Error('Arao must be the shared endpoint of the two independent routes');
+          console.log(JSON.stringify({status:'PASS',boundary:'荒尾',routes:checked},null,2));
+          NODE
       - name: Build the current app bundle including country-wide name overrides
         run: node tools/build-app-bundle.js
       - run: node --check js/app.bundle.js
