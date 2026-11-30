@@ -114,21 +114,16 @@ const jrSegmentFixes={
 
 'data/lines/jr-east/ban-etsusaisen-koriyama-aizuwakamatsu/line.json':'반에쓰사이선(고리야마~아이즈와카마쓰)',
 'data/lines/jr-east/chuohonsen-tokyo-shiojiri/line.json':'츄오 본선(도쿄~시오지리)',
-'data/lines/jr-east/chuohonsen-tokyo-shiojiri-2/line.json':'츄오 본선(도쿄~시오지리)',
 'data/lines/jr-east/hachikosen-hachioji-komagawa/line.json':'하치코선(하치오지~고마가와)',
-'data/lines/jr-east/hachikosen-hachioji-komagawa-2/line.json':'하치코선(하치오지~고마가와)',
 'data/lines/jr-east/hachikosen-komagawa-takasaki/line.json':'하치코선(고마가와~다카사키)',
 'data/lines/jr-east/jobansen-ueno-totte/line.json':'조반선(우에노~도리데)',
-'data/lines/jr-east/jobansen-ueno-totte-2/line.json':'조반선(우에노~도리데)',
 'data/lines/jr-east/jobansen-totte-iwaki/line.json':'조반선(도리데~이와키)',
-'data/lines/jr-east/jobansen-totte-iwaki-2/line.json':'조반선(도리데~이와키)',
 'data/lines/jr-east/jobansen-iwaki-sendai/line.json':'조반선(이와키~센다이)',
 'data/lines/jr-east/ouhonsen-shinjo-aomori/line.json':'오우 본선(신조~아오모리)',
 'data/lines/jr-east/shin-etsuhonsen-naoetsu-nigata/line.json':'신에쓰 본선(나오에쓰~니가타)',
 'data/lines/jr-east/shin-etsuhonsen-shinonoi-nagano/line.json':'신에쓰 본선(시노노이~나가노)',
 'data/lines/jr-east/tohokuhonsen-kuroiso-rifu-morioka/line.json':'도호쿠 본선(구로이소~리후·모리오카)',
 'data/lines/jr-east/tokaidohonsen-tokyo-atami/line.json':'도카이도 본선(도쿄~아타미)',
-'data/lines/jr-east/tokaidohonsen-tokyo-atami-2/line.json':'도카이도 본선(도쿄~아타미)',
 
 'data/lines/jr-hokkaido/hakodatehonsen-hakodate-chomanbu/line.json':'하코다테 본선(하코다테~오샤만베)',
 'data/lines/jr-hokkaido/hakodatehonsen-chomanbu-otaru/line.json':'하코다테 본선(오샤만베~오타루)',
@@ -262,7 +257,6 @@ const jrChuoFixes={
 'data/lines/jr-east/chuo-line-rapid/line.json':'츄오선(쾌속)',
 'data/lines/jr-east/chuo-sobu/line.json':'츄오·소부선',
 'data/lines/jr-east/chuohonsen-tokyo-shiojiri/line.json':'츄오 본선(도쿄~시오지리)',
-'data/lines/jr-east/chuohonsen-tokyo-shiojiri-2/line.json':'츄오 본선(도쿄~시오지리)',
 'data/lines/jr-central/chuohonsen-nagoya-shiojiri/line.json':'츄오 본선(나고야~시오지리)'
 };
 
