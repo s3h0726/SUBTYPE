@@ -251,5 +251,30 @@ vm.runInContext(helper+';globalThis.prefetch=hydrateJapaneseNamedTransferConnect
  assert.equal(fallbackLoaded,1,'missing nationwide index should still discover same-name interchanges');
  assert.equal(noGraphRoutes[0].lazy,false);
  assert.equal(noGraphRoutes[1].lazy,true);
- console.log(JSON.stringify({status:'PASS',differentNameTransferCases:cases.length,nationwideRegionCount:new Set(national.groups.map(x=>x.region)).size,sourceGroups:context.transferGroupCount,renamedRoutes:Object.keys(names).length,prefetch:'targeted',routeCoordinates:'independent'}));
+
+ // A partially populated national index must not suppress station-name
+ // discovery for a route/stop omitted from that index.
+ const partialRoutes=[
+   {id:'listed-neighbor',countryId:'jp',lazy:true,searchStations:['東京']},
+   {id:'same-name-counterpart',countryId:'jp',lazy:true,searchStations:['金沢']},
+   {id:'unrelated-partial',countryId:'jp',lazy:true,searchStations:['那覇']}
+ ];
+ let partialLoaded=0;
+ const partialContext={
+   builtin:partialRoutes,console,isRouteVisible:()=>true,
+   TRT_JAPAN_LITE_INDEX:{transferNeighbors:{'route-with-index':['listed-neighbor']}},
+   japaneseNamedTransferNamesForRoute:()=>[],
+   hydrateRailLine:async row=>{partialLoaded++;return{...row,lazy:false,stations:[]}},
+   railDataRepository:{resolveRoute:r=>r},refreshRoutes:()=>{}
+ };
+ vm.createContext(partialContext);
+ vm.runInContext(helper+';globalThis.prefetch=hydrateJapaneseNamedTransferConnections;',partialContext);
+ await partialContext.prefetch({id:'route-kanazawa',countryId:'jp',
+   stations:[{ja:'北鉄金沢',canonicalStationNames:{ja:'金沢'},latitude:36.578,longitude:136.648}]});
+ assert.equal(partialLoaded,1,'partial national index must not block canonical-name fallback');
+ assert.equal(partialRoutes[1].lazy,false,'canonical counterpart was not hydrated');
+ assert.equal(partialRoutes[0].lazy,true,'unrelated indexed peer was loaded');
+ assert.equal(partialRoutes[2].lazy,true,'unrelated region was loaded');
+
+ console.log(JSON.stringify({status:'PASS',differentNameTransferCases:cases.length,nationwideRegionCount:new Set(national.groups.map(x=>x.region)).size,sourceGroups:context.transferGroupCount,renamedRoutes:Object.keys(names).length,prefetch:'targeted-with-partial-index-fallback',routeCoordinates:'independent'}));
 })().catch(err=>{console.error(err);process.exitCode=1});
