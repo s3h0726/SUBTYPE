@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.8] — 2026-11-30
+
+- v0.20.0: prune obsolete duplicate line-name targets
+
 ## [v0.20.0.7] — 2026-11-30
 
 - v0.20.0: split Kagoshima Main Line at Arao Split the Hakata–Yatsushiro Kagoshima Main Line into independent Hakata–Arao and Arao–Yatsushiro routes. Preserve Arao as the shared endp
