@@ -32,10 +32,9 @@ jobs:
           const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
           let html=fs.readFileSync('index.html','utf8');
           for(const file of ['js/line-workspace-data.js','js/japan-lite-index.js']){
-            const escaped=file.replace(/[.*+?^${}()|[\]\\]/g,'\\      - name: Regenerate Japanese runtime workspace
-        run: node tools/build-line-workspaces.js
-');
-            html=html.replace(new RegExp('('+escaped+')(?:\\?v=[^"\\']*)?','g'),'$1?v='+digest(file));
+            const escaped=file.split('').map(c=>'.*+?^{}()|[]\\$'.includes(c)?'\\'+c:c).join('');
+            const pattern=new RegExp('('+escaped+')(?:\\?v=[^"]*)?','g');
+            html=html.replace(pattern,'$1?v='+digest(file));
           }
           fs.writeFileSync('index.html',html);
           NODE
