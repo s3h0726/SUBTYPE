@@ -6600,16 +6600,15 @@ async function hydrateJapaneseNamedTransferConnections(route){
   const nationalNeighbors=globalThis.TRT_JAPAN_LITE_INDEX?.transferNeighbors;
   const neighborIds=new Set(nationalNeighbors?.[route.id]||[]);
   const names=new Set(japaneseNamedTransferNamesForRoute(route));
-  // GitHub Pages can temporarily serve a pre-regeneration lite index without
-  // nationwide transferNeighbors. Fall back to station-name discovery across
-  // ALL regions, including a line's unmodified master station names. The
-  // free-drive graph then checks shared IDs or locally verified interchange
-  // evidence; a name match by itself never authorizes a transfer.
-  if(!nationalNeighbors||!Object.keys(nationalNeighbors).length){
-    for(const stop of route.stations||[]){
-      if(stop.ja)names.add(stop.ja);
-      if(stop.canonicalStationNames?.ja)names.add(stop.canonicalStationNames.ja);
-    }
+  // The nationwide graph is a fast index, but it may be incomplete for an
+  // individual route or stop. Always supplement it with the displayed and
+  // canonical Japanese names of EVERY stop. These names discover lazy route
+  // candidates only; setNetwork still requires shared IDs or verified
+  // interchange evidence before it exposes a transfer.
+  for(const stop of route.stations||[]){
+    if(stop.ja)names.add(stop.ja);
+    const canonicalJa=stop.canonicalStationNames?.ja||stop.names?.ja;
+    if(canonicalJa)names.add(canonicalJa);
   }
   if(!neighborIds.size&&!names.size)return;
   const candidates=builtin.filter(line=>
