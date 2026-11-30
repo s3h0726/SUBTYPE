@@ -23,14 +23,30 @@ jobs:
         run: node tools/apply-lines-edited-csv.mjs
       - name: Regenerate Japanese runtime workspace
         run: node tools/build-line-workspaces.js
+      - name: Regenerate Japanese lazy selector and route chunks
+        run: node tools/build-japan-lazy-catalog.cjs
+      - name: Refresh cache versions for Japanese runtime data
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
+          let html=fs.readFileSync('index.html','utf8');
+          for(const file of ['js/line-workspace-data.js','js/japan-lite-index.js']){
+            const escaped=file.replace(/[.*+?^${}()|[\]\\]/g,'\\      - name: Regenerate Japanese runtime workspace
+        run: node tools/build-line-workspaces.js
+');
+            html=html.replace(new RegExp('('+escaped+')(?:\\?v=[^"\\']*)?','g'),'$1?v='+digest(file));
+          }
+          fs.writeFileSync('index.html',html);
+          NODE
       - name: Review and publish updated data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/lines data/operators data/generated js/line-workspace-data.js
+          git add data/lines data/operators data/generated data/jp-canonical js/line-workspace-data.js js/japan-lite-index.js index.html
           if git diff --cached --quiet; then
             echo 'No changes found.'
           else
-            git commit -m 'data(jp): sync 603 edited lines with source workspaces and browser bundle'
+            git commit -m 'v0.20.0: publish regenerated Japanese line selector and route chunks'
             git push
           fi
