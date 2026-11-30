@@ -66,6 +66,14 @@ const cases=[
   ['hakodate/jr-tram',['line-11101','函館'],['line-99105','函館駅前']],
   ['okayama/jr-tram',['line-11609','岡山'],['line-99706','岡山駅前']],
   ['himeji/jr-sanyo',['line-11608','姫路'],['line-99637','山陽姫路']]
+  ['mizonokuchi/musashi-mizonokuchi',['line-11303','武蔵溝ノ口'],['line-26003','溝の口']],
+  ['keisei-yawata/motoyawata',['line-23001','京成八幡'],['line-99304','本八幡']],
+  ['makuhari-hongo',['line-11313','幕張本郷'],['line-23004','京成幕張本郷']],
+  ['shin-yahashira/yabashira',['line-11305','新八柱'],['line-99329','八柱']],
+  ['ushida/keisei-sekiya',['line-21002','牛田'],['line-23001','京成関屋']],
+  ['katsutadai/toyo-katsutadai',['line-23001','勝田台'],['line-99338','東葉勝田台']],
+  ['machiya/machiya-ekimae',['line-28005','町屋'],['line-99305','町屋駅前']],
+  ['zoshigaya/kishibojinmae',['line-28010','雑司が谷'],['line-99305','鬼子母神前']],
 ];
 for(const [label,[idA,nameA],[idB,nameB]] of cases){
   const a=fixture(idA),b=fixture(idB);
