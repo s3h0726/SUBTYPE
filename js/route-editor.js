@@ -266,6 +266,10 @@ export class RouteEditor{
  appendStation(source,edge,quiet=false){
   if(this.route.stations.length>=MAX){if(!quiet)toast('최대 300역까지 만들 수 있습니다.');return false}
   this.sync();
+  if(edge?.route?.countryId==='jp'){
+   const stop=edge.route.stations[edge.toIndex];
+   if(stop)source={...source,...stop,id:stop.stationMasterId||stop.sourceStationId||stop.id,countryId:'jp'};
+  }
   if(this.route.countryId==='hk'){
    const sourceId=source.stationMasterId||source.id,rawIncoming=edge?.route?.directedSegments?.[edge.fromIndex],incoming=rawIncoming?{...rawIncoming,sourceServicePatternId:edge.route.servicePatternId||edge.route.id,sourceRouteId:edge.route.id}:null;
    if(edge&&(!incoming||edge.toIndex!==edge.fromIndex+1)){if(!quiet)toast('검증된 방향의 실제 선로만 선택할 수 있습니다.');return false}

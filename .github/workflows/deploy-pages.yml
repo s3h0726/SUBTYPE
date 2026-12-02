@@ -59,6 +59,8 @@ jobs:
           }
           fs.writeFileSync('index.html',html);
           NODE
+      - name: Verify Japanese interchange labels remain route-specific
+        run: node tools/test-jp-route-local-transfer-labels.cjs
       - name: Verify independent Kagoshima Main Line sections at Arao
         run: |
           node - <<'NODE'

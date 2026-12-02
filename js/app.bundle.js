@@ -3989,7 +3989,7 @@ async function loadEditorNameOverrides(){
 }
 function normalizeStation(raw={},index=0,lineCode='ST'){
   const source=Array.isArray(raw)?{id:raw[0],ja:raw[1],kana:raw[2],romaji:raw[3],ko:raw[4],latitude:raw[5],longitude:raw[6],koAliases:raw[7]}:raw;
-  const sourceNames=source.names||{};
+  const sourceNames=source.routeSpecificStationName===true?{...(source.names||{}),...(source.ja?{ja:source.ja}:{}),...(source.ko?{ko:source.ko}:{}),...(source.kana!==undefined?{kana:source.kana}:{}),...(source.romaji?{en:source.romaji}:{})}:source.names||{};
   const fallbackName=text(source.nameJa,source.ja,source.stationName,source.japanese,source.name,source.nameKo,source.ko,source.romaji,source.en,source.kana,source.hiragana);
   const ja=text(sourceNames.ja,source.nameJa,source.ja,source.stationName,source.japanese,source.name,sourceNames.ko,fallbackName);
   const curated=globalThis.TRT_KOREAN_OVERRIDES?.[ja];
@@ -4950,6 +4950,10 @@ class RouteEditor{
  appendStation(source,edge,quiet=false){
   if(this.route.stations.length>=MAX){if(!quiet)toast('최대 300역까지 만들 수 있습니다.');return false}
   this.sync();
+  if(edge?.route?.countryId==='jp'){
+   const stop=edge.route.stations[edge.toIndex];
+   if(stop)source={...source,...stop,id:stop.stationMasterId||stop.sourceStationId||stop.id,countryId:'jp'};
+  }
   if(this.route.countryId==='hk'){
    const sourceId=source.stationMasterId||source.id,rawIncoming=edge?.route?.directedSegments?.[edge.fromIndex],incoming=rawIncoming?{...rawIncoming,sourceServicePatternId:edge.route.servicePatternId||edge.route.id,sourceRouteId:edge.route.id}:null;
    if(edge&&(!incoming||edge.toIndex!==edge.fromIndex+1)){if(!quiet)toast('검증된 방향의 실제 선로만 선택할 수 있습니다.');return false}
@@ -5456,8 +5460,8 @@ if(route.operatorId==='uekedenkitetsudo')route={...route,operator:{...(route.ope
   const operatorKo=JAPANESE_KOREAN_ID_FIXES[route.operatorId]||cleanJapaneseKoreanName(route.operator?.ko||route.operator?.names?.ko||'',operatorJa),lineKo=JAPANESE_KOREAN_ID_FIXES[route.id]||cleanJapaneseKoreanName(route.line?.ko||route.line?.names?.ko||'',lineJa);
   const operator={...(route.operator||{}),ko:operatorKo,names:{...(route.operator?.names||{}),ko:operatorKo}};
   const line={...(route.line||{}),ko:lineKo,names:{...(route.line?.names||{}),ko:lineKo}};
-  const stations=(route.stations||[]).map(station=>{const resolved=station.routeSpecificStationName===true&&station.ko?{name:station.ko,source:'operator-official-route',status:'VERIFIED'}:stationKoreanNameFromPolicy(station),ko=resolved.name;return{...station,ko,names:{...(station?.names||{}),ko},koNameSource:resolved.source,koNameStatus:resolved.status}});
-  const directions=(route.directions||[]).map(direction=>({...direction,stops:(direction.stops||[]).map(station=>{const resolved=station.routeSpecificStationName===true&&station.ko?{name:station.ko,source:'operator-official-route',status:'VERIFIED'}:stationKoreanNameFromPolicy(station),ko=resolved.name;return{...station,ko,names:{...(station?.names||{}),ko},koNameSource:resolved.source,koNameStatus:resolved.status}})}));
+  const stations=(route.stations||[]).map(station=>{const resolved=station.routeSpecificStationName===true&&station.ko?{name:station.ko,source:station.stationNameSource||'operator-official-route',status:station.stationNameSource==='nationwide-route-source'&&station.koVerified!==true?'REVIEW_REQUIRED':'VERIFIED'}:stationKoreanNameFromPolicy(station),ko=resolved.name;return{...station,ko,names:{...(station?.names||{}),ko},koNameSource:resolved.source,koNameStatus:resolved.status}});
+  const directions=(route.directions||[]).map(direction=>({...direction,stops:(direction.stops||[]).map(station=>{const resolved=station.routeSpecificStationName===true&&station.ko?{name:station.ko,source:station.stationNameSource||'operator-official-route',status:station.stationNameSource==='nationwide-route-source'&&station.koVerified!==true?'REVIEW_REQUIRED':'VERIFIED'}:stationKoreanNameFromPolicy(station),ko=resolved.name;return{...station,ko,names:{...(station?.names||{}),ko},koNameSource:resolved.source,koNameStatus:resolved.status}})}));
   const override=globalThis.TRT_EDITOR_OVERRIDES||{},lineEdit=override.lines?.[route.id]||{},operatorEdit=override.operators?.[route.operatorId];
   const fixStation=st=>{const value=override.stations?.[route.id]?.[st.id]||override.stations?.[route.id]?.[st.stationMasterId];return value?{...st,ko:value,names:{...(st.names||{}),ko:value}}:st};
   const finalOperator=operatorEdit?{...operator,ko:operatorEdit,names:{...operator.names,ko:operatorEdit}}:operator;

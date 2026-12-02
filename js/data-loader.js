@@ -87,7 +87,7 @@ export async function loadEditorNameOverrides(){
 }
 export function normalizeStation(raw={},index=0,lineCode='ST'){
   const source=Array.isArray(raw)?{id:raw[0],ja:raw[1],kana:raw[2],romaji:raw[3],ko:raw[4],latitude:raw[5],longitude:raw[6],koAliases:raw[7]}:raw;
-  const sourceNames=source.names||{};
+  const sourceNames=source.routeSpecificStationName===true?{...(source.names||{}),...(source.ja?{ja:source.ja}:{}),...(source.ko?{ko:source.ko}:{}),...(source.kana!==undefined?{kana:source.kana}:{}),...(source.romaji?{en:source.romaji}:{})}:source.names||{};
   const fallbackName=text(source.nameJa,source.ja,source.stationName,source.japanese,source.name,source.nameKo,source.ko,source.romaji,source.en,source.kana,source.hiragana);
   const ja=text(sourceNames.ja,source.nameJa,source.ja,source.stationName,source.japanese,source.name,sourceNames.ko,fallbackName);
   const curated=globalThis.TRT_KOREAN_OVERRIDES?.[ja];
