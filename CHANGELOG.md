@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.13] — 2026-12-17
+
+- fix(jp): isolate route station labels from shared interchange names
+
 ## [v0.20.0.12] — 2026-12-04
 
 - data: apply unified Korean name editor changes to game
