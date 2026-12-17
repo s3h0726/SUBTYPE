@@ -628,7 +628,7 @@ class Repository{
   getOperatorLogoAsset(id){const entry=this.assets.operators?.[id];if(!entry?.asset)return null;const operator=this.getOperator(id),url=resolveProjectAsset(entry.asset);return{url,asset:url,exists:entry.exists!==false,verified:entry.verified===true,source:entry.source||'',officialExists:entry.officialExists===true,label:operator?.names?.en||operator?.names?.ja||id,canonicalFile:entry.file,version:entry.version}}
   getLineSymbolAsset(id){const entry=this.assets.lines?.[id];if(!entry?.asset)return null;const url=resolveProjectAsset(entry.asset);return{url,asset:url,exists:entry.exists!==false,verified:entry.verified===true,source:entry.source||'',officialExists:entry.officialExists===true,canonicalFile:entry.file,version:entry.version}}
   resolveRoute(route){
-    if(!route)return route;this.registerRoute(route);const operator=this.getOperator(route.operatorId),line=this.getLine(route.id),operatorAsset=this.getOperatorLogoAsset(route.operatorId),symbolAsset=this.getLineSymbolAsset(route.id);
+    if(!route)return route;route=globalThis.TRT_APPLY_JAPAN_ROUTE_STATION_NAMES?.(route)||route;this.registerRoute(route);const operator=this.getOperator(route.operatorId),line=this.getLine(route.id),operatorAsset=this.getOperatorLogoAsset(route.operatorId),symbolAsset=this.getLineSymbolAsset(route.id);
     const stations=(route.stations||[]).map(station=>{
       const canonical=this.registerStation(station);if(!canonical)return station;
       // Every route has its own station-sign and typing labels. A shared
@@ -4389,6 +4389,7 @@ function restoreKrRailServiceNames(raw){
 }
 function normalizeLine(raw={},defaults={}){
   raw=restoreKrRailServiceNames(restoreKrBusLatinRoute(raw));
+  raw=globalThis.TRT_APPLY_JAPAN_ROUTE_STATION_NAMES?.(raw)||raw;
   if(raw.countryId==='kr'&&raw.canonicalContract==='kr-canonical-v1')raw={...raw,line:{...raw.line,ja:raw.line?.ko,en:raw.line?.ko},operator:{...raw.operator,ja:raw.operator?.ko,en:raw.operator?.ko}};
   const category=text(raw.category,defaults.category)||'other',code=text(raw.code,raw.lineCode),operatorRaw=raw.operator||{},lineRaw=raw.line||raw.names||{};
   const id=text(raw.id,raw.lineId)||`line-${category}-${crypto.randomUUID?.()||Date.now()}`;
@@ -4400,6 +4401,7 @@ function normalizeLine(raw={},defaults={}){
       .map(key=>stationEdits[key]).find(value=>typeof value==='string'&&value.trim());
     if(!edited)return station;
     const ko=raw.countryId==='fr'?franceKoreanPrimaryName(edited,station.ko):edited.normalize('NFC').trim();
+    if(station.routeSpecificStationName&&station.canonicalStationNames?.ja!==station.ja&&ko===station.canonicalStationNames?.ko&&ko!==station.ko)return station;
     return {...station,ko,nameKo:ko,names:{...(station.names||{}),ko},
       canonicalStationNames:station.canonicalStationNames||{ja:station.ja,kana:station.kana,ko:station.ko,en:station.romaji},
       routeSpecificStationName:true,editorStationNameOverride:true};
@@ -5606,7 +5608,7 @@ if(route.operatorId==='uekedenkitetsudo')route={...route,operator:{...(route.ope
   const stations=(route.stations||[]).map(station=>{const resolved=station.routeSpecificStationName===true&&station.ko?{name:station.ko,source:station.stationNameSource||'operator-official-route',status:station.stationNameSource==='nationwide-route-source'&&station.koVerified!==true?'REVIEW_REQUIRED':'VERIFIED'}:stationKoreanNameFromPolicy(station),ko=resolved.name;return{...station,ko,names:{...(station?.names||{}),ko},koNameSource:resolved.source,koNameStatus:resolved.status}});
   const directions=(route.directions||[]).map(direction=>({...direction,stops:(direction.stops||[]).map(station=>{const resolved=station.routeSpecificStationName===true&&station.ko?{name:station.ko,source:station.stationNameSource||'operator-official-route',status:station.stationNameSource==='nationwide-route-source'&&station.koVerified!==true?'REVIEW_REQUIRED':'VERIFIED'}:stationKoreanNameFromPolicy(station),ko=resolved.name;return{...station,ko,names:{...(station?.names||{}),ko},koNameSource:resolved.source,koNameStatus:resolved.status}})}));
   const override=globalThis.TRT_EDITOR_OVERRIDES||{},lineEdit=override.lines?.[route.id]||{},operatorEdit=override.operators?.[route.operatorId];
-  const fixStation=st=>{const value=override.stations?.[route.id]?.[st.id]||override.stations?.[route.id]?.[st.stationMasterId];return value?{...st,ko:value,names:{...(st.names||{}),ko:value}}:st};
+  const fixStation=st=>{const value=override.stations?.[route.id]?.[st.id]||override.stations?.[route.id]?.[st.stationMasterId];return value&&!(st.routeSpecificStationName&&st.canonicalStationNames?.ja!==st.ja&&value===st.canonicalStationNames?.ko&&value!==st.ko)?{...st,ko:value,names:{...(st.names||{}),ko:value}}:st};
   const finalOperator=operatorEdit?{...operator,ko:operatorEdit,names:{...operator.names,ko:operatorEdit}}:operator;
   const finalLine=lineEdit.ko?{...line,ko:lineEdit.ko,names:{...line.names,ko:lineEdit.ko}}:line;
   const finalColor=/^#[0-9a-f]{6}$/i.test(lineEdit.color||'')?lineEdit.color:route.lineColor;

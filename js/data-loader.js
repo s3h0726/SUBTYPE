@@ -345,6 +345,7 @@ export function restoreKrRailServiceNames(raw){
 }
 export function normalizeLine(raw={},defaults={}){
   raw=restoreKrRailServiceNames(restoreKrBusLatinRoute(raw));
+  raw=globalThis.TRT_APPLY_JAPAN_ROUTE_STATION_NAMES?.(raw)||raw;
   if(raw.countryId==='kr'&&raw.canonicalContract==='kr-canonical-v1')raw={...raw,line:{...raw.line,ja:raw.line?.ko,en:raw.line?.ko},operator:{...raw.operator,ja:raw.operator?.ko,en:raw.operator?.ko}};
   const category=text(raw.category,defaults.category)||'other',code=text(raw.code,raw.lineCode),operatorRaw=raw.operator||{},lineRaw=raw.line||raw.names||{};
   const id=text(raw.id,raw.lineId)||`line-${category}-${crypto.randomUUID?.()||Date.now()}`;
@@ -356,6 +357,7 @@ export function normalizeLine(raw={},defaults={}){
       .map(key=>stationEdits[key]).find(value=>typeof value==='string'&&value.trim());
     if(!edited)return station;
     const ko=raw.countryId==='fr'?franceKoreanPrimaryName(edited,station.ko):edited.normalize('NFC').trim();
+    if(station.routeSpecificStationName&&station.canonicalStationNames?.ja!==station.ja&&ko===station.canonicalStationNames?.ko&&ko!==station.ko)return station;
     return {...station,ko,nameKo:ko,names:{...(station.names||{}),ko},
       canonicalStationNames:station.canonicalStationNames||{ja:station.ja,kana:station.kana,ko:station.ko,en:station.romaji},
       routeSpecificStationName:true,editorStationNameOverride:true};
