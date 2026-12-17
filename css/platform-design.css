@@ -1,0 +1,174 @@
+/* SUBTYPE — platform / 2026-12-17
+   Visual system rebuilt around a compact, legible railway directory.
+   Functional layout contracts (station signs, maps, IME and hidden states)
+   remain in the existing compatibility sheets. No data or JS is changed. */
+:root {
+  color-scheme:light;
+  --paper:#f3f5f7; --surface:#ffffff; --white:#ffffff;
+  --surface-soft:#e8edf2; --ink:#182330; --muted:#526477; --line:#ced8e2;
+  --accent:#235bc4; --green:#157650; --game-chrome:#172b43;
+  --ui-primary:#174bb1; --ui-on-primary:#fff; --ui-focus:#2869de;
+  --ui-selected:#e6efff; --ui-radius:8px; --ui-shadow:0 2px 8px #172b430d;
+  --settings-accent:var(--ui-primary); --settings-accent-soft:var(--ui-selected);
+  --settings-field:var(--surface); --settings-field-text:var(--ink);
+  --settings-subtle:var(--muted); --settings-on-accent:var(--ui-on-primary);
+  --settings-focus:var(--ui-focus); --settings-shadow:none;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --paper:#101720; --surface:#192532; --white:#192532;
+  --surface-soft:#233243; --ink:#edf4fc; --muted:#acbfd1; --line:#3c5063;
+  --accent:#89b4ff; --green:#83dfaf; --game-chrome:#101d2b;
+  --ui-primary:#a5c6ff; --ui-on-primary:#12233c; --ui-focus:#a5c6ff;
+  --ui-selected:#263e60; --ui-shadow:none;
+  --settings-accent:var(--ui-primary); --settings-accent-soft:var(--ui-selected);
+  --settings-field:var(--surface); --settings-field-text:var(--ink);
+  --settings-subtle:var(--muted); --settings-on-accent:var(--ui-on-primary);
+  --settings-focus:var(--ui-focus); --settings-shadow:none;
+}
+html body{background:var(--paper);color:var(--ink);font-family:system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:14px}
+body :is(button,input,select,textarea){font-family:inherit}
+body :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+body :is(button,input,select,textarea):disabled{cursor:not-allowed}
+body [hidden]{display:none!important}
+body .topbar{background:var(--surface)!important;color:var(--ink)!important;border-bottom:1px solid var(--line);box-shadow:none}
+body .topbar .brand{color:var(--ink);gap:10px}
+body .topbar .brand-mark{background:var(--ui-primary);color:var(--ui-on-primary);border-radius:5px;box-shadow:none}
+body .topbar nav button{color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.025em;border-radius:5px}
+body .topbar nav button:is(.active,[aria-current="page"],:hover){background:var(--ui-selected);color:var(--ui-primary)}
+body .screen:not(#screen-home):not(#screen-game):not(#screen-free-drive){color:var(--ink);max-width:1600px}
+body .section-head,body .line-select-heading{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px;align-items:flex-end}
+body :is(.section-head,.line-select-heading,.settings-hero) h2{font-size:clamp(27px,3vw,40px)!important;letter-spacing:-.045em!important;line-height:1.2}
+body :is(.section-head,.line-select-heading,.settings-hero) p:not(.eyebrow){color:var(--muted);line-height:1.6}
+body :is(.eyebrow,.line-select-heading>div>p){color:var(--ui-primary);letter-spacing:.075em;font-weight:750}
+body :is(.btn,.country-continue){border-radius:6px!important;box-shadow:none!important;text-shadow:none!important}
+:root body .btn.primary{background:var(--ui-primary)!important;color:var(--ui-on-primary)!important;border:1px solid var(--ui-primary)!important}
+:root body .btn.ghost{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+:root body .btn.text{color:var(--ui-primary)}
+body .btn:not(:disabled):hover{filter:brightness(.94)}
+body :is(.setup-form,.editor-form,.map-editor,.selected-line-panel,.line-list-panel,.ranking-panel,.auth-card,.result-card,.records-table,.library-card,.library-empty,.settings-group,.settings-save-bar,.credits-grid article){background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:var(--ui-radius)!important;box-shadow:var(--ui-shadow)!important}
+body :is(.editor-form,.settings-form,.journey-picker,.auth-card,.line-search,.station-search-box) :is(input:not([type="radio"]):not([type="checkbox"]):not([type="color"]),select,textarea){background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:6px}
+body :is(input,textarea)::placeholder{opacity:1;color:var(--muted)}
+body :is(.data-summary,.ranking-entry-note,.korean-only-notice,.custom-progress,.custom-intro span){background:var(--surface-soft)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+body :is(.data-summary,.ranking-entry-note) small{color:var(--muted)}
+
+/* Home: map and directory, without decorative illustrations or glow. */
+:root body[data-current-screen="home"]{background:var(--paper);overflow:auto}
+:root #screen-home.world-home{background:var(--paper)!important;color:var(--ink)!important;height:auto;min-height:100dvh;overflow:visible;--home-text:var(--ink);--home-muted:var(--muted);--directory-ink:var(--ink);--directory-muted:var(--muted)}
+:root #screen-home.world-home.active{display:flex;flex-direction:column}
+:root #screen-home.world-home .home-top{background:var(--surface);border-color:var(--line);padding-block:12px}
+:root #screen-home.world-home .home-brand-mark{background:var(--ui-primary);color:var(--ui-on-primary);border-radius:5px;box-shadow:none}
+:root #screen-home.world-home :is(.home-brand,.home-brand b,.home-status #clock){color:var(--ink)}
+:root #screen-home.world-home :is(.home-brand small,.home-status,.home-footer){color:var(--muted)}
+:root #screen-home.world-home .home-stage{width:min(1600px,100%);height:auto;flex:1 0 auto;grid-template-rows:auto auto auto;gap:16px;padding-block:22px}
+:root #screen-home.world-home .world-home-heading h1{color:var(--ink);font-size:clamp(24px,3vw,39px);line-height:1.2;letter-spacing:-.045em}
+:root #screen-home.world-home .world-home-heading h1 span{color:var(--ink)}
+:root #screen-home.world-home :is(.world-home-kicker,.world-map-heading b){color:var(--ui-primary)}
+:root #screen-home.world-home .world-home-heading>p:last-child{color:var(--muted)}
+:root #screen-home.world-home :is(.world-map-panel,.country-board.world-country-panel){background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;color:var(--ink)!important}
+:root #screen-home.world-home .world-home-layout{grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px;align-items:stretch}
+:root #screen-home.world-home .world-map-viewport{background:#e4edf5!important;min-height:250px}
+:root[data-theme="dark"] #screen-home.world-home .world-map-viewport{background:#15283a!important}
+:root #screen-home.world-home .world-map-image{filter:none;opacity:.88}
+:root #screen-home.world-home :is(.world-map-heading,.world-map-footer,.country-board-heading,.country-selection-summary){border-color:var(--line);color:var(--ink)}
+:root #screen-home.world-home :is(.world-map-breadcrumb,.world-map-heading small,.world-map-footer,.country-board-heading small,.country-board-heading p,.country-board-note,.country-selection-details small){color:var(--muted)}
+:root #screen-home.world-home .world-map-coordinates{color:#526477}
+:root[data-theme="dark"] #screen-home.world-home .world-map-coordinates{color:#acbfd1}
+:root #screen-home.world-home :is(.world-map-marker .world-pin-label,.country-subgroup,.country-search){background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+:root #screen-home.world-home .country-search input{color:var(--ink)}
+:root #screen-home.world-home .country-search input::placeholder{color:var(--muted)}
+:root #screen-home.world-home .country-region-filter{background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:5px}
+:root #screen-home.world-home .country-region-filter.active{background:var(--ui-selected);color:var(--ui-primary);border-color:var(--ui-primary)}
+:root #screen-home.world-home .country-switch.country-card-grid{gap:7px}
+:root #screen-home.world-home .country-card-grid .country-card{background:var(--surface)!important;color:var(--ink)!important;min-height:66px!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important;padding:10px 11px!important}
+:root #screen-home.world-home .country-card-grid .country-card:is(.active,:hover,:focus-visible){background:var(--ui-selected)!important;border-color:var(--ui-primary)!important}
+:root #screen-home.world-home .country-card-grid .country-card::before,
+:root #screen-home.world-home .country-card-grid .country-card::after{content:none!important}
+:root #screen-home.world-home .country-card-content strong{color:var(--ink);font-size:16px;font-weight:750}
+:root #screen-home.world-home :is(.country-card-content small,.country-card-index){color:var(--muted);font-size:11px}
+:root #screen-home.world-home :is(.country-card-arrow,.country-card-choice,.country-selection-details strong,.country-subgroup-back){color:var(--ui-primary)}
+:root #screen-home.world-home .country-continue{background:var(--ui-primary)!important;color:var(--ui-on-primary)!important}
+:root #screen-home.world-home .launch-menu button:not(.home-play-button){background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+:root #screen-home.world-home .launch-menu button:not(.home-play-button) b{color:var(--ink)}
+:root #screen-home.world-home .home-recent .recent-chip{background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:6px}
+:root #screen-home.world-home .home-footer{border-color:var(--line);background:var(--surface)}
+
+/* Route card: single source of layout, typography, density and states. */
+#screen-select{--rct-ink:var(--ink);--rct-muted:var(--muted);--rct-surface:var(--surface);--rct-soft:var(--surface-soft);--rct-border:var(--line)}
+#screen-select .line-select-layout{gap:14px;grid-template-columns:minmax(240px, .32fr) minmax(0,1fr)}
+#screen-select .line-list-panel{min-width:0}
+#screen-select :is(.line-list-panel,.selected-line-panel)>header{background:var(--surface-soft);color:var(--ink);border-color:var(--line)}
+#screen-select :is(.line-category-tabs,.operator-logo-filters){background:var(--surface);border-color:var(--line)}
+#screen-select :is(.line-category-tabs,.operator-logo-filters) button{color:var(--muted);border-radius:5px}
+#screen-select :is(.line-category-tabs,.operator-logo-filters) button:is(.active,[aria-selected="true"]){background:var(--ui-selected);color:var(--ui-primary)}
+#screen-select .line-search{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+#screen-select .line-search input{color:var(--ink)!important}
+:root #screen-select #route-grid.line-card-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr))!important;grid-auto-rows:min-content!important;align-content:start!important;gap:8px!important;padding:6px 8px 12px!important;min-width:0;scrollbar-gutter:stable}
+:root #screen-select #route-grid.line-card-grid>.line-card{--card-accent:var(--route-color,var(--ui-primary));box-sizing:border-box!important;position:relative;isolation:isolate;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:118px!important;height:auto!important;max-height:none!important;padding:10px 10px 9px 13px!important;background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-left:4px solid var(--card-accent)!important;border-radius:6px!important;box-shadow:none!important;text-align:left!important;overflow:visible!important;white-space:normal!important;overflow-wrap:anywhere!important;transform:none!important}
+:root #screen-select #route-grid.line-card-grid>.line-card::before{content:none!important}
+:root #screen-select #route-grid.line-card-grid>.line-card[data-route="shinkansen-hokuriku"]{border-left-color:#006600!important;border-top:3px solid #1e2877!important}
+:root #screen-select #route-grid.line-card-grid>.line-card:not(:disabled):hover{background:var(--surface-soft)!important;border-color:var(--ui-primary)!important;border-left-color:var(--card-accent)!important}
+:root #screen-select #route-grid.line-card-grid>.line-card:is(.selected,[aria-pressed="true"]){background:var(--ui-selected)!important;border-color:var(--ui-primary)!important;border-left-color:var(--card-accent)!important;box-shadow:inset 0 0 0 1px var(--ui-primary)!important}
+:root #screen-select #route-grid.line-card-grid>.line-card:disabled{opacity:.62;cursor:not-allowed}
+:root #screen-select #route-grid.line-card-grid>.line-card .line-card-identity{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important;margin:0!important;text-align:left!important}
+:root #screen-select #route-grid.line-card-grid>.line-card .operator{display:inline-flex!important;align-items:center;gap:4px;max-width:100%;min-width:0;margin:0!important;padding:0!important;color:var(--muted)!important;background:transparent!important;border:0!important;border-radius:0!important;font-size:11px!important;line-height:1.35!important;font-weight:650!important;white-space:normal!important;overflow-wrap:anywhere!important}
+:root #screen-select #route-grid.line-card-grid>.line-card .operator::before{content:none!important}
+:root #screen-select #route-grid.line-card-grid>.line-card .operator small{color:var(--muted)!important;font-size:11px!important}
+:root #screen-select #route-grid.line-card-grid>.line-card :is(h3,.line-card-line-name){display:block!important;position:static!important;flex:0 1 auto!important;width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;color:var(--ink)!important;font-size:clamp(15px,1.25vw,18px)!important;font-weight:780!important;line-height:1.3!important;letter-spacing:-.015em!important;text-align:left!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:keep-all!important}
+:root #screen-select #route-grid.line-card-grid>.line-card :is(p,.route-card-korean-name,.route-card-native-name,.tw-route-native-subtitle,.hk-line-native,.tw-card-native,.th-line-native){color:var(--muted)!important;font-size:12px!important;line-height:1.35!important;font-weight:500!important;margin:0!important;max-height:none!important;height:auto!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}
+:root #screen-select #route-grid.line-card-grid>.line-card>p:empty{display:none!important}
+:root #screen-select #route-grid.line-card-grid>.line-card footer{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;margin-top:auto!important;padding-top:6px!important;border-top:1px solid var(--line)!important;color:var(--muted)!important}
+:root #screen-select #route-grid.line-card-grid>.line-card footer>span{color:var(--muted)!important;font-size:10px!important;line-height:1.3!important;background:transparent!important;padding:0!important;white-space:normal!important}
+:root #screen-select #route-grid.line-card-grid>.line-card.route-more{border-left-color:var(--line)!important}
+:root #screen-select #selected-line-preview .selected-line-card{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+:root #screen-select #selected-line-preview .selected-line-card #selected-line-heading{color:var(--ink)!important;font-size:clamp(20px,2vw,28px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important}
+:root #screen-select #selected-line-preview .selected-line-card :is(.selected-line-operator,.selected-line-korean-name,.selected-line-native-name,.tw-selected-native,.hk-selected-native,.th-selected-native,.selected-section,.selected-line-meta span){color:var(--muted)!important;white-space:normal!important;overflow-wrap:anywhere!important}
+:root #screen-select #selected-line-preview .selected-line-card .selected-line-meta span{background:var(--surface-soft)!important;border-color:var(--line)!important}
+
+/* Service, cockpit and studio: utilitarian surfaces; leave station sign alone. */
+body #screen-setup .setup-layout{gap:16px}
+body #screen-setup .setup-form{padding:clamp(14px,2vw,26px)}
+body #screen-setup .route-ticket{border-radius:8px;box-shadow:none}
+body #screen-setup :is(.operating-pattern-cards,.operating-direction-cards,.operating-journey-grid) button{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+body #screen-setup :is(.operating-pattern-cards,.operating-direction-cards,.operating-journey-grid) button:is(.active,.selected,[aria-pressed="true"],[aria-selected="true"]){background:var(--ui-selected)!important;color:var(--ink)!important;border-color:var(--ui-primary)!important}
+body #screen-setup :is(.operating-pattern-cards,.operating-direction-cards,.operating-journey-grid) button small{color:var(--muted)!important}
+body #screen-setup :is(.operating-selected,.service-start-bar,.operating-advanced){border-color:var(--line);border-radius:6px;box-shadow:none}
+body #screen-setup :is(.choice-grid,.segmented) input:not(:checked)+span{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+body #screen-setup :is(.choice-grid,.segmented) input:checked+span{background:var(--ui-selected)!important;color:var(--ink)!important;border-color:var(--ui-primary)!important}
+body #screen-game.active{background:var(--paper)!important}
+body #screen-game.active :is(.game-top,.service-summary,.hud-strip){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important}
+body #screen-game.active :is(.game-top,.service-summary,.hud-strip) :is(h2,p,b,strong,small,span){color:var(--ink)}
+body #screen-game.active .hud-strip>div{border-color:var(--line)}
+body #screen-game.active .hud-strip>div>span{color:var(--muted)}
+body #screen-game.active .game-map-shell{border:1px solid var(--line);border-radius:6px!important;box-shadow:none!important}
+body #screen-game.active.free-drive-active #game-free-drive-options:not([hidden]){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+body #screen-game.active.free-drive-active #game-free-drive-options button{border-radius:5px!important;box-shadow:none!important}
+body #screen-free-drive :is(.free-drive-top,.free-drive-panel){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important}
+body #screen-custom :is(.station-master-search,.journey-options,.station-search-result,.station-row,.saved-item,.custom-airport-section){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+body #screen-custom :is(.station-search-result,.saved-item) small{color:var(--muted)!important}
+body #screen-custom .map-editor{border-radius:8px!important}
+body #screen-custom .station-master-search{border-bottom:1px solid var(--line)!important}
+body #screen-custom-list .library-card{transform:none!important}
+body :is(.result-grid>div,.stats-summary>div,.record-row:not(.header),.ranking-controls,.ranking-meta){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important}
+body .result-grid>div{border-radius:6px!important}
+body :is(.result-grid,.stats-summary) :is(span,small){color:var(--muted)}
+body .settings-v2 .settings-hero{border-color:var(--line);margin-bottom:18px;padding-bottom:18px}
+body .settings-v2 .settings-group{border-radius:8px!important}
+body .settings-v2 :is(.settings-choice,.settings-theme-option,.settings-toggle,.settings-side-note){border-radius:6px!important;box-shadow:none!important}
+body .settings-v2 .settings-theme-option:has(input:checked),body .settings-v2 .settings-choice:has(input:checked){border-color:var(--ui-primary)!important;background:var(--ui-selected)!important}
+body :is(.auth-dialog,.overlay,.departure-overlay){backdrop-filter:none}
+@media(max-width:950px){
+  :root #screen-home.world-home .world-home-layout{grid-template-columns:minmax(0,1fr)}
+  :root #screen-home.world-home .world-home-head{flex-wrap:wrap}
+  #screen-select .line-select-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:580px){
+  :root #screen-home.world-home .home-stage{padding:14px 12px}
+  :root #screen-home.world-home .world-map-viewport{min-height:160px}
+  :root #screen-home.world-home .country-card-grid .country-card{min-height:64px!important}
+  :root #screen-select #route-grid.line-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  :root #screen-select #route-grid.line-card-grid>.line-card{padding:9px 8px!important;min-height:108px!important}
+  body .section-head,body .line-select-heading{align-items:flex-start}
+}
+@media(max-width:340px){:root #screen-select #route-grid.line-card-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){body :is(.line-card,.country-card,.btn,.library-card){transition:none!important;animation:none!important}}
