@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {geometry,candidates}=require('../js/map-route-picker.js');
+const {geometry,candidates,separateOverlappingPaths}=require('../js/map-route-picker.js');
 const points=[[35.6,139.7],[35.61,139.71],[35.62,139.72]];
 assert.deepEqual(geometry({geometryReady:true,geometry:points}),[points]);
 assert.deepEqual(geometry({geometryReady:false,geometry:points}),[]);
@@ -13,6 +13,27 @@ assert.deepEqual(geometry({geometryReady:true,geometry:[[91,139],[35,139]]}),[])
 const r=[{id:'bus',mode:'bus'},{id:'rail',mode:'rail'},{id:'metro',mode:'subway'}];
 assert.deepEqual(candidates(r,1,null).map(x=>x.id),['rail']);
 assert.deepEqual(candidates(r,1,r[0]).map(x=>x.id),['rail','bus']);
+
+// Shared track geometry must become parallel lanes even when one route runs
+// in the opposite direction. Unrelated and crossing lines remain untouched.
+const project=([lat,lng])=>({x:lng,y:lat});
+const unproject=(x,y)=>[y,x];
+const laidOut=separateOverlappingPaths(new Map([
+ ['route-a',[[[0,0],[0,24]]]],
+ ['route-b',[[[0,24],[0,0]]]],
+ ['route-c',[[[30,0],[30,24]]]]
+]),project,unproject);
+const a=laidOut.get('route-a')[0],b=laidOut.get('route-b')[0],c=laidOut.get('route-c')[0];
+const middle=Math.floor(a.length/2);
+assert(Math.abs(a[middle][0]-b[middle][0])>5,'Overlapping lines must be visibly separated');
+assert(c.every(point=>Math.abs(point[0]-30)<1e-9),'Unrelated route geometry must not move');
+const crossing=separateOverlappingPaths(new Map([
+ ['horizontal',[[[0,0],[0,24]]]],
+ ['vertical',[[[-12,12],[12,12]]]]
+]),project,unproject);
+assert.deepEqual(crossing.get('horizontal'),[[[0,0],[0,24]]],'Crossings alone are not overlaps');
+assert.deepEqual(crossing.get('vertical'),[[[-12,12],[12,12]]],'Crossings alone are not overlaps');
+
 const html=fs.readFileSync('index.html','utf8');
 for(const x of ['id="route-picker-map"','data-route-view="map"','data-route-view="list"','id="route-map-more"','id="selected-line-preview"','id="route-grid"'])assert(html.includes(x),x);
 assert(html.indexOf('js/map-route-picker.js')<html.indexOf('js/app.bundle.js'),'Picker script must precede app bridge');
@@ -22,4 +43,4 @@ if(fs.existsSync('data/generated/japan-map-preview.json')){
  assert(Object.keys(preview).length>=400,'Nationwide Japan overview must contain at least 400 verified routes');
  for(const [id,segments] of Object.entries(preview))assert(segments.length&&segments.every(s=>geometry({geometryReady:true,geometry:s}).length===1),'Malformed preview '+id);
 }
-console.log('PASS: map picker geometry, lazy batching, UI contract and verified Japan preview (when generated)');
+console.log('PASS: map picker geometry, overlap lanes, crossings, UI contract and verified Japan preview (when generated)');
