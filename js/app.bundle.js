@@ -139,6 +139,11 @@ let franceSharedEdits = new Map();
 let franceNameGroups = new Map();
 const franceKo=value=>typeof value==='string'?value.normalize('NFC').trim():'';
 
+function franceKoreanPrimaryName(value, fallback) {
+ const requested=franceKo(value),original=franceKo(fallback);
+ return /[가-힣]/.test(requested)?requested:/[가-힣]/.test(original)?original:requested||original;
+}
+
 function configureFranceNames(edits={}, stationNameGroups = {}) {
  franceLineEdits = new Map();
  franceSharedEdits = new Map();
@@ -160,8 +165,8 @@ function franceStationPresentation(station, routeId) {
  const direct=franceLineEdits.get(routeId);
  const explicit=franceKo(direct?.get(station.id)||direct?.get(station.stationMasterId));
  const group=franceNameGroups.get(station.id);
- const ko=explicit||(station.editorStationNameOverride?station.ko:null)||
-  franceSharedEdits.get(group)||franceSharedEdits.get(station.id)||station.ko;
+ const ko=franceKoreanPrimaryName(explicit||(station.editorStationNameOverride?station.ko:null)||
+  franceSharedEdits.get(group)||franceSharedEdits.get(station.id)||station.ko,station.ko);
  return {...station,ko,names:{...(station.names||{}),ko},kana:'',
   routeSpecificStationName:true,
   editorStationNameOverride:!!(explicit||station.editorStationNameOverride)};
@@ -4256,7 +4261,7 @@ function normalizeLine(raw={},defaults={}){
     const edited=[station.id,station.station_id,station.stationMasterId,station.ja,station.en]
       .map(key=>stationEdits[key]).find(value=>typeof value==='string'&&value.trim());
     if(!edited)return station;
-    const ko=edited.normalize('NFC').trim();
+    const ko=raw.countryId==='fr'?franceKoreanPrimaryName(edited,station.ko):edited.normalize('NFC').trim();
     return {...station,ko,nameKo:ko,names:{...(station.names||{}),ko},
       canonicalStationNames:station.canonicalStationNames||{ja:station.ja,kana:station.kana,ko:station.ko,en:station.romaji},
       routeSpecificStationName:true,editorStationNameOverride:true};
@@ -4284,14 +4289,14 @@ function normalizeLine(raw={},defaults={}){
   const normalizedOperatorId=text(raw.operatorId,operatorRaw.id)||category,assetOperatorId=({'jr-east':'op-2','jr-central':'op-3','tokyo-metro':'op-18','toei':'op-119'})[normalizedOperatorId]||normalizedOperatorId;
   raw.operatorAsset=raw.operatorAsset?.asset?raw.operatorAsset:null;
   const lineJa=cleanDisplayLineName(text(lineRaw.ja,raw.nameJa,raw.japanese,raw.name,lineRaw.en,'新路線')),operatorJa=text(operatorRaw.ja,raw.operatorNameJa,raw.operatorName,operatorRaw.en,'Railway'),operatorKo=text(operatorRaw.ko),lineKo=text(lineRaw.ko);
-  const effectiveOperatorKo=text(editorNameOverrides.operators[normalizedOperatorId],operatorKo)||'MISSING_KOREAN_NAME';
-  const effectiveLineKo=text(editorLine.ko,lineKo)||'MISSING_KOREAN_NAME';
+  const effectiveOperatorKo=(raw.countryId==='fr'?franceKoreanPrimaryName(text(editorNameOverrides.operators[normalizedOperatorId],operatorKo),operatorKo):text(editorNameOverrides.operators[normalizedOperatorId],operatorKo))||'MISSING_KOREAN_NAME';
+  const effectiveLineKo=(raw.countryId==='fr'?franceKoreanPrimaryName(text(editorLine.ko,lineKo),lineKo):text(editorLine.ko,lineKo))||'MISSING_KOREAN_NAME';
   const stationCatalog=Array.isArray(raw.stationCatalog)?raw.stationCatalog.map(applyEditedName):raw.stationCatalog;
   const directions=Array.isArray(raw.directions)?raw.directions.map(direction=>({
     ...direction,stops:Array.isArray(direction.stops)?direction.stops.map(applyEditedName):direction.stops
   })):raw.directions;
   const patterns=Array.isArray(raw.patterns)?raw.patterns.map(pattern=>({
-    ...pattern,nameKo:editableName(editorNameOverrides.services[pattern.id])||pattern.nameKo,
+    ...pattern,nameKo:raw.countryId==='fr'?franceKoreanPrimaryName(editableName(editorNameOverrides.services[pattern.id])||pattern.nameKo,pattern.nameKo):editableName(editorNameOverrides.services[pattern.id])||pattern.nameKo,
     stations:Array.isArray(pattern.stations)?pattern.stations.map(applyEditedName):pattern.stations
   })):raw.patterns;
   return{...raw,stationCatalog,directions,patterns,verifiedJourneys,id,category,countryId:text(raw.countryId)||'jp',mode:text(raw.mode)||'rail',operatorId:text(raw.operatorId,operatorRaw.id)||category,operator:{...(raw.countryId==='th'?{th:operatorRaw.th}:{}),...(raw.countryId==='tw'?{...operatorRaw,zh:text(operatorRaw.zh,operatorRaw.nameZh,operatorRaw.names?.zh)}:{}),ja:operatorJa,en:text(operatorRaw.en,raw.operatorNameEn,raw.operatorName,operatorRaw.ja,'Transport'),ko:effectiveOperatorKo,names:{...(operatorRaw.names||{}),ko:effectiveOperatorKo}},line:{...lineRaw,ja:lineJa,en:text(lineRaw.en,raw.nameEn,raw.english,raw.name,lineRaw.ja,lineRaw.ko,'New Route'),ko:effectiveLineKo,names:{...(lineRaw.names||{}),ko:effectiveLineKo}},code:resolvedCode,lineColor:editorColor,loop:!!raw.loop,lineTheme:{...lineTheme,color:editorColor},services,stations}
@@ -4385,7 +4390,7 @@ async function loadTransportData(countryId='jp',koreaMode='released'){
       return {...route,searchStations:franceSearchNames(route)};
     });
     const operators=data.operators.map(operator=>({...operator,names:{...operator.names,
-      ko:text(editorNameOverrides.operators[operator.id],operator.names.ko)}}));
+      ko:franceKoreanPrimaryName(text(editorNameOverrides.operators[operator.id],operator.names.ko),operator.names.ko)}}));
     return {country:data.country,operators,lines,stations:[],assets:{},errors:[],
       counts:lines.reduce((counts,line)=>(counts[line.category]=(counts[line.category]||0)+1,counts),{}),
       source:'france-verified-lazy-network',sourceNotice:data.sourceNotice};

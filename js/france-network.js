@@ -10,6 +10,11 @@ let franceSharedEdits = new Map();
 let franceNameGroups = new Map();
 const franceKo=value=>typeof value==='string'?value.normalize('NFC').trim():'';
 
+export function franceKoreanPrimaryName(value, fallback) {
+ const requested=franceKo(value),original=franceKo(fallback);
+ return /[가-힣]/.test(requested)?requested:/[가-힣]/.test(original)?original:requested||original;
+}
+
 export function configureFranceNames(edits={}, stationNameGroups = {}) {
  franceLineEdits = new Map();
  franceSharedEdits = new Map();
@@ -31,8 +36,8 @@ export function franceStationPresentation(station, routeId) {
  const direct=franceLineEdits.get(routeId);
  const explicit=franceKo(direct?.get(station.id)||direct?.get(station.stationMasterId));
  const group=franceNameGroups.get(station.id);
- const ko=explicit||(station.editorStationNameOverride?station.ko:null)||
-  franceSharedEdits.get(group)||franceSharedEdits.get(station.id)||station.ko;
+ const ko=franceKoreanPrimaryName(explicit||(station.editorStationNameOverride?station.ko:null)||
+  franceSharedEdits.get(group)||franceSharedEdits.get(station.id)||station.ko,station.ko);
  return {...station,ko,names:{...(station.names||{}),ko},kana:'',
   routeSpecificStationName:true,
   editorStationNameOverride:!!(explicit||station.editorStationNameOverride)};

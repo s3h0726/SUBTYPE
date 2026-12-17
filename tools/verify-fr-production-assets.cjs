@@ -7,6 +7,9 @@ const {createHash} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname,'..');
 const base = process.env.FRANCE_PUBLIC_URL || 'https://s3h0726.github.io/SUBTYPE/';
+const reportName = process.env.FRANCE_REPORT_NAME || 'production-assets.json';
+if (!/^[a-z0-9][a-z0-9.-]*\.json$/.test(reportName)) throw Error('Invalid France report filename');
+const reportPath = path.join(root,'reports/fr',reportName);
 const indexPath = 'data/fr/generated/index.json';
 const index = JSON.parse(fs.readFileSync(path.join(root,indexPath),'utf8'));
 let files = [...new Set([indexPath,'js/app.bundle.js','js/france-network.js','css/france-rail.css',
@@ -18,7 +21,7 @@ const report = {status:'PENDING',verifiedAt:new Date().toISOString(),base,catalo
   sourceRef:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),
   directions:index.routes.reduce((total,line) => total+line.serviceCount,0),files:[],errors:[]};
 if (process.argv.includes('--retry-failed')) {
-  const prior = JSON.parse(fs.readFileSync(path.join(root,'reports/fr/production-assets.json'),'utf8'));
+  const prior = JSON.parse(fs.readFileSync(reportPath,'utf8'));
   if (prior.sourceRef !== report.sourceRef || prior.base !== base) throw Error('Cannot reuse verification from a different source or site');
   report.files = prior.files.filter(row => row.status === 'PASS' && files.includes(row.file));
   const done = new Set(report.files.map(row => row.file));
@@ -50,7 +53,7 @@ async function worker() {
 Promise.all(Array.from({length:4},worker)).then(() => {
   report.files.sort((a,b) => a.file.localeCompare(b.file));
   report.status = report.errors.length ? 'FAIL' : 'PASS';
-  fs.writeFileSync(path.join(root,'reports/fr/production-assets.json'),JSON.stringify(report,null,2)+'\n');
+  fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({status:report.status,files:report.files.length,errors:report.errors}));
   if (report.status !== 'PASS') process.exitCode = 1;
 }).catch(error => {console.error(error);process.exitCode=1;});

@@ -7,6 +7,8 @@ data/kr/v2/generated/*.csv text eol=lf
 # on Windows as well as Linux; their cache versions are SHA-256 of these bytes.
 *.svg text eol=lf
 js/app.bundle.js text eol=lf
+# Pinned French schedule evidence is checked against its exact serialized hash.
+data/fr/source/schedules/snapshots/** -text
 js/korean-service-resolver.js text eol=lf
 js/line-workspace-data.js text eol=lf
 
