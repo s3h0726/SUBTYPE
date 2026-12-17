@@ -8,7 +8,7 @@ import{hongKongTramChoices,resolveHongKongTramChoice,hongKongLineChoices,resolve
 import{hongKongRouteBlockReason,HONG_KONG_CATEGORIES}from'./hong-kong-policy.js';
 import{koreanRouteBlockReason}from'./korean-access-policy.js';
 const KR_APP_TRANSFER_PAIRS=[{"region":"capital","name":"시청","routeIds":["kr-metro-1-main","kr-metro-1-section-2","kr-metro-2"],"source":"https://ms.smc.seoul.kr/attach/record/SEOUL/appendix/a11/A0066691.pdf?time=20260525101106"},{"region":"busan","name":"서면","routeIds":["kr-regional-busan-1","kr-regional-busan-2"],"source":"https://work.humetro.busan.kr/homepage/history/page/subLocation.do?menu_no=1002020202"},{"region":"daegu","name":"반월당","routeIds":["kr-regional-daegu-7","kr-regional-daegu-8"],"source":"https://daegu.grandculture.net/daegu/junggu/toc/GC40000506"}];
-import{$,$$,escapeHtml,formatTime,normalize,toast,koreanStationDisplayName,koreanRouteDisplayText}from'./utils.js';
+import{$,$$,escapeHtml,formatTime,normalize,toast,koreanStationDisplayName,koreanRouteDisplayText,customStationSelectionKey}from'./utils.js';
 import{loadTransportData,normalizeLine,hydrateRailLine,loadEditorNameOverrides}from'./data-loader.js';
 import{resolvePlayableRoute}from'./route-integrity.js';
 import{koreanVerifiedChoices,resolveKoreanVerifiedChoice}from'./korean-service-resolver.js';
@@ -1529,8 +1529,8 @@ function customForeignRailResult(cache,country){
  const routes=[...cache.ready.values()].filter(route=>route.countryId===country&&
   route.stations?.length>=2&&!hongKongRouteBlockReason(route)&&!koreanRouteBlockReason(route));
  const stations=[...new Map(routes.flatMap(route=>(route.stations||[]).map(station=>{
-  const key=station.twTransferKey||station.stationMasterId||station.sourceStationId||station.id;
-  return[key,{...station,id:station.stationMasterId||station.sourceStationId||station.id,countryId:country}];
+  const key=customStationSelectionKey(station,country);
+  return[key,{...station,id:station.stationMasterId||station.sourceStationId||station.id,countryId:country,...(country==='jp'?{sourceRouteId:route.id}:{})}];
  }))).values()];
  return{routes,stations};
 }
@@ -1693,7 +1693,7 @@ async function reloadRailData(){const summary=$('#data-summary');dataLoading=tru
       Array.isArray(route.stations)&&route.stations.length>=2&&customRailEligible(route));
     editor.syncCountry(countryId);
     editor.setRailNetwork(eagerRail,{countryId});
-    const stationKey=station=>String(station.twTransferKey||station.stationMasterId||station.sourceStationId||station.id||'');
+    const stationKey=station=>customStationSelectionKey(station,countryId);
     const editorStations=[...new Map([...stations,...eagerRail.flatMap(route=>route.stations)]
       .filter(station=>stationKey(station)).map(station=>[stationKey(station),{...station,countryId}])).values()];
     editor.setStationMaster(editorStations,{countryId});refreshRoutes();renderHome();if(countryId==='kr'){

@@ -1,7 +1,7 @@
 import{getTaiwanDisplayNames,taiwanNameMarkup,taiwanNameText}from'./taiwan-display.js';
 import{hongKongRouteBlockReason,buildHongKongCustomRoute,hongKongContinuationAllowed}from'./hong-kong-policy.js';
 import{koreanRouteBlockReason}from'./korean-access-policy.js';
-import{$,$$,uid,escapeHtml,normalize,toast,debounce,koreanStationDisplayName,customStationNames}from'./utils.js';
+import{$,$$,uid,escapeHtml,normalize,toast,debounce,koreanStationDisplayName,customStationNames,customStationSelectionKey}from'./utils.js';
 import{storage}from'./storage.js';
 import{renderSvg}from'./route-renderer.js';
 import{CustomGeoMap}from'./network-map.js';
@@ -113,7 +113,7 @@ export class RouteEditor{
    // the rest of the railway network already used by this custom journey.
    const before=this.countryNetworks.get(country)||{};
    const routes=[...new Map([...(before.routes||[]),...(result.routes||[])].map(route=>[route.id,route])).values()];
-   const stationKey=station=>String(station?.twTransferKey||station?.stationMasterId||station?.sourceStationId||station?.id||'');
+   const stationKey=station=>customStationSelectionKey(station,country);
    const stations=[...new Map([...(before.stations||[]),...(result.stations||[])]
      .filter(station=>stationKey(station)).map(station=>[stationKey(station),station])).values()];
    this.setRailNetwork(routes,{countryId:country,force:true});
@@ -145,7 +145,7 @@ export class RouteEditor{
   }).filter(item=>item.rank<99)
    .sort((a,b)=>a.rank-b.rank||String(a.station.ko||a.station.ja||a.station.romaji||'').localeCompare(String(b.station.ko||b.station.ja||b.station.romaji||''),'ko'))
   const totalMatches=ranked.length,matches=ranked.slice(0,this.searchResultLimit||30).map(item=>item.station);
-  target.innerHTML=matches.length?matches.map(station=>`<article class="station-search-result"><div><b>${escapeHtml(this.stationDisplay(station)||'한국어 역명 미등록')}</b><span>${this.activeCountryId==='tw'?taiwanNameMarkup(station):escapeHtml(this.stationNativeDisplay(station))}</span><small>${escapeHtml(station.romaji||station.names?.en||station.en||'')} · ${escapeHtml((station.operators||[]).join(' · '))}</small><small>${escapeHtml((station.lines||[]).slice(0,5).map(line=>line.lineKo||line.lineJa).join(' · '))}${station.lines?.length>5?' 외':''}</small></div><div class="custom-search-actions"><button type="button" data-add-master="${escapeHtml(station.id)}">${this.route.stations.length?'＋ 인접역':'출발역 선택'}</button>${this.route.stations.length?`<button type="button" class="shortest-connect" data-route-to="${escapeHtml(station.id)}">↗ 최단거리 연결</button>`:''}</div></article>`).join(''):'<p>현재 불러온 역 목록에는 일치하는 역이 없습니다.</p>';
+  target.innerHTML=matches.length?matches.map(station=>`<article class="station-search-result"><div><b>${escapeHtml(this.stationDisplay(station)||'한국어 역명 미등록')}</b><span>${this.activeCountryId==='tw'?taiwanNameMarkup(station):escapeHtml(this.stationNativeDisplay(station))}</span><small>${escapeHtml(station.romaji||station.names?.en||station.en||'')} · ${escapeHtml((station.operators||[]).join(' · '))}</small><small>${escapeHtml((station.lines||[]).slice(0,5).map(line=>line.lineKo||line.lineJa).join(' · '))}${station.lines?.length>5?' 외':''}</small></div><div class="custom-search-actions"><button type="button" data-add-master="${escapeHtml(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)}">${this.route.stations.length?'＋ 인접역':'출발역 선택'}</button>${this.route.stations.length?`<button type="button" class="shortest-connect" data-route-to="${escapeHtml(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)}">↗ 최단거리 연결</button>`:''}</div></article>`).join(''):'<p>현재 불러온 역 목록에는 일치하는 역이 없습니다.</p>';
   if(totalMatches>matches.length)target.insertAdjacentHTML('beforeend',`<p>일치하는 역 ${totalMatches}개 중 ${matches.length}개 표시 <button type="button" data-search-more>더 보기</button></p>`);
   const key=this.activeCountryId+':'+q,status=this.stationSearchStatus;
   if(status?.key===key&&status.loading)target.insertAdjacentHTML('beforeend','<p class="station-search-loading" role="status">전국 철도망에서 역을 검색하고 있습니다…</p>');
@@ -155,7 +155,7 @@ export class RouteEditor{
   if(key!==this.lastForeignSearchKey)void this.searchForeignStations(value);
  }
  connectShortestPath(id){
-  const target=this.master.find(station=>station.id===id),current=this.route.stations.at(-1);
+  const target=this.master.find(station=>(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)===id),current=this.route.stations.at(-1);
   if(!target)return;
   if(!current){this.appendStation(target,null);return}
   this.sync();
@@ -245,7 +245,7 @@ export class RouteEditor{
   }catch(error){this.useCountry(originCountry);toast('공항 이동 실패: '+error.message);return false}
   finally{this.airportBusy=false;this.renderAirportOptions()}
  }
- addMasterStation(id){const source=this.master.find(station=>station.id===id);if(!source)return;if(!this.route.stations.length)return this.appendStation(source,null);const edge=this.currentEdges().find(item=>item.to===id);if(!edge)return toast('현재 역과 실제 선로로 인접한 역만 추가할 수 있습니다. 아래 노선별 다음 역을 선택하세요.');this.addGraphEdge(this.edgeToken(edge))}
+ addMasterStation(id){const source=this.master.find(station=>(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)===id);if(!source)return;if(!this.route.stations.length)return this.appendStation(source,null);const edge=this.currentEdges().find(item=>this.activeCountryId==='jp'?customStationSelectionKey(item.route.stations[item.toIndex],'jp')===id:item.to===id);if(!edge)return toast('현재 역과 실제 선로로 인접한 역만 추가할 수 있습니다. 아래 노선별 다음 역을 선택하세요.');this.addGraphEdge(this.edgeToken(edge))}
  currentEdges(){
   const current=this.route.stations.at(-1);
   if(!current)return[];

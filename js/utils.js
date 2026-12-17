@@ -43,3 +43,10 @@ export function customStationNames(station={},fallbackCountry='jp'){
  return{countryId,korean:korean||local||choose(station.name,station.id)||'역명 미등록',
   local:local||korean||choose(station.name,station.id)||'역명 미등록',hasKorean:!!korean};
 }
+
+// Search/display identity is separate from the routing graph's transfer key.
+export function customStationSelectionKey(station,countryId){
+ const id=String(station?.twTransferKey||station?.stationMasterId||station?.sourceStationId||station?.id||'');
+ if(!id||countryId!=='jp')return id;
+ return JSON.stringify([id,String(station.ja||station.names?.ja||''),String(station.ko||station.names?.ko||'')]);
+}
