@@ -241,7 +241,7 @@
     if(selected?.id&&selected.id!==lastSelected)fitRoute(selected.id);
     else if(!countryChanged&&!selected&&context.query&&layers.size){const bounds=L.latLngBounds([]);for(const l of layers.values())bounds.extend(l.getBounds());if(bounds.isValid())map.fitBounds(bounds,{padding:[25,25],maxZoom:13});}
     lastSelected=selected?.id||'';
-    status(layers.size+'개 노선 선로 표시 / 검색 결과 '+filtered.length+'개'+(layers.size?' · 선로를 클릭하여 선택':' · 표시할 검증 선로 없음')+(preview?' · 축약 선형':'')+(routePaths.size?' · 중첩 구간 병렬 표시':''));
+    status(layers.size+'개 노선 선로 표시 / 검색 결과 '+filtered.length+'개'+(layers.size?' · 선로를 클릭하여 선택':' · 표시할 검증 선로 없음')+(preview?' · 축약 선형':''));
   }
   function schedule(){clearTimeout(timer);if(!isVisible())return;timer=setTimeout(()=>{render().catch(()=>{lastSignature='';status('지도 표시 중 오류가 발생했습니다. 노선 목록은 계속 사용할 수 있습니다.');});},120);}
   function setView(view){
