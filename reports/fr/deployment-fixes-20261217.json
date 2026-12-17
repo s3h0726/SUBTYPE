@@ -1,0 +1,37 @@
+{
+  "asOf": "2026-12-17",
+  "franceExpansionPullRequest": 133,
+  "franceMergeRef": "f773998cee5c89459d1b4757d7ae745cf386a868",
+  "blockers": [
+    {
+      "failedRun": 50059816865,
+      "reason": "Deployment still required removed embedded workspace script",
+      "resolutionPullRequest": 137,
+      "resolution": "Optional legacy workspace reference; live lazy index remains mandatory"
+    },
+    {
+      "failedRun": 50060853263,
+      "reason": "Fixed route label rejected authoritative edited 야츠시로 spelling",
+      "resolutionPullRequest": 138,
+      "resolution": "Validate workspace and card against authoritative edit while preserving counts, endpoints, geometry and transfer guards"
+    }
+  ],
+  "currentRun": 50061870092,
+  "productionStatus": "PASS",
+  "deployment": {
+    "releaseRef": "c09e1a2390df4e6389f8efcecb7da75e2a862429",
+    "workflowRunId": 50061870092,
+    "workflowConclusion": "success",
+    "workflowUrl": "https://github.com/s3h0726/SUBTYPE/actions/runs/50061870092",
+    "verifiedAt": "2026-12-17T13:21:11.135Z",
+    "version": "v0.20.2",
+    "bundle": "e14990b6470e",
+    "bundleBodySha256": "e14990b6470ec4d87096c98cabc276fa2e21d172b59735cca81e39b33e6407dc",
+    "bundleProof": "Public response bytes match committed Git blob and successful Pages build log",
+    "catalogLines": 171,
+    "catalogDirections": 630
+  },
+  "verifiedFiles": 245,
+  "gameplayDirectionsPerMode": 197,
+  "editorLines": 171
+}

@@ -268,7 +268,7 @@ async function run() {
       console.log(JSON.stringify({line:line.id, desktop:report.testedDirections.length,
         mobile:report.mobileDirections.length, freeDrive:report.freeDrive.length}));
     }
-    if (!publicBase) {
+    if (!publicBase || uiOnly) {
       report.interchange = await page.evaluate(async () => {
         const qa = globalThis.__FRANCE_QA__;
         qa.game.stop(false);
@@ -364,6 +364,11 @@ async function run() {
       report.editor = 'PASS';
     }
     assert.deepEqual(report.errors, []);
+    if (uiOnly) {
+      assert.equal(report.editor, 'PASS');
+      assert.equal(report.franceEditor.length, index.routes.length);
+      assert.equal(report.countries.length, 8);
+    }
     report.status = 'PASS';
   } catch (error) {
     report.error = error.stack;
