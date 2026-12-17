@@ -103,7 +103,7 @@
     const wanted=selected&&!list.some(r=>r.id===selected.id)?[...list,selected]:list;
     const signature=context.countryId+'|'+wanted.map(r=>r.id+':'+(r.lazySource||'')).join('|');
     if(signature!==lastSignature){
-      lastSignature=signature;layer.clearLayers();layers.clear();count=0;
+      layer.clearLayers();layers.clear();count=0;
       status('선로 좌표를 불러오는 중 · '+wanted.length+'개 대상');
       let cursor=0;
       const worker=async()=>{
@@ -117,7 +117,8 @@
         }
       };
       await Promise.all(Array.from({length:4},worker));
-      if(g!==generation||!isVisible()){lastSignature='';return;}
+      if(g!==generation||!isVisible())return;
+      lastSignature=signature;
     }
     const more=$('route-map-more');if(more){more.hidden=!!preview||filtered.length<=limit;more.textContent='지도 노선 '+Math.min(36,Math.max(0,filtered.length-limit))+'개 더 보기';}
     highlight(selected?.id);
