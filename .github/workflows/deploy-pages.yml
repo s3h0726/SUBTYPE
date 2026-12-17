@@ -104,6 +104,8 @@ jobs:
       - name: Build the current app bundle including country-wide name overrides
         run: node tools/build-app-bundle.js
       - run: node --check js/app.bundle.js
+      - name: Verify map picker and route card presentation
+        run: node tools/test-map-route-picker.cjs && node tools/test-route-card-density.cjs && node --test tools/test-map-route-picker-browser.cjs
       - run: node tools/stage-pages.cjs
       - uses: actions/configure-pages@v5
         with: {enablement: true}
