@@ -25,30 +25,30 @@ const assertVersion = (appVersion, npmVersion) => {
   assert(read('CHANGELOG.md').includes('## [v'+appVersion+']'));
 };
 try {
-  fs.writeFileSync(path.join(tmp, 'package.json'), '{"name":"subtype","version":"0.9.0","appVersion":"0.9.0.0"}\n');
+  fs.writeFileSync(path.join(tmp, 'package.json'), '{"name":"subtype","version":"0.9.0","appVersion":"0.9.0"}\n');
   fs.writeFileSync(path.join(tmp, 'index.html'), [
-    '<meta name="application-version" content="0.9.0.0">',
-    '<span data-app-version>v0.9.0.0</span>',
-    '<strong data-app-version>v0.9.0.0</strong>',
-    '<span class="x" data-app-version>v0.9.0.0</span>',
-    '<span data-app-version>v0.9.0.0</span>',
-    '<link rel="stylesheet" href="./css/app-version.css?v=0.9.0.0">'
+    '<meta name="application-version" content="0.9.0">',
+    '<span data-app-version>v0.9.0</span>',
+    '<strong data-app-version>v0.9.0</strong>',
+    '<span class="x" data-app-version>v0.9.0</span>',
+    '<span data-app-version>v0.9.0</span>',
+    '<link rel="stylesheet" href="./css/app-version.css?v=0.9.0">'
   ].join('\n'));
-  fs.writeFileSync(path.join(tmp, 'README.md'), '> **현재 버전: v0.9.0.0 (개발 중)**\n');
-  fs.writeFileSync(path.join(tmp, 'CHANGELOG.md'), '# SUBTYPE 변경 이력\n\n버전 형식: vMAJOR.MINOR.PATCH.REVISION\n\n## [v0.9.0.0]\n');
+  fs.writeFileSync(path.join(tmp, 'README.md'), '> **현재 버전: v0.9.0 (개발 중)**\n');
+  fs.writeFileSync(path.join(tmp, 'CHANGELOG.md'), '# SUBTYPE 변경 이력\n\n버전 형식: vMAJOR.MINOR.PATCH\n\n## [v0.9.0]\n');
 
-  run('revision');
-  assertVersion('0.9.0.1','0.9.0');
+  run('patch');
+  assertVersion('0.9.1','0.9.1');
   const changed=['package.json','index.html','README.md','CHANGELOG.md'].map(read);
   run('sync');
   assert.deepEqual(['package.json','index.html','README.md','CHANGELOG.md'].map(read),changed);
   run('patch');
-  assertVersion('0.9.1.0','0.9.1');
+  assertVersion('0.9.2','0.9.2');
   run('minor');
-  assertVersion('0.10.0.0','0.10.0');
+  assertVersion('0.10.0','0.10.0');
   run('major');
-  assertVersion('1.0.0.0','1.0.0');
-  console.log('PASS: four-part release revision/patch/minor/major/sync');
+  assertVersion('1.0.0','1.0.0');
+  console.log('PASS: three-part release patch/minor/major/sync');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
