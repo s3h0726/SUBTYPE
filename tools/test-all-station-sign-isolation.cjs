@@ -127,3 +127,20 @@ test('every Japanese canonical route stop retains its original station signs',as
   console.log(JSON.stringify({routes:routes.length,stationOccurrences:checked,
     sharedIDsWithDistinctLineNames:variants}));
 });
+
+test('Japanese transfer aliases never supply another station’s missing translations or readings',async()=>{
+  const repo=await load();
+  const master={id:'hub',names:{ja:'大阪',ko:'오사카',kana:'おおさか',en:'Osaka'}};
+  const line=route('jp','metro',[station('hub','梅田','MISSING_KOREAN_NAME',35,{
+    kana:'',romaji:'',names:master.names,canonicalStationNames:master.names,koAliases:['오사카','우메다']
+  }),station('z','Z','제트',35.01)]);
+  repo.configure({stations:[master],lines:[line]});
+  const actual=repo.resolveRoute(line).stations[0];
+  assert.equal(actual.ja,'梅田');
+  assert.equal(actual.ko,'MISSING_KOREAN_NAME');
+  assert.equal(actual.kana,'');
+  assert.equal(actual.romaji,'');
+  assert.deepEqual(actual.koAliases,['우메다']);
+  assert.equal(actual.stationMasterId,'hub');
+  assert.equal(actual.names.ja,'梅田');
+});

@@ -42,16 +42,30 @@ class Repository{
       // stationMasterId identifies a transfer, NOT a globally named stop.
       // This applies to all countries and all station occurrences, including
       // lines without an explicit routeSpecificStationName flag.
+      const ownJa=clean(station.ja||station.names?.ja),masterJa=clean(station.canonicalStationNames?.ja||canonical.names?.ja);
+      const independentJapaneseName=route.countryId==='jp'&&ownJa&&masterJa&&ownJa!==masterJa;
       const local=(field,nested=field)=>{
         const own=clean(station[field]),structured=clean(station.names?.[nested]);
         const master=clean(canonical.names?.[nested]);
+        if(independentJapaneseName){
+          // A translation/reading of the transfer group's other station
+          // is not a valid fallback for this route's independently named stop.
+          const localStructured=clean(station.names?.ja)===ownJa?structured:'';
+          if(field==='ko')return (own&&own!=='MISSING_KOREAN_NAME'?own:'')||
+            (localStructured!=='MISSING_KOREAN_NAME'?localStructured:'')||'MISSING_KOREAN_NAME';
+          return own||localStructured;
+        }
         // Missing translations are not official local station names.
         if(field==='ko'&&own==='MISSING_KOREAN_NAME')
           return structured&&structured!=='MISSING_KOREAN_NAME'?structured:master||own;
         return own||structured||master;
       };
-      return{...station,ja:local('ja'),kana:local('kana'),ko:local('ko'),
-        romaji:local('romaji','en')};
+      const labels={ja:local('ja'),kana:local('kana'),ko:local('ko'),romaji:local('romaji','en')};
+      return{...station,...labels,...(independentJapaneseName?{
+        names:{...station.names,ja:labels.ja,kana:labels.kana,ko:labels.ko,en:labels.romaji},
+        koAliases:(station.koAliases||[]).filter(alias=>clean(alias)!==clean(station.canonicalStationNames?.ko||canonical.names?.ko)),
+        routeSpecificStationName:true,koMissing:labels.ko==='MISSING_KOREAN_NAME'
+      }:{})};
     });
     const resolved={...route,operator:operator?.names||route.operator,line:line?.names||route.line,operatorAsset,symbolAsset,stations};this.routes.set(route.id,resolved);return resolved
   }

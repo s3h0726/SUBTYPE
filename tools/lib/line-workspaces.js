@@ -24,32 +24,39 @@ const routeStationNameOverrides=read(path.join(dataRoot,'japan-route-station-nam
      if(route?.id===line.id)for(const stop of route.stations||[]){
        const id=stop.stationMasterId||stop.id;
        if(id)byId.set(id,byId.has(id)?null:stop);
+       // Some imports replaced the local ID with a transfer master ID.
+       // An independently unique official station code is another safe match.
+       const code=stop.officialCode||stop.stationCode;
+       if(code){const key='code:'+code;byId.set(key,byId.has(key)?null:stop);}
      }
      originalRouteNames.set(line.id,byId);
    }
-   const stop=originalRouteNames.get(line.id).get(relation.stationId);
-   if(!stop||!stop.ja||!stop.ko||stop.ko==='MISSING_KOREAN_NAME'||stop.ja===canonical.names?.ja)return null;
+   const lookup=originalRouteNames.get(line.id);
+   const stop=lookup.get(relation.stationId)|| (relation.stationCode&&lookup.get('code:'+relation.stationCode));
+   if(!stop||!stop.ja||stop.ja===canonical.names?.ja)return null;
    const a=[stop.latitude,stop.longitude],b=[canonical.coordinates?.lat,canonical.coordinates?.lng];
    if(![...a,...b].every(Number.isFinite))return null;
    const distance=Math.hypot((a[0]-b[0])*111.195,(a[1]-b[1])*111.195*Math.cos(b[0]*Math.PI/180));
    if(distance>0.7)return null;
    if(relation.stationCode&&stop.officialCode&&relation.stationCode!==stop.officialCode)return null;
-   return {ja:stop.ja,ko:stop.ko,kana:stop.kana||'',en:stop.romaji||stop.en||'',source:'nationwide-route-source'};
+   return {ja:stop.ja,ko:stop.ko||'MISSING_KOREAN_NAME',kana:stop.kana||'',en:stop.romaji||stop.en||'',source:'nationwide-route-source'};
  }
 
-function composeRoute(workspace,projectRootOverride=projectRoot,sharedSegments=workspace.sharedSegments){const{folder,line,relations,operator}=workspace,stations=[],points=[],directedSegments=[],missingSegments=[],reusedSegments=[];for(let index=0;index<relations.length;index++){const relation=relations[index],canonical=workspace.context.stations.get(relation.stationId),station={id:relation.stationId,internalId:relation.stationId,stationMasterId:relation.stationId,sourceId:relation.stationId,ja:canonical.names?.ja||'',kana:canonical.names?.kana||'',ko:canonical.names?.ko||'',romaji:canonical.names?.en||'',koAliases:canonical.aliases?.ko||[],latitude:Number(canonical.coordinates?.lat),longitude:Number(canonical.coordinates?.lng),order:Number(relation.order),officialCode:relation.stationCode||'',stationCode:relation.stationCode||'',hasOfficialStationCode:relation.hasOfficialStationCode??!!relation.stationCode,stationCodeSource:relation.stationCodeSource||null,distanceKm:Number.isFinite(Number(relation.distanceKm))?Number(relation.distanceKm):null,location:relation.location||null,transfers:Array.isArray(relation.transfers)?relation.transfers.map(transfer=>({...transfer})):[],serviceStops:relation.serviceStops?{...relation.serviceStops}:null,koSource:canonical.koSource||'manual-review',koSourceUrl:canonical.koSourceUrl||'',koSearchReference:canonical.koSearchReference||'',sourceAccess:canonical.sourceAccess||'unknown',namuwikiStatus:canonical.namuwikiStatus||'unknown',koVerified:canonical.koVerified===true,koConfidence:canonical.koConfidence||'LOW',koReviewStatus:canonical.koReviewStatus||'REVIEW_REQUIRED',geometryIndex:Math.max(0,points.length-1)};const stopName=routeStationNameOverrides[line.id]?.[relation.stationId]||sourceRouteStationName(line,relation,canonical);
+function composeRoute(workspace,projectRootOverride=projectRoot,sharedSegments=workspace.sharedSegments){const{folder,line,relations,operator}=workspace,stations=[],points=[],directedSegments=[],missingSegments=[],reusedSegments=[];for(let index=0;index<relations.length;index++){const relation=relations[index],canonical=workspace.context.stations.get(relation.stationId),station={id:relation.stationId,internalId:relation.stationId,stationMasterId:relation.stationId,sourceId:relation.stationId,ja:canonical.names?.ja||'',kana:canonical.names?.kana||'',ko:canonical.names?.ko||'',romaji:canonical.names?.en||'',koAliases:canonical.aliases?.ko||[],latitude:Number(canonical.coordinates?.lat),longitude:Number(canonical.coordinates?.lng),order:Number(relation.order),officialCode:relation.stationCode||'',stationCode:relation.stationCode||'',hasOfficialStationCode:relation.hasOfficialStationCode??!!relation.stationCode,stationCodeSource:relation.stationCodeSource||null,distanceKm:Number.isFinite(Number(relation.distanceKm))?Number(relation.distanceKm):null,location:relation.location||null,transfers:Array.isArray(relation.transfers)?relation.transfers.map(transfer=>({...transfer})):[],serviceStops:relation.serviceStops?{...relation.serviceStops}:null,koSource:canonical.koSource||'manual-review',koSourceUrl:canonical.koSourceUrl||'',koSearchReference:canonical.koSearchReference||'',sourceAccess:canonical.sourceAccess||'unknown',namuwikiStatus:canonical.namuwikiStatus||'unknown',koVerified:canonical.koVerified===true,koConfidence:canonical.koConfidence||'LOW',koReviewStatus:canonical.koReviewStatus||'REVIEW_REQUIRED',geometryIndex:Math.max(0,points.length-1)};const relationNames=relation.names;
+const relationName=relationNames?.ja&&relationNames.ja!==canonical.names?.ja?{...relationNames,ko:relationNames.ko||'MISSING_KOREAN_NAME',source:'line-station-relation'}:null;
+const stopName=routeStationNameOverrides[line.id]?.[relation.stationId]||relationName||sourceRouteStationName(line,relation,canonical);
 if(stopName){
   station.ja=stopName.ja;
   if(typeof stopName.kana==='string'&&stopName.kana.trim())station.kana=stopName.kana.trim();
   else if(stopName.ja!==canonical.names?.ja)station.kana='';
-  station.ko=stopName.ko;
+  station.ko=stopName.ko||'MISSING_KOREAN_NAME';
   station.romaji=stopName.en||(stopName.ja===canonical.names?.ja?station.romaji:'');
   if(stopName.ja!==canonical.names?.ja)station.koAliases=[];
   station.routeSpecificStationName=true;
   station.canonicalStationNames={ja:canonical.names?.ja||'',kana:canonical.names?.kana||'',ko:canonical.names?.ko||'',en:canonical.names?.en||''};
   station.stationNameSource=stopName.source||'operator-official-route';
-  if(stopName.source==='nationwide-route-source'){
-    station.koSource=stopName.source;station.koVerified=false;station.koReviewStatus='REVIEW_REQUIRED';
+  if(stopName.ja!==canonical.names?.ja||stopName.source==='nationwide-route-source'){
+    station.koSource=stopName.source||'operator-official-route';station.koVerified=false;station.koReviewStatus='REVIEW_REQUIRED';
     station.koSourceUrl='';station.koSearchReference='';station.koConfidence='LOW';
   }
   if(stopName.transferStationId)station.transferStationId=stopName.transferStationId;
