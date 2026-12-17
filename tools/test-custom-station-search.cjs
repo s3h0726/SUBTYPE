@@ -6,6 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=relative=>fs.readFileSync(path.join(root,relative),'utf8');
+const customStationSelectionKey=vm.runInNewContext(read('js/utils.js').slice(read('js/utils.js').indexOf('export function customStationSelectionKey(')).replace(/\bexport\s+/g,'')+';customStationSelectionKey;');
 const app=read('js/app.js');
 const start=app.indexOf('function customSearchValue(');
 const stop=app.indexOf('const editor=new RouteEditor(',start);
@@ -14,6 +15,7 @@ const source=app.slice(start,stop);
 const loadIndex=country=>JSON.parse(read('data/'+country+'/generated/index.json')).routes;
 const cacheFor=routes=>({catalog:routes,ready:new Map(),pending:new Map(),failures:new Map()});
 const ctx=vm.createContext({
+ customStationSelectionKey,
  console:{warn:()=>{}},
  cache:cacheFor([]),
  normalize:value=>String(value??'').normalize('NFC').trim().toLowerCase(),
@@ -74,11 +76,11 @@ test('editor merges newly found routes instead of deleting an airport arrival co
  const editorSource=read('js/route-editor.js').replace(/\bimport(?=\s|\{)[^;]+;/g,'').replace(/\bexport\s+/g,'');
  const input={value:'Paddington'};
  const Editor=new Function('$','normalize','CustomShortestPath','customAirportOptions','customAirportTransferValid',
-  'koreanRouteBlockReason','hongKongRouteBlockReason',
+  'koreanRouteBlockReason','hongKongRouteBlockReason','customStationSelectionKey',
   editorSource+';return RouteEditor;')(
    selector=>selector==='#station-master-search'?input:null,
    value=>String(value??'').trim().toLowerCase(),
-   class{setRoutes(){}},()=>[],()=>true,()=>false,()=>false);
+   class{setRoutes(){}},()=>[],()=>true,()=>false,()=>false,customStationSelectionKey);
  const editor=Object.create(Editor.prototype);
  editor.countryNetworks=new Map([['uk',{routes:[{id:'airport',countryId:'uk'}],stations:[{id:'airport-station',ko:'히스로 공항'}]}]]);
  editor.activeCountryId='uk';editor.route={countryId:'kr',stations:[{id:'CT01',countryId:'uk'}]};

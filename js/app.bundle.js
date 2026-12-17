@@ -46,6 +46,13 @@ function customStationNames(station={},fallbackCountry='jp'){
   local:local||korean||choose(station.name,station.id)||'역명 미등록',hasKorean:!!korean};
 }
 
+// Search/display identity is separate from the routing graph's transfer key.
+function customStationSelectionKey(station,countryId){
+ const id=String(station?.twTransferKey||station?.stationMasterId||station?.sourceStationId||station?.id||'');
+ if(!id||countryId!=='jp')return id;
+ return JSON.stringify([id,String(station.ja||station.names?.ja||''),String(station.ko||station.names?.ko||'')]);
+}
+
 
 // UK physical lines, operating patterns and shared railway geometry are distinct.
 const UK_CATEGORIES=[['all','전체'],['uk-underground','런던 지하철'],['uk-overground','런던 오버그라운드'],['uk-elizabeth','엘리자베스선'],['uk-dlr','DLR'],['rail','내셔널 레일'],['high_speed_rail','고속철도'],['international','국제철도'],['subway','지역 지하철'],['light_rail','메트로·경전철'],['tram','트램'],['custom','커스텀']];
@@ -628,16 +635,30 @@ class Repository{
       // stationMasterId identifies a transfer, NOT a globally named stop.
       // This applies to all countries and all station occurrences, including
       // lines without an explicit routeSpecificStationName flag.
+      const ownJa=clean(station.ja||station.names?.ja),masterJa=clean(station.canonicalStationNames?.ja||canonical.names?.ja);
+      const independentJapaneseName=route.countryId==='jp'&&ownJa&&masterJa&&ownJa!==masterJa;
       const local=(field,nested=field)=>{
         const own=clean(station[field]),structured=clean(station.names?.[nested]);
         const master=clean(canonical.names?.[nested]);
+        if(independentJapaneseName){
+          // A translation/reading of the transfer group's other station
+          // is not a valid fallback for this route's independently named stop.
+          const localStructured=clean(station.names?.ja)===ownJa?structured:'';
+          if(field==='ko')return (own&&own!=='MISSING_KOREAN_NAME'?own:'')||
+            (localStructured!=='MISSING_KOREAN_NAME'?localStructured:'')||'MISSING_KOREAN_NAME';
+          return own||localStructured;
+        }
         // Missing translations are not official local station names.
         if(field==='ko'&&own==='MISSING_KOREAN_NAME')
           return structured&&structured!=='MISSING_KOREAN_NAME'?structured:master||own;
         return own||structured||master;
       };
-      return{...station,ja:local('ja'),kana:local('kana'),ko:local('ko'),
-        romaji:local('romaji','en')};
+      const labels={ja:local('ja'),kana:local('kana'),ko:local('ko'),romaji:local('romaji','en')};
+      return{...station,...labels,...(independentJapaneseName?{
+        names:{...station.names,ja:labels.ja,kana:labels.kana,ko:labels.ko,en:labels.romaji},
+        koAliases:(station.koAliases||[]).filter(alias=>clean(alias)!==clean(station.canonicalStationNames?.ko||canonical.names?.ko)),
+        routeSpecificStationName:true,koMissing:labels.ko==='MISSING_KOREAN_NAME'
+      }:{})};
     });
     const resolved={...route,operator:operator?.names||route.operator,line:line?.names||route.line,operatorAsset,symbolAsset,stations};this.routes.set(route.id,resolved);return resolved
   }
@@ -3184,6 +3205,122 @@ const JP_NAMED_TRANSFER_GROUPS=[
     ],
     "radiusKm": 0.52,
     "source": "https://www.sanyo-railway.co.jp/railway/station/himeji.html"
+  },
+  {
+    "id": "mizonokuchi-musashimizonokuchi",
+    "names": [
+      "武蔵溝ノ口",
+      "溝の口"
+    ],
+    "center": [
+      35.599605,
+      139.610505
+    ],
+    "radiusKm": 0.12,
+    "source": "https://www.tokyu.co.jp/area/mizonokuchi/station/",
+    "region": "kanto"
+  },
+  {
+    "id": "keisei-yawata-motoyawata",
+    "names": [
+      "京成八幡",
+      "本八幡"
+    ],
+    "center": [
+      35.724085,
+      139.927645
+    ],
+    "radiusKm": 0.12,
+    "source": "https://www.keisei.co.jp/keisei/kouhou/news/130516_01.pdf",
+    "region": "kanto",
+    "kind": "walking"
+  },
+  {
+    "id": "makuharihongo-keisei-makuharihongo",
+    "names": [
+      "幕張本郷",
+      "京成幕張本郷"
+    ],
+    "center": [
+      35.672635,
+      140.042205
+    ],
+    "radiusKm": 0.12,
+    "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-makuharihongo.php",
+    "region": "kanto"
+  },
+  {
+    "id": "shinyahashira-yabashira",
+    "names": [
+      "新八柱",
+      "八柱"
+    ],
+    "center": [
+      35.791565,
+      139.93794
+    ],
+    "radiusKm": 0.15,
+    "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/yabashira.php",
+    "region": "kanto",
+    "kind": "walking"
+  },
+  {
+    "id": "ushida-keiseisekiya",
+    "names": [
+      "牛田",
+      "京成関屋"
+    ],
+    "center": [
+      35.744305,
+      139.812215
+    ],
+    "radiusKm": 0.12,
+    "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-sekiya.php",
+    "region": "kanto"
+  },
+  {
+    "id": "katsutadai-toyokatsutadai",
+    "names": [
+      "勝田台",
+      "東葉勝田台"
+    ],
+    "center": [
+      35.71554,
+      140.126525
+    ],
+    "radiusKm": 0.12,
+    "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/katsutadai.php",
+    "region": "kanto"
+  },
+  {
+    "id": "machiya-machiyaekimae",
+    "names": [
+      "町屋",
+      "町屋駅前"
+    ],
+    "center": [
+      35.742555,
+      139.78044
+    ],
+    "radiusKm": 0.15,
+    "source": "https://www.tokyometro.jp/station/machiya/index.html",
+    "region": "kanto",
+    "kind": "walking"
+  },
+  {
+    "id": "zoshigaya-kishibojinmae",
+    "names": [
+      "雑司が谷",
+      "鬼子母神前"
+    ],
+    "center": [
+      35.721075,
+      139.715435
+    ],
+    "radiusKm": 0.12,
+    "source": "https://www.tokyometro.jp/station/zoshigaya/index.html",
+    "region": "kanto",
+    "kind": "walking"
   }
 ];
 function japaneseNamedTransferNamesForRoute(route){
@@ -3994,16 +4131,17 @@ async function loadEditorNameOverrides(){
 }
 function normalizeStation(raw={},index=0,lineCode='ST'){
   const source=Array.isArray(raw)?{id:raw[0],ja:raw[1],kana:raw[2],romaji:raw[3],ko:raw[4],latitude:raw[5],longitude:raw[6],koAliases:raw[7]}:raw;
-  const sourceNames=source.routeSpecificStationName===true?{...(source.names||{}),...(source.ja?{ja:source.ja}:{}),...(source.ko?{ko:source.ko}:{}),...(source.kana!==undefined?{kana:source.kana}:{}),...(source.romaji?{en:source.romaji}:{})}:source.names||{};
+  const distinctLocalName=source.routeSpecificStationName===true&&!!source.ja&&!!(source.canonicalStationNames?.ja||source.names?.ja)&&source.ja!==(source.canonicalStationNames?.ja||source.names?.ja);
+  const sourceNames=source.routeSpecificStationName===true?{...(distinctLocalName&&source.names?.ja!==source.ja?{}:source.names||{}),...(source.ja?{ja:source.ja}:{}),...(source.ko?{ko:source.ko}:{}),...(source.kana!==undefined?{kana:source.kana}:{}),...(source.romaji?{en:source.romaji}:{})}:source.names||{};
   const fallbackName=text(source.nameJa,source.ja,source.stationName,source.japanese,source.name,source.nameKo,source.ko,source.romaji,source.en,source.kana,source.hiragana);
   const ja=text(sourceNames.ja,source.nameJa,source.ja,source.stationName,source.japanese,source.name,sourceNames.ko,fallbackName);
   const curated=globalThis.TRT_KOREAN_OVERRIDES?.[ja];
   const rawLatitude=source.latitude??source.coordinates?.lat,rawLongitude=source.longitude??source.coordinates?.lng,latitude=Number(rawLatitude),longitude=Number(rawLongitude);
-  const aliases=[...(Array.isArray(source.koAliases)?source.koAliases:[]),...(curated?.aliases||[])].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.normalize('NFC').trim());
+  const aliases=[...(Array.isArray(source.koAliases)?source.koAliases:[]),...(curated?.aliases||[])].filter(x=>typeof x==='string'&&x.trim()).map(x=>x.normalize('NFC').trim()).filter(x=>!distinctLocalName||x!==(source.canonicalStationNames?.ko||source.names?.ko));
   const internalId=text(source.internalId,source.id,source.sourceId,source.code)||`${lineCode}-internal-${index+1}`;
   const explicitCode=text(source.officialCode,source.stationCode),arrayCode=Array.isArray(raw)&&/^[A-Z]{1,4}\d{1,3}$/.test(text(source.id))?text(source.id):'',officialCode=explicitCode||arrayCode;
   const ko=text(sourceNames.ko,source.nameKo,source.ko)||'MISSING_KOREAN_NAME';
-  return{...source,id:internalId,internalId,officialCode,stationCode:officialCode,hasOfficialStationCode:source.hasOfficialStationCode??!!officialCode,stationCodeSource:source.stationCodeSource||text(source.codeSource)||(officialCode?(explicitCode?'source-explicit':'bundled-verified-array'):'none'),ja,kana:source.countryId==='hk'?'':text(sourceNames.kana,source.kana,source.hiragana,ko),romaji:text(sourceNames.en,source.romaji,source.en,ko),ko,koMissing:ko==='MISSING_KOREAN_NAME',koAliases:[...new Set(aliases)],koVerified:!!source.koVerified,koSource:source.koSource||'',latitude:Number.isFinite(latitude)&&rawLatitude!==null?latitude:null,longitude:Number.isFinite(longitude)&&rawLongitude!==null?longitude:null}
+  return{...source,id:internalId,internalId,officialCode,stationCode:officialCode,hasOfficialStationCode:source.hasOfficialStationCode??!!officialCode,stationCodeSource:source.stationCodeSource||text(source.codeSource)||(officialCode?(explicitCode?'source-explicit':'bundled-verified-array'):'none'),ja,kana:source.countryId==='hk'?'':distinctLocalName?text(sourceNames.kana,source.kana,source.hiragana):text(sourceNames.kana,source.kana,source.hiragana,ko),romaji:distinctLocalName?text(sourceNames.en,source.romaji,source.en):text(sourceNames.en,source.romaji,source.en,ko),ko,koMissing:ko==='MISSING_KOREAN_NAME',koAliases:[...new Set(aliases)],koVerified:!!source.koVerified,koSource:source.koSource||'',latitude:Number.isFinite(latitude)&&rawLatitude!==null?latitude:null,longitude:Number.isFinite(longitude)&&rawLongitude!==null?longitude:null}
 }
 // Keep a stop's railway/platform coordinate separate from the shared station
 // identity used by search, names and transfers. Geometry vertices are [lat,lon].
@@ -4266,7 +4404,7 @@ function normalizeLine(raw={},defaults={}){
       canonicalStationNames:station.canonicalStationNames||{ja:station.ja,kana:station.kana,ko:station.ko,en:station.romaji},
       routeSpecificStationName:true,editorStationNameOverride:true};
   };
-  const stations=applyRouteTrackCoordinates(raw,Array.isArray(raw.stations)?raw.stations.map((station,index)=>{const normalized=normalizeStation(station,index,resolvedCode),verifiedCode=verifiedTheme?.stationCodes?.[normalized.ja];return verifiedCode?{...normalized,officialCode:verifiedCode,stationCode:verifiedCode,hasOfficialStationCode:true,stationCodeSource:verifiedTheme.colorSource||'verified-line-theme'}:normalized}):[]).map(applyEditedName);
+  const stations=applyRouteTrackCoordinates(raw,Array.isArray(raw.stations)?raw.stations.map((station,index)=>{const normalized=normalizeStation((!raw.countryId||raw.countryId==='jp')&&!Array.isArray(station)?{...station,routeSpecificStationName:true}:station,index,resolvedCode),verifiedCode=verifiedTheme?.stationCodes?.[normalized.ja];return verifiedCode?{...normalized,officialCode:verifiedCode,stationCode:verifiedCode,hasOfficialStationCode:true,stationCodeSource:verifiedTheme.colorSource||'verified-line-theme'}:normalized}):[]).map(applyEditedName);
   const serviceSource=Array.isArray(raw.services)?raw.services:globalThis.TRT_SERVICE_CATALOG?.[id];
   const allStationIds=stations.map(station=>station.id),services=[];
   const serviceStationPool=raw.countryId==='kr'&&raw.schemaVersion===2?[...stations,...(raw.verifiedJourneys||[]).flatMap(j=>j.stations||[])]:stations;
@@ -4802,7 +4940,7 @@ class RouteEditor{
    // the rest of the railway network already used by this custom journey.
    const before=this.countryNetworks.get(country)||{};
    const routes=[...new Map([...(before.routes||[]),...(result.routes||[])].map(route=>[route.id,route])).values()];
-   const stationKey=station=>String(station?.twTransferKey||station?.stationMasterId||station?.sourceStationId||station?.id||'');
+   const stationKey=station=>customStationSelectionKey(station,country);
    const stations=[...new Map([...(before.stations||[]),...(result.stations||[])]
      .filter(station=>stationKey(station)).map(station=>[stationKey(station),station])).values()];
    this.setRailNetwork(routes,{countryId:country,force:true});
@@ -4834,7 +4972,7 @@ class RouteEditor{
   }).filter(item=>item.rank<99)
    .sort((a,b)=>a.rank-b.rank||String(a.station.ko||a.station.ja||a.station.romaji||'').localeCompare(String(b.station.ko||b.station.ja||b.station.romaji||''),'ko'))
   const totalMatches=ranked.length,matches=ranked.slice(0,this.searchResultLimit||30).map(item=>item.station);
-  target.innerHTML=matches.length?matches.map(station=>`<article class="station-search-result"><div><b>${escapeHtml(this.stationDisplay(station)||'한국어 역명 미등록')}</b><span>${this.activeCountryId==='tw'?taiwanNameMarkup(station):escapeHtml(this.stationNativeDisplay(station))}</span><small>${escapeHtml(station.romaji||station.names?.en||station.en||'')} · ${escapeHtml((station.operators||[]).join(' · '))}</small><small>${escapeHtml((station.lines||[]).slice(0,5).map(line=>line.lineKo||line.lineJa).join(' · '))}${station.lines?.length>5?' 외':''}</small></div><div class="custom-search-actions"><button type="button" data-add-master="${escapeHtml(station.id)}">${this.route.stations.length?'＋ 인접역':'출발역 선택'}</button>${this.route.stations.length?`<button type="button" class="shortest-connect" data-route-to="${escapeHtml(station.id)}">↗ 최단거리 연결</button>`:''}</div></article>`).join(''):'<p>현재 불러온 역 목록에는 일치하는 역이 없습니다.</p>';
+  target.innerHTML=matches.length?matches.map(station=>`<article class="station-search-result"><div><b>${escapeHtml(this.stationDisplay(station)||'한국어 역명 미등록')}</b><span>${this.activeCountryId==='tw'?taiwanNameMarkup(station):escapeHtml(this.stationNativeDisplay(station))}</span><small>${escapeHtml(station.romaji||station.names?.en||station.en||'')} · ${escapeHtml((station.operators||[]).join(' · '))}</small><small>${escapeHtml((station.lines||[]).slice(0,5).map(line=>line.lineKo||line.lineJa).join(' · '))}${station.lines?.length>5?' 외':''}</small></div><div class="custom-search-actions"><button type="button" data-add-master="${escapeHtml(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)}">${this.route.stations.length?'＋ 인접역':'출발역 선택'}</button>${this.route.stations.length?`<button type="button" class="shortest-connect" data-route-to="${escapeHtml(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)}">↗ 최단거리 연결</button>`:''}</div></article>`).join(''):'<p>현재 불러온 역 목록에는 일치하는 역이 없습니다.</p>';
   if(totalMatches>matches.length)target.insertAdjacentHTML('beforeend',`<p>일치하는 역 ${totalMatches}개 중 ${matches.length}개 표시 <button type="button" data-search-more>더 보기</button></p>`);
   const key=this.activeCountryId+':'+q,status=this.stationSearchStatus;
   if(status?.key===key&&status.loading)target.insertAdjacentHTML('beforeend','<p class="station-search-loading" role="status">전국 철도망에서 역을 검색하고 있습니다…</p>');
@@ -4844,7 +4982,7 @@ class RouteEditor{
   if(key!==this.lastForeignSearchKey)void this.searchForeignStations(value);
  }
  connectShortestPath(id){
-  const target=this.master.find(station=>station.id===id),current=this.route.stations.at(-1);
+  const target=this.master.find(station=>(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)===id),current=this.route.stations.at(-1);
   if(!target)return;
   if(!current){this.appendStation(target,null);return}
   this.sync();
@@ -4934,7 +5072,7 @@ class RouteEditor{
   }catch(error){this.useCountry(originCountry);toast('공항 이동 실패: '+error.message);return false}
   finally{this.airportBusy=false;this.renderAirportOptions()}
  }
- addMasterStation(id){const source=this.master.find(station=>station.id===id);if(!source)return;if(!this.route.stations.length)return this.appendStation(source,null);const edge=this.currentEdges().find(item=>item.to===id);if(!edge)return toast('현재 역과 실제 선로로 인접한 역만 추가할 수 있습니다. 아래 노선별 다음 역을 선택하세요.');this.addGraphEdge(this.edgeToken(edge))}
+ addMasterStation(id){const source=this.master.find(station=>(this.activeCountryId==='jp'?customStationSelectionKey(station,'jp'):station.id)===id);if(!source)return;if(!this.route.stations.length)return this.appendStation(source,null);const edge=this.currentEdges().find(item=>this.activeCountryId==='jp'?customStationSelectionKey(item.route.stations[item.toIndex],'jp')===id:item.to===id);if(!edge)return toast('현재 역과 실제 선로로 인접한 역만 추가할 수 있습니다. 아래 노선별 다음 역을 선택하세요.');this.addGraphEdge(this.edgeToken(edge))}
  currentEdges(){
   const current=this.route.stations.at(-1);
   if(!current)return[];
@@ -6878,8 +7016,8 @@ function customForeignRailResult(cache,country){
  const routes=[...cache.ready.values()].filter(route=>route.countryId===country&&
   route.stations?.length>=2&&!hongKongRouteBlockReason(route)&&!koreanRouteBlockReason(route));
  const stations=[...new Map(routes.flatMap(route=>(route.stations||[]).map(station=>{
-  const key=station.twTransferKey||station.stationMasterId||station.sourceStationId||station.id;
-  return[key,{...station,id:station.stationMasterId||station.sourceStationId||station.id,countryId:country}];
+  const key=customStationSelectionKey(station,country);
+  return[key,{...station,id:station.stationMasterId||station.sourceStationId||station.id,countryId:country,...(country==='jp'?{sourceRouteId:route.id}:{})}];
  }))).values()];
  return{routes,stations};
 }
@@ -7042,7 +7180,7 @@ async function reloadRailData(){const summary=$('#data-summary');dataLoading=tru
       Array.isArray(route.stations)&&route.stations.length>=2&&customRailEligible(route));
     editor.syncCountry(countryId);
     editor.setRailNetwork(eagerRail,{countryId});
-    const stationKey=station=>String(station.twTransferKey||station.stationMasterId||station.sourceStationId||station.id||'');
+    const stationKey=station=>customStationSelectionKey(station,countryId);
     const editorStations=[...new Map([...stations,...eagerRail.flatMap(route=>route.stations)]
       .filter(station=>stationKey(station)).map(station=>[stationKey(station),{...station,countryId}])).values()];
     editor.setStationMaster(editorStations,{countryId});refreshRoutes();renderHome();if(countryId==='kr'){

@@ -2,6 +2,22 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.16] — 2026-12-17
+
+- Fix Japanese service name mistranslations and three blocked operating patterns (#132) * Fix Japanese named services and remove officially closed Sangu Line stop * Keep Setoshi stat
+
+## [v0.20.0.15] — 2026-12-17
+
+- fix(jp): synchronize nationwide transfer rules and regression fixtures
+
+## [v0.20.0.14] — 2026-12-17
+
+- Merge pull request #131 from s3h0726/fix/jp-route-local-custom-search-20261217 Keep distinct Japanese interchange names in custom route search
+
+## [v0.20.0.13] — 2026-12-17
+
+- fix(jp): isolate route station labels from shared interchange names
+
 ## [v0.20.0.12] — 2026-12-04
 
 - data: apply unified Korean name editor changes to game
