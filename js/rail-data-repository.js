@@ -35,7 +35,7 @@ class Repository{
   getOperatorLogoAsset(id){const entry=this.assets.operators?.[id];if(!entry?.asset)return null;const operator=this.getOperator(id),url=resolveProjectAsset(entry.asset);return{url,asset:url,exists:entry.exists!==false,verified:entry.verified===true,source:entry.source||'',officialExists:entry.officialExists===true,label:operator?.names?.en||operator?.names?.ja||id,canonicalFile:entry.file,version:entry.version}}
   getLineSymbolAsset(id){const entry=this.assets.lines?.[id];if(!entry?.asset)return null;const url=resolveProjectAsset(entry.asset);return{url,asset:url,exists:entry.exists!==false,verified:entry.verified===true,source:entry.source||'',officialExists:entry.officialExists===true,canonicalFile:entry.file,version:entry.version}}
   resolveRoute(route){
-    if(!route)return route;this.registerRoute(route);const operator=this.getOperator(route.operatorId),line=this.getLine(route.id),operatorAsset=this.getOperatorLogoAsset(route.operatorId),symbolAsset=this.getLineSymbolAsset(route.id);
+    if(!route)return route;route=globalThis.TRT_APPLY_JAPAN_ROUTE_STATION_NAMES?.(route)||route;this.registerRoute(route);const operator=this.getOperator(route.operatorId),line=this.getLine(route.id),operatorAsset=this.getOperatorLogoAsset(route.operatorId),symbolAsset=this.getLineSymbolAsset(route.id);
     const stations=(route.stations||[]).map(station=>{
       const canonical=this.registerStation(station);if(!canonical)return station;
       // Every route has its own station-sign and typing labels. A shared
