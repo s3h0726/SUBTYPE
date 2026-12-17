@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.20.5] — 2026-12-17
+
+- Merge pull request #140 from s3h0726/feat/map-first-route-selection-20261217 Map-first route selection and UI redesign
+
 ## [v0.20.4] — 2026-12-17
 
 - Merge pull request #139 from s3h0726/docs/france-december-production Record France December production verification and remaining coverage
