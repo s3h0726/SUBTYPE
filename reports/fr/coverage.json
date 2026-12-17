@@ -44,6 +44,16 @@
         197
       ],
       "note": "Recorded run, not necessarily the current complete app build"
+    },
+    {
+      "file": "reports/fr/production-20261217.json",
+      "status": "PASS",
+      "directionsPerMode": [
+        197,
+        197,
+        197
+      ],
+      "note": "Recorded run, not necessarily the current complete app build"
     }
   ],
   "currentSchedule": {
@@ -4832,6 +4842,107 @@
     "catalogLines": 9,
     "playableDirections": 43
   },
+  "coverageGroups": [
+    {
+      "group": "high-speed",
+      "catalogLines": 16,
+      "playableDirections": 43,
+      "verifiedPlayableDirections": 43,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "intercity-including-conventional-ouigo",
+      "catalogLines": 6,
+      "playableDirections": 21,
+      "verifiedPlayableDirections": 21,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "ter",
+      "catalogLines": 106,
+      "playableDirections": 335,
+      "verifiedPlayableDirections": 335,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "rer",
+      "catalogLines": 5,
+      "playableDirections": 70,
+      "verifiedPlayableDirections": 70,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "transilien",
+      "catalogLines": 9,
+      "playableDirections": 99,
+      "verifiedPlayableDirections": 99,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "metro",
+      "catalogLines": 28,
+      "playableDirections": 60,
+      "verifiedPlayableDirections": 60,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "tramway",
+      "catalogLines": 0,
+      "playableDirections": 0,
+      "verifiedPlayableDirections": 0,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "tram-train",
+      "catalogLines": 1,
+      "playableDirections": 2,
+      "verifiedPlayableDirections": 2,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "independent-regional-railways",
+      "catalogLines": 0,
+      "playableDirections": 0,
+      "verifiedPlayableDirections": 0,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    },
+    {
+      "group": "international",
+      "catalogLines": 9,
+      "playableDirections": 43,
+      "verifiedPlayableDirections": 43,
+      "nationalInventoryTotal": null,
+      "nationalCoveragePercent": null
+    }
+  ],
+  "coverageGroupScope": "Released catalog groups; international overlaps other groups. Empty groups describe missing catalog coverage, not absence of networks in France.",
+  "physicalPassengerCorridors": null,
+  "operationalPassengerLineInventoryTotal": null,
+  "infrastructureInventory": [
+    {
+      "file": "data/fr/source/formes-des-lignes-du-rfn.json",
+      "archiveSha256": "872afbb93b45de996b9515a1275a34834a58b05b516df1234d5c9f3e700a2a20",
+      "featureCount": 1638,
+      "infrastructureLineCodes": 886,
+      "scope": "Historical RFN infrastructure snapshot, including non-passenger and non-operational records; not a passenger-line denominator"
+    },
+    {
+      "file": "data/fr/source/fichier-de-formes-des-voies-du-reseau-ferre-national.json",
+      "archiveSha256": "f6c7aa225384ecd1e63329581a757ff663f4d1730075cb5425f298bb949ed42e",
+      "featureCount": 9956,
+      "infrastructureLineCodes": 879,
+      "scope": "Historical RFN infrastructure snapshot, including non-passenger and non-operational records; not a passenger-line denominator"
+    }
+  ],
   "byFamily": [
     {
       "family": "funicular",

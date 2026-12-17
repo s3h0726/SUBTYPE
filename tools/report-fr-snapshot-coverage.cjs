@@ -78,6 +78,26 @@ for(const line of catalog.lines) {
     sourceScopes:scopes,directions});
 }
 const total=inventory.scheduleTotals.blockedDirections;
+const coverageGroups=[
+  ['high-speed',line=>['high_speed_rail','international'].includes(line.category)],
+  ['intercity-including-conventional-ouigo',line=>line.category==='intercity'],
+  ['ter',line=>line.category==='regional_rail'],['rer',line=>line.category==='rer'],
+  ['transilien',line=>line.category==='commuter_rail'],['metro',line=>line.category==='subway'],
+  ['tramway',line=>line.category==='tram'],['tram-train',line=>line.category==='tram_train'],
+  ['independent-regional-railways',line=>['independent_rail','mountain_rail','narrow_gauge'].includes(line.category)],
+  ['international',line=>line.international],
+].map(([group,select])=>{
+  const selected=lines.filter(select);
+  return {group,catalogLines:selected.length,playableDirections:selected.flatMap(line=>line.directions).length,
+    verifiedPlayableDirections:selected.flatMap(line=>line.directions).filter(row=>row.status==='VERIFIED_ADDED').length,
+    nationalInventoryTotal:null,nationalCoveragePercent:null};
+});
+const infrastructureInventory=['formes-des-lignes-du-rfn','fichier-de-formes-des-voies-du-reseau-ferre-national'].map(id=>{
+  const source=read('data/fr/source/'+id+'.json');
+  return {file:'data/fr/source/'+id+'.json',archiveSha256:source.archiveSha256,
+    featureCount:source.featureCount,infrastructureLineCodes:source.infrastructureLineCodes,
+    scope:'Historical RFN infrastructure snapshot, including non-passenger and non-operational records; not a passenger-line denominator'};
+});
 const byFamily=Object.entries(inventory.patternsByFamily).map(([family,count])=>({family,
   sourcePatternRecords:count,coveredSourcePatternRecords:[...baselineCovered].filter(key=>baselinePatterns.get(key).family===family).length,
   verifiedSourcePatternRecords:[...baselineVerified].filter(key=>baselinePatterns.get(key).family===family).length}));
@@ -104,6 +124,8 @@ const result={asOf:'2026-12-17',baselineRef:'0592c9b1',nationalCoveragePercent:n
     currentDirectionOutcomes:currentVerification.reduce((counts,row)=>(counts[row.status]=(counts[row.status]||0)+1,counts),{})},
   internationalServices:{catalogLines:lines.filter(line=>line.international).length,
     playableDirections:lines.filter(line=>line.international).flatMap(line=>line.directions).length},
+  coverageGroups,coverageGroupScope:'Released catalog groups; international overlaps other groups. Empty groups describe missing catalog coverage, not absence of networks in France.',
+  physicalPassengerCorridors:null,operationalPassengerLineInventoryTotal:null,infrastructureInventory,
   byFamily,lines,regionalCoverage:inventory.mainlandRegions.map(region=>{
     const selected=lines.filter(line=>line.regions.includes(region.code));
     return {...region,catalogLines:selected.length,catalogLineIds:selected.map(line=>line.id),

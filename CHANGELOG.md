@@ -2,6 +2,14 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.20.4] — 2026-12-17
+
+- Merge pull request #139 from s3h0726/docs/france-december-production Record France December production verification and remaining coverage
+
+## [v0.20.3] — 2026-12-17
+
+- Merge pull request #138 from s3h0726/fix/pages-edited-route-names Honor edited route names in the Pages station-boundary guard
+
 ## [v0.20.2] — 2026-12-17
 
 - Merge pull request #137 from s3h0726/fix/france-pages-runtime-reference Fix Pages deployment for the lazy railway runtime

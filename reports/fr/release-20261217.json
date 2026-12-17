@@ -3754,7 +3754,7 @@
     "fr-sncf-ebedc44b817dad63"
   ],
   "gameplayStatus": "PASS",
-  "productionStatus": "PENDING",
+  "productionStatus": "PASS",
   "newLines": 11,
   "newDirections": 135,
   "newDirectionIds": [
@@ -3943,5 +3943,48 @@
       "fr"
     ],
     "report": "reports/fr/platform-ui-20261217.json"
+  },
+  "productionVerification": {
+    "deployment": {
+      "releaseRef": "c09e1a2390df4e6389f8efcecb7da75e2a862429",
+      "workflowRunId": 50061870092,
+      "workflowConclusion": "success",
+      "workflowUrl": "https://github.com/s3h0726/SUBTYPE/actions/runs/50061870092",
+      "verifiedAt": "2026-12-17T13:21:11.135Z",
+      "version": "v0.20.2",
+      "bundle": "e14990b6470e",
+      "bundleBodySha256": "e14990b6470ec4d87096c98cabc276fa2e21d172b59735cca81e39b33e6407dc",
+      "bundleProof": "Public response bytes match committed Git blob and successful Pages build log",
+      "catalogLines": 171,
+      "catalogDirections": 630
+    },
+    "directionsPerMode": 197,
+    "newDirectionsVerified": 135,
+    "verifiedPublicFiles": 245,
+    "editorLines": 171,
+    "countrySwitches": [
+      "jp",
+      "kr",
+      "hk",
+      "mo",
+      "tw",
+      "th",
+      "uk",
+      "fr"
+    ],
+    "interchanges": {
+      "station": "리옹역",
+      "destination": "몽바르",
+      "rerToMetro": "PASS",
+      "rerToIntercity": "PASS",
+      "massyRerTransfer": "PASS",
+      "transilienTransfer": "PASS",
+      "status": "PASS"
+    },
+    "gameplayReport": "reports/fr/production-20261217.json",
+    "uiReport": "reports/fr/production-ui-20261217.json",
+    "namesReport": "reports/fr/production-names-20261217.json",
+    "assetsReport": "reports/fr/production-assets-20261217.json",
+    "scope": "Fresh public gameplay on 40 affected lines; not a fresh complete-catalog 630-direction browser run"
   }
 }
