@@ -31,6 +31,12 @@ chunks.forEach((group,i)=>{const name='chunk-'+String(i).padStart(2,'0')+'.json'
 // Lines with operator-specific station signs must hydrate the canonical per-route
 // payload, not a stale monolithic chunk that can restore the shared master name.
 const stationSignOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/japan-route-station-names.json'),'utf8')).routes||{};
+// Synchronize the runtime overlay for stale chunks, old service assets and cached route data.
+const runtimeNamePatch=path.join(root,'js/japan-route-station-name-patch.js');
+const previousRuntimeNames=fs.readFileSync(runtimeNamePatch,'utf8');
+const nameAssignment=/^globalThis\.TRT_JAPAN_ROUTE_STATION_NAMES=.*;$/m;
+if(!nameAssignment.test(previousRuntimeNames))throw Error('Missing route station name runtime assignment');
+fs.writeFileSync(runtimeNamePatch,previousRuntimeNames.replace(nameAssignment,()=> 'globalThis.TRT_JAPAN_ROUTE_STATION_NAMES='+JSON.stringify(stationSignOverrides)+';'));
 // Operator-specific station signs must not silently revert when a user
 // opens a cached route after the Korean/Japanese name editor is rebuilt.
 const generatedRouteSource=id=>{

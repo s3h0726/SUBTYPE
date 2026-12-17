@@ -921,10 +921,10 @@
         "internalId": "station-1180104",
         "stationMasterId": "station-1180104",
         "sourceId": "station-1180104",
-        "ja": "琴平",
-        "kana": "ことひら",
-        "ko": "코토히라",
-        "romaji": "Kotohira",
+        "ja": "琴電琴平",
+        "kana": "ことでんことひら",
+        "ko": "코토덴코토히라",
+        "romaji": "Kotoden-Kotohira",
         "koAliases": [],
         "latitude": 34.19117,
         "longitude": 133.8192,
@@ -943,16 +943,24 @@
         "location": null,
         "transfers": [],
         "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
+        "koSource": "MLIT N02-25 station name + original route-local record",
+        "koSourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
         "koSearchReference": "site:namu.wiki 琴平駅 코토히라 역",
         "sourceAccess": "blocked",
         "namuwikiStatus": "access-blocked",
         "koVerified": false,
         "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
+        "koReviewStatus": "N02_JA_MATCH_KO_REVIEW",
         "geometryIndex": 216,
-        "coordinateSource": "line-track-geometry"
+        "coordinateSource": "line-track-geometry",
+        "canonicalStationNames": {
+          "ja": "琴平",
+          "ko": "코토히라",
+          "kana": "ことひら",
+          "en": "Kotohira"
+        },
+        "routeSpecificStationName": true,
+        "stationNameSource": "MLIT N02-25 station name + original route-local record"
       }
     ],
     "geometry": [

@@ -1140,10 +1140,10 @@
         "internalId": "station-1161117",
         "stationMasterId": "station-1161117",
         "sourceId": "station-1161117",
-        "ja": "西広島",
-        "kana": "にしひろしま",
-        "ko": "니시히로시마",
-        "romaji": "Nishi-Hiroshima",
+        "ja": "広電西広島（己斐）",
+        "kana": "ひろでんにしひろしま（こい）",
+        "ko": "히로덴니시히로시마(코이)",
+        "romaji": "Hiroden-nishi-hiroshima (Koi)",
         "koAliases": [],
         "latitude": 34.396946,
         "longitude": 132.428304,
@@ -1162,16 +1162,24 @@
         "location": null,
         "transfers": [],
         "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
+        "koSource": "MLIT N02-25 station name + original route-local record",
+        "koSourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
         "koSearchReference": "site:namu.wiki 西広島駅 니시히로시마 역",
         "sourceAccess": "blocked",
         "namuwikiStatus": "access-blocked",
         "koVerified": false,
         "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
+        "koReviewStatus": "N02_JA_MATCH_KO_REVIEW",
         "geometryIndex": 92,
-        "coordinateSource": "line-track-geometry"
+        "coordinateSource": "line-track-geometry",
+        "canonicalStationNames": {
+          "ja": "西広島",
+          "ko": "니시히로시마",
+          "kana": "にしひろしま",
+          "en": "Nishi-Hiroshima"
+        },
+        "routeSpecificStationName": true,
+        "stationNameSource": "MLIT N02-25 station name + original route-local record"
       }
     ],
     "geometry": [

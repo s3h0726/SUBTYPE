@@ -77,13 +77,11 @@
         "internalId": "station-1120255",
         "stationMasterId": "station-1120255",
         "sourceId": "station-1120255",
-        "ja": "大鰐温泉",
-        "kana": "おおわにおんせん",
-        "ko": "오와니온센",
-        "romaji": "ōWanionsen",
-        "koAliases": [
-          "오와니온선"
-        ],
+        "ja": "大鰐",
+        "kana": "おおわに",
+        "ko": "오와니",
+        "romaji": "ōWani",
+        "koAliases": [],
         "latitude": 40.52171,
         "longitude": 140.56604,
         "order": 1,
@@ -101,16 +99,24 @@
         "location": null,
         "transfers": [],
         "serviceStops": null,
-        "koSource": "orthographic-rule-based-correction",
-        "koSourceUrl": "",
+        "koSource": "MLIT N02-25 station name + original route-local record",
+        "koSourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
         "koSearchReference": "site:namu.wiki \"大鰐温泉역\"",
         "sourceAccess": "blocked",
         "namuwikiStatus": "access-blocked",
         "koVerified": false,
         "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
+        "koReviewStatus": "N02_JA_MATCH_KO_REVIEW",
         "geometryIndex": 0,
-        "coordinateSource": "line-track-geometry"
+        "coordinateSource": "line-track-geometry",
+        "canonicalStationNames": {
+          "ja": "大鰐温泉",
+          "ko": "오와니온센",
+          "kana": "おおわにおんせん",
+          "en": "ōWanionsen"
+        },
+        "routeSpecificStationName": true,
+        "stationNameSource": "MLIT N02-25 station name + original route-local record"
       },
       {
         "id": "station-9920302",
