@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.14] — 2026-12-17
+
+- Merge pull request #131 from s3h0726/fix/jp-route-local-custom-search-20261217 Keep distinct Japanese interchange names in custom route search
+
 ## [v0.20.0.13] — 2026-12-17
 
 - fix(jp): isolate route station labels from shared interchange names
