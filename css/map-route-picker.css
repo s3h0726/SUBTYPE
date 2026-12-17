@@ -83,3 +83,61 @@ html[data-theme="dark"] #screen-select .leaflet-tile-pane{filter:brightness(.72)
 }
 @media(max-width:580px){html #screen-select[data-route-view="list"] .line-list-panel #route-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:340px){html #screen-select[data-route-view="list"] .line-list-panel #route-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+
+/* Keep the selected route's primary action visible in map mode. On desktop,
+   the detail card shares the right rail with the scrollable route catalogue. */
+@media(min-width:761px){
+ html #screen-select[data-route-view="map"] .line-select-layout{
+  grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr)!important;
+  grid-template-rows:auto minmax(220px,29dvh)!important;
+  align-items:stretch!important;
+ }
+ html #screen-select[data-route-view="map"] .route-map-panel{
+  grid-column:1!important;grid-row:1 / span 2!important;
+  display:flex!important;flex-direction:column!important;
+  min-height:480px!important;height:auto!important;
+ }
+ html #screen-select[data-route-view="map"] #route-picker-map{
+  flex:1 1 auto!important;height:clamp(360px,56dvh,570px)!important;
+  min-height:360px!important;
+ }
+ html #screen-select[data-route-view="map"] .selected-line-panel{
+  grid-column:2!important;grid-row:1!important;
+  align-self:start!important;min-height:0!important;
+ }
+ html #screen-select[data-route-view="map"] .line-list-panel{
+  grid-column:2!important;grid-row:2!important;
+  height:min(29dvh,280px)!important;min-height:220px!important;
+  max-height:none!important;
+ }
+}
+
+/* On narrow screens, lift the selected card over the lower edge of the map.
+   Its action row stays pinned while longer line details can scroll inside it. */
+@media(max-width:760px){
+ html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions){
+  position:fixed!important;left:10px!important;right:10px!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+  z-index:2400!important;width:auto!important;max-width:none!important;
+  max-height:min(42dvh,340px)!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  margin:0!important;padding:9px 12px 10px!important;
+  border:1px solid var(--line)!important;border-radius:10px!important;
+  background:var(--surface)!important;
+  box-shadow:0 10px 34px #07111c55!important;
+ }
+ html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions)>header{
+  position:sticky!important;top:0!important;z-index:3!important;
+  min-height:30px!important;padding:2px 0 7px!important;
+  background:var(--surface)!important;
+ }
+ html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions) .selected-line-actions{
+  position:sticky!important;bottom:0!important;z-index:2!important;
+  margin-top:8px!important;padding:8px 0 max(8px,env(safe-area-inset-bottom,0px))!important;
+  background:var(--surface)!important;
+ }
+ html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions) .selected-line-actions button{
+  min-height:46px!important;
+ }
+}
