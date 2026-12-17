@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.20.2] — 2026-12-17
+
+- Merge pull request #137 from s3h0726/fix/france-pages-runtime-reference Fix Pages deployment for the lazy railway runtime
+
 ## [v0.20.1] — 2026-12-17
 
 - 앱 및 자동 릴리스 버전을 표준 세 자리로 복원. 일반 변경은 PATCH를 증가시킵니다.
