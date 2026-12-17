@@ -14,7 +14,7 @@ const hash=crypto.createHash('sha256').update(bundle).digest('hex').slice(0,12),
 const kr=read('js/korea-index-data.js');write('index.html',read('index.html').replace(/(\.\/js\/korea-index-data\.js)(?:\?v=[^"']*)?/g,'$1?v='+crypto.createHash('sha256').update(kr).digest('hex').slice(0,12)));
 write('index.html',read('index.html').replace(/(\.\/js\/result-journey-map\.js)(?:\?v=[^"']*)?/g,'$1?v='+crypto.createHash('sha256').update(read('js/result-journey-map.js')).digest('hex').slice(0,12)));
 const appVersion=JSON.parse(read('package.json')).appVersion;
-if(!/^\d+\.\d+\.\d+\.\d+$/.test(appVersion))throw new Error('package.json must define an appVersion X.Y.Z.R');
+if(!/^\d+\.\d+\.\d+$/.test(appVersion))throw new Error('package.json must define an appVersion X.Y.Z');
 let syncedVersionLabels=0;
 const versionedHtml=read('index.html')
   .replace(/(<(?:span|strong)\b[^>]*\bdata-app-version\b[^>]*>)[^<]*(<\/(?:span|strong)>)/g,(_,open,close)=>{syncedVersionLabels++;return open+'v'+appVersion+close})
