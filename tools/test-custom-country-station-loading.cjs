@@ -9,6 +9,7 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
 const editorSource=read('js/route-editor.js')
  .replace(/\bimport(?=\s|\{)[^;]+;/g,'').replace(/\bexport\s+/g,'');
+const customStationSelectionKey=vm.runInNewContext(read('js/utils.js').slice(read('js/utils.js').indexOf('export function customStationSelectionKey(')).replace(/\bexport\s+/g,'')+';customStationSelectionKey;');
 const search={value:''};
 const Editor=new Function('$','CustomShortestPath','koreanRouteBlockReason','hongKongRouteBlockReason',editorSource+';return RouteEditor;')(
  selector=>selector==='#station-master-search'?search:null,
@@ -71,7 +72,7 @@ test('app bootstraps eager station masters and rail graphs for non-lazy countrie
    setRailNetwork(routes,options){calls.routes=routes;calls.routeCountry=options.countryId},
    setStationMaster(data,options){calls.stations=data;calls.stationCountry=options.countryId}
   };
-  vm.runInNewContext(policy+bootstrap,{countryId,builtin,stations,editor});
+  vm.runInNewContext(policy+bootstrap,{countryId,builtin,stations,editor,customStationSelectionKey});
   return calls;
  };
  const macau={id:'mo-lrt',countryId:'mo',mode:'light_rail',stations:[
@@ -104,4 +105,11 @@ test('Korean bus and ferry catalogs are excluded before station hydration',()=>{
  }
  assert.equal(isRail({mode:'other',category:'city_bus'}),false);
  assert.match(app,/if\(countryId==='hk'\)void loadHongKongEditorNetwork\(\)/);
+});
+
+test('Japanese shared master ID preserves separately named station search entries',()=>{
+ const a={id:'hub',ja:'大阪',ko:'오사카'},b={id:'hub',ja:'梅田',ko:'우메다'};
+ assert.notEqual(customStationSelectionKey(a,'jp'),customStationSelectionKey(b,'jp'));
+ assert.equal(customStationSelectionKey(a,'jp'),customStationSelectionKey({...a,sourceRouteId:'another-line'},'jp'));
+ assert.equal(customStationSelectionKey(a,'kr'),customStationSelectionKey(b,'kr'));
 });
