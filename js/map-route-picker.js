@@ -55,7 +55,7 @@
     return initPromise;
   }
   function previewIndex(){
-    if(!previewPromise)previewPromise=fetch(new URL('data/generated/japan-map-preview.json',doc.baseURI)).then(r=>{if(!r.ok)throw Error('preview');return r.json();}).then(j=>j.routes||{}).catch(()=>null);
+    if(!previewPromise)previewPromise=fetch(new URL('data/generated/japan-map-preview.json?v='+encodeURIComponent(doc.querySelector('meta[name="application-version"]')?.content||'1'),doc.baseURI)).then(r=>{if(!r.ok)throw Error('preview');return r.json();}).then(j=>j.routes||{}).catch(()=>null);
     return previewPromise;
   }
   function fitCountry(){
@@ -66,12 +66,12 @@
     const l=layers.get(id);if(l&&map){const bounds=l.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[28,28],maxZoom:14});}
   }
   function highlight(id){
-    for(const [key,l] of layers){l.setStyle({weight:key===id?7:3.5,opacity:key===id?1:.78});if(key===id)l.bringToFront();}
+    for(const [key,l] of layers){l.setStyle({weight:key===id?7:4.5,opacity:key===id?1:.78});if(key===id)l.bringToFront();}
   }
   function addRoute(route,segments){
     if(!segments?.length||layers.has(route.id))return;
     const valid=segments.filter(s=>Array.isArray(s)&&s.length>1&&s.every(coord));if(!valid.length)return;
-    const line=L.polyline(valid,{color:color(route),weight:3.5,opacity:.78,bubblingMouseEvents:false}).addTo(layer);
+    const line=L.polyline(valid,{color:color(route),weight:4.5,opacity:.78,bubblingMouseEvents:false}).addTo(layer);
     const tip=doc.createElement('span');tip.textContent=name(route);
     line.bindTooltip(tip,{sticky:true});
     line.on('click',async()=>{
