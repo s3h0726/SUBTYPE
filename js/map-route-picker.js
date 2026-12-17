@@ -26,12 +26,110 @@
     if(selected&&!list.some(r=>r.id===selected.id))list.push(selected);
     return list;
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={geometry,candidates};return;}
+
+  // Offset only locally coincident, similarly directed track pieces. Projection
+  // keeps the separation visually consistent at every zoom without changing
+  // the source geometry stored by the route catalogue.
+  function separateOverlappingPaths(routePaths,project,unproject){
+    const maxPiece=8,matchRadius=4.8,laneSpacing=5.6,cellSize=10;
+    const edges=[],parts=[];
+    for(const [routeId,segments] of routePaths){
+      for(const segment of segments){
+        const projected=segment.map(project),sampled=[];
+        if(projected.length){
+          sampled.push({x:projected[0].x,y:projected[0].y});
+          for(let i=1;i<projected.length;i++){
+            const a=projected[i-1],b=projected[i],dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+            if(!Number.isFinite(distance)||distance<0.01)continue;
+            const steps=Math.max(1,Math.ceil(distance/maxPiece));
+            for(let step=1;step<=steps;step++){
+              const ratio=step/steps;
+              sampled.push({x:a.x+dx*ratio,y:a.y+dy*ratio});
+            }
+          }
+        }
+        const edgeStart=edges.length,edgeCount=Math.max(0,sampled.length-1);
+        for(let i=0;i<edgeCount;i++){
+          const a=sampled[i],b=sampled[i+1],dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+          if(length<0.01)continue;
+          edges.push({routeId,dx:dx/length,dy:dy/length,length,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,shiftX:0,shiftY:0});
+        }
+        parts.push({routeId,points:sampled,edgeStart,edgeCount:edges.length-edgeStart});
+      }
+    }
+    if(!edges.length)return new Map([...routePaths].map(([id,segments])=>[id,segments.map(s=>s.map(p=>[p[0],p[1]]))]));
+
+    const parent=edges.map((_,i)=>i),rank=new Uint8Array(edges.length);
+    const rootOf=index=>{
+      let current=index;
+      while(parent[current]!==current){parent[current]=parent[parent[current]];current=parent[current]}
+      return current;
+    };
+    const join=(a,b)=>{
+      a=rootOf(a);b=rootOf(b);if(a===b)return;
+      if(rank[a]<rank[b])[a,b]=[b,a];
+      parent[b]=a;if(rank[a]===rank[b])rank[a]++;
+    };
+    const buckets=new Map(),radiusSquared=matchRadius*matchRadius;
+    for(let i=0;i<edges.length;i++){
+      const edge=edges[i],cx=Math.floor(edge.mx/cellSize),cy=Math.floor(edge.my/cellSize);
+      for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){
+        const nearby=buckets.get(x+':'+y);if(!nearby)continue;
+        for(const otherIndex of nearby){
+          const other=edges[otherIndex];if(other.routeId===edge.routeId)continue;
+          const alignment=Math.abs(edge.dx*other.dx+edge.dy*other.dy);
+          if(alignment<0.88)continue;
+          const dx=edge.mx-other.mx,dy=edge.my-other.my;
+          if(dx*dx+dy*dy<=radiusSquared)join(i,otherIndex);
+        }
+      }
+      const key=cx+':'+cy;if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push(i);
+    }
+
+    const groups=new Map();
+    for(let i=0;i<edges.length;i++){
+      const rootIndex=rootOf(i);
+      if(!groups.has(rootIndex))groups.set(rootIndex,[]);
+      groups.get(rootIndex).push(i);
+    }
+    for(const members of groups.values()){
+      const routeIds=[...new Set(members.map(i=>edges[i].routeId))].sort();
+      if(routeIds.length<2)continue;
+      const reference=edges[members[0]];
+      for(const index of members){
+        const edge=edges[index],direction=edge.dx*reference.dx+edge.dy*reference.dy<0?-1:1;
+        const lane=(routeIds.indexOf(edge.routeId)-(routeIds.length-1)/2)*laneSpacing;
+        edge.shiftX=(-edge.dy*direction)*lane;
+        edge.shiftY=(edge.dx*direction)*lane;
+      }
+    }
+
+    const adjusted=new Map();
+    for(const part of parts){
+      const output=part.points.map((point,index)=>{
+        let shiftX=0,shiftY=0,count=0;
+        if(index>0&&index-1<part.edgeCount){
+          const edge=edges[part.edgeStart+index-1];shiftX+=edge.shiftX;shiftY+=edge.shiftY;count++;
+        }
+        if(index<part.edgeCount){
+          const edge=edges[part.edgeStart+index];shiftX+=edge.shiftX;shiftY+=edge.shiftY;count++;
+        }
+        const result=unproject(point.x+(count?shiftX/count:0),point.y+(count?shiftY/count:0));
+        return [result[0],result[1]];
+      });
+      if(!adjusted.has(part.routeId))adjusted.set(part.routeId,[]);
+      adjusted.get(part.routeId).push(output);
+    }
+    return adjusted;
+  }
+
+  if(typeof module!=='undefined'&&module.exports){module.exports={geometry,candidates,separateOverlappingPaths};return;}
   const doc=root.document;if(!doc)return;
   const $=id=>doc.getElementById(id);
   let state=null, map=null, L=null, layer=null, initPromise=null, previewPromise=null;
   let activeCountry=null, generation=0, timer=null, limit=36, lastSignature='', lastSelected='', count=0;
-  const cache=new Map(), layers=new Map();
+  const cache=new Map(),layers=new Map(),routePaths=new Map();
   const status=message=>{if($('route-map-status'))$('route-map-status').textContent=message;};
   function leaflet(){
     if(root.L)return Promise.resolve(root.L);
@@ -50,6 +148,7 @@
       map.fitBounds(COUNTRY_VIEWS[state?.countryId]||COUNTRY_VIEWS.jp);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
       layer=L.layerGroup().addTo(map);
+      map.on('zoomend',applyOverlapLayout);
       return true;
     })().catch(()=>{initPromise=null;status('지도를 불러오지 못했습니다. 오른쪽 목록에서 노선을 선택할 수 있습니다.');return false;});
     return initPromise;
@@ -65,13 +164,29 @@
   function fitRoute(id){
     const l=layers.get(id);if(l&&map){const bounds=l.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[28,28],maxZoom:14});}
   }
+  function applyOverlapLayout(){
+    if(!map||!routePaths.size)return;
+    const zoom=map.getZoom();
+    const adjusted=separateOverlappingPaths(routePaths,point=>map.project(point,zoom),(x,y)=>{
+      const point=map.unproject(L.point(x,y),zoom);
+      return [point.lat,point.lng];
+    });
+    for(const [id,line] of layers){
+      const segments=adjusted.get(id);
+      if(segments?.length)line.setLatLngs(segments);
+    }
+  }
   function highlight(id){
-    for(const [key,l] of layers){l.setStyle({weight:key===id?7:4.5,opacity:key===id?1:.78});if(key===id)l.bringToFront();}
+    for(const [key,l] of layers){
+      l.setStyle({weight:key===id?4.8:4.2,opacity:key===id?1:.72});
+      if(key===id)l.bringToFront();
+    }
   }
   function addRoute(route,segments){
     if(!segments?.length||layers.has(route.id))return;
     const valid=segments.filter(s=>Array.isArray(s)&&s.length>1&&s.every(coord));if(!valid.length)return;
-    const line=L.polyline(valid,{color:color(route),weight:4.5,opacity:.78,bubblingMouseEvents:false}).addTo(layer);
+    routePaths.set(route.id,valid);
+    const line=L.polyline(valid,{color:color(route),weight:4.2,opacity:.72,bubblingMouseEvents:false}).addTo(layer);
     const tip=doc.createElement('span');tip.textContent=name(route);
     line.bindTooltip(tip,{sticky:true});
     line.on('click',async()=>{
@@ -103,7 +218,7 @@
     const wanted=selected&&!list.some(r=>r.id===selected.id)?[...list,selected]:list;
     const signature=context.countryId+'|'+wanted.map(r=>r.id+':'+(r.lazySource||'')).join('|');
     if(signature!==lastSignature){
-      layer.clearLayers();layers.clear();count=0;
+      layer.clearLayers();layers.clear();routePaths.clear();count=0;
       status('선로 좌표를 불러오는 중 · '+wanted.length+'개 대상');
       let cursor=0;
       const worker=async()=>{
@@ -118,6 +233,7 @@
       };
       await Promise.all(Array.from({length:4},worker));
       if(g!==generation||!isVisible())return;
+      applyOverlapLayout();
       lastSignature=signature;
     }
     const more=$('route-map-more');if(more){more.hidden=!!preview||filtered.length<=limit;more.textContent='지도 노선 '+Math.min(36,Math.max(0,filtered.length-limit))+'개 더 보기';}
@@ -125,7 +241,7 @@
     if(selected?.id&&selected.id!==lastSelected)fitRoute(selected.id);
     else if(!countryChanged&&!selected&&context.query&&layers.size){const bounds=L.latLngBounds([]);for(const l of layers.values())bounds.extend(l.getBounds());if(bounds.isValid())map.fitBounds(bounds,{padding:[25,25],maxZoom:13});}
     lastSelected=selected?.id||'';
-    status(layers.size+'개 노선 선로 표시 / 검색 결과 '+filtered.length+'개'+(layers.size?' · 선로를 클릭하여 선택':' · 표시할 검증 선로 없음')+(preview?' · 축약 선형':''));
+    status(layers.size+'개 노선 선로 표시 / 검색 결과 '+filtered.length+'개'+(layers.size?' · 선로를 클릭하여 선택':' · 표시할 검증 선로 없음')+(preview?' · 축약 선형':'')+(routePaths.size?' · 중첩 구간 병렬 표시':''));
   }
   function schedule(){clearTimeout(timer);if(!isVisible())return;timer=setTimeout(()=>{render().catch(()=>{lastSignature='';status('지도 표시 중 오류가 발생했습니다. 노선 목록은 계속 사용할 수 있습니다.');});},120);}
   function setView(view){
