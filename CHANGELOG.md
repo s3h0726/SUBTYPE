@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH.REVISION` (SUBTYPE 앱의 4자리 형식; npm 패키지는 표준 3자리 SemVer 유지)
 
+## [v0.20.0.17] — 2026-12-17
+
+- Rebuild SUBTYPE platform interface and route-card design * Build unified platform visual system and compact route cards * Switch all game screens to platform design; retire three o
+
 ## [v0.20.0.16] — 2026-12-17
 
 - Fix Japanese service name mistranslations and three blocked operating patterns (#132) * Fix Japanese named services and remove officially closed Sangu Line stop * Keep Setoshi stat
