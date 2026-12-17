@@ -54,7 +54,7 @@
           if(length<0.01)continue;
           edges.push({routeId,dx:dx/length,dy:dy/length,length,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,shiftX:0,shiftY:0});
         }
-        parts.push({routeId,points:sampled,edgeStart,edgeCount:edges.length-edgeStart});
+        parts.push({routeId,points:sampled,original:segment,edgeStart,edgeCount:edges.length-edgeStart});
       }
     }
     if(!edges.length)return new Map([...routePaths].map(([id,segments])=>[id,segments.map(s=>s.map(p=>[p[0],p[1]]))]));
@@ -107,6 +107,12 @@
 
     const adjusted=new Map();
     for(const part of parts){
+      const hasShift=edges.slice(part.edgeStart,part.edgeStart+part.edgeCount).some(edge=>Math.abs(edge.shiftX)>0.001||Math.abs(edge.shiftY)>0.001);
+      if(!hasShift){
+        if(!adjusted.has(part.routeId))adjusted.set(part.routeId,[]);
+        adjusted.get(part.routeId).push(part.original.map(point=>[point[0],point[1]]));
+        continue;
+      }
       const output=part.points.map((point,index)=>{
         let shiftX=0,shiftY=0,count=0;
         if(index>0&&index-1<part.edgeCount){
