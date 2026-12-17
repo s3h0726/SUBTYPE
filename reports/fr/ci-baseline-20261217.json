@@ -1,0 +1,55 @@
+{
+  "status": "KNOWN_BASELINE_FAILURE",
+  "baselineRef": "4d7fd3102e2af5661ef7eeb5329bb90c794ef50e",
+  "pr": 133,
+  "workflowRuns": [
+    50057672171,
+    50057672441
+  ],
+  "reason": "Both workflows invoke the unchanged named-interchange fixture: line-11903 no longer contains Kumamoto after the existing Arao split. France does not modify this fixture or its Japanese inputs.",
+  "files": [
+    {
+      "file": "tools/test-jp-named-interchange-play.cjs",
+      "baseline": "36fef15f278c9d052e4dd311ffae295fcce35223",
+      "current": "36fef15f278c9d052e4dd311ffae295fcce35223"
+    },
+    {
+      "file": "js/free-drive.js",
+      "baseline": "a242b95c934c3f4118b19c11b178ede6d106837a",
+      "current": "a242b95c934c3f4118b19c11b178ede6d106837a"
+    },
+    {
+      "file": "data/generated/routes/line-11903.json",
+      "baseline": "d26a9458c71737439917a0a33ecf6dc5b51cf0d8",
+      "current": "d26a9458c71737439917a0a33ecf6dc5b51cf0d8"
+    },
+    {
+      "file": "data/japan-route-station-names.json",
+      "baseline": "9f7a5a6cab1acdea023feb446c0e2564a520379c",
+      "current": "9f7a5a6cab1acdea023feb446c0e2564a520379c"
+    },
+    {
+      "file": "js/japan-lite-index.js",
+      "baseline": "694ca10b840acb76ad4aaf211c7a95df794292ea",
+      "current": "694ca10b840acb76ad4aaf211c7a95df794292ea"
+    },
+    {
+      "file": "data/kr",
+      "baseline": "7688cbd9a8e1957e64794cb9bb8c775c800a76cf",
+      "current": "7688cbd9a8e1957e64794cb9bb8c775c800a76cf"
+    },
+    {
+      "file": "tools/build-kr-canonical.cjs",
+      "baseline": "ca208d18c961baf347e4cf4159eb44df1e70ddfd",
+      "current": "ca208d18c961baf347e4cf4159eb44df1e70ddfd"
+    }
+  ],
+  "additionalFailures": [
+    {
+      "workflowRun": 50057672292,
+      "job": 154320003105,
+      "error": "기존 공개 운행계통 변경 차단: kr-continuity-pattern-6fea20bc74e51eaa",
+      "scope": "Unchanged Korean canonical publication guard"
+    }
+  ]
+}

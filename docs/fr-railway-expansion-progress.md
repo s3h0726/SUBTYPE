@@ -18,6 +18,8 @@ Remaining work includes missing SNCF alignments and branches, refreshed Île-de-
 
 ## Historical baseline and releases
 
+Integration note: the latest main at `4d7fd310` adds unrelated Japanese and shared UI changes. The integrated France browser results are preserved separately in `browser-integrated-20261217.json` and `names-integrated-20261217.json`. Two PR workflows report the same pre-existing Japanese named-interchange fixture failure (`line-11903: 熊本 missing`); the fixture and Japanese input blobs are identical to main, as recorded in `ci-baseline-20261217.json`. The all-country sign isolation assertions and shared free-drive regressions themselves pass. This is not reported as an all-green CI run.
+
 The baseline is SUBTYPE `main` at `520e00ec0f00e114005b7a616dff16f049a7b148`. It contained no France country or route catalog. The evidence snapshot uses 2026-11-12.
 
 ## Playable batch

@@ -337,6 +337,7 @@ async function run() {
           return lines?.length && lines.every(line => line.countryId === country);
         }, country, {timeout:60000});
         report.countries.push(country);
+        console.log(JSON.stringify({country,status:'PASS'}));
       }
       const editor = await openNameEditor(page, base);
       report.editorEntry = 'korean-name-table';
@@ -356,6 +357,8 @@ async function run() {
         }, detail.stationCatalog.map(station => station.ko));
         const result = {id:line.id, stations:detail.stationCatalog.length, status:'PASS'};
         report.franceEditor.push(result);
+        if (report.franceEditor.length % 25 === 0 || report.franceEditor.length === index.routes.length)
+          console.log(JSON.stringify({editorLines:report.franceEditor.length,status:'PASS'}));
         if (line.category === 'commuter_rail') report.transilienEditor.push(result);
       }
       report.editor = 'PASS';
