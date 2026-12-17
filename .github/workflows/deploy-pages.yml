@@ -52,6 +52,9 @@ jobs:
           let html=fs.readFileSync('index.html','utf8');
           for(const file of ['js/line-workspace-data.js','js/japan-lite-index.js']){
             const source='./'+file,start=html.indexOf(source);
+            // The full workspace is a build input; the lazy runtime no longer
+            // embeds it. Only version it when an HTML script still references it.
+            if(start<0&&file==='js/line-workspace-data.js')continue;
             if(start<0)throw Error('Missing runtime script reference: '+file);
             const end=html.indexOf('"',start);
             if(end<0)throw Error('Unterminated runtime script reference: '+file);
