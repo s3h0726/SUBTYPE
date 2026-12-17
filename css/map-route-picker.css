@@ -21,10 +21,10 @@ html #screen-select .selected-line-panel{grid-column:1;grid-row:2;order:initial!
 html #screen-select .line-list-panel{grid-column:2;grid-row:1 / span 2;order:initial!important;display:flex!important;flex-direction:column!important;height:min(80dvh,900px)!important;min-height:420px!important;max-height:none!important;overflow:hidden!important;padding-top:0!important;gap:6px!important}
 html #screen-select .line-list-panel>header{height:auto!important;min-height:48px}
 html #screen-select .line-list-panel #route-grid{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;align-content:start!important;grid-template-columns:minmax(0,1fr)!important}
-html #screen-select .line-list-panel #route-grid>.line-card{min-height:70px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:8px!important;row-gap:3px!important;padding:9px 11px!important}
+html #screen-select .line-list-panel #route-grid>.line-card{min-height:70px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,100px)!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:8px!important;row-gap:3px!important;padding:9px 11px!important}
 html #screen-select .line-list-panel #route-grid>.line-card .line-card-identity{grid-column:1;grid-row:1}
-html #screen-select .line-list-panel #route-grid>.line-card>p{grid-column:1;grid-row:2}
-html #screen-select .line-list-panel #route-grid>.line-card footer{grid-column:2;grid-row:1 / span 2;display:flex!important;flex-direction:column;align-items:flex-end!important;gap:4px!important;border:0!important;margin:0!important;text-align:right!important}
+html #screen-select .line-list-panel #route-grid>.line-card>p{grid-column:1;grid-row:auto}
+html #screen-select .line-list-panel #route-grid>.line-card footer{grid-column:2;grid-row:1 / span 3;display:flex!important;flex-direction:column;align-items:flex-end!important;gap:4px!important;border:0!important;margin:0!important;text-align:right!important}
 html #screen-select .line-list-panel #route-grid>.line-card h3{font-size:15px!important;line-height:1.25!important}
 html #screen-select .line-list-panel #route-grid>.line-card.random,html #screen-select .line-list-panel #route-grid>.line-card.route-more{display:flex!important;min-height:65px!important}
 html #screen-select[data-route-view="list"] .route-map-panel{display:none!important}
