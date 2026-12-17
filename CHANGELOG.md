@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.20.7] — 2026-12-18
+
+- v0.20.6: test map play action viewport layout
+
 ## [v0.20.6] — 2026-12-18
 
 - v0.20.6: cover partial shared track overlap in map tests
