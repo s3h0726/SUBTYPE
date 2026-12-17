@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {loadTrackCorrections, readServiceTrack} = require('./lib/fr-track-evidence.cjs');
+const {scheduleKey,loadSpecSchedules} = require('./lib/fr-schedule-sources.cjs');
 
 const root = path.resolve(__dirname, '..');
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -12,6 +13,9 @@ const readRelation = id => read('data/fr/source/osm/' + id + '.json');
 
 async function run() {
   const runtime = await import(pathToFileURL(path.join(root, 'js/france-network.js')));
+  assert.equal(runtime.franceKoreanPrimaryName('RER A','광역급행철도 A선'),'광역급행철도 A선');
+  assert.equal(runtime.franceKoreanPrimaryName('사용자 역명','기본 역명'),'사용자 역명');
+  assert.equal(runtime.franceKoreanPrimaryName('Paris','파리'),'파리');
   const index = read('data/fr/generated/index.json');
   const exclusions = read('data/fr/source/track-call-exclusions.json');
   const corrections = loadTrackCorrections(path.join(root, 'data/fr/source'));
@@ -20,9 +24,7 @@ async function run() {
   assert.throws(() => readServiceTrack([3019054,3019053], readRelation, [], corrections,
     {joinNodes:[-1]}), /Invalid track junction/, 'A missing node must not bridge rail sections');
   const specifications = read('data/fr/source/release-lines.json');
-  const official = new Map([...new Set(specifications.map(spec => spec.sourceId))].map(resource => [
-    resource, read('data/fr/source/schedules/' + resource + '.json'),
-  ]));
+  const official = loadSpecSchedules(root,specifications);
   const korean = /[가-힣]/;
   assert.equal(index.country.id, 'fr');
   assert.match(index.country.names.ko, korean);
@@ -86,7 +88,8 @@ async function run() {
       }
       endpoints.add(playable.stations[0].physicalStationId + ':' + playable.stations.at(-1).physicalStationId);
       const evidence = pattern.evidence;
-      const line = official.get(evidence.scheduleResourceId).lines.find(line => line.sourceRouteId === route.sourceRouteId);
+      const line = official.get(scheduleKey(evidence.scheduleResourceId,evidence.scheduleSnapshot))
+        .lines.find(line => line.sourceRouteId === (evidence.sourceRouteId || route.sourceRouteId));
       const sourcePatterns = line.patterns.filter(pattern => evidence.sourcePatterns.includes(pattern.id));
       assert.equal(sourcePatterns.length, evidence.sourcePatterns.length);
       for (const source of sourcePatterns) {
@@ -136,6 +139,10 @@ async function run() {
     runtime.configureFranceNames({stations:{'fr-marseille-metro-1':{[group]:'수정된 공통 역명'}}},index.stationNameGroups);
     assert.equal(runtime.franceStationPresentation(stationDefinitions.get(other)).ko,'수정된 공통 역명');
   }
+  const result={status:'PASS',scope:'Static source-call, exact connected-track, identity, localization, selection and interchange checks; not browser gameplay',
+    lines:index.routes.length,directions:directionIds.size,stationIds:stationDefinitions.size,
+    directionIds:[...directionIds]};
+  fs.writeFileSync(path.join(root,'reports/fr/data-integrity.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({lines:index.routes.length, directions:directionIds.size, stationIds:stationDefinitions.size}));
 }
 

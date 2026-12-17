@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {findMatches, loadTrackCorrections, readServiceTrack} = require('./lib/fr-track-evidence.cjs');
+const {scheduleKey,loadSpecSchedules} = require('./lib/fr-schedule-sources.cjs');
 
 const root = path.resolve(__dirname, '..');
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -20,14 +21,14 @@ const exclusions = read('data/fr/source/track-call-exclusions.json');
 const callVariants = read('data/fr/source/track-call-variants.json');
 const corrections = loadTrackCorrections(path.join(root, 'data/fr/source'));
 const specs = read('data/fr/source/release-lines.json');
-const inventories = new Map([...new Set(specs.map(spec => spec.sourceId))].map(id =>
-  [id, read('data/fr/source/schedules/' + id + '.json')]));
+const inventories = loadSpecSchedules(root,specs);
 const ratp = {ko: '파리 교통공사', fr: 'Régie autonome des transports parisiens', en: 'RATP'};
 const sncf = {ko: '프랑스국철 여객', fr: 'SNCF Voyageurs', en: 'SNCF Voyageurs'};
 const jointRer = {ko:'파리 교통공사·프랑스국철 여객', fr:'RATP et SNCF Voyageurs', en:'RATP and SNCF Voyageurs'};
 const rerOperators = new Set(['RATP','SNCF Voyageurs','RATP/SNCF','SNCF/RATP']);
 const lyria = {operator:{ko:'테제베 리리아', fr:'TGV Lyria', en:'TGV Lyria'}, id:'fr-tgv-lyria',
-  tag:'operator', value:'TGV Lyria', operatorUrl:'https://www.tgv-lyria.com/fr/fr/a-propos/partenaires-ferroviaires'};
+  tag:'operator', value:'TGV Lyria', values:['TGV Lyria','Lyria'],
+  operatorUrl:'https://www.tgv-lyria.com/fr/fr/a-propos/partenaires-ferroviaires'};
 const oslo = {operator:{ko:'오슬로', fr:'OSLO', en:'OSLO'}, id:'fr-oslo',
   tag:'operator', value:'OSLO', network:'Ouigo Train Classique',
   operatorUrl:'https://www.sncf-voyageurs.com/fr/decouvrez-notre-entreprise/nos-directions-et-filiales/oslo/'};
@@ -150,7 +151,6 @@ function connectedLegs(track, files) {
 }
 
 for (const spec of specs) {
-  const inventory = inventories.get(spec.sourceId);
   const isRer = spec.category === 'rer';
   const isSuburban = spec.category === 'commuter_rail';
   const metro = isRer || isSuburban ? null : metroSources[spec.sourceId];
@@ -160,13 +160,16 @@ for (const spec of specs) {
   const files = new Set();
   const patterns = [];
   let officialLineId;
+  const officialLineIds = new Set();
   let color;
   const trackSpecs = (spec.relations || []).flatMap(relationId => [
     {relations:[relationId], excludedCalls:exclusions[relationId]},
     ...(callVariants[relationId] || []).map(variant => ({relations:[relationId], ...variant})),
   ]);
   trackSpecs.push(...(spec.compositions || []));
-  for (const {relations:relationIds, excludedCalls, serviceKo, startNode, endNode, joinNodes} of trackSpecs) {
+  for (const {relations:relationIds, excludedCalls, serviceKo, startNode, endNode, joinNodes,
+      scheduleSnapshot=spec.scheduleSnapshot,routeId:patternRouteId=spec.routeId,brand:patternBrand=spec.brand} of trackSpecs) {
+    const inventory = inventories.get(scheduleKey(spec.sourceId,scheduleSnapshot));
     const {relations,track} = readServiceTrack(relationIds, readRelation, excludedCalls, corrections, {startNode,endNode,joinNodes});
     const [relation] = relations;
     const relationId = relation.id;
@@ -178,7 +181,7 @@ for (const spec of specs) {
       : isRer
       ? tags?.network === 'RER' && tags.ref === spec.code &&
         (spec.jointOperator ? rerOperators.has(tags.operator) : tags.operator === 'SNCF Voyageurs')
-      : railway ? tags?.[railway.tag] === railway.value &&
+      : railway ? (railway.values || [railway.value]).includes(tags?.[railway.tag]) &&
         (!railway.network || tags.network === railway.network) : tags?.operator === 'SNCF Voyageurs';
     const publishedRailService = tags => spec.osmOperatorUnspecified && spec.routeId &&
       !tags?.operator && tags?.ref === spec.code;
@@ -188,16 +191,17 @@ for (const spec of specs) {
       }
     }
     const matches = findMatches(relation, track, [inventory], aliases).filter(match =>
-      (!spec.routeId || match.line.sourceRouteId === spec.routeId) &&
-      (!spec.brand || match.pattern.brand === spec.brand));
+      (!patternRouteId || match.line.sourceRouteId === patternRouteId) &&
+      (!patternBrand || match.pattern.brand === patternBrand));
     if (!matches.length) throw new Error('No current timetable match for ' + relationId);
     const {calls, line, maxStationOffsetKm} = matches[0];
-    if (officialLineId && officialLineId !== line.sourceRouteId ||
+    if (officialLineId && officialLineId !== line.sourceRouteId && !patternRouteId ||
         matches.some(match => match.line.sourceRouteId !== line.sourceRouteId ||
           match.calls.some((call, index) => call.id !== calls[index].id))) {
       throw new Error('Ambiguous timetable line or stations for ' + relationId);
     }
-    officialLineId = line.sourceRouteId;
+    officialLineId ||= line.sourceRouteId;
+    officialLineIds.add(line.sourceRouteId);
     color = relation.tags.colour || '#804357';
     const stationIds = calls.map(call => {
       const id = 'fr-stop-' + stable(spec.sourceId, call.id);
@@ -233,6 +237,7 @@ for (const spec of specs) {
         stationNodes: track.stops.map(stop => stop.id),
         ...(serviceKo || relations.length > 1 ? {excludedCalls} : {}),
         sourcePatterns: matches.map(match => match.pattern.id), scheduleResourceId: spec.sourceId,
+        ...(scheduleSnapshot ? {scheduleSnapshot,sourceRouteId:line.sourceRouteId,sourceBrand:patternBrand} : {}),
         firstDate: matches.map(match => match.pattern.firstDate).sort()[0],
         lastDate: matches.map(match => match.pattern.lastDate).sort().at(-1),
       },
@@ -244,11 +249,12 @@ for (const spec of specs) {
   const route = {id: spec.id, countryId: 'fr', operatorId,
     operator, line: {ko: spec.ko, fr: spec.fr, ja: spec.fr, en: spec.fr}, code: spec.code,
     lineColor: color, category: isMetro ? 'subway' : spec.category || (spec.international ? 'international' : 'high_speed_rail'), mode: 'rail',
-    ...(spec.brand === 'OUIGO' ? {serviceBrand:spec.operatorProfile === 'fr-oslo' ? 'OUIGO Train Classique' : 'OUIGO Grande Vitesse'} : {}),
+    ...(spec.brand === 'OUIGO' || spec.operatorProfile === 'fr-oslo' ? {serviceBrand:spec.operatorProfile === 'fr-oslo' ? 'OUIGO Train Classique' : 'OUIGO Grande Vitesse'} : {}),
     ...(spec.international || spec.category === 'international' ? {international:true} : {}),
     playable: true, geometryReady: true, geometryStatus: 'verified-osm-track',
     geometrySource: {type: 'openstreetmap', license: 'ODbL-1.0', attribution: '© OpenStreetMap contributors'},
     sourceUrl: sourceUrls[spec.sourceId], sourceRouteId: officialLineId, regionCodes: spec.regionCodes,
+    ...(officialLineIds.size>1 ? {sourceRouteIds:[...officialLineIds]} : {}),
     ...(railway?.operatorUrl ? {operatorSourceUrl: railway.operatorUrl} : {}),
     stationCatalog: stations, stations, patterns, geometryFiles: [...files].sort(),
     services: patterns.map(pattern => ({id: pattern.id, nameKo: pattern.nameKo, nameEn: pattern.nameFr,
@@ -294,6 +300,6 @@ write('reports/fr/playable-catalog.json', {
   lines: routes.map(route => ({id: route.id, sourceRouteId: route.sourceRouteId, category: route.category,
     regions: route.regionCodes, status: 'PARTIALLY_IMPLEMENTED',
     patterns: route.patterns.map(pattern => ({id: pattern.id, ...pattern.evidence,
-      status: 'VERIFIED_ADDED', stationCount: pattern.stationIds.length}))})),
+      status: 'PARTIALLY_IMPLEMENTED', stationCount: pattern.stationIds.length}))})),
 });
 console.log('Generated ' + routes.length + ' France lines using ' + allStations.size + ' localized stations');

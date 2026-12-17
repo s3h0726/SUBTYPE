@@ -15,6 +15,8 @@ if (!inputs.length) {
   const archived = 'reports/fr/production-transilien-20261118.json';
   if (fs.existsSync(path.join(root, archived))) inputs.push(archived);
   inputs.push('reports/fr/production-focused-gameplay.json');
+  const decemberRun = 'reports/fr/production-20261217.json';
+  if (fs.existsSync(path.join(root, decemberRun))) inputs.push(decemberRun);
 }
 const covered = new Set();
 const runs = inputs.map(file => {
@@ -37,6 +39,10 @@ const batchPath = 'reports/fr/national-batch-2026-11-22.json';
 const batch = fs.existsSync(path.join(root, batchPath)) ? read(batchPath) : null;
 if (batch) assert.ok(batch.newDirectionIds.every(id => covered.has(id)),
   'Some new nationwide-batch directions lack a complete recorded production run');
+const decemberPath = 'reports/fr/release-20261217.json';
+const december = fs.existsSync(path.join(root, decemberPath)) ? read(decemberPath) : null;
+if (december) assert.ok(december.newDirectionIds.every(id => covered.has(id)),
+  'Some December additions lack a complete recorded production run');
 const result = {
   status:'PASS', generatedAt:new Date().toISOString(),
   scope:'Recorded production tests across identified releases; current catalog ID coverage, not a rerun of the whole latest catalog',
@@ -47,6 +53,8 @@ const result = {
   transilienDirectionsWithRecordedProductionRun:[...suburban].filter(id => covered.has(id)).length,
   ...(batch ? {nationalBatchDirections:batch.newDirectionIds.length,
     nationalBatchDirectionsWithRecordedProductionRun:batch.newDirectionIds.filter(id => covered.has(id)).length} : {}),
+  ...(december ? {decemberBatchDirections:december.newDirectionIds.length,
+    decemberBatchDirectionsWithRecordedProductionRun:december.newDirectionIds.filter(id => covered.has(id)).length} : {}),
   runs,
 };
 fs.writeFileSync(path.join(root, 'reports/fr/production-summary.json'), JSON.stringify(result,null,2)+'\n');

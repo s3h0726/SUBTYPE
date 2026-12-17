@@ -11,6 +11,8 @@ const publicBase = process.env.FRANCE_PUBLIC_URL;
 const uiOnly = process.env.FRANCE_UI_ONLY === '1';
 const nameOverrideTest = process.env.FRANCE_NAME_OVERRIDE_TEST === '1';
 const requestedLines = (process.env.FRANCE_ROUTE_IDS || '').split(',').filter(Boolean);
+const requestedReport = process.env.FRANCE_REPORT_NAME;
+if (requestedReport && !/^[a-z0-9][a-z0-9.-]*\.json$/.test(requestedReport)) throw Error('Invalid France report filename');
 const marker = '\n})().catch(error=>';
 const hook = '\nglobalThis.__FRANCE_QA__={game,go,chooseRoute,openSetup,actualOperatingChoices,resolveOperatingChoice,operatingPatternKey,startFreeDrive,freeDrive,franceFreeDriveRoutes,buildTypingModel,filteredRoutes,routes:()=>routes};\n';
 const mime = {'.html':'text/html', '.js':'text/javascript', '.json':'application/json',
@@ -75,6 +77,7 @@ async function testDirection(page, {id, key, stations}) {
     game.onFinish = value => {result = value; finish(value);};
     try {
       for (const station of stations) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
         if (game.targetStation()?.id !== station.id || game.phase !== 'TYPING') {
           throw new Error('Unexpected station progression: ' + id + ' / ' + station.id);
         }
@@ -82,12 +85,15 @@ async function testDirection(page, {id, key, stations}) {
         const sign = document.querySelector('#station-sign');
         const prompt = document.querySelector('#prompt-main');
         const inputRect = input.getBoundingClientRect();
+        const progress = document.querySelector('#ko-progress');
+        const surfaceRect = inputRect.width>2 && inputRect.height>2 ? inputRect : progress.getBoundingClientRect();
         const coversInput = [...sign.querySelectorAll('#prompt-main,#prompt-sub,.station-sign-brand')].some(element => {
           const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && rect.left < inputRect.right &&
-            rect.right > inputRect.left && rect.top < inputRect.bottom && rect.bottom > inputRect.top;
+          const style=getComputedStyle(element);
+          return style.visibility!=='hidden' && Number(style.opacity)>0 && rect.width > 0 && rect.height > 0 && rect.left < surfaceRect.right &&
+            rect.right > surfaceRect.left && rect.top < surfaceRect.bottom && rect.bottom > surfaceRect.top;
         });
-        if (prompt.textContent !== station.ko || coversInput ||
+        if (input.disabled || surfaceRect.width<=2 || surfaceRect.height<=2 || prompt.textContent !== station.ko || coversInput ||
             prompt.scrollWidth > prompt.clientWidth + 2) {
           throw new Error('Korean sign or typing layout mismatch: ' + JSON.stringify({
             id, expected:station.ko, text:prompt.textContent, coversInput,
@@ -121,8 +127,9 @@ async function run() {
   const base = publicBase || 'http://127.0.0.1:' + server.address().port + '/';
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH});
   const report = {status:'FAIL', testedDirections:[], mobileDirections:[], freeDrive:[], countries:[], errors:[]};
+  let page;
   try {
-    const page = await browser.newPage({viewport:{width:1440, height:1000}, reducedMotion:'reduce'});
+    page = await browser.newPage({viewport:{width:1440, height:1000}, reducedMotion:'reduce'});
     page.on('pageerror', error => report.errors.push(error.message));
     if (!publicBase) {
       await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin
@@ -143,7 +150,7 @@ async function run() {
       const massy = detail.stationCatalog.find(station => station.fr === 'Massy-Palaiseau');
       assert.ok(massy, 'Missing SNCF Massy-Palaiseau identity');
       await page.route('**/data/editor-overrides.json*', route => route.fulfill({
-        json:{stations:{[classic.id]:{[massy.id]:editedName}}},
+        json:{stations:{[classic.id]:{'fr-massy-palaiseau':editedName}}},
       }));
     }
     await page.addInitScript(() => localStorage.setItem('trt-country', 'fr'));
@@ -330,6 +337,7 @@ async function run() {
           return lines?.length && lines.every(line => line.countryId === country);
         }, country, {timeout:60000});
         report.countries.push(country);
+        console.log(JSON.stringify({country,status:'PASS'}));
       }
       const editor = await openNameEditor(page, base);
       report.editorEntry = 'korean-name-table';
@@ -349,6 +357,8 @@ async function run() {
         }, detail.stationCatalog.map(station => station.ko));
         const result = {id:line.id, stations:detail.stationCatalog.length, status:'PASS'};
         report.franceEditor.push(result);
+        if (report.franceEditor.length % 25 === 0 || report.franceEditor.length === index.routes.length)
+          console.log(JSON.stringify({editorLines:report.franceEditor.length,status:'PASS'}));
         if (line.category === 'commuter_rail') report.transilienEditor.push(result);
       }
       report.editor = 'PASS';
@@ -357,11 +367,21 @@ async function run() {
     report.status = 'PASS';
   } catch (error) {
     report.error = error.stack;
+    if (page) {
+      report.layout = await page.evaluate(() => Object.fromEntries(
+        ['#station-sign','#prompt-main','#prompt-sub','.station-sign-brand','#typing-input'].map(selector => {
+          const element=document.querySelector(selector),style=element&&getComputedStyle(element);
+          return [selector,element?{text:element.textContent,rect:element.getBoundingClientRect().toJSON(),
+            display:style.display,position:style.position,visibility:style.visibility,opacity:style.opacity,
+            fontSize:style.fontSize,lineHeight:style.lineHeight}:null];
+        }))).catch(()=>null);
+      await page.screenshot({path:path.resolve(root,'../outputs/fr-layout-failure.png'),fullPage:true}).catch(()=>{});
+    }
     process.exitCode = 1;
   } finally {
-    const name = nameOverrideTest ? (publicBase ? 'production-name-overrides.json' : 'name-overrides-gameplay.json') : uiOnly ? 'ui-gameplay.json' : requestedLines.length
+    const name = requestedReport || (nameOverrideTest ? (publicBase ? 'production-name-overrides.json' : 'name-overrides-gameplay.json') : uiOnly ? 'ui-gameplay.json' : requestedLines.length
       ? (publicBase ? 'production-focused-gameplay.json' : 'browser-focused-gameplay.json')
-      : publicBase ? 'production-gameplay.json' : 'browser-gameplay.json';
+      : publicBase ? 'production-gameplay.json' : 'browser-gameplay.json');
     fs.writeFileSync(path.join(root, 'reports/fr', name), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify({status:report.status, desktop:report.testedDirections.length,
       mobile:report.mobileDirections.length, freeDrive:report.freeDrive.length, error:report.error}));
