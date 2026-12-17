@@ -27,6 +27,14 @@ const a=laidOut.get('route-a')[0],b=laidOut.get('route-b')[0],c=laidOut.get('rou
 const middle=Math.floor(a.length/2);
 assert(Math.abs(a[middle][0]-b[middle][0])>5,'Overlapping lines must be visibly separated');
 assert(c.every(point=>Math.abs(point[0]-30)<1e-9),'Unrelated route geometry must not move');
+const partial=separateOverlappingPaths(new Map([
+ ['long-route',[[[0,0],[0,24]]]],
+ ['short-route',[[[0,8],[0,16]]]]
+]),project,unproject);
+const long=partial.get('long-route')[0],short=partial.get('short-route')[0];
+assert.equal(long[0][0],0,'Non-overlapping lead-in must remain on the source line');
+assert.equal(long.at(-1)[0],0,'Non-overlapping tail must remain on the source line');
+assert(Math.abs(long[Math.floor(long.length/2)][0]-short[Math.floor(short.length/2)][0])>3.5,'Only the shared section must be split into visible lanes');
 const crossing=separateOverlappingPaths(new Map([
  ['horizontal',[[[0,0],[0,24]]]],
  ['vertical',[[[-12,12],[12,12]]]]
