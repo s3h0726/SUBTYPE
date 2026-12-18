@@ -84,12 +84,108 @@ if(process.argv.includes('--publish')&&!rejected.length){
   &&!newJourney.ktxTrackCorrection
   &&newJourney.sourceEdgeRefs?.length===newJourney.geometry?.length-1
   &&JSON.stringify(withoutGeometry(oldJourney))===JSON.stringify(withoutGeometry(newJourney));
+ // Diagnose immutable-publication failures without relaxing the protection.
+ // Limit output to the FIRST differing field so a large geometry cannot flood CI logs.
+ const describe=value=>value===undefined?'(missing)':JSON.stringify(value)?.slice(0,140);
+ const firstDifference=(before,after,at='journey')=>{
+  if(Object.is(before,after))return null;
+  if(before===null||after===null||typeof before!=='object'||typeof after!=='object')
+   return {field:at,published:describe(before),rebuilt:describe(after)};
+  if(Array.isArray(before)!==Array.isArray(after))
+   return {field:at,publishedType:Array.isArray(before)?'array':'object',rebuiltType:Array.isArray(after)?'array':'object'};
+  if(Array.isArray(before)){
+   if(before.length!==after.length)return {field:at+'.length',published:before.length,rebuilt:after.length};
+   for(let i=0;i<before.length;i++){const delta=firstDifference(before[i],after[i],at+'['+i+']');if(delta)return delta}
+  }else{
+   for(const key of [...new Set([...Object.keys(before),...Object.keys(after)])].sort()){
+    const field=at+'.'+key;
+    if(!Object.hasOwn(before,key)||!Object.hasOwn(after,key))
+     return {field,published:describe(before[key]),rebuilt:describe(after[key])};
+    const delta=firstDifference(before[key],after[key],field);
+    if(delta)return delta;
+   }
+  }
+  return null;
+ };
+ // Retain only a previously published, explicitly edited Korean service
+ // label when recompilation has lost that presentation-only field. Never
+ // carry over changed stops, timetable metadata, track geometry or proofs.
+ const editorOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/editor-overrides.json'),'utf8'));
+ const serviceOverrides=editorOverrides.services||{};
  const unchangedPayloads=new Set;
  const oldFile=path.join(root,'data/kr/generated/index.json');
  if(fs.existsSync(oldFile))for(const old of JSON.parse(fs.readFileSync(oldFile,'utf8')).routes||[]){
   const next=accepted.find(r=>r.id===old.id);if(!next)throw Error('기존 공개 노선 손실 차단: '+old.id);
   const stored=JSON.parse(fs.readFileSync(path.join(root,old.lazySource),'utf8')),oldPayload=decode(stored).route;
-  for(const journey of oldPayload.verifiedJourneys||[]){const retained=next.verifiedJourneys.find(j=>j.id===journey.id);if(!retained||(JSON.stringify(retained)!==JSON.stringify(journey)&&!approvedEasternBypass(old.id,journey,retained)&&!approvedKtxCorrection(old.id,journey,retained)&&!approvedKtxRollback(old.id,journey,retained)))throw Error('기존 공개 운행계통 변경 차단: '+journey.id)}
+  const stationOverrides={...(editorOverrides.stations?.[next.canonicalLineId]||{}),
+   ...(editorOverrides.stations?.[old.id]||{})};
+  const hasStationOverrides=Object.keys(stationOverrides).length>0;
+  for(const journey of oldPayload.verifiedJourneys||[]){
+   const i=next.verifiedJourneys.findIndex(j=>j.id===journey.id);
+   let retained=i<0?null:next.verifiedJourneys[i];
+   const approvedLabel=serviceOverrides[journey.id]||serviceOverrides[journey.service?.id];
+   if(retained&&(approvedLabel||hasStationOverrides)){
+    // Reconstruct the unedited counterpart for comparison. Only explicit
+    // editor overrides may be projected away; source tracks, timetables,
+    // station IDs and every other field remain strictly protected.
+    const baseline=structuredClone(journey);
+    const restore=(published,rebuilt,key,want)=>{
+     if(!published||!rebuilt||typeof published!=='object'||typeof rebuilt!=='object')return;
+     if(published[key]!==want)return;
+     if(Object.hasOwn(rebuilt,key))published[key]=rebuilt[key];
+     else delete published[key];
+    };
+    if(typeof approvedLabel==='string'&&approvedLabel.trim()){
+     restore(baseline,retained,'nameKo',approvedLabel);
+     restore(baseline,retained,'ko',approvedLabel);
+     restore(baseline.names,retained.names,'ko',approvedLabel);
+     restore(baseline.displayNames,retained.displayNames,'ko',approvedLabel);
+     restore(baseline.patternName,retained.patternName,'ko',approvedLabel);
+     restore(baseline.service,retained.service,'nameKo',approvedLabel);
+     restore(baseline.service,retained.service,'ko',approvedLabel);
+     restore(baseline.service?.names,retained.service?.names,'ko',approvedLabel);
+     restore(baseline.service?.displayNames,retained.service?.displayNames,'ko',approvedLabel);
+    }
+    if(hasStationOverrides&&Array.isArray(baseline.stations)&&
+       baseline.stations.length===retained.stations?.length){
+     for(let n=0;n<baseline.stations.length;n++){
+      const published=baseline.stations[n],rebuilt=retained.stations[n];
+      if(published.id!==rebuilt.id)continue;
+      const want=[published.id,published.station_id,published.stationMasterId,
+       published.ja,published.en].map(key=>stationOverrides[key]).find(x=>typeof x==='string'&&x.trim());
+      if(!want||published.ko!==want)continue;
+      if(Object.hasOwn(published,'canonicalStationNames')&&!Object.hasOwn(rebuilt,'canonicalStationNames')){
+       const expected={ko:rebuilt.ko||'',ja:rebuilt.ja||'',kana:rebuilt.kana||'',en:rebuilt.en||rebuilt.romaji||''};
+       if(JSON.stringify(published.canonicalStationNames)!==JSON.stringify(expected))continue;
+       delete published.canonicalStationNames;
+      }
+      restore(published,rebuilt,'ko',want);
+      restore(published,rebuilt,'nameKo',want);
+      restore(published.names,rebuilt.names,'ko',want);
+      // These two flags are inserted by patchStation exclusively for an
+      // explicitly edited stop and cannot justify any physical data change.
+      for(const flag of ['routeSpecificStationName','editorStationNameOverride']){
+       if(published[flag]===true){
+        if(Object.hasOwn(rebuilt,flag))published[flag]=rebuilt[flag];
+        else delete published[flag];
+       }
+      }
+     }
+    }
+    if(JSON.stringify(baseline)===JSON.stringify(retained)){
+     // Retain the exact previously published display edits and property
+     // order; prevents generated payload churn while protecting all operations.
+     next.verifiedJourneys[i]=journey;
+     retained=journey;
+    }else{
+     console.error('PUBLISH_APPROVED_EDITOR_REMAINING_DIFF '+journey.id+' '+JSON.stringify(firstDifference(baseline,retained)||{reason:'JSON property-order difference'}));
+    }
+   }
+   const exact=retained&&JSON.stringify(retained)===JSON.stringify(journey);
+   if(exact||retained&&(approvedEasternBypass(old.id,journey,retained)||approvedKtxCorrection(old.id,journey,retained)||approvedKtxRollback(old.id,journey,retained)))continue;
+   const diff=retained?(firstDifference(journey,retained)||{field:'journey',reason:'JSON property-order difference'}):{field:'journey',reason:'rebuilt journey missing'};
+   throw Error('기존 공개 운행계통 변경 차단: '+journey.id+'; route='+old.id+'; firstDifference='+JSON.stringify(diff));
+  }
   // 내용과 무손실 압축 형식이 같은 파일은 다시 쓰지 않는다.
   if(stored.encoding==='subtype-route-gzip-v1'&&JSON.stringify(next)===JSON.stringify(oldPayload))unchangedPayloads.add(old.id);
  }
