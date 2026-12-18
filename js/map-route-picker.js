@@ -26,6 +26,29 @@
     if(selected&&!list.some(r=>r.id===selected.id))list.push(selected);
     return list;
   }
+  function clipPathToBounds(path,bounds){
+    const out=[];
+    let current=[];
+    const inside=p=>p[0]>=bounds.south&&p[0]<=bounds.north&&p[1]>=bounds.west&&p[1]<=bounds.east;
+    const equal=(a,b)=>a&&b&&Math.abs(a[0]-b[0])<1e-9&&Math.abs(a[1]-b[1])<1e-9;
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],dy=b[0]-a[0],dx=b[1]-a[1];
+      let lo=0,hi=1,visible=true;
+      for(const [p,q] of [[-dy,a[0]-bounds.south],[dy,bounds.north-a[0]],[-dx,a[1]-bounds.west],[dx,bounds.east-a[1]]]){
+        if(p===0){if(q<0){visible=false;break;}continue;}
+        const ratio=q/p;
+        if(p<0)lo=Math.max(lo,ratio);else hi=Math.min(hi,ratio);
+        if(lo>hi){visible=false;break;}
+      }
+      if(!visible){if(current.length>1)out.push(current);current=[];continue;}
+      const first=lo===0?a:[a[0]+lo*dy,a[1]+lo*dx],last=hi===1?b:[a[0]+hi*dy,a[1]+hi*dx];
+      if(!equal(current.at(-1),first)){if(current.length>1)out.push(current);current=[first];}
+      if(!equal(current.at(-1),last))current.push(last);
+      if(!inside(b)){if(current.length>1)out.push(current);current=[];}
+    }
+    if(current.length>1)out.push(current);
+    return out;
+  }
 
   // Offset only locally coincident, similarly directed track pieces. Projection
   // keeps the separation visually consistent at every zoom without changing
@@ -130,10 +153,10 @@
     return adjusted;
   }
 
-  if(typeof module!=='undefined'&&module.exports){module.exports={geometry,candidates,separateOverlappingPaths};return;}
+  if(typeof module!=='undefined'&&module.exports){module.exports={geometry,candidates,separateOverlappingPaths,clipPathToBounds};return;}
   const doc=root.document;if(!doc)return;
   const $=id=>doc.getElementById(id);
-  let state=null, map=null, L=null, layer=null, initPromise=null, previewPromise=null;
+  let state=null, map=null, L=null, layer=null, stationLayer=null, initPromise=null, previewPromise=null;
   let activeCountry=null, generation=0, timer=null, limit=36, lastSignature='', lastSelected='', count=0;
   const cache=new Map(),layers=new Map(),routePaths=new Map();
   const status=message=>{if($('route-map-status'))$('route-map-status').textContent=message;};
@@ -154,7 +177,8 @@
       map.fitBounds(COUNTRY_VIEWS[state?.countryId]||COUNTRY_VIEWS.jp);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
       layer=L.layerGroup().addTo(map);
-      map.on('zoomend',applyOverlapLayout);
+      stationLayer=L.layerGroup().addTo(map);
+      map.on('moveend',()=>{applyOverlapLayout();renderSelectedStations();});
       return true;
     })().catch(()=>{initPromise=null;status('지도를 불러오지 못했습니다. 오른쪽 목록에서 노선을 선택할 수 있습니다.');return false;});
     return initPromise;
@@ -168,18 +192,39 @@
     map.invalidateSize({pan:false});map.fitBounds(COUNTRY_VIEWS[state.countryId]||COUNTRY_VIEWS.jp,{padding:[15,15]});
   }
   function fitRoute(id){
-    const l=layers.get(id);if(l&&map){const bounds=l.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[28,28],maxZoom:14});}
+    const paths=routePaths.get(id);if(paths?.length&&map){const bounds=L.latLngBounds(paths.flat());if(bounds.isValid())map.fitBounds(bounds,{padding:[28,28],maxZoom:14});}
   }
   function applyOverlapLayout(){
     if(!map||!routePaths.size)return;
-    const zoom=map.getZoom();
-    const adjusted=separateOverlappingPaths(routePaths,point=>map.project(point,zoom),(x,y)=>{
+    const zoom=map.getZoom(),viewport=map.getBounds().pad(.18);
+    const bounds={south:viewport.getSouth(),north:viewport.getNorth(),west:viewport.getWest(),east:viewport.getEast()};
+    const visible=new Map();
+    for(const [id,segments] of routePaths){
+      const clipped=segments.flatMap(segment=>clipPathToBounds(segment,bounds));
+      if(clipped.length)visible.set(id,clipped);
+    }
+    const adjusted=separateOverlappingPaths(visible,point=>map.project(point,zoom),(x,y)=>{
       const point=map.unproject(L.point(x,y),zoom);
       return [point.lat,point.lng];
     });
     for(const [id,line] of layers){
       const segments=adjusted.get(id);
-      if(segments?.length)line.setLatLngs(segments);
+      line.setLatLngs(segments||[]);
+    }
+  }
+  function renderSelectedStations(){
+    if(!stationLayer||!map)return;
+    stationLayer.clearLayers();
+    const route=state?.selected,zoom=map.getZoom();
+    if(!route||zoom<9)return;
+    const bounds=map.getBounds().pad(.08);
+    for(const station of route.stations||[]){
+      const point=[station.latitude,station.longitude].map(Number);
+      if(station.latitude==null||station.longitude==null||!coord(point)||!bounds.contains(point))continue;
+      const marker=L.circleMarker(point,{radius:zoom>=13?5:3,weight:2,color:color(route),fillColor:'#fff',fillOpacity:1}).addTo(stationLayer);
+      const label=doc.createElement('span');
+      label.textContent=[station.ko,station.ja||station.zh||station.en].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');
+      marker.bindTooltip(label,{direction:'top',permanent:zoom>=15});
     }
   }
   function highlight(id){
@@ -192,7 +237,7 @@
     if(!segments?.length||layers.has(route.id))return;
     const valid=segments.filter(s=>Array.isArray(s)&&s.length>1&&s.every(coord));if(!valid.length)return;
     routePaths.set(route.id,valid);
-    const line=L.polyline(valid,{color:color(route),weight:4.2,opacity:.72,bubblingMouseEvents:false}).addTo(layer);
+    const line=L.polyline(valid,{color:color(route),weight:4.2,opacity:.72,smoothFactor:1.1,bubblingMouseEvents:false}).addTo(layer);
     const tip=doc.createElement('span');tip.textContent=name(route);
     line.bindTooltip(tip,{sticky:true});
     line.on('click',async()=>{
@@ -243,9 +288,12 @@
       lastSignature=signature;
     }
     const more=$('route-map-more');if(more){more.hidden=!!preview||filtered.length<=limit;more.textContent='지도 노선 '+Math.min(36,Math.max(0,filtered.length-limit))+'개 더 보기';}
+    const fullGeometry=geometry(selected);
+    if(selected?.id&&fullGeometry.length&&layers.has(selected.id)&&selected.id!==lastSelected)routePaths.set(selected.id,fullGeometry);
     highlight(selected?.id);
     if(selected?.id&&selected.id!==lastSelected)fitRoute(selected.id);
-    else if(!countryChanged&&!selected&&context.query&&layers.size){const bounds=L.latLngBounds([]);for(const l of layers.values())bounds.extend(l.getBounds());if(bounds.isValid())map.fitBounds(bounds,{padding:[25,25],maxZoom:13});}
+    else if(!countryChanged&&!selected&&context.query&&layers.size){const bounds=L.latLngBounds([]);for(const paths of routePaths.values())for(const path of paths)bounds.extend(path);if(bounds.isValid())map.fitBounds(bounds,{padding:[25,25],maxZoom:13});}
+    applyOverlapLayout();renderSelectedStations();
     lastSelected=selected?.id||'';
     status(layers.size+'개 노선 선로 표시 / 검색 결과 '+filtered.length+'개'+(layers.size?' · 선로를 클릭하여 선택':' · 표시할 검증 선로 없음')+(preview?' · 축약 선형':''));
   }

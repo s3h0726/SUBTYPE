@@ -3,7 +3,8 @@ import{hongKongRouteBlockReason,hongKongTransferAllowed}from'./hong-kong-policy.
 const KR_CONFIRMED_TRANSFERS=[{"region":"capital","name":"시청","routeIds":["kr-metro-1-main","kr-metro-1-section-2","kr-metro-2"],"source":"https://ms.smc.seoul.kr/attach/record/SEOUL/appendix/a11/A0066691.pdf?time=20260525101106"},{"region":"busan","name":"서면","routeIds":["kr-regional-busan-1","kr-regional-busan-2"],"source":"https://work.humetro.busan.kr/homepage/history/page/subLocation.do?menu_no=1002020202"},{"region":"daegu","name":"반월당","routeIds":["kr-regional-daegu-7","kr-regional-daegu-8"],"source":"https://daegu.grandculture.net/daegu/junggu/toc/GC40000506"}];
 // recommit-trigger: free-drive-move-fix-20261007
 import{koreanRouteBlockReason}from'./korean-access-policy.js';
-import{$,escapeHtml,normalize,koreanStationDisplayName,koreanRouteDisplayText}from'./utils.js';
+import{$,escapeHtml,normalize,debounce,koreanStationDisplayName,koreanRouteDisplayText}from'./utils.js';
+import{customTrackGeometry,customTrackLength,CustomRouteMinHeap}from'./custom-shortest-path.js';
 
 const finite=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n));
 const coords=s=>finite(s?.latitude)&&finite(s?.longitude)?[Number(s.latitude),Number(s.longitude)]:null;
@@ -782,6 +783,39 @@ const freeDriveStationKey=s=>{
 const routeName=r=>koreanRouteDisplayText(r?.line?.ko||r?.line?.ja||r?.line?.en||r?.id||'노선',r);
 const stationName=(s,r)=>koreanStationDisplayName(s?.ko||s?.ja||s?.romaji||s?.id||'역',r?.countryId,r);
 const routeColor=r=>r?.lineColor||r?.color||'#73837b';
+export function planFreeDriveJourney(graph,origin,destination,{objective='distance'}={}){
+  if(!graph.has(origin?.key)||!graph.has(destination)||origin.key===destination)return null;
+  const better=(a,b)=>!b||(objective==='transfers'&&a.transfers!==b.transfers?a.transfers<b.transfers:a.cost!==b.cost?a.cost<b.cost:a.transfers!==b.transfers?a.transfers<b.transfers:a.hops<b.hops);
+  const id=s=>JSON.stringify([s.key,s.routeId,s.index]);
+  const first={...origin,cost:0,transfers:0,hops:0,approximate:0,previous:null,edge:null};
+  const queue=new CustomRouteMinHeap(better),best=new Map([[id(first),first]]);
+  queue.push(first);
+  while(queue.length){
+    const state=queue.pop();
+    if(best.get(id(state))!==state)continue;
+    if(state.key===destination){
+      const edges=[];for(let n=state;n.edge;n=n.previous)edges.unshift(n.edge);
+      return{edges,distanceMeters:state.cost,transferCount:state.transfers,approximateEdges:state.approximate};
+    }
+    const node=graph.get(state.key),fromRoute=node?.stationsByRoute?.get(state.routeId)?.route;
+    for(const edge of node?.edges||[]){
+      const switching=state.routeId!==edge.routeId;
+      const currentRoute=fromRoute||node.edges.find(item=>item.routeId===state.routeId)?.route;
+      if(switching&&!hongKongTransferAllowed(currentRoute,edge.route,state.key))continue;
+      const from=state.routeId===edge.routeId?state.index:node.stationsByRoute?.get(edge.routeId)?.index;
+      if(!Number.isInteger(from))continue;
+      const difference=Math.abs(edge.index-from),last=edge.route.stations.length-1;
+      if(difference!==1&&!(edge.route.loop&&difference===last))continue;
+      if(['uk','fr'].includes(edge.route.countryId)&&edge.index!==from+edge.direction)continue;
+      const length=customTrackLength(edge.route,from,edge.index);
+      if(!length)continue;
+      const next={key:edge.to,routeId:edge.routeId,index:edge.index,cost:state.cost+Math.max(1,length.metres),transfers:state.transfers+Number(switching),hops:state.hops+1,approximate:state.approximate+Number(length.approximate),
+        previous:state,edge:{...edge,fromKey:state.key,fromIndex:from,transfer:switching}};
+      if(better(next,best.get(id(next)))){best.set(id(next),next);queue.push(next);}
+    }
+  }
+  return null;
+}
 const routeSegments=route=>{
   if(route?.countryId==='tw')return route.geometryReady?[route.loop&&route.loopClosingGeometry?[...route.geometry,...route.loopClosingGeometry.slice(1)]:route.geometry]:[];
   if(route?.countryId==='kr'||route?.countryId==='hk'){
@@ -807,7 +841,7 @@ function project(c,b,w,h,pad=24){
   const usedW=lonSpan*scale,usedH=latSpan*scale;
   return[(w-usedW)/2+(c[1]-b.minLon)*scale,(h-usedH)/2+(b.maxLat-c[0])*scale];
 }
-export function drawNetworkCanvas(canvas,routes,{bounds=null,alpha=.28,transferNodes=null,currentKey=null,currentRouteId=null}={}){
+export function drawNetworkCanvas(canvas,routes,{bounds=null,alpha=.28,transferNodes=null,currentKey=null,currentRouteId=null,journey=null,showStations=false}={}){
   if(!canvas)return;
   const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -822,6 +856,27 @@ export function drawNetworkCanvas(canvas,routes,{bounds=null,alpha=.28,transferN
     ctx.globalAlpha=route.id===currentRouteId?Math.min(1,alpha*3.3):alpha;
     ctx.lineWidth=route.id===currentRouteId?3.5:1.15;
     ctx.stroke();
+  }
+  if(journey?.edges?.length){
+    ctx.globalAlpha=1;ctx.lineWidth=4;
+    for(const edge of journey.edges){
+      const segment=customTrackGeometry(edge.route,edge.fromIndex,edge.index);
+      const from=edge.route.stations[edge.fromIndex],to=edge.route.stations[edge.index];
+      const direct=Array.isArray(segment)&&segment.length>1;
+      const via=direct?segment:[coords(from),coords(to)].filter(Boolean);
+      if(via.length<2)continue;
+      ctx.beginPath();ctx.setLineDash(direct?[]:[5,5]);via.forEach((point,i)=>{const p=project(point,b,w,h,20);i?ctx.lineTo(...p):ctx.moveTo(...p)});
+      ctx.strokeStyle=routeColor(edge.route);ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  if(showStations){
+    ctx.globalAlpha=.75;
+    for(const route of routes)for(const station of route.stations||[]){
+      const coordinate=coords(station);
+      if(!coordinate||coordinate[0]<b.minLat||coordinate[0]>b.maxLat||coordinate[1]<b.minLon||coordinate[1]>b.maxLon)continue;
+      const p=project(coordinate,b,w,h,20);ctx.fillStyle=routeColor(route);ctx.beginPath();ctx.arc(p[0],p[1],2.5,0,Math.PI*2);ctx.fill();
+    }
   }
   if(transferNodes){
     for(const node of transferNodes.values()){
@@ -843,15 +898,110 @@ export function drawNetworkCanvas(canvas,routes,{bounds=null,alpha=.28,transferN
 }
 
 export class FreeDrive{
-  constructor({onExit,onChange}={}){this.routes=[];this.graph=new Map;this.currentKey=null;this.currentRouteId=null;this.history=[];this.startRoute=null;this.travelDirection=1;this.onExit=onExit;this.onChange=onChange;this.canvas=$('#free-drive-canvas');this.viewMode='local';this.bind()}
+  constructor({onExit,onChange,onLaunch}={}){this.routes=[];this.graph=new Map;this.currentKey=null;this.currentRouteId=null;this.history=[];this.startRoute=null;this.travelDirection=1;this.onExit=onExit;this.onChange=onChange;this.onLaunch=onLaunch;this.canvas=$('#free-drive-canvas');this.viewMode='local';this.bind()}
   bind(){
     const handleEdge=e=>{const b=e.target.closest('[data-free-edge]');if(b)this.move(decodeURIComponent(b.dataset.freeEdge))};$('#free-drive-options')?.addEventListener('click',handleEdge);
     $('#free-drive-start-station')?.addEventListener('change',e=>this.restartAt(+e.target.value));
     $('#free-drive-reset')?.addEventListener('click',()=>this.restartAt(+($('#free-drive-start-station')?.value||0)));$('#free-drive-map-toggle')?.addEventListener('click',()=>{this.viewMode=this.viewMode==='local'?'all':'local';this.renderMap();this.updateMapToggle()});
     $('#free-drive-exit')?.addEventListener('click',()=>this.onExit?.());
+    for(const role of ['origin','destination','game']){
+      $(`#planner-${role}-query`)?.addEventListener('input',debounce(()=>{this.searchPlannerStations(role);if(role!=='game')this.updatePlanner();},120));
+      if(role!=='game')$(`#planner-${role}-station`)?.addEventListener('change',()=>this.updatePlanner());
+    }
+    $('#planner-objective')?.addEventListener('change',()=>this.updatePlanner());
+    $('#planner-launch')?.addEventListener('click',()=>this.launchPlanner());
+    $('#planner-game-apply')?.addEventListener('click',()=>{
+      const destination=this.plannerChoice('game');if(!destination)return;
+      this.destinationKey=destination.key;this.renderGameGuidance(this.snapshot());
+    });
+    this.canvas?.addEventListener('click',event=>this.pickPlannerStation(event));
     addEventListener('resize',()=>this.renderMap());
   }
+  plannerStationChoices(query){
+    const wanted=normalize(query||'');
+    if(!this.plannerIndex){
+      this.plannerIndex=[];const routeNames=new Map(this.routes.map(route=>[route.id,routeName(route)]));
+      for(const [key,node] of this.graph)for(const [routeId,{station,index,route}] of node.stationsByRoute){
+        const label=[stationName(station,route),station.ja||station.zh||station.en||'',routeNames.get(routeId)].filter(Boolean).join(' · ');
+        this.plannerIndex.push({key,routeId,index,route,station,label,search:normalize(label)});
+      }
+    }
+    return wanted?this.plannerIndex.filter(choice=>choice.search.includes(wanted)):this.plannerIndex;
+  }
+  searchPlannerStations(role,chosen=null){
+    const input=$(`#planner-${role}-query`),select=$(`#planner-${role}-station`);
+    if(!input||!select)return;
+    const choices=this.plannerStationChoices(input.value).slice(0,80);
+    if(chosen&&!choices.some(choice=>choice.key===chosen.key&&choice.routeId===chosen.routeId))choices.unshift(chosen);
+    select.innerHTML='<option value="">역을 선택하세요</option>'+choices.map(choice=>`<option value="${escapeHtml(JSON.stringify([choice.key,choice.routeId,choice.index]))}">${escapeHtml(choice.label)}</option>`).join('');
+    if(chosen)select.value=JSON.stringify([chosen.key,chosen.routeId,chosen.index]);
+  }
+  plannerChoice(role){
+    try{const [key,routeId,index]=JSON.parse($(`#planner-${role}-station`).value);return{key,routeId,index,route:this.routes.find(r=>r.id===routeId)}}catch{return null}
+  }
+  openPlanner(){
+    this.viewMode='all';this.updateMapToggle();
+    const origin=this.plannerStationChoices('').find(choice=>choice.key===this.currentKey&&choice.routeId===this.currentRouteId);
+    if(origin)$('#planner-origin-query').value=stationName(origin.station,origin.route);
+    $('#planner-destination-query').value='';
+    this.searchPlannerStations('origin',origin);this.searchPlannerStations('destination');
+    this.updatePlanner();
+  }
+  updatePlanner(){
+    const origin=this.plannerChoice('origin'),destination=this.plannerChoice('destination'),objective=$('#planner-objective')?.value||'distance';
+    const output=$('#planner-result'),launch=$('#planner-launch');
+    if(!output||!launch)return;
+    const journey=origin&&destination?planFreeDriveJourney(this.graph,origin,destination.key,{objective}):null;
+    this.previewJourney=journey;
+    launch.disabled=!journey;
+    if(!journey){
+      output.textContent=origin&&destination?'현재 불러온 검증 연결망에서 이동 가능한 경로를 찾지 못했습니다.':'출발역과 도착역을 선택하세요.';
+    }else{
+      const alternative=planFreeDriveJourney(this.graph,origin,destination.key,{objective:objective==='distance'?'transfers':'distance'});
+      const distinct=alternative&&JSON.stringify(alternative.edges.map(e=>[e.to,e.routeId]))!==JSON.stringify(journey.edges.map(e=>[e.to,e.routeId]));
+      const summary=plan=>`${(plan.distanceMeters/1000).toFixed(1)} km · ${plan.transferCount}회 환승 · ${plan.edges.length}개 이동${plan.approximateEdges?' · 일부 거리 추정':''}`;
+      output.innerHTML=`<h3>${escapeHtml(summary(journey))}</h3><ol class="stop-pattern-list">${journey.edges.map((edge,i)=>`<li data-stop-kind="${edge.transfer?'terminal':'stop'}"><span>${escapeHtml(stationName(edge.station,edge.route))}</span><small>${escapeHtml(routeName(edge.route))}${edge.transfer?' · 환승':''}</small></li>`).join('')}</ol>${distinct?`<p>대체 경로 · ${escapeHtml(summary(alternative))}</p>`:''}`;
+    }
+    this.renderMap();
+  }
+  launchPlanner(){
+    const origin=this.plannerChoice('origin'),destination=this.plannerChoice('destination');
+    if(!origin?.route||!destination||!this.previewJourney)return;
+    this.destinationKey=destination.key;this.journeyObjective=$('#planner-objective')?.value||'distance';
+    if(this.start(origin.route,origin.index))this.onLaunch?.(this.snapshot());
+  }
+  pickPlannerStation(event){
+    if(!$('#screen-free-drive')?.classList.contains('active')||!this.lastMapBounds)return;
+    const rect=this.canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    let picked=null,distance=18;
+    for(const choice of this.plannerStationChoices('')){
+      const coordinate=coords(choice.station);if(!coordinate)continue;
+      const p=project(coordinate,this.lastMapBounds,rect.width,rect.height,20),d=Math.hypot(p[0]-x,p[1]-y);
+      if(d<distance){picked=choice;distance=d;}
+    }
+    if(!picked)return;
+    const role=$('#planner-map-target').value;
+    $(`#planner-${role}-query`).value=stationName(picked.station,picked.route);
+    this.searchPlannerStations(role,picked);this.updatePlanner();
+  }
+  guidance(state){
+    if(!this.destinationKey||!state)return null;
+    if(state.node.key===this.destinationKey)return{arrived:true};
+    const plan=planFreeDriveJourney(this.graph,{key:state.node.key,routeId:state.routeId,index:state.stationIndex},this.destinationKey,{objective:this.journeyObjective});
+    return plan?{plan,next:plan.edges[0]}:null;
+  }
+  renderGameGuidance(state){
+    const panel=$('#game-navigation'),status=$('#game-navigation-status');
+    if(!panel||!status)return;
+    panel.hidden=false;
+    if(!$('#planner-game-station')?.options?.length)this.searchPlannerStations('game');
+    const guidance=this.guidance(state);
+    if(guidance?.arrived)status.textContent='목적지에 도착했습니다. 계속 자유주행하거나 목적지를 변경할 수 있습니다.';
+    else if(guidance?.next)status.textContent=`추천 다음 역 · ${stationName(guidance.next.station,guidance.next.route)} / ${routeName(guidance.next.route)} · ${guidance.plan.edges.length}개 이동 남음`;
+    else status.textContent=this.destinationKey?'현재 연결망에서 목적지 경로를 찾지 못했습니다.':'목적지를 선택하면 다음 역을 안내합니다.';
+  }
   setNetwork(routes){
+    this.plannerIndex=null;
     const hkPairs=new Map;
     for(const pair of globalThis.TRT_HONG_KONG_INDEX?.transfers||[]){
       if(pair.status!=='verified'||pair.enabled!==true||!pair.from||!pair.to)continue;
@@ -935,7 +1085,7 @@ export class FreeDrive{
       if(!node){node={key,station,coord:coords(station),edges:[],routeIds:new Set,stationsByRoute:new Map,coordsByRoute:new Map};this.graph.set(key,node)}
       node.routeIds.add(route.id);if(station.hkTransferKey)node.transferRequiresExit=station.hkTransferRequiresExit===true;
       if(!node.stationsByRoute.has(route.id)){
-        node.stationsByRoute.set(route.id,{station,index});
+        node.stationsByRoute.set(route.id,{station,index,route});
         node.coordsByRoute.set(route.id,coords(station));
       }
       node.routeNames=node.routeNames||new Map;node.routeNames.set(route.id,routeName(route));return node;
@@ -1056,6 +1206,7 @@ export class FreeDrive{
       const c=this.coordsForRoute(this.currentKey,this.currentRouteId);
       if(c)bounds={minLat:c[0]-.18,maxLat:c[0]+.18,minLon:c[1]-.24,maxLon:c[1]+.24};
     }
-    drawNetworkCanvas(this.canvas,this.routes,{bounds,alpha:this.viewMode==='local'?.18:.10,transferNodes:this.graph,currentKey:this.currentKey,currentRouteId:this.currentRouteId});
+    this.lastMapBounds=bounds;
+    drawNetworkCanvas(this.canvas,this.routes,{bounds,alpha:this.viewMode==='local'?.18:.10,transferNodes:this.graph,currentKey:this.currentKey,currentRouteId:this.currentRouteId,journey:this.previewJourney,showStations:$('#screen-free-drive')?.classList.contains('active')});
   }
 }

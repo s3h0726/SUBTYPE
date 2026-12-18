@@ -8,7 +8,7 @@ import{hongKongTramChoices,resolveHongKongTramChoice,hongKongLineChoices,resolve
 import{hongKongRouteBlockReason,HONG_KONG_CATEGORIES}from'./hong-kong-policy.js';
 import{koreanRouteBlockReason}from'./korean-access-policy.js';
 const KR_APP_TRANSFER_PAIRS=[{"region":"capital","name":"시청","routeIds":["kr-metro-1-main","kr-metro-1-section-2","kr-metro-2"],"source":"https://ms.smc.seoul.kr/attach/record/SEOUL/appendix/a11/A0066691.pdf?time=20260525101106"},{"region":"busan","name":"서면","routeIds":["kr-regional-busan-1","kr-regional-busan-2"],"source":"https://work.humetro.busan.kr/homepage/history/page/subLocation.do?menu_no=1002020202"},{"region":"daegu","name":"반월당","routeIds":["kr-regional-daegu-7","kr-regional-daegu-8"],"source":"https://daegu.grandculture.net/daegu/junggu/toc/GC40000506"}];
-import{$,$$,escapeHtml,formatTime,normalize,toast,koreanStationDisplayName,koreanRouteDisplayText,customStationSelectionKey}from'./utils.js';
+import{$,$$,escapeHtml,formatTime,normalize,toast,debounce,koreanStationDisplayName,koreanRouteDisplayText,customStationSelectionKey}from'./utils.js';
 import{loadTransportData,normalizeLine,hydrateRailLine,loadEditorNameOverrides}from'./data-loader.js';
 import{resolvePlayableRoute}from'./route-integrity.js';
 import{koreanVerifiedChoices,resolveKoreanVerifiedChoice}from'./korean-service-resolver.js';
@@ -207,6 +207,7 @@ function refreshRoutes(){
   try{editor?.setRailNetwork?.(network,{countryId})}catch(error){console.error('Custom route network initialization failed:',error)}
   try{freeDrive?.setNetwork?.(network)}catch(error){console.error('Free drive network initialization failed:',error)}
   renderTransportFilters();renderOperatorFilters();renderRoutes();refreshFeatureCounts();
+  window.TRTTransit?.updateDirectory({countryId,routes,favorites:storage.favoriteCountries(),recent:storage.recent().map(record=>record.countryId),toggleFavorite:id=>storage.toggleCountryFavorite(id)});
   try{renderHomeNetwork()}catch(error){console.error('Home network rendering failed:',error)}
 }
 function refreshFeatureCounts(){document.querySelectorAll('#feature-viewport [data-feature-route]').forEach(button=>{const route=routes.find(item=>item.id===button.dataset.featureRoute),target=button.closest('article')?.querySelector('[data-feature-stations]');if(route&&target)target.textContent=`${route.stationCount||route.stations.length}개 ${stopWord(route)}`})}
@@ -381,6 +382,7 @@ const secondLine=r.countryId==='kr'?`<p class="route-card-secondary">${escapeHtm
 return`<button ${reason?'disabled aria-disabled="true" title="'+escapeHtml(reason)+'"':''} class="line-card ${reason?'unplayable':''} ${selected?.id===r.id?'selected':''} ${r.category==='shinkansen'?'shinkansen-card':''}" style="--route-color:${r.lineColor}" data-route="${r.id}"><div class="line-card-identity"><span class="operator">${escapeHtml(r.operator.ko)}</span><h3 class="line-card-line-name" lang="ko">${escapeHtml(cardTitle)}</h3></div>${nativeCaption}${secondLine}<footer><span>${r.id==='kr-rail-national-gtx-a'?('북부 '+(r.stationCount||r.stations.length)+'역 · 남부 4역'):((r.stationCount||r.stations.length)+'개 '+word)}</span><span>${action} ${reason?'':'→'}</span></footer></button>`}
 function renderRoutes(){const filtered=filteredRoutes(),query=$('#route-search').value;const allVisible=filtered,visible=countryId==='hk'?allVisible:allVisible.slice(0,routeRenderLimit);$('#route-count').textContent=`${filtered.length}개 노선 · ${visible.length}개 표시`;const random=category==='all'&&transportGroup==='all'&&operatorFilter==='all'&&!query&&(countryId!=='kr'||filtered.some(r=>!koreanRouteUnavailableReason(r)))?`<button class="line-card random" style="--route-color:#45c985" data-random-route><span class="operator">${countryId==='fr'?'프랑스 철도':countryId==='uk'?'영국 철도':countryId==='th'?'태국 철도':countryId==='tw'?'대만 철도':countryId==='kr'?'대한민국 대중교통':countryId==='hk'?'홍콩 철도':'JAPAN RAIL NETWORK'}</span><h3>${['kr','fr'].includes(countryId)?'무작위 노선':'RANDOM'}</h3><p>${countryId==='fr'?'프랑스':countryId==='uk'?'영국':countryId==='th'?'태국':countryId==='tw'?'대만':countryId==='kr'?'대한민국':countryId==='hk'?'홍콩':'일본 전국'} 랜덤 노선</p><footer><span>${['kr','fr'].includes(countryId)?'플레이 가능한 노선':'PLAYABLE ROUTES'}</span><span>${['kr','fr'].includes(countryId)?'선택 →':'SELECT →'}</span></footer></button>`:'';const more=allVisible.length>visible.length?`<button class="line-card route-more" data-route-more><span class="operator">노선 더 보기</span><h3>＋ ${Math.min(96,allVisible.length-visible.length)}개 더 보기</h3><p>${allVisible.length-visible.length}개 노선 남음</p></button>`:'';$('#route-grid').innerHTML=random+(visible.length?(countryId==='kr'?krRouteCards(visible):countryId==='hk'?hongKongRouteCards(visible):visible.map(routeCard).join(''))+more:(countryId==='jp'&&category==='limited-express'&&famousExpressLoading?'<p class="muted" role="status">특급열차의 실제 선로와 정차역을 불러오는 중...</p>':'<p class="muted">검색 결과가 없습니다.</p>'));if(countryId==='hk')$('#route-count').textContent=`${filtered.length}개 운행방향 · ${document.querySelectorAll('#route-grid [data-hk-line-family],#route-grid [data-hk-tram-family]').length}개 노선 카드`;window.TRTMapPicker?.update({countryId,routes:filtered,query,selected,blocked:koreanRouteUnavailableReason,hydrate:hydrateRailLine,choose:id=>{selectedGroup=null;return chooseRoute(id)}})}
 function renderSelected(){const panel=$('#selected-line-preview');
+ window.TRTTransit?.selectedRoute(selected);
  if(selected?.countryId==='fr'&&!selectedGroup){
   const route=selected;
   panel.closest('.selected-line-panel')?.style.setProperty('--route-color',route.lineColor);
@@ -990,15 +992,18 @@ function configureJourneyPicker(){
       const resolved=resolveOperatingChoice(actualChoice,source,{preview:true});
       const applied=resolvePlayableRoute(resolved.route,{direction:resolved.direction||choice.direction||'forward',service:resolved.service||null,boardingStationId:resolved.boardingStationId??null});
       const stops=applied.stations.filter(station=>!station.loopArrivalOnly);
+      window.TRTTransit?.servicePattern(source,stops);
       if(stops.length<2)throw new Error('계통 정차역이 부족합니다.');
       list.innerHTML=stops.map(station=>'<li><b>'+escapeHtml(station.ja||station.ko||'')+'</b><span>'+escapeHtml([station.romaji||station.en||'',station.ko||''].filter(Boolean).join(' · '))+'</span></li>').join('');
       if(description)description.textContent=(selected.operator?.en||selected.operator?.ko||'')+' · '+(selected.line?.ko||'')+' · '+operatingPatternLabel(choice)+' · '+stops.length+'개 정차역';
     }catch(error){
+      window.TRTTransit?.servicePattern(null,[]);
       list.innerHTML='<li class="operating-empty">'+escapeHtml('선택한 운행계통의 정차역을 확인할 수 없습니다: '+(error?.message||'경로 검증 필요'))+'</li>';
       if(description)description.textContent='운행계통 정차역 검증 필요';
     }
   };
   const selectChoice=choice=>{
+    window.TRTTransit?.servicePattern(null,[]);
     if(!choice){if(submit)submit.disabled=true;if(selectedCard)selectedCard.innerHTML='<p>운행 구간을 선택하세요.</p>';renderJourneys();return;}
     destination.value=choice.id;destination.dataset.stationId=choice.destinationId||'';
     direction.value=choice.direction||'forward';
@@ -1033,6 +1038,14 @@ function configureJourneyPicker(){
     }
 
     if(japan)renderJapanServiceStops(choice);
+    else if(state.playable){
+      try{
+        const source=choice.sourceRouteId?(builtin.find(route=>route.id===choice.sourceRouteId)||selected):selected;
+        const resolved=resolveOperatingChoice(choice.sourceChoice||choice,source,{preview:true});
+        const applied=resolvePlayableRoute(resolved.route,{direction:resolved.direction||choice.direction||'forward',service:resolved.service||null,boardingStationId:resolved.boardingStationId??null});
+        window.TRTTransit?.servicePattern(source,applied.stations);
+      }catch{window.TRTTransit?.servicePattern(null,[])}
+    }
     renderJourneys();
   };
   const renderDestinations=()=>{
@@ -1240,6 +1253,7 @@ function freeDriveRouteTabs(state){
 }
 function renderGameFreeDriveOptions(state){
   const target=$('#game-free-drive-options'),tabs=$('#game-free-drive-tabs');if(!target||!tabs||!state)return;
+  freeDrive?.renderGameGuidance?.(state);
   const routeTabs=freeDriveRouteTabs(state);if(!routeTabs.length)return;
   freeDriveTabIndex=Math.max(0,routeTabs.findIndex(item=>item.id===state.routeId));
   const active=routeTabs[freeDriveTabIndex],activeId=active.id;
@@ -1291,7 +1305,15 @@ async function hydrateJapaneseNamedTransferConnections(route){
   }
   if(candidates.length)refreshRoutes();
 }
+function launchFreeDriveGame(state){
+  if(!state||!game.startFreeDrive(state))return toast('자유주행 화면을 준비하지 못했습니다.');
+  freeDriveTabIndex=0;renderGameFreeDriveOptions(state);go('game');globalThis.TRTAirportSystem?.update(state);
+}
 async function startFreeDrive(route){
+  const startIndex=0;
+  return prepareFreeDrive(route,startIndex,false);
+}
+async function prepareFreeDrive(route,startIndex,planner){
   if(!route)return toast('자유주행을 시작할 노선을 선택해 주세요.');
   if(koreanRouteUnavailableReason(route))return toast('자유주행 불가: '+koreanRouteUnavailableReason(route));
   let target=route;
@@ -1347,10 +1369,10 @@ async function startFreeDrive(route){
   const networkStart=freeDrive?.routes?.find(line=>line.id===target.id)||target;
   // A hidden start-station select may retain the index from a different route.
   // Starting a NEW free drive always begins at its actual first station.
-  const startIndex=0;
+  freeDrive.destinationKey=null;freeDrive.previewJourney=null;
   if(!freeDrive?.start(networkStart,startIndex))return toast('자유주행을 시작하지 못했습니다.');
-  const state=freeDrive.snapshot();if(!state||!game.startFreeDrive(state))return toast('자유주행 화면을 준비하지 못했습니다.');
-  freeDriveTabIndex=0;renderGameFreeDriveOptions(state);go('game');globalThis.TRTAirportSystem?.update(state);
+  if(planner){go('free-drive');freeDrive.openPlanner();return;}
+  launchFreeDriveGame(freeDrive.snapshot());
 }
 function renderHome(){syncHomeFeatured();const recordRouteId=record=>canonicalRouteId(record.lineId||record.routeId);const recent=storage.recent().filter(record=>routes.some(route=>route.id===recordRouteId(record)));document.querySelectorAll('#feature-viewport [data-feature-route]').forEach((button,index)=>{const route=routes.find(item=>item.id===button.dataset.featureRoute),card=button.closest('article'),slot=card?.querySelector('.feature-number');if(!route||!card)return;if(slot){slot.innerHTML=lineBadgeMarkup(route);slot.hidden=!slot.innerHTML}const operator=card.querySelector('[data-feature-operator]'),lineKo=card.querySelector('[data-feature-line-ko]'),lineSecondary=card.querySelector('[data-feature-line-secondary]'),stations=card.querySelector('[data-feature-stations]');if(operator)operator.innerHTML=`${lineSurfaceOperatorLogo(route,'feature-operator-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko)} · ${route.loop?'순환 운행':'도심 운행'}</span>`;if(lineKo)lineKo.textContent=route.line.ko;if(lineSecondary)lineSecondary.textContent=countryId==='tw'?`${getTaiwanDisplayNames(route.line).zh} · ${route.line.en}`:countryId==='kr'?route.line.en:`${route.line.ja} · ${route.line.en}`;if(stations)stations.textContent=`${route.stationCount||route.stations.length}개 역`;const dot=$$('[data-slide-to]')[index];if(dot)dot.setAttribute('aria-label',route.line.ko)});$('#recent-list').innerHTML=recent.length?recent.slice(0,3).map(record=>{const routeId=recordRouteId(record),route=routes.find(item=>item.id===routeId),name=route?.line.ko||record.routeName||routeId;return`<button class="recent-chip" data-feature-route="${escapeHtml(routeId)}" style="--route-color:${record.color}"><span><b>${route?.countryId==='tw'?taiwanNameMarkup(route.line):escapeHtml(name)}</b><small>${formatTime(record.elapsed)} · ${record.accuracy.toFixed(1)}%</small></span></button>`}).join(''):'<p class="muted">아직 운행 기록이 없습니다.</p>'}
 /* Airport connections are separate from rail graph edges: never allow a flight
@@ -1570,7 +1592,7 @@ async function searchCustomForeignRail({countryId:targetCountry,query}){
  return{...result,matchedRoutes:ranked.length,failedRoutes:ranked.filter(item=>cache.failures.has(item.route.id)).length};
 }
 const editor=new RouteEditor({onRoutesChanged:()=>{refreshRoutes();renderCustomLibrary()},onPlay:openSetup,onSaved:()=>go('custom-list'),onLoadAirportNetwork:loadCustomAirportNetwork,onSearchForeignRail:searchCustomForeignRail});
-freeDrive=new FreeDrive({onExit:()=>go('rail-map'),onChange:state=>{if(game?.freeDriveMode){freeDriveTabIndex=0;game.renderFreeDriveState(state);renderGameFreeDriveOptions(state);globalThis.TRTAirportSystem?.update(state)}}});
+freeDrive=new FreeDrive({onExit:()=>go('rail-map'),onLaunch:launchFreeDriveGame,onChange:state=>{if(game?.freeDriveMode){freeDriveTabIndex=0;game.renderFreeDriveState(state);renderGameFreeDriveOptions(state);globalThis.TRTAirportSystem?.update(state)}}});
 globalThis.TRTAirportSystem?.configure({flyTo:flyFreeDriveToAirport});
  $('#free-drive-custom')?.addEventListener('click',()=>{const route=editor.route;if(!route?.stations||route.stations.length<2)return toast('자유주행에는 역이 2개 이상 필요합니다.');startFreeDrive(route)});
 let currentScreen=document.body.dataset.currentScreen||'home';
@@ -1623,10 +1645,11 @@ $('#transport-mode-tabs').addEventListener('click',event=>{const button=event.ta
 $('#region-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-region]');if(!button)return;regionFilter=button.dataset.region;category='all';operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected()});
 $('#category-tabs').addEventListener('click',e=>{const button=e.target.closest('[data-category]');if(!button)return;category=button.dataset.category;operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected();if(countryId==='jp'&&category==='limited-express')void ensureFamousExpressRoutes()});
 $('#operator-filters').addEventListener('click',e=>{const button=e.target.closest('[data-operator]');if(!button)return;operatorFilter=button.dataset.operator;routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderOperatorFilters();renderRoutes();renderSelected()});
-$('#route-search').addEventListener('input',()=>{routeRenderLimit=96;renderRoutes()});
+$('#route-search').addEventListener('input',debounce(()=>{routeRenderLimit=96;renderRoutes()},140));
 $('#route-grid').addEventListener('click',e=>{const hkLine=e.target.closest('[data-hk-line-family]');if(hkLine){const r=filteredRoutes().find(r=>r.countryId==='hk'&&r.canonicalLineId===hkLine.dataset.hkLineFamily&&!koreanRouteUnavailableReason(r));if(r){selectedGroup=null;void chooseRoute(r.id)}else toast('선택 가능한 홍콩 운행계통이 없습니다.');return}const hkTram=e.target.closest('[data-hk-tram-family]');if(hkTram){const r=filteredRoutes().find(r=>r.countryId==='hk'&&r.canonicalLineId==='hk-tramway'&&!koreanRouteUnavailableReason(r));if(r){selectedGroup=null;void chooseRoute(r.id)}else toast('선택 가능한 홍콩 트램 계통이 없습니다.');return}const krFamily=e.target.closest('[data-kr-family]');if(krFamily){const r=filteredRoutes().find(r=>krLineFamily(r)===krFamily.dataset.krFamily);if(r){selectedGroup=null;void chooseRoute(r.id)}return}if(e.target.closest('[data-route-more]')){routeRenderLimit+=96;renderRoutes();return}const group=e.target.closest('[data-route-group]');if(group){routeSelectionRevision++;selected=null;selectedGroup=group.dataset.routeGroup;renderSelected();renderRoutes();return}const random=e.target.closest('[data-random-route]');if(random){const playable=filteredRoutes().filter(r=>!koreanRouteUnavailableReason(r));if(playable.length)chooseRoute(playable[Math.floor(Math.random()*playable.length)].id);return}const card=e.target.closest('[data-route]');if(card){selectedGroup=null;chooseRoute(card.dataset.route)}});
 $('#selected-line-preview').addEventListener('click',e=>{const branch=e.target.closest('[data-route]');if(branch){selectedGroup=null;chooseRoute(branch.dataset.route);return}if(e.target.closest('[data-selected-ranking]')&&selected){globalThis.TRTLeaderboard?.openRoute(selected);return}if(e.target.closest('[data-selected-play]')&&selected){openSetup(selected);return}if(e.target.closest('[data-selected-free-drive]')&&selected){startFreeDrive(selected);return}});
 $('#clear-route-selection').addEventListener('click',()=>{routeSelectionRevision++;selected=null;selectedGroup=null;renderSelected();renderRoutes()});
+$('#selected-route-plan').addEventListener('click',()=>{if(selected)void prepareFreeDrive(selected,0,true)});
 $('#game-free-drive-tabs')?.addEventListener('click',event=>{
   const button=event.target.closest('[data-free-drive-tab]');if(!button||!game?.freeDriveMode||game.phase==='ARRIVING')return;
   const state=freeDrive?.snapshot();if(!state)return;
