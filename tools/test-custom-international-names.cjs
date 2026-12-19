@@ -28,6 +28,7 @@ test('nested names display without a ja key and do not invent Korean names',()=>
  assert.equal(missing.local,'Châtelet');assert.equal(missing.hasKorean,false);
 });
 test('game targets and prompts use the destination country for CUSTOM stations',()=>{
+ vm.runInContext(source('typing-model.js'),context);
  vm.runInContext(source('game.js')+';globalThis.GameForTest=Game;',context);
  const game=Object.create(context.GameForTest.prototype);
  game.route={category:'custom',countryId:'kr',mode:'rail'};

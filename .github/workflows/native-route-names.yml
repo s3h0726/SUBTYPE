@@ -3,13 +3,15 @@ on:
   pull_request:
     paths:
       - 'js/app.js'
-      - 'css/route-card-typography.css'
+      - 'css/platform-design.css'
+      - 'css/map-route-picker.css'
       - 'tools/test-native-route-card-names.cjs'
   push:
     branches: [main]
     paths:
       - 'js/app.js'
-      - 'css/route-card-typography.css'
+      - 'css/platform-design.css'
+      - 'css/map-route-picker.css'
       - 'tools/test-native-route-card-names.cjs'
 jobs:
   route-original-names:

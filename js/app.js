@@ -207,7 +207,7 @@ function refreshRoutes(){
   try{editor?.setRailNetwork?.(network,{countryId})}catch(error){console.error('Custom route network initialization failed:',error)}
   try{freeDrive?.setNetwork?.(network)}catch(error){console.error('Free drive network initialization failed:',error)}
   renderTransportFilters();renderOperatorFilters();renderRoutes();refreshFeatureCounts();
-  window.TRTTransit?.updateDirectory({countryId,routes,favorites:storage.favoriteCountries(),recent:storage.recent().map(record=>record.countryId),toggleFavorite:id=>storage.toggleCountryFavorite(id)});
+  globalThis.TRTTransit?.updateDirectory({countryId,routes,favorites:storage.favoriteCountries(),recent:storage.recent().map(record=>record.countryId),toggleFavorite:id=>storage.toggleCountryFavorite(id)});
   try{renderHomeNetwork()}catch(error){console.error('Home network rendering failed:',error)}
 }
 function refreshFeatureCounts(){document.querySelectorAll('#feature-viewport [data-feature-route]').forEach(button=>{const route=routes.find(item=>item.id===button.dataset.featureRoute),target=button.closest('article')?.querySelector('[data-feature-stations]');if(route&&target)target.textContent=`${route.stationCount||route.stations.length}개 ${stopWord(route)}`})}
@@ -382,7 +382,7 @@ const secondLine=r.countryId==='kr'?`<p class="route-card-secondary">${escapeHtm
 return`<button ${reason?'disabled aria-disabled="true" title="'+escapeHtml(reason)+'"':''} class="line-card ${reason?'unplayable':''} ${selected?.id===r.id?'selected':''} ${r.category==='shinkansen'?'shinkansen-card':''}" style="--route-color:${r.lineColor}" data-route="${r.id}"><div class="line-card-identity"><span class="operator">${escapeHtml(r.operator.ko)}</span><h3 class="line-card-line-name" lang="ko">${escapeHtml(cardTitle)}</h3></div>${nativeCaption}${secondLine}<footer><span>${r.id==='kr-rail-national-gtx-a'?('북부 '+(r.stationCount||r.stations.length)+'역 · 남부 4역'):((r.stationCount||r.stations.length)+'개 '+word)}</span><span>${action} ${reason?'':'→'}</span></footer></button>`}
 function renderRoutes(){const filtered=filteredRoutes(),query=$('#route-search').value;const allVisible=filtered,visible=countryId==='hk'?allVisible:allVisible.slice(0,routeRenderLimit);$('#route-count').textContent=`${filtered.length}개 노선 · ${visible.length}개 표시`;const random=category==='all'&&transportGroup==='all'&&operatorFilter==='all'&&!query&&(countryId!=='kr'||filtered.some(r=>!koreanRouteUnavailableReason(r)))?`<button class="line-card random" style="--route-color:#45c985" data-random-route><span class="operator">${countryId==='fr'?'프랑스 철도':countryId==='uk'?'영국 철도':countryId==='th'?'태국 철도':countryId==='tw'?'대만 철도':countryId==='kr'?'대한민국 대중교통':countryId==='hk'?'홍콩 철도':'JAPAN RAIL NETWORK'}</span><h3>${['kr','fr'].includes(countryId)?'무작위 노선':'RANDOM'}</h3><p>${countryId==='fr'?'프랑스':countryId==='uk'?'영국':countryId==='th'?'태국':countryId==='tw'?'대만':countryId==='kr'?'대한민국':countryId==='hk'?'홍콩':'일본 전국'} 랜덤 노선</p><footer><span>${['kr','fr'].includes(countryId)?'플레이 가능한 노선':'PLAYABLE ROUTES'}</span><span>${['kr','fr'].includes(countryId)?'선택 →':'SELECT →'}</span></footer></button>`:'';const more=allVisible.length>visible.length?`<button class="line-card route-more" data-route-more><span class="operator">노선 더 보기</span><h3>＋ ${Math.min(96,allVisible.length-visible.length)}개 더 보기</h3><p>${allVisible.length-visible.length}개 노선 남음</p></button>`:'';$('#route-grid').innerHTML=random+(visible.length?(countryId==='kr'?krRouteCards(visible):countryId==='hk'?hongKongRouteCards(visible):visible.map(routeCard).join(''))+more:(countryId==='jp'&&category==='limited-express'&&famousExpressLoading?'<p class="muted" role="status">특급열차의 실제 선로와 정차역을 불러오는 중...</p>':'<p class="muted">검색 결과가 없습니다.</p>'));if(countryId==='hk')$('#route-count').textContent=`${filtered.length}개 운행방향 · ${document.querySelectorAll('#route-grid [data-hk-line-family],#route-grid [data-hk-tram-family]').length}개 노선 카드`;window.TRTMapPicker?.update({countryId,routes:filtered,query,selected,blocked:koreanRouteUnavailableReason,hydrate:hydrateRailLine,choose:id=>{selectedGroup=null;return chooseRoute(id)}})}
 function renderSelected(){const panel=$('#selected-line-preview');
- window.TRTTransit?.selectedRoute(selected);
+ globalThis.TRTTransit?.selectedRoute(selected);
  if(selected?.countryId==='fr'&&!selectedGroup){
   const route=selected;
   panel.closest('.selected-line-panel')?.style.setProperty('--route-color',route.lineColor);
@@ -992,18 +992,18 @@ function configureJourneyPicker(){
       const resolved=resolveOperatingChoice(actualChoice,source,{preview:true});
       const applied=resolvePlayableRoute(resolved.route,{direction:resolved.direction||choice.direction||'forward',service:resolved.service||null,boardingStationId:resolved.boardingStationId??null});
       const stops=applied.stations.filter(station=>!station.loopArrivalOnly);
-      window.TRTTransit?.servicePattern(source,stops);
+      globalThis.TRTTransit?.servicePattern(source,stops);
       if(stops.length<2)throw new Error('계통 정차역이 부족합니다.');
       list.innerHTML=stops.map(station=>'<li><b>'+escapeHtml(station.ja||station.ko||'')+'</b><span>'+escapeHtml([station.romaji||station.en||'',station.ko||''].filter(Boolean).join(' · '))+'</span></li>').join('');
       if(description)description.textContent=(selected.operator?.en||selected.operator?.ko||'')+' · '+(selected.line?.ko||'')+' · '+operatingPatternLabel(choice)+' · '+stops.length+'개 정차역';
     }catch(error){
-      window.TRTTransit?.servicePattern(null,[]);
+      globalThis.TRTTransit?.servicePattern(null,[]);
       list.innerHTML='<li class="operating-empty">'+escapeHtml('선택한 운행계통의 정차역을 확인할 수 없습니다: '+(error?.message||'경로 검증 필요'))+'</li>';
       if(description)description.textContent='운행계통 정차역 검증 필요';
     }
   };
   const selectChoice=choice=>{
-    window.TRTTransit?.servicePattern(null,[]);
+    globalThis.TRTTransit?.servicePattern(null,[]);
     if(!choice){if(submit)submit.disabled=true;if(selectedCard)selectedCard.innerHTML='<p>운행 구간을 선택하세요.</p>';renderJourneys();return;}
     destination.value=choice.id;destination.dataset.stationId=choice.destinationId||'';
     direction.value=choice.direction||'forward';
@@ -1043,8 +1043,8 @@ function configureJourneyPicker(){
         const source=choice.sourceRouteId?(builtin.find(route=>route.id===choice.sourceRouteId)||selected):selected;
         const resolved=resolveOperatingChoice(choice.sourceChoice||choice,source,{preview:true});
         const applied=resolvePlayableRoute(resolved.route,{direction:resolved.direction||choice.direction||'forward',service:resolved.service||null,boardingStationId:resolved.boardingStationId??null});
-        window.TRTTransit?.servicePattern(source,applied.stations);
-      }catch{window.TRTTransit?.servicePattern(null,[])}
+        globalThis.TRTTransit?.servicePattern(source,applied.stations);
+      }catch{globalThis.TRTTransit?.servicePattern(null,[])}
     }
     renderJourneys();
   };

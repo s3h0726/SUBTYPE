@@ -32,6 +32,29 @@ async function loaded(page,url){
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>/^[1-9]\d*개 노선/.test(document.getElementById('route-count')?.textContent||''),{},{timeout:90000});
 }
+async function captureBaseline(page,url,label){
+  await loaded(page,url);
+  await screenshot(page,`before-home-${label}`);
+  await page.locator('.country-continue').click();
+  await page.locator('button[data-route-view="list"]').click();
+  await page.locator('#route-search').fill('山手線');
+  await page.locator('#route-grid [data-route="line-11302"]').click({timeout:30000});
+  await page.locator('[data-selected-play]').waitFor({timeout:90000});
+  await screenshot(page,`before-route-${label}`);
+  await page.locator('[data-selected-play]').click();
+  await page.locator('#screen-setup.active').waitFor();
+  await screenshot(page,`before-service-${label}`);
+  await page.locator('#setup-form button[type="submit"]').click();
+  await page.locator('#screen-game.active').waitFor();
+  await page.locator('#departure-overlay').waitFor({state:'hidden'});
+  await screenshot(page,`before-game-${label}`);
+  await page.evaluate(()=>window.TRTNavigation.showScreen('settings'));
+  await screenshot(page,`before-settings-${label}`);
+  await page.evaluate(()=>window.TRTNavigation.showScreen('custom-list'));
+  await page.locator('[data-action="custom-new"]').last().click();
+  await page.locator('#screen-custom.active').waitFor();
+  await screenshot(page,`before-custom-${label}`);
+}
 async function tokens(page){
   const results=await page.evaluate(()=>{
     const styles=getComputedStyle(document.documentElement);
@@ -59,7 +82,7 @@ test('actual application layout, navigation and theme tokens at requested viewpo
       await page.addInitScript(theme=>localStorage.setItem('trt:settings',JSON.stringify({theme})),theme);
       const label=`${width}x${height}-${theme}`;
       try{
-        if(baseline){await loaded(page,baseline.url);await screenshot(page,`before-home-${label}`);}
+        if(baseline)await captureBaseline(page,baseline.url,label);
         await loaded(page,app.url);
         await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
         await page.getByRole('heading',{name:'다음 역은, 당신의 타이핑으로.'}).waitFor();
@@ -90,6 +113,7 @@ test('actual application layout, navigation and theme tokens at requested viewpo
         await page.locator('#setup-form button[type="submit"]').click();
         await page.locator('#screen-game.active').waitFor({timeout:30000});
         await page.locator('#typing-input').waitFor({state:'attached'});
+        await page.locator('#departure-overlay').waitFor({state:'hidden'});
         await page.locator('#game-immersive-toggle').click();
         assert.equal(await page.locator('#screen-game').getAttribute('data-immersive'),'true');
         assert(!(await page.locator('#journey-progress-meter').isVisible()),'immersive mode hides supplementary progress');
@@ -121,10 +145,20 @@ test('all supported country catalogues, selected map and free-drive planner',{ti
         await page.locator('[data-country-group="sar"]').click();
         await page.locator(`[data-hk-mo-choice="${country}"]`).click();
       }else await page.locator(`button[data-country="${country}"]`).click();
-      await page.waitForFunction(id=>{
-        const summary=document.getElementById('data-summary');
-        return document.documentElement.dataset.country===id&&!summary?.classList.contains('error')&&!summary?.textContent.includes('불러오는 중')&&/^[1-9]\d*개 노선/.test(document.getElementById('route-count')?.textContent||'');
-      },country,{timeout:90000});
+      try{
+        await page.waitForFunction(id=>{
+          const summary=document.getElementById('data-summary');
+          return document.documentElement.dataset.country===id&&!summary?.classList.contains('error')&&!summary?.textContent.includes('불러오는 중')&&/^[1-9]\d*개 (?:노선|운행방향)/.test(document.getElementById('route-count')?.textContent||'');
+        },country,{timeout:90000});
+      }catch(error){
+        const state=await page.evaluate(()=>({
+          country:document.documentElement.dataset.country,
+          summary:document.getElementById('data-summary')?.textContent,
+          routeCount:document.getElementById('route-count')?.textContent,
+          errors:window.__TRT_RUNTIME_ERRORS__,
+        }));
+        throw new Error(`Country ${country} failed: ${JSON.stringify(state)}`,{cause:error});
+      }
     }
     await page.locator('.country-continue').click();
     await page.locator('#route-search').fill('山手線');

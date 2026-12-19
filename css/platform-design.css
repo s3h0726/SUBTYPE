@@ -60,6 +60,7 @@ body :is(.setup-form,.editor-form,.map-editor,.selected-line-panel,.line-list-pa
 body :is(.editor-form,.settings-form,.journey-picker,.auth-card,.line-search,.station-search-box) :is(input:not([type="radio"]):not([type="checkbox"]):not([type="color"]),select,textarea){background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:6px}
 body :is(input,textarea)::placeholder{opacity:1;color:var(--muted)}
 html[data-theme] body #toast{background:var(--text-primary)!important;color:var(--surface)!important;border:1px solid var(--border)!important;box-shadow:var(--shadow-overlay)}
+body .credits-nav{position:static!important;display:block;margin-inline-start:auto}
 body[data-current-screen="game"] .credits-nav{display:none}
 body :is(.data-summary,.ranking-entry-note,.korean-only-notice,.custom-progress,.custom-intro span){background:var(--surface-soft)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:6px!important;box-shadow:none!important}
 body :is(.data-summary,.ranking-entry-note) small{color:var(--muted)}
@@ -246,11 +247,22 @@ body :is(.auth-dialog,.overlay,.departure-overlay){backdrop-filter:none}
 }
 @media(max-width:580px){
   :root #screen-home.world-home .home-stage{padding:14px 12px}
-  :root #screen-home.world-home .world-map-viewport{min-height:160px}
+  :root #screen-home.world-home .world-map-viewport{height:clamp(180px,56vw,240px)!important;min-height:0!important}
+  :root #screen-home.world-home .world-home-head{display:block}
+  :root #screen-home.world-home .home-quick-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-top:var(--space-3)}
+  :root #screen-home.world-home .home-quick-menu button{display:flex!important;min-width:0;font-size:var(--type-caption);padding:var(--space-2)!important}
+  :root #screen-home.world-home .home-quick-menu button i{display:none}
   :root #screen-home.world-home .country-card-grid .country-card{min-height:var(--control-height)!important}
   :root #screen-select #route-grid.line-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
   :root #screen-select #route-grid.line-card-grid>.line-card{padding:9px 8px!important;min-height:108px!important}
   body .section-head,body .line-select-heading{align-items:flex-start}
+  body .topbar{height:auto;min-height:52px;flex-wrap:wrap}
+  body .topbar nav{width:100%;flex:1 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+  body .topbar nav button{min-width:0;min-height:38px;font-size:var(--type-caption);padding:var(--space-2);white-space:normal;overflow-wrap:anywhere}
+  body #screen-game.active:not(.free-drive-active) .hud-strip{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:var(--space-1)!important}
+  body #screen-game.active:not(.free-drive-active) .hud-strip>div{display:flex!important;flex-direction:column;min-width:0;gap:2px;padding:2px 3px;text-align:center}
+  body #screen-game.active:not(.free-drive-active) .hud-strip>div span{font-size:9px;white-space:nowrap}
+  body #screen-game.active:not(.free-drive-active) .hud-strip>div strong{font-size:11px;white-space:nowrap;overflow-wrap:normal}
 }
 @media(max-width:340px){:root #screen-select #route-grid.line-card-grid{grid-template-columns:minmax(0,1fr)!important}}
 @media(prefers-reduced-motion:reduce){body :is(.line-card,.country-card,.btn,.library-card,button,input,select,textarea){transition:none!important;animation:none!important}}
