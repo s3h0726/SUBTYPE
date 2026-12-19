@@ -249,8 +249,9 @@ body :is(.auth-dialog,.overlay,.departure-overlay){backdrop-filter:none}
   :root #screen-home.world-home .home-stage{padding:14px 12px}
   :root #screen-home.world-home .world-map-viewport{height:clamp(180px,56vw,240px)!important;min-height:0!important}
   :root #screen-home.world-home .world-home-head{display:block}
-  :root #screen-home.world-home .home-quick-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-top:var(--space-3)}
-  :root #screen-home.world-home .home-quick-menu button{display:flex!important;min-width:0;font-size:var(--type-caption);padding:var(--space-2)!important}
+  :root #screen-home.world-home .launch-menu.home-quick-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:stretch;width:100%;max-width:none;margin-top:var(--space-3)}
+  :root #screen-home.world-home .home-quick-menu button{display:flex!important;min-width:0;width:100%;min-height:var(--control-height);font-size:var(--type-caption);padding:var(--space-2)!important}
+  :root #screen-home.world-home .home-quick-menu button b{font:700 var(--type-caption)/1.3 system-ui,"Noto Sans KR",sans-serif}
   :root #screen-home.world-home .home-quick-menu button i{display:none}
   :root #screen-home.world-home .country-card-grid .country-card{min-height:var(--control-height)!important}
   :root #screen-select #route-grid.line-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
@@ -258,7 +259,7 @@ body :is(.auth-dialog,.overlay,.departure-overlay){backdrop-filter:none}
   body .section-head,body .line-select-heading{align-items:flex-start}
   body .topbar{height:auto;min-height:52px;flex-wrap:wrap}
   body .topbar nav{width:100%;flex:1 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
-  body .topbar nav button{min-width:0;min-height:38px;font-size:var(--type-caption);padding:var(--space-2);white-space:normal;overflow-wrap:anywhere}
+  body .topbar nav button{display:flex!important;align-items:center;justify-content:center;min-width:0;min-height:38px;font-size:var(--type-caption);padding:var(--space-2);white-space:normal;overflow-wrap:anywhere}
   body #screen-game.active:not(.free-drive-active) .hud-strip{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:var(--space-1)!important}
   body #screen-game.active:not(.free-drive-active) .hud-strip>div{display:flex!important;flex-direction:column;min-width:0;gap:2px;padding:2px 3px;text-align:center}
   body #screen-game.active:not(.free-drive-active) .hud-strip>div span{font-size:9px;white-space:nowrap}

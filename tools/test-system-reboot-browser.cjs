@@ -88,6 +88,12 @@ test('actual application layout, navigation and theme tokens at requested viewpo
         await page.getByRole('heading',{name:'다음 역은, 당신의 타이핑으로.'}).waitFor();
         await page.waitForFunction(()=>document.querySelectorAll('.country-count').length>=8);
         await tokens(page);await layout(page,'home '+label);await screenshot(page,`after-home-${label}`);
+        await page.keyboard.press('/');
+        assert.equal(await page.evaluate(()=>document.activeElement?.id),'country-search-input');
+        if(width<=580){
+          const nav=await page.locator('.home-quick-menu button').evaluateAll(buttons=>buttons.map(button=>({w:button.getBoundingClientRect().width,h:button.getBoundingClientRect().height})));
+          assert(nav.length===4&&nav.every(button=>button.w>=44&&button.h>=44),'mobile home controls must remain reachable');
+        }
         await page.locator('button[data-country-view="list"]').click();
         assert.equal(await page.locator('.world-home-layout').getAttribute('data-country-view'),'list');
         await page.locator('button[data-country-view="map"]').click();
@@ -95,6 +101,7 @@ test('actual application layout, navigation and theme tokens at requested viewpo
         assert.equal(await page.locator('#country-favorite').getAttribute('aria-pressed'),'true');
         await page.locator('.country-continue').click();
         await visible(page).filter({has:page.locator('#route-grid')}).waitFor();
+        if(width<=580)for(const button of await page.locator('.topbar nav button').all())assert(await button.isVisible(),'mobile primary navigation must remain visible');
         await page.locator('button[data-route-view="list"]').click();
         await page.locator('button[data-route-density="cards"]').click();
         assert.equal(await page.locator('#screen-select').getAttribute('data-route-density'),'cards');
@@ -123,6 +130,9 @@ test('actual application layout, navigation and theme tokens at requested viewpo
         await page.evaluate(()=>window.TRTNavigation.showScreen('settings'));
         await page.locator('#screen-settings.active').waitFor();
         assert.equal(await page.locator('.settings-section-nav a').count(),8);
+        await page.locator('select[name="mapLabels"]').selectOption('high');
+        await page.locator('#settings-form button[type="submit"]').click();
+        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('trt:settings')).mapLabels),'high');
         await layout(page,'settings '+label);await screenshot(page,`after-settings-${label}`);
         await page.evaluate(()=>window.TRTNavigation.showScreen('custom-list'));
         await page.locator('[data-action="custom-new"]').last().click();
@@ -179,6 +189,18 @@ test('all supported country catalogues, selected map and free-drive planner',{ti
     await page.locator('#planner-launch').click();
     await page.locator('#screen-game.active.free-drive-active').waitFor();
     assert(await page.locator('#game-navigation').isVisible());
+    await page.evaluate(()=>window.TRTNavigation.showScreen('custom-list'));
+    await page.locator('[data-action="custom-new"]').last().click();
+    await page.locator('#screen-custom.active').waitFor();
+    await page.locator('#station-master-search').fill('有楽町');
+    await page.locator('#station-search-results .station-search-result').filter({has:page.getByText('有楽町',{exact:true})}).locator('[data-add-master]').first().click({timeout:90000});
+    await page.waitForFunction(()=>document.querySelectorAll('#station-editor .station-row').length===1);
+    await page.locator('#station-master-search').fill('新橋');
+    await page.locator('#station-search-results .station-search-result').filter({has:page.getByText('新橋',{exact:true})}).locator('[data-route-to]').first().click({timeout:90000});
+    await page.waitForFunction(()=>document.querySelectorAll('#station-editor .station-row').length>=2);
+    await page.locator('#save-route').click();
+    await page.locator('#screen-custom-list.active').waitFor();
+    assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('tokyoRailTyping.customRoutes.v1')||'[]').length>0),'created railway route persists');
     assert.deepEqual(errors,[]);
   }finally{await context.close();await browser.close();await new Promise(resolve=>app.server.close(resolve));}
 });
