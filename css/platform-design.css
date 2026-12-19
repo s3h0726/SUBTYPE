@@ -80,7 +80,7 @@ body :is(.data-summary,.ranking-entry-note) small{color:var(--muted)}
 :root #screen-home.world-home .world-home-heading>p:last-child{color:var(--muted)}
 :root #screen-home.world-home :is(.world-map-panel,.country-board.world-country-panel){background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;color:var(--ink)!important}
 :root #screen-home.world-home .world-home-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);gap:var(--space-3);align-items:stretch;min-height:0}
-:root #screen-home.world-home .world-map-viewport{background:var(--surface-map)!important;min-height:250px}
+:root #screen-home.world-home .world-map-viewport{background:var(--surface-map)!important;min-height:250px;overflow:hidden}
 :root #screen-home.world-home .world-map-image{filter:none;opacity:.88}
 :root #screen-home.world-home :is(.world-map-heading,.world-map-footer,.country-board-heading,.country-selection-summary){border-color:var(--line);color:var(--ink)}
 :root #screen-home.world-home :is(.world-map-breadcrumb,.world-map-heading small,.world-map-footer,.country-board-heading small,.country-board-heading p,.country-board-note,.country-selection-details small){color:var(--muted)}
@@ -107,8 +107,8 @@ body :is(.data-summary,.ranking-entry-note) small{color:var(--muted)}
 :root #screen-home.world-home .world-home-heading>p{margin:var(--space-1) 0}
 :root #screen-home.world-home .home-quick-menu{display:flex;gap:var(--space-2);margin:0;flex-wrap:wrap}
 :root #screen-home.world-home .home-quick-menu button{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control-height);min-width:0;height:auto;padding:var(--space-2) var(--space-3)!important;border:1px solid var(--border)!important;border-radius:var(--radius-control)!important}
-:root #screen-home.world-home .home-quick-menu .home-play-button{background:var(--accent)!important;color:var(--on-accent)!important}
-:root #screen-home.world-home .home-quick-menu .home-play-button b{color:var(--on-accent)!important}
+:root #screen-home.world-home .home-quick-menu .home-play-button{background:var(--accent)!important;color:var(--on-accent)!important;flex-direction:row;min-height:var(--control-height)!important}
+:root #screen-home.world-home .home-quick-menu .home-play-button b{color:var(--on-accent)!important;font:700 var(--type-body)/1.3 system-ui,"Noto Sans KR",sans-serif}
 :root #screen-home.world-home .country-card-grid .country-card-top{display:none}
 :root #screen-home.world-home .country-card-grid .country-card-art,:root #screen-home.world-home .country-card-grid .country-card-choice{display:none!important}
 :root #screen-home.world-home .country-card-grid .country-card-content{position:static;grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
@@ -239,6 +239,7 @@ body .settings-v2 .settings-theme-option:has(input:checked),body .settings-v2 .s
 body :is(.auth-dialog,.overlay,.departure-overlay){backdrop-filter:none}
 @media(max-width:950px){
   :root #screen-home.world-home .world-home-layout{grid-template-columns:minmax(0,1fr)}
+  :root #screen-home.world-home .world-map-viewport{flex:0 0 auto;height:clamp(240px,50vw,440px);min-height:0}
   :root #screen-home.world-home .world-home-head{flex-wrap:wrap}
   #screen-select .line-select-layout{grid-template-columns:minmax(0,1fr)}
   body #screen-custom .editor-layout,body #screen-setup .setup-layout{grid-template-columns:minmax(0,1fr)}
