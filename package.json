@@ -1,10 +1,12 @@
 {
   "name": "subtype",
-  "version": "0.20.9",
+  "version": "0.21.0",
   "private": true,
   "scripts": {
     "test:version": "node tools/test-app-version.cjs",
     "test:release-version": "node tools/test-release-version.cjs",
+    "test:transit-routing": "node --test tools/test-transit-routing.cjs",
+    "test:system-reboot:browser": "node --test tools/test-system-reboot-browser.cjs",
     "test:kr-bus-latin-display": "node tools/test-kr-bus-latin-display.cjs",
     "test:kr-rail-acronyms": "node tools/test-kr-rail-acronyms.cjs",
     "audit:recovery": "node tools/audit-data-recovery.js",
@@ -102,5 +104,5 @@
     "kuroshiro": "^1.2.0",
     "kuroshiro-analyzer-kuromoji": "^1.1.0"
   },
-  "appVersion": "0.20.9"
+  "appVersion": "0.21.0"
 }

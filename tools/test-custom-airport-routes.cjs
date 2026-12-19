@@ -9,7 +9,7 @@ const icn2={id:'ICN-T2',stationMasterId:'ICN-T2',ko:'인천공항2터미널',lat
 const gmp={id:'GMP',stationMasterId:'GMP',ko:'김포공항',latitude:37.562,longitude:126.801};
 const routes=[
  {id:'icn-access',countryId:'kr',mode:'rail',line:{ko:'공항철도'},stations:[icn1,icn2]},
- {id:'gmp-access',countryId:'kr',mode:'rail',line:{ko:'공항철도'},stations:[gmp]},
+ {id:'gmp-access',countryId:'kr',mode:'rail',line:{ko:'공항철도'},stations:[gmp,{id:'gmp-next',ko:'마곡나루',latitude:37.567,longitude:126.827}]},
  {id:'nrt-access',countryId:'jp',mode:'rail',line:{ko:'나리타공항선'},stations:[{ja:'成田空港',latitude:35.765,longitude:140.39,id:'NRT'}]},
  {id:'bus',countryId:'kr',mode:'bus',stations:[{...gmp,id:'fake-bus'}]}
 ];

@@ -18,30 +18,35 @@ const customPolylineLength=points=>{
   }
   return length>0?length:null;
 };
-export function customTrackLength(route,fromIndex,toIndex){
+export function customTrackGeometry(route,fromIndex,toIndex){
   const stops=route.stations||[],a=stops[fromIndex],b=stops[toIndex];
   if(!a||!b)return null;
-  const directed=route.directedSegments?.[Math.min(fromIndex,toIndex)];
-  if(Array.isArray(directed?.geometry)&&directed.geometry.length>1){
-    const length=customPolylineLength(directed.geometry);
-    if(length!==null)return{metres:length,approximate:false};
+  if(route.loop&&Math.abs(fromIndex-toIndex)===stops.length-1&&stops.length>2){
+    const closing=route.loopClosingGeometry||route.directedSegments?.[stops.length-1]?.geometry;
+    return Array.isArray(closing)&&closing.length>1?closing:null;
   }
+  const directed=route.directedSegments?.[Math.min(fromIndex,toIndex)];
+  if(Array.isArray(directed?.geometry)&&directed.geometry.length>1)return directed.geometry;
   const from=a.geometryIndex,to=b.geometryIndex,geo=route.geometry;
   if(Number.isInteger(from)&&Number.isInteger(to)&&from!==to&&Array.isArray(geo)){
     const lo=Math.min(from,to),hi=Math.max(from,to);
-    if(lo>=0&&hi<geo.length){
-      const length=customPolylineLength(geo.slice(lo,hi+1));
-      if(length!==null)return{metres:length,approximate:false};
-    }
+    if(lo>=0&&hi<geo.length)return geo.slice(lo,hi+1);
   }
+  return null;
+}
+export function customTrackLength(route,fromIndex,toIndex){
+  const stops=route.stations||[],a=stops[fromIndex],b=stops[toIndex];
+  if(!a||!b)return null;
+  const length=customPolylineLength(customTrackGeometry(route,fromIndex,toIndex));
+  if(length!==null)return{metres:length,approximate:false};
   const fallback=customRailDistance(a,b);
   return fallback===null?null:{metres:fallback,approximate:true};
 }
 const customCandidateBetter=(a,b)=>!b||a.cost<b.cost-0.001||(Math.abs(a.cost-b.cost)<=0.001&&(a.transfers<b.transfers||a.transfers===b.transfers&&a.hops<b.hops));
-class CustomRouteMinHeap{
-  constructor(){this.items=[]}
-  push(value){const a=this.items;let i=a.length;a.push(value);while(i){const p=(i-1)>>1;if(!customCandidateBetter(value,a[p]))break;a[i]=a[p];i=p}a[i]=value}
-  pop(){const a=this.items,top=a[0],last=a.pop();if(a.length){let i=0;while(2*i+1<a.length){let k=2*i+1;if(k+1<a.length&&customCandidateBetter(a[k+1],a[k]))k++;if(!customCandidateBetter(a[k],last))break;a[i]=a[k];i=k}a[i]=last}return top}
+export class CustomRouteMinHeap{
+  constructor(better=customCandidateBetter){this.items=[];this.better=better}
+  push(value){const a=this.items;let i=a.length;a.push(value);while(i){const p=(i-1)>>1;if(!this.better(value,a[p]))break;a[i]=a[p];i=p}a[i]=value}
+  pop(){const a=this.items,top=a[0],last=a.pop();if(a.length){let i=0;while(2*i+1<a.length){let k=2*i+1;if(k+1<a.length&&this.better(a[k+1],a[k]))k++;if(!this.better(a[k],last))break;a[i]=a[k];i=k}a[i]=last}return top}
   get length(){return this.items.length}
 }
 export class CustomShortestPath{
