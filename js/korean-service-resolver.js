@@ -97,3 +97,34 @@ export function resolveKoreanVerifiedChoice(choice,route){
   pattern:{id:journey.patternId,names:journey.patternName},trainType:null,
   destinationStationId:journey.stations.at(-1).id,trainTypeContexts:[]};
 }
+// Chuncheon BIS provides stop order and road links, but no verified trip IDs.
+function chuncheonGameJourneys(route) {
+  if (route?.countryId !== 'kr' || route.mode !== 'bus' ||
+      !/^kr-bus-chuncheon-\d+$/.test(route.id) || route.releaseStatus !== 'draft') return [];
+  return (route.draftJourneys || []).filter(j => {
+    const stops = j.stations, segments = j.directedSegments;
+    return stops?.length >= 2 && j.geometry?.length >= 2 &&
+      segments?.length === stops.length - 1 &&
+      segments.every((s,i) => s.fromStationId === stops[i].id &&
+        s.toStationId === stops[i+1].id && s.geometry?.length >= 2);
+  });
+}
+export function chuncheonGameChoices(route) {
+  return chuncheonGameJourneys(route).map(j => ({
+    ...makeKoreanChoice(j), kind:'chuncheonGame', timetableVerified:false
+  }));
+}
+export function resolveChuncheonGame(choice,route) {
+  const j=chuncheonGameJourneys(route).find(item=>item.id===choice.id);
+  if(!j || choice.originId!==j.stations[0].id || choice.destinationId!==j.stations.at(-1).id)
+    throw Error('춘천 버스 운행 방향이 일치하지 않습니다.');
+  const service={id:j.id,nameKo:j.patternName.ko,stops:j.stations.map(s=>s.id)};
+  return {route:{...route,stations:j.stations,geometry:j.geometry,services:[service],
+      directedSegments:j.directedSegments.map(s=>({...s,geometryStatus:'ready'})),
+      selectedDirectionId:j.directionId,timetableVerified:false},
+    service,journeyId:j.id,direction:'forward',travelDirectionId:j.directionId,
+    journey:{id:j.id,baseRouteId:route.id,originStationId:choice.originId,
+      destinationStationId:choice.destinationId,directionId:j.directionId},
+    pattern:{id:j.patternId,names:j.patternName},trainType:null,
+    destinationStationId:choice.destinationId,trainTypeContexts:[]};
+}
