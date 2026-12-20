@@ -12,8 +12,9 @@ const letters=Object.fromEntries([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c,i)=>[c
 const ko=name=>String(name||'').replace(/[A-Za-z]/g,c=>letters[c.toUpperCase()]).normalize('NFC');
 const categories={11:['직행좌석버스','metropolitan_bus','express_bus','#e4473c'],12:['좌석버스','city_bus','bus','#338bd0'],13:['일반시내버스','city_bus','bus','#3bad5a'],14:['광역급행버스','metropolitan_bus','express_bus','#338bd0'],15:['맞춤형버스','other_bus','bus','#3bad5a'],16:['경기순환버스','metropolitan_bus','express_bus','#e4473c'],21:['직행좌석 농어촌버스','rural_bus','bus','#e4473c'],22:['좌석 농어촌버스','rural_bus','bus','#338bd0'],23:['일반 농어촌버스','rural_bus','bus','#3bad5a'],30:['마을버스','village_bus','village_bus','#eab500'],41:['고속형 시외버스','express_bus','express_bus','#7961ad'],42:['좌석형 시외버스','express_bus','express_bus','#7961ad'],43:['일반형 시외버스','express_bus','express_bus','#7961ad'],51:['리무진 공항버스','other_bus','express_bus','#7961ad'],52:['좌석형 공항버스','other_bus','express_bus','#7961ad'],53:['일반형 공항버스','other_bus','express_bus','#7961ad']};
 function requireValue(v,message){if(!v)throw Error(message)}
-function compile(candidate){
- const rid=candidate.routeId,raw=read(rid,'detail'),rawGeometry=read(rid,'geometry'),data=raw.result.gg;
+function compile(candidate,options={}){
+ const sourceRead=options.read||read;
+ const rid=candidate.routeId,raw=sourceRead(rid,'detail'),rawGeometry=sourceRead(rid,'geometry'),data=raw.result.gg;
  requireValue(data?.route,'GBIS_GYEONGGI_ROUTE_DETAIL_MISSING');
  const route=data.route,code=Number(data.routeTypeCd||candidate.routeTp),category=categories[code];
  requireValue(category,'OFFICIAL_CATEGORY_UNSUPPORTED:'+code);
@@ -54,7 +55,7 @@ function compile(candidate){
   const pattern=destination+' 방면';
   journeys.push({id:jid,patternId:jid,directionId:direction,patternName:{ko:pattern},tripIds:[rid+':'+direction],
    stations,geometry,sourcePattern:{routeId:rid,direction,boardingStopIds:boarding.map(s=>s.stationId),turnSequence:route.turnSeq},
-   geometryEvidence:{kind:'official-gbis-road-polyline',sourceFile:`data/kr/canonical/provincial-gbis-source/${rid}-geometry.json.gz`,
+   geometryEvidence:{kind:'official-gbis-road-polyline',sourceFile:options.geometryFile||`data/kr/canonical/provincial-gbis-source/${rid}-geometry.json.gz`,
     sourceDirection:direction+'Line',sourcePositions:bound.sourcePositions.slice(start,end+1),maximumStopOffsetKm:bound.maximumOffsetKm},
    directedSegments:stations.slice(1).map((s,i)=>({fromStationId:stations[i].id,toStationId:s.id,
     geometry:geometry.slice(stations[i].geometryIndex,s.geometryIndex+1)})),
@@ -73,9 +74,17 @@ function compile(candidate){
    {url:'https://www.gbis.go.kr/gbis2014/publicService.action?cmd=mBusRouteLine',sourceDate:'2026-11-01',license:'이용허락범위 제한 없음'}],
   operationalEvidence:{url:'https://www.gbis.go.kr/gbis2014/schBus.action',checkedAt:'2026-11-01',routeId:rid,
    upFirstTime:route.upFirstTime,upLastTime:route.upLastTime,downFirstTime:route.downFirstTime,downLastTime:route.downLastTime}};
- requireValue(!validateRoute(result).length,'CANONICAL_VALIDATION:'+validateRoute(result).join(','));
+ if(options.sourceRefs){
+  result.sourceRefs=options.sourceRefs;
+  result.operationalEvidence={...result.operationalEvidence,checkedAt:options.checkedAt};
+  result.sourceRouteIds=[rid];
+  result.originalRouteNumber=route.routeNm;
+ }
+ const errors=validateRoute(result);requireValue(!errors.length,'CANONICAL_VALIDATION:'+errors.join(','));
  return{route:result,failed};
 }
+module.exports={compile};
+if(require.main===module){
 const inventory=JSON.parse(fs.readFileSync(path.join(base,'provincial-gbis-inventory.json'),'utf8')).routes;
 const groups=new Map,failures=[],summary={inventoryRoutes:inventory.length,publicRoutes:0,playableDirections:0,categories:{},municipalities:{},uniqueStops:0},stopIds=new Set;
 for(let i=0;i<inventory.length;i++){
@@ -100,3 +109,4 @@ for(const[city,routes]of groups){
 summary.uniqueStops=stopIds.size;summary.failedRoutes=failures.filter(f=>!f.partial).length;summary.failedDirections=failures.filter(f=>f.partial).length;
 fs.writeFileSync(path.join(base,'provincial-gbis-report.json'),JSON.stringify({summary,failures},null,2)+'\n');
 console.log(JSON.stringify(summary));
+}
