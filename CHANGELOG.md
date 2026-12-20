@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.3] — 2026-12-20
+
+- Merge pull request #142 from s3h0726/feat/kr-nationwide-bis-network-20261220 data(kr): append 19 verified BIS bus routes
+
 ## [v0.21.2] — 2026-12-20
 
 - fix(ui): move geographic map to operating setup and restore dense catalogue
