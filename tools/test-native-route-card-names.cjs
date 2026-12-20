@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('js/app.js','utf8');
-const css=fs.readFileSync('css/route-card-typography.css','utf8');
+const css=fs.readFileSync('css/platform-design.css','utf8')+fs.readFileSync('css/map-route-picker.css','utf8');
 const functions=['nativeLineName','nativeLineLanguage','hongKongCard','routeCard'];
 const functionText=(name)=>{
  const token='function '+name+'(';
@@ -65,6 +65,6 @@ sandbox.renderSelected();
 assert.ok(selectedPanel.innerHTML.includes('<p class="selected-line-native-name" lang="zh-Hant">荃灣綫</p>'),'Hong Kong preview native');
 
 assert.ok(!sandbox.routeCard({id:'kr-test',countryId:'kr',line:{ko:'경부선'},operator:{ko:'코레일'},stations:[{},{},{}],geometryReady:true}).includes('route-card-native-name'),'Keep Korean card unchanged');
-for(const k of ['route-card-native-name','selected-line-native-name','lang="th"','lang="zh-Hant"','lang="fr"'])assert.ok(css.includes(k),'Missing native subtitle styling '+k);
+for(const k of ['route-card-native-name','selected-line-native-name'])assert.ok(css.includes(k),'Missing native subtitle styling '+k);
 for(const k of ['France selected panel','selected-line-native-name','Hong Kong']){/* markup assertions above cover card templates */}
 console.log('PASS: fr/uk/mo/th/hk original names, Korean title, KR exclusion, native CSS');

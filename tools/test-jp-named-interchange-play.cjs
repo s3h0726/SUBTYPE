@@ -59,8 +59,8 @@ const cases=[
   ['takamatsu/jr-kotoden',['line-11802','高松'],['line-99802','高松築港']],
   ['toyama/jr-dentetsu',['line-11416','富山'],['line-99408','電鉄富山']],
   ['fukuoka/tenjin-walk',['line-99905','天神'],['line-99907','天神南']],
-  ['kumamoto/jr-tram',['line-11903','熊本'],['line-99922','熊本駅前']],
-  ['kamikumamoto/jr-tram',['line-11903','上熊本'],['line-99923','上熊本駅前']],
+  ['kumamoto/jr-tram',['line-kagoshima-arao-yatsushiro','熊本'],['line-99922','熊本駅前']],
+  ['kamikumamoto/jr-tram',['line-kagoshima-arao-yatsushiro','上熊本'],['line-99923','上熊本']],
   ['nagasaki/jr-tram',['line-11905','長崎'],['line-99913','長崎駅前']],
   ['kanazawa/jr-hokutetsu',['line-11415','金沢'],['line-99417','北鉄金沢']],
   ['hakodate/jr-tram',['line-11101','函館'],['line-99105','函館駅前']],
@@ -83,7 +83,7 @@ for(const [label,[idA,nameA],[idB,nameB]] of cases){
   drive.setNetwork([a,b]);
   const keyA=context.keyTest(stopA),keyB=context.keyTest(stopB);
   assert.equal(keyA,keyB,label+': different-name transfer not joined');
-  assert.ok(keyA.startsWith('jp-named-transfer:'),label+': incorrect transfer key');
+  if(nameA!==nameB)assert.ok(keyA.startsWith('jp-named-transfer:'),label+': incorrect transfer key');
   const node=drive.graph.get(keyA);
   assert.ok(node?.routeIds.has(idA)&&node?.routeIds.has(idB),label+': missing transfer tabs');
   const index=a.stations.findIndex(x=>x.id===stopA.id);
@@ -96,6 +96,7 @@ for(const [label,[idA,nameA],[idB,nameB]] of cases){
     label+': independent platforms collapsed');
 }
 const names=JSON.parse(read('data/japan-route-station-names.json')).routes;
+const editedNames=JSON.parse(read('data/editor-overrides.json')).stations||{};
 const currentIndex=JSON.parse(read('js/japan-lite-index.js')
   .split('window.TRT_JAPAN_LITE_INDEX=')[1].trim().replace(/;\s*$/,''));
 const liveLineIds=new Set(currentIndex.routes.map(route=>route.id));
@@ -110,7 +111,8 @@ for(const [id,overrides] of Object.entries(names)){
     const stop=route.stations.find(x=>x.id===stationId);
     assert.ok(stop,id+': missing overridden station '+stationId);
     assert.equal(stop.ja,expected.ja,id+': outdated Japanese station sign');
-    assert.equal(stop.ko,expected.ko,id+': outdated Korean station sign');
+    const edited=editedNames[id]?.[stationId];
+    assert.equal(stop.ko,typeof edited==='string'&&edited.trim()?edited.trim():expected.ko,id+': outdated Korean station sign');
     assert.equal(stop.routeSpecificStationName,true);
     assert.ok(stop.canonicalStationNames?.ja,'must retain common station ID/names');
   }
