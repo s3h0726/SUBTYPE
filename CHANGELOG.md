@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.4] — 2026-12-21
+
+- Merge pull request #145 from s3h0726/fix/chuncheon-game-225 춘천 버스 225개 노선 검색 및 396개 방향 게임 운행 연결
+
 ## [v0.21.3] — 2026-12-21
 
 - Merge pull request #144 from s3h0726/chuncheon-bus-update-safe data(kr): add 225 Chuncheon bus routes without deleting existing files
