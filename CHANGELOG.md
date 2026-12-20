@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.2] — 2026-12-20
+
+- fix(ui): move geographic map to operating setup and restore dense catalogue
+
 ## [v0.21.1] — 2026-12-20
 
 - fix(ui): show only the selected route on route picker map
