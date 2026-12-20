@@ -17,6 +17,9 @@ for(const [id,file] of Object.entries({
   const data=JSON.parse(read(file));
   catalogs[id]=data.routes||data.lines;
 }
+require('../js/chuncheon-game-index.js');
+const publishedKrIds=new Set(catalogs.kr.map(r=>r.id));
+catalogs.kr.push(...globalThis.TRT_CHUNCHEON_GAME.filter(r=>!publishedKrIds.has(r.id)));
 const count=routes=>{
   if(!Array.isArray(routes))throw Error('Missing country catalog routes');
   return{routes:routes.length,stops:routes.reduce((sum,route)=>sum+(Number(route.stationCount)||route.stations?.length||route.stationCatalog?.length||route.stationSequence?.length||0),0)};
