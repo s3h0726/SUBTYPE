@@ -1113910,6 +1113910,2364 @@
       ],
       "stations": [],
       "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-214000299",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "경기 평택시 통학1(하교)번"
+      },
+      "operator": {
+        "ko": "평택버스"
+      },
+      "operatorId": "kr-gbis-operator-654f1199bdbe9e10",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "평택시",
+      "routeNumber": "통학1(하교)",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "일반시내버스",
+      "regionalCategory": "일반시내버스",
+      "color": "#3bad5a",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "214000299"
+          },
+          "retrievedAt": "2026-12-20T06:12:33.336Z",
+          "sha256": "db060ba2096a7691eb9c1d0532a23dfcce7cb507f7c1210824279856c46a7fcd",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000299-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "d2bb607e382bbd69cade9fa3d849af7badc7edf6a7ef17da836dfdcc7dc95792",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "214000299"
+          },
+          "retrievedAt": "2026-12-20T06:12:33.759Z",
+          "sha256": "a8531a5c5e7c0bb2a2bff154d6a7e6ca8355b2c1570cf2c1521351d5c1643559",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000299-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "a8531a5c5e7c0bb2a2bff154d6a7e6ca8355b2c1570cf2c1521351d5c1643559",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:12:33.336Z",
+        "routeId": "214000299",
+        "upFirstTime": "00:00",
+        "upLastTime": "00:00",
+        "downFirstTime": "17:00",
+        "downLastTime": "17:00"
+      },
+      "sourceRouteIds": [
+        "214000299"
+      ],
+      "originalRouteNumber": "통학1(하교)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-214000299.json",
+      "stationCount": 13,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "송탄역",
+        "고덕센트레빌(중)",
+        "서정리역(중)",
+        "고덕파라곤(중)",
+        "민세초.민세중",
+        "송탄고등학교",
+        "신동아파밀리에",
+        "힐스테이트고덕",
+        "고덕초등학교",
+        "고덕아너스",
+        "파라곤에듀포레.제일풍경채2차에듀(중)",
+        "제일풍경채3차(중)",
+        "대광로제비앙(중)"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-214000298",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "경기 평택시 통학2(하교)번"
+      },
+      "operator": {
+        "ko": "평택버스"
+      },
+      "operatorId": "kr-gbis-operator-654f1199bdbe9e10",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "평택시",
+      "routeNumber": "통학2(하교)",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "일반시내버스",
+      "regionalCategory": "일반시내버스",
+      "color": "#3bad5a",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "214000298"
+          },
+          "retrievedAt": "2026-12-20T06:12:56.278Z",
+          "sha256": "4b40fd33d8f5a6ca68ac6f1d0efb55221062536e1134f7313c52f78b28413b97",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000298-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "02a833241e0f288e4406a0f54cd5cabc30c3afc72580e2cad9e6a62c10af3421",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "214000298"
+          },
+          "retrievedAt": "2026-12-20T06:12:56.688Z",
+          "sha256": "ec9f432d073d150dac92c1df3ad0e4496fcdaa806b97fd263b154439b9a19d18",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000298-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "ec9f432d073d150dac92c1df3ad0e4496fcdaa806b97fd263b154439b9a19d18",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:12:56.278Z",
+        "routeId": "214000298",
+        "upFirstTime": "",
+        "upLastTime": "",
+        "downFirstTime": "17:00",
+        "downLastTime": "17:00"
+      },
+      "sourceRouteIds": [
+        "214000298"
+      ],
+      "originalRouteNumber": "통학2(하교)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-214000298.json",
+      "stationCount": 16,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "송탄역",
+        "고덕센트레빌(중)",
+        "고덕1동행정복지센터",
+        "고덕자이센트로",
+        "신안인스빌앞",
+        "민세초.민세중",
+        "송탄고등학교",
+        "신동아파밀리에",
+        "행정복지타운",
+        "고덕산업단지입구(중)",
+        "고덕엘에이치17단지(중)",
+        "고덕서한에듀센텀",
+        "고덕함박초등학교",
+        "고덕엘에이치15단지",
+        "고덕금호어울림",
+        "고덕금호어울림.로제비앙엘가에듀센트럴"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-214000295",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "경기 평택시 통학3(하교)번"
+      },
+      "operator": {
+        "ko": "평택버스"
+      },
+      "operatorId": "kr-gbis-operator-654f1199bdbe9e10",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "평택시",
+      "routeNumber": "통학3(하교)",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "일반시내버스",
+      "regionalCategory": "일반시내버스",
+      "color": "#3bad5a",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "214000295"
+          },
+          "retrievedAt": "2026-12-20T06:13:06.932Z",
+          "sha256": "47e9f4da0ea9b6fe185b482236443311aa58b95a578392ec9068826ee71b8f1e",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000295-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "76de34b2e756ce3791576964c505d2ceca0ab258793186766d1fb512e76c0d84",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "214000295"
+          },
+          "retrievedAt": "2026-12-20T06:13:07.339Z",
+          "sha256": "5f1e72734a42db1f435b9ca5bad75a374671186aa82addfc9d5d05a697d5184c",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000295-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "5f1e72734a42db1f435b9ca5bad75a374671186aa82addfc9d5d05a697d5184c",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:06.932Z",
+        "routeId": "214000295",
+        "upFirstTime": "",
+        "upLastTime": "",
+        "downFirstTime": "17:00",
+        "downLastTime": "17:00"
+      },
+      "sourceRouteIds": [
+        "214000295"
+      ],
+      "originalRouteNumber": "통학3(하교)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-214000295.json",
+      "stationCount": 15,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "은혜중고.국제대학",
+        "은혜중고등학교",
+        "라온중고등학교",
+        "고덕자이센트로",
+        "신안인스빌앞",
+        "제일풍경채",
+        "신동아파밀리에",
+        "행정복지타운",
+        "고덕산업단지입구(중)",
+        "고덕엘에이치17단지(중)",
+        "리슈빌레이크파크(중)",
+        "호반써밋에듀파크(중)",
+        "파라곤에듀포레.제일풍경채2차에듀(중)",
+        "고덕아너스",
+        "고덕초등학교"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-241007072",
+      "countryId": "kr",
+      "mode": "express_bus",
+      "line": {
+        "ko": "경기 4100-1번"
+      },
+      "operator": {
+        "ko": "시외-경기공항리무진"
+      },
+      "operatorId": "kr-gbis-operator-7085e8151354ba51",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "경기도",
+      "routeNumber": "4100-1",
+      "category": "other_bus",
+      "normalizedCategory": "other_bus",
+      "categoryKo": "리무진 공항버스",
+      "regionalCategory": "리무진 공항버스",
+      "color": "#7961ad",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "241007072"
+          },
+          "retrievedAt": "2026-12-20T06:13:11.046Z",
+          "sha256": "4ca362a691fcfefe5efe9107aa373ff3c12a9438f418d08095006744864f2a6a",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-241007072-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "65975c7e07cab435678e6259eda64e4f4bd43461831f5d820d83cfd77f3ce530",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "241007072"
+          },
+          "retrievedAt": "2026-12-20T06:13:11.584Z",
+          "sha256": "9c63c8f9638c8010f8d05edbd89e4b3565826d94f6cd629f85a0cffda8c3206e",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-241007072-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "9c63c8f9638c8010f8d05edbd89e4b3565826d94f6cd629f85a0cffda8c3206e",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:11.046Z",
+        "routeId": "241007072",
+        "upFirstTime": "05:05",
+        "upLastTime": "16:10",
+        "downFirstTime": "07:40",
+        "downLastTime": "19:00"
+      },
+      "sourceRouteIds": [
+        "241007072"
+      ],
+      "originalRouteNumber": "4100-1",
+      "airportIds": [
+        "incheon"
+      ],
+      "airportNamesKo": [
+        "인천국제공항"
+      ],
+      "airportServiceKind": "airport_bus",
+      "airportEvidence": "방향별 원본 정차지의 공항명·김해 청사 좌표·광주공항역 출구 좌표 대조. 공항역 연계는 청사 직행과 구분",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-241007072.json",
+      "stationCount": 8,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "동수원공항버스정류장",
+        "수원시청역10번출구.국민연금공단.경인일보",
+        "매교역5번출구.힐스테이트푸르지오2단지",
+        "수원역(공항리무진버스)",
+        "화서역",
+        "성균관대역.고용노동부경기지청.율전성당",
+        "인천공항3층출국장(티1)",
+        "인천공항3층출국장(티2)",
+        "인천공항비1층입국장(티2)",
+        "인천공항1층입국장(티1)",
+        "수원고용노동청",
+        "수원역4번출구.노보텔수원",
+        "매교역(마을)",
+        "수원시청역1번출구.국민연금공단.경인일보(공항버스)"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-214000293",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "경기 평택시 통학4(하교)번"
+      },
+      "operator": {
+        "ko": "평택버스"
+      },
+      "operatorId": "kr-gbis-operator-654f1199bdbe9e10",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "평택시",
+      "routeNumber": "통학4(하교)",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "일반시내버스",
+      "regionalCategory": "일반시내버스",
+      "color": "#3bad5a",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "214000293"
+          },
+          "retrievedAt": "2026-12-20T06:13:15.953Z",
+          "sha256": "7ab33e6f206590d2898f9c7bed3a3662e6f7a46d470fa6f78236a232f01bb9e9",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000293-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "0384b988a7066a231b45b36d940da1cda7b7afcc412b6ed5da1faef836378fcc",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "214000293"
+          },
+          "retrievedAt": "2026-12-20T06:13:16.353Z",
+          "sha256": "b072515b963797952fdf775f135a93c3f06aef913f96cd5456c2ad81fbdd3df7",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000293-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "b072515b963797952fdf775f135a93c3f06aef913f96cd5456c2ad81fbdd3df7",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:15.953Z",
+        "routeId": "214000293",
+        "upFirstTime": "",
+        "upLastTime": "",
+        "downFirstTime": "17:00",
+        "downLastTime": "17:00"
+      },
+      "sourceRouteIds": [
+        "214000293"
+      ],
+      "originalRouteNumber": "통학4(하교)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-214000293.json",
+      "stationCount": 10,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "이충고등학교.반지마을3단지",
+        "효명중고등학교",
+        "고덕산업단지입구(중)",
+        "행정복지타운",
+        "포레스트자이",
+        "고덕파라곤",
+        "고덕르플로랑아파트",
+        "고덕엘에이치2단지",
+        "고덕1동행정복지센터",
+        "고덕센트레빌(중)"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-214000296",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "경기 평택시 통학5(하교)번"
+      },
+      "operator": {
+        "ko": "평택버스"
+      },
+      "operatorId": "kr-gbis-operator-654f1199bdbe9e10",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "평택시",
+      "routeNumber": "통학5(하교)",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "일반시내버스",
+      "regionalCategory": "일반시내버스",
+      "color": "#3bad5a",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "214000296"
+          },
+          "retrievedAt": "2026-12-20T06:13:26.670Z",
+          "sha256": "b8a2df8024ade25d113ce4f88971b52eba97fb68af7bb7c93b4c130dba5c7deb",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000296-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "994990dbb1c09a619e6e61e0859672a17e0b3911afc0eeaa270e045adef81a34",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "214000296"
+          },
+          "retrievedAt": "2026-12-20T06:13:27.085Z",
+          "sha256": "e2244e85a6d1527b9c83c9c8385889a310001ac57d4d106db460cbeefcc669e2",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-214000296-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "e2244e85a6d1527b9c83c9c8385889a310001ac57d4d106db460cbeefcc669e2",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:26.670Z",
+        "routeId": "214000296",
+        "upFirstTime": "",
+        "upLastTime": "",
+        "downFirstTime": "17:00",
+        "downLastTime": "17:00"
+      },
+      "sourceRouteIds": [
+        "214000296"
+      ],
+      "originalRouteNumber": "통학5(하교)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-214000296.json",
+      "stationCount": 8,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "이충고등학교.반지마을3단지",
+        "효명중고등학교",
+        "고덕엘에이치17단지(중)",
+        "리슈빌레이크파크(중)",
+        "호반써밋에듀파크(중)",
+        "파라곤에듀포레.제일풍경채2차에듀(중)",
+        "고덕아너스",
+        "고덕초등학교"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-213000033",
+      "countryId": "kr",
+      "mode": "express_bus",
+      "line": {
+        "ko": "경기 광명시 6401번"
+      },
+      "operator": {
+        "ko": "화영운수"
+      },
+      "operatorId": "kr-gbis-operator-af0f22a391a08ca0",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "광명시",
+      "routeNumber": "6401",
+      "category": "metropolitan_bus",
+      "normalizedCategory": "metropolitan_bus",
+      "categoryKo": "직행좌석버스",
+      "regionalCategory": "직행좌석버스",
+      "color": "#e4473c",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "213000033"
+          },
+          "retrievedAt": "2026-12-20T06:13:29.973Z",
+          "sha256": "ca5145d248834d67b0a884c56385fe4fb26269fd678ecd53f8ce0ffb982ce33c",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-213000033-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "fdb7f37ff1e0a79cd35addaad17390c1dd6125db508f580369405618b0eb2b43",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "213000033"
+          },
+          "retrievedAt": "2026-12-20T06:13:30.428Z",
+          "sha256": "3694f9d3548b5fc2fbfecc0fd68fd6d1704e535fd4c6264246dac892dcfd72c0",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-213000033-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "3694f9d3548b5fc2fbfecc0fd68fd6d1704e535fd4c6264246dac892dcfd72c0",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:29.973Z",
+        "routeId": "213000033",
+        "upFirstTime": "04:30",
+        "upLastTime": "23:30",
+        "downFirstTime": "05:40",
+        "downLastTime": "00:30"
+      },
+      "sourceRouteIds": [
+        "213000033"
+      ],
+      "originalRouteNumber": "6401",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-213000033.json",
+      "stationCount": 17,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "광명돔경륜장",
+        "온신초등학교",
+        "원가학.학온동행정복지센터",
+        "뒷골사거리",
+        "광명역에이주차장",
+        "케이티엑스광명역5번출구",
+        "서울대학교",
+        "서울대입구역2번출구",
+        "낙성대입구",
+        "사당역",
+        "총신대입구역.남성사계시장입구앞(중)",
+        "구반포역.세화고등학교(중)",
+        "신반포역.세화여중고(중)",
+        "고속터미널(중)",
+        "반포역(중)",
+        "논현역6번출구",
+        "논현역(중)",
+        "신논현역1번출구",
+        "사당역9번출구앞",
+        "서울대입구역3번출구",
+        "광명역파크자이",
+        "광명역데시앙.일직동행정복지센터",
+        "뒷골",
+        "광명돔경륜장.목감문"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-210000119",
+      "countryId": "kr",
+      "mode": "express_bus",
+      "line": {
+        "ko": "경기 부천시 엠6467번"
+      },
+      "operator": {
+        "ko": "금호익스프레스"
+      },
+      "operatorId": "kr-gbis-operator-9c5c92c956745c8d",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "부천시",
+      "routeNumber": "엠6467",
+      "category": "metropolitan_bus",
+      "normalizedCategory": "metropolitan_bus",
+      "categoryKo": "광역급행버스",
+      "regionalCategory": "광역급행버스",
+      "color": "#338bd0",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "210000119"
+          },
+          "retrievedAt": "2026-12-20T06:13:40.646Z",
+          "sha256": "eec580c323bf3e341a269b3fdce0798118d50981346317879deca278aacf83f5",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-210000119-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "bd97106ad16bba24183eeb1a6b0f564013cfd927c6c588d8e544b9fbfed50243",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "210000119"
+          },
+          "retrievedAt": "2026-12-20T06:13:41.100Z",
+          "sha256": "01b9c7c4bc35976aa0b4873b6c1b44c281b1596a5b51e1907aa30ff85af77866",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-210000119-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "01b9c7c4bc35976aa0b4873b6c1b44c281b1596a5b51e1907aa30ff85af77866",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:40.646Z",
+        "routeId": "210000119",
+        "upFirstTime": "05:30",
+        "upLastTime": "23:00",
+        "downFirstTime": "06:30",
+        "downLastTime": "00:00"
+      },
+      "sourceRouteIds": [
+        "210000119"
+      ],
+      "originalRouteNumber": "M6467",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-210000119.json",
+      "stationCount": 8,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "부천대학교소사캠퍼스",
+        "주공1.소새울역중흥에스클래스",
+        "범박동행정복지센터",
+        "스타필드.옥길동행정복지센터",
+        "별빛마루도서관.소사경찰서",
+        "양곡도매시장",
+        "매헌시민의숲.양재꽃시장",
+        "양재역.서초문화예술회관(중)",
+        "서초구청",
+        "산들초.스타필드.옥길동행정복지센터",
+        "소사중학교.소새울중흥에스클래스"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-gbis-241243017",
+      "countryId": "kr",
+      "mode": "village_bus",
+      "line": {
+        "ko": "경기 광주시 광주7엔번"
+      },
+      "operator": {
+        "ko": "광주-경기고속"
+      },
+      "operatorId": "kr-gbis-operator-d29ad8aa13bb2a20",
+      "regionId": "gyeonggi",
+      "regionKo": "경기도",
+      "municipalityKo": "광주시",
+      "routeNumber": "광주7엔",
+      "category": "village_bus",
+      "normalizedCategory": "village_bus",
+      "categoryKo": "마을버스",
+      "regionalCategory": "마을버스",
+      "color": "#eab500",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchRouteJson",
+            "routeId": "241243017"
+          },
+          "retrievedAt": "2026-12-20T06:13:49.675Z",
+          "sha256": "702159051128d13df34a36e79d21e2a84dd2df4e12bc4b70698780c99231d356",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-241243017-detail.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "aa3f5aa0e59098f8111764879ad5dc6bee51b192592c8f52b1009fd2fd9501d3",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        },
+        {
+          "url": "https://www.gbis.go.kr/gbis2014/schBusAPI.action",
+          "method": "POST",
+          "form": {
+            "cmd": "searchMapLineJson",
+            "routeId": "241243017"
+          },
+          "retrievedAt": "2026-12-20T06:13:50.100Z",
+          "sha256": "440736722dfbb4b8bf7f828623cd1996949cb252966ec82bfe42b846684f7495",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/gbis-241243017-geometry.json.gz",
+          "license": "이용허락범위 제한 없음",
+          "attribution": "경기도 경기버스정보",
+          "evidenceSha256": "440736722dfbb4b8bf7f828623cd1996949cb252966ec82bfe42b846684f7495",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답",
+          "licenseUrl": "https://www.data.go.kr/data/15080662/openapi.do"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://www.gbis.go.kr/gbis2014/schBus.action",
+        "checkedAt": "2026-12-20T06:13:49.675Z",
+        "routeId": "241243017",
+        "upFirstTime": "22:35",
+        "upLastTime": "00:30",
+        "downFirstTime": "",
+        "downLastTime": ""
+      },
+      "sourceRouteIds": [
+        "241243017"
+      ],
+      "originalRouteNumber": "광주7N",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-gbis-241243017.json",
+      "stationCount": 11,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "삼동역",
+        "삼동입구",
+        "삼동.바깥가지울",
+        "삼동우남아파트",
+        "우남퍼스트빌후문.포레힐스",
+        "광주시다함께돌봄센터8호점",
+        "안가지울입구",
+        "참좋은교회앞",
+        "삼동종점"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-incheon-365000249",
+      "countryId": "kr",
+      "regionId": "incheon",
+      "regionKo": "인천광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "지선버스",
+      "line": {
+        "ko": "인천 3(강화)번"
+      },
+      "routeNumber": "3(강화)",
+      "operatorId": "kr-incheon-operator-41ecb1095f8c",
+      "operator": {
+        "ko": "군내버스(강화)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000249&isPc=true",
+          "method": "GET",
+          "form": null,
+          "retrievedAt": "2026-12-20T06:14:53.875Z",
+          "sha256": "39fcde8a0fdf54ab6d07b080e4c35e294d66f60053db207c2923f82cd5085e02",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/incheon-365000249-detail.json.gz",
+          "license": "공개 버스 운행 사실정보; 인천광역시 공공데이터 이용 조건",
+          "attribution": "인천광역시 버스정보시스템",
+          "evidenceSha256": "f60ea7e2f5fc4b3283a0234be480d47aea2c96c368f1757c4549dca04c9209d4",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        }
+      ],
+      "sourceRouteIds": [
+        "365000249"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000249&isPc=true",
+        "checkedAt": "2026-12-20T06:14:53.875Z",
+        "routeId": "365000249",
+        "firstTime": "05:55",
+        "lastTime": "20:00"
+      },
+      "municipalityKo": "인천광역시",
+      "officialCategoryCode": "1",
+      "originalRouteNumber": "3(강화)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-incheon-365000249.json",
+      "stationCount": 128,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "강화터미널",
+        "강화장례식장",
+        "산림조합앞",
+        "서희스타힐스아파트",
+        "창2리마을회관앞",
+        "대문리고개입구",
+        "경기주유소",
+        "세광2차아파트",
+        "세광아파트",
+        "찬우물약수터",
+        "고산촌",
+        "군인아파트",
+        "선원초등학교",
+        "선원면주민센터",
+        "수부촌",
+        "금운교",
+        "백운곡",
+        "성터지",
+        "영은교회",
+        "불은파출소",
+        "두운리",
+        "옥골.옥토끼우주센터",
+        "목비고개",
+        "이규보묘입구",
+        "길직리",
+        "마그네사거리",
+        "마그네다리",
+        "방죽말",
+        "길상보건지소",
+        "온수리",
+        "전등사동문",
+        "전등사남문",
+        "보릿고개",
+        "로얄호텔",
+        "길상교회",
+        "동들머리",
+        "동주농장",
+        "행자골",
+        "이건창생가",
+        "대사마을",
+        "함허동천",
+        "정수사입구",
+        "산애들애",
+        "분오저수지",
+        "넘말",
+        "분오리어판장",
+        "동막해변",
+        "갯벌슈퍼",
+        "하얀집민박",
+        "동막교회",
+        "해오름민박",
+        "장전",
+        "소장전",
+        "흥왕상회",
+        "마니산상회",
+        "간촌",
+        "흥왕2리마을회관앞",
+        "장안",
+        "흥왕리",
+        "미루지",
+        "돈대모루",
+        "뚝배기이탈리아",
+        "샛말",
+        "여차리",
+        "여차리회관",
+        "새꾸지마을",
+        "해넘이마을",
+        "장화교회앞",
+        "큰말",
+        "장화리학생수련원",
+        "버드러지",
+        "장곶횟집",
+        "장곶돈대",
+        "진광횟집앞",
+        "선수여객선착장",
+        "후포항입구",
+        "선수",
+        "대촌",
+        "내리교회",
+        "덕골",
+        "화도터미널",
+        "내리쉼터",
+        "하일부락입구",
+        "해망",
+        "건평리",
+        "장지포",
+        "외포리",
+        "소게",
+        "외주",
+        "외포리정미소",
+        "누촌",
+        "야곡",
+        "황골",
+        "주택마을",
+        "서성",
+        "느티나무",
+        "능미",
+        "비선삼거리",
+        "양왕마을",
+        "인산저수지",
+        "농업기술센터",
+        "서문안",
+        "서문안주유소",
+        "농도원",
+        "안양대학교",
+        "메제미",
+        "강화소방서",
+        "구렁목",
+        "울레기",
+        "옥금말",
+        "찬우물",
+        "창골",
+        "강화군행복센터",
+        "강화문화원.종합전시관",
+        "수협",
+        "풍물시장"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-incheon-365000504",
+      "countryId": "kr",
+      "regionId": "incheon",
+      "regionKo": "인천광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "지선버스",
+      "line": {
+        "ko": "인천 35에이(강화)번"
+      },
+      "routeNumber": "35A(강화)",
+      "operatorId": "kr-incheon-operator-41ecb1095f8c",
+      "operator": {
+        "ko": "군내버스(강화)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000504&isPc=true",
+          "method": "GET",
+          "form": null,
+          "retrievedAt": "2026-12-20T06:15:13.056Z",
+          "sha256": "14b0af0982ac99598360298a2a84417d1e891ef56a3992e298cfee056a1fd96a",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/incheon-365000504-detail.json.gz",
+          "license": "공개 버스 운행 사실정보; 인천광역시 공공데이터 이용 조건",
+          "attribution": "인천광역시 버스정보시스템",
+          "evidenceSha256": "8181c8018764cf630d7a57a5eea8d92a2d5ff9430eeed853cbf1e1f9da24c649",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        }
+      ],
+      "sourceRouteIds": [
+        "365000504"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000504&isPc=true",
+        "checkedAt": "2026-12-20T06:15:13.056Z",
+        "routeId": "365000504",
+        "firstTime": "15:00",
+        "lastTime": "15:00"
+      },
+      "municipalityKo": "인천광역시",
+      "officialCategoryCode": "9",
+      "originalRouteNumber": "35A(강화)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-incheon-365000504.json",
+      "stationCount": 77,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "강화터미널",
+        "강화장례식장",
+        "서희스타힐스아파트",
+        "창2리마을회관앞",
+        "대문리고개입구",
+        "경기주유소",
+        "세광2차아파트",
+        "세광아파트",
+        "찬우물약수터",
+        "옥금말",
+        "울레기",
+        "구렁목",
+        "강화소방서",
+        "메제미",
+        "안양대학교",
+        "농도원",
+        "서문안주유소",
+        "서문안",
+        "농업기술센터",
+        "인산저수지",
+        "양왕마을",
+        "비선삼거리",
+        "능미",
+        "느티나무",
+        "서성",
+        "주택마을",
+        "황골",
+        "야곡",
+        "누촌",
+        "외포1리",
+        "외주",
+        "소게",
+        "외포삼거리",
+        "외포리",
+        "연안여객터미널",
+        "망양돈대",
+        "대정",
+        "허튼개",
+        "석모대교(외포리방향)",
+        "석모대교(석모리방향)",
+        "방개마을",
+        "원수리마을",
+        "동녘개",
+        "석모1리마을회관",
+        "석모도수목원입구(삼산초등학교)",
+        "삼산면사무소",
+        "석모도자연휴양림입구",
+        "목개마을",
+        "장구란",
+        "항포",
+        "삼산저수지앞",
+        "신동마을",
+        "하리마을회관",
+        "하리선착장",
+        "탄토마을",
+        "교회앞",
+        "상2리마을회관",
+        "상1리마을회관(창말)",
+        "뒷골입구",
+        "새너머입구",
+        "상주(상리)",
+        "장암마을",
+        "한가라지고개",
+        "한가라지입구",
+        "해암약수",
+        "석모도미네랄온천",
+        "보문사",
+        "절아래",
+        "보무기",
+        "내건너",
+        "웃말",
+        "은당골",
+        "삼산군립어린이집",
+        "매음1리마을회관",
+        "어류정입구",
+        "매음보건진료소",
+        "매음3리마을회관(민머루)",
+        "민머루해수욕장",
+        "어류정항",
+        "리안월드입구",
+        "해명초등학교앞",
+        "인천경로당앞",
+        "인내마을",
+        "나무깨",
+        "납섬입구",
+        "전득이고개입구",
+        "농막골",
+        "석포리마을회관",
+        "구능재",
+        "안나룻부리",
+        "석포항",
+        "공개마을",
+        "석모대교전망대",
+        "석모대교(석포리방향)",
+        "외포리정미소",
+        "찬우물",
+        "창골",
+        "강화군행복센터",
+        "강화문화원.종합전시관",
+        "수협",
+        "풍물시장"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-incheon-365000505",
+      "countryId": "kr",
+      "regionId": "incheon",
+      "regionKo": "인천광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "지선버스",
+      "line": {
+        "ko": "인천 35비(강화)번"
+      },
+      "routeNumber": "35B(강화)",
+      "operatorId": "kr-incheon-operator-41ecb1095f8c",
+      "operator": {
+        "ko": "군내버스(강화)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000505&isPc=true",
+          "method": "GET",
+          "form": null,
+          "retrievedAt": "2026-12-20T06:15:14.844Z",
+          "sha256": "695d557f5c102a7c930be1a1afedc24a73c45f81c7e1fbb34171c9039e0d8ad5",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/incheon-365000505-detail.json.gz",
+          "license": "공개 버스 운행 사실정보; 인천광역시 공공데이터 이용 조건",
+          "attribution": "인천광역시 버스정보시스템",
+          "evidenceSha256": "fdabc8ad150b23f02dfbbae20f49265339ae3358d16c6a10fd962bf7a3b529da",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        }
+      ],
+      "sourceRouteIds": [
+        "365000505"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000505&isPc=true",
+        "checkedAt": "2026-12-20T06:15:14.844Z",
+        "routeId": "365000505",
+        "firstTime": "08:50",
+        "lastTime": "10:00"
+      },
+      "municipalityKo": "인천광역시",
+      "officialCategoryCode": "9",
+      "originalRouteNumber": "35B(강화)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-incheon-365000505.json",
+      "stationCount": 80,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "강화터미널",
+        "강화장례식장",
+        "서희스타힐스아파트",
+        "창2리마을회관앞",
+        "대문리고개입구",
+        "경기주유소",
+        "세광2차아파트",
+        "세광아파트",
+        "찬우물약수터",
+        "옥금말",
+        "울레기",
+        "구렁목",
+        "강화소방서",
+        "메제미",
+        "안양대학교",
+        "농도원",
+        "서문안주유소",
+        "서문안",
+        "농업기술센터",
+        "인산저수지",
+        "양왕마을",
+        "비선삼거리",
+        "능미",
+        "느티나무",
+        "서성",
+        "주택마을",
+        "황골",
+        "야곡",
+        "누촌",
+        "외포1리",
+        "외주",
+        "소게",
+        "외포삼거리",
+        "외포리",
+        "연안여객터미널",
+        "망양돈대",
+        "대정",
+        "허튼개",
+        "석모대교(외포리방향)",
+        "석모대교(석포리방향)",
+        "석모대교전망대",
+        "공개마을",
+        "석포항",
+        "안나룻부리",
+        "구능재",
+        "석포리마을회관",
+        "농막골",
+        "전득이고개입구",
+        "납섬입구",
+        "나무깨",
+        "인내마을",
+        "인천경로당앞",
+        "해명초등학교앞",
+        "리안월드입구",
+        "어류정입구",
+        "매음보건진료소",
+        "매음3리마을회관(민머루)",
+        "민머루해수욕장",
+        "어류정항",
+        "매음1리마을회관",
+        "삼산군립어린이집",
+        "은당골",
+        "웃말",
+        "내건너",
+        "보무기",
+        "절아래",
+        "보문사",
+        "석모도미네랄온천",
+        "해암약수",
+        "한가라지입구",
+        "한가라지고개",
+        "장암마을",
+        "항포",
+        "삼산저수지앞",
+        "신동마을",
+        "하리마을회관",
+        "하리선착장",
+        "탄토마을",
+        "교회앞",
+        "상2리마을회관",
+        "상1리마을회관(창말)",
+        "뒷골입구",
+        "새너머입구",
+        "상주(상리)",
+        "장구란",
+        "목개마을",
+        "석모도자연휴양림입구",
+        "삼산면사무소",
+        "석모도수목원입구(삼산초등학교)",
+        "석모1리마을회관",
+        "동녘개",
+        "원수리마을",
+        "방개마을",
+        "석모대교(석모리방향)",
+        "외포리정미소",
+        "찬우물",
+        "창골",
+        "강화군행복센터",
+        "강화문화원.종합전시관",
+        "수협",
+        "풍물시장"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-incheon-365000250",
+      "countryId": "kr",
+      "regionId": "incheon",
+      "regionKo": "인천광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "지선버스",
+      "line": {
+        "ko": "인천 4(강화)번"
+      },
+      "routeNumber": "4(강화)",
+      "operatorId": "kr-incheon-operator-41ecb1095f8c",
+      "operator": {
+        "ko": "군내버스(강화)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000250&isPc=true",
+          "method": "GET",
+          "form": null,
+          "retrievedAt": "2026-12-20T06:15:20.862Z",
+          "sha256": "130ab468ebe28004b1633616205f805efaa084a0ed04da89a7142a8c86568857",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/incheon-365000250-detail.json.gz",
+          "license": "공개 버스 운행 사실정보; 인천광역시 공공데이터 이용 조건",
+          "attribution": "인천광역시 버스정보시스템",
+          "evidenceSha256": "9454c0c8732e74b9e8a0c1e33f50a90ec3c27093fe1c90f5b16ad7b77652e306",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        }
+      ],
+      "sourceRouteIds": [
+        "365000250"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.incheon.go.kr/inq/selectRouteDetailInfo.do?routeid=365000250&isPc=true",
+        "checkedAt": "2026-12-20T06:15:20.862Z",
+        "routeId": "365000250",
+        "firstTime": "06:05",
+        "lastTime": "19:45"
+      },
+      "municipalityKo": "인천광역시",
+      "officialCategoryCode": "1",
+      "originalRouteNumber": "4(강화)",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-incheon-365000250.json",
+      "stationCount": 128,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "강화터미널",
+        "강화장례식장",
+        "산림조합앞",
+        "창리",
+        "창2리마을회관앞",
+        "대문리고개입구",
+        "경기주유소",
+        "세광2차아파트",
+        "세광아파트",
+        "찬우물약수터",
+        "옥금말",
+        "울레기",
+        "구렁목",
+        "강화소방서",
+        "메제미",
+        "안양대학교",
+        "농도원",
+        "서문안주유소",
+        "서문안",
+        "농업기술센터",
+        "인산저수지",
+        "양왕마을",
+        "비선삼거리",
+        "능미",
+        "느티나무",
+        "서성",
+        "주택마을",
+        "황골",
+        "야곡",
+        "누촌",
+        "외포1리",
+        "외주",
+        "소게",
+        "외포리",
+        "장지포",
+        "건평리",
+        "해망",
+        "하일부락입구",
+        "내리쉼터",
+        "대촌",
+        "내리교회",
+        "덕골",
+        "화도터미널",
+        "선수",
+        "후포항입구",
+        "선수여객선착장",
+        "진광횟집앞",
+        "장곶돈대",
+        "장곶횟집",
+        "버드러지",
+        "장화리학생수련원",
+        "큰말",
+        "장화교회앞",
+        "해넘이마을",
+        "새꾸지마을",
+        "여차리회관",
+        "여차리",
+        "샛말",
+        "뚝배기이탈리아",
+        "돈대모루",
+        "미루지",
+        "흥왕리",
+        "장안",
+        "흥왕2리마을회관앞",
+        "간촌",
+        "마니산상회",
+        "흥왕상회",
+        "소장전",
+        "장전",
+        "해오름민박",
+        "동막교회",
+        "하얀집민박",
+        "갯벌슈퍼",
+        "동막해변",
+        "분오리어판장",
+        "넘말",
+        "분오저수지",
+        "산애들애",
+        "정수사입구",
+        "함허동천",
+        "대사마을",
+        "이건창생가",
+        "행자골",
+        "동주농장",
+        "동들머리",
+        "길상교회",
+        "로얄호텔",
+        "보릿고개",
+        "전등사남문",
+        "전등사동문",
+        "온수리",
+        "길상보건지소",
+        "방죽말",
+        "마그네다리",
+        "마그네사거리",
+        "길직1리",
+        "신현리입구",
+        "이규보묘입구",
+        "목비고개",
+        "옥골.옥토끼우주센터",
+        "두운리",
+        "불은면주민센터",
+        "영은교회",
+        "성터지",
+        "백운곡",
+        "금운교",
+        "대장간마을",
+        "선원면주민센터",
+        "선원초등학교",
+        "군인아파트",
+        "고산촌",
+        "찬우물",
+        "창골",
+        "서희스타힐스아파트",
+        "강화군행복센터",
+        "강화문화원.종합전시관",
+        "수협",
+        "풍물시장"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-seoul-100100057",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "서울 360번"
+      },
+      "operatorId": "kr-bus-operator-42a46976e17c",
+      "operator": {
+        "ko": "한국비알티"
+      },
+      "regionId": "seoul",
+      "regionKo": "서울특별시",
+      "routeNumber": "360",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "간선버스",
+      "regionalCategory": "간선버스",
+      "color": "#2965b1",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://data.seoul.go.kr/dataList/OA-15066/F/1/datasetView.do",
+          "download": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false",
+          "form": {
+            "infId": "OA-15066",
+            "seq": "75",
+            "infSeq": "1",
+            "seqNo": ""
+          },
+          "sourceDate": "20261102",
+          "retrievedAt": "2026-12-20T06:33:11.631Z",
+          "sha256": "6e995f2ff2e58642971be655d948476fcc678db27db6b356cd38198dec0f16ab",
+          "file": "seoul-OA-15066-20261102.xlsx",
+          "license": "공공누리 제1유형",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-OA-15066-20261102.xlsx"
+        },
+        {
+          "url": "https://data.seoul.go.kr/dataList/OA-1095/S/1/datasetView.do",
+          "download": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false",
+          "form": {
+            "infId": "OA-1095",
+            "seq": "61",
+            "infSeq": "2",
+            "seqNo": ""
+          },
+          "sourceDate": "20261102",
+          "retrievedAt": "2026-12-20T06:33:12.566Z",
+          "sha256": "f69a815276cc8208138f53e28f5a6b6a1de86d7cf3c604eec8bdcb2478d4c039",
+          "file": "seoul-OA-1095-20261102.xlsx",
+          "license": "공공누리 제1유형",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-OA-1095-20261102.xlsx"
+        },
+        {
+          "url": "https://topis.seoul.go.kr/map/busMap/selectBusLineList.do",
+          "method": "POST",
+          "form": {
+            "routId": "100100057"
+          },
+          "retrievedAt": "2026-12-20T06:33:12.954Z",
+          "sha256": "952ed2d946369e04f84a08acf1e12815156ca4fe58a3c68b8e1104c47d64b369",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-100100057-geometry.json.gz",
+          "license": "서울특별시 공공데이터 출처표시",
+          "attribution": "서울특별시 TOPIS",
+          "evidenceSha256": "952ed2d946369e04f84a08acf1e12815156ca4fe58a3c68b8e1104c47d64b369",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://topis.seoul.go.kr/map/busMap/selectBusLineStnXMLList.do",
+          "method": "POST",
+          "form": {
+            "routId": "100100057",
+            "url": "/getBusPosByRtidDetourAt",
+            "url2": "/getStaionByRoute"
+          },
+          "retrievedAt": "2026-12-20T06:33:13.258Z",
+          "sha256": "2259364030c1f99b59dbf17b215f06e2152ce6844731fc84f84ab4fdb2b20874",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-100100057-stops.json.gz",
+          "license": "서울특별시 공공데이터 출처표시",
+          "attribution": "서울특별시 TOPIS",
+          "evidenceSha256": "2259364030c1f99b59dbf17b215f06e2152ce6844731fc84f84ab4fdb2b20874",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://topis.seoul.go.kr/",
+        "checkedAt": "2026-12-20T06:33:13.258Z",
+        "routeId": "100100057",
+        "endpoint": "/map/busMap/selectBusLineStnXMLList.do"
+      },
+      "geometryEvidence": {
+        "kind": "collinear-source-edge-stop-projection",
+        "sourceSha256": "952ed2d946369e04f84a08acf1e12815156ca4fe58a3c68b8e1104c47d64b369",
+        "stopsSha256": "2259364030c1f99b59dbf17b215f06e2152ce6844731fc84f84ab4fdb2b20874",
+        "maximumStopOffsetKm": 0.032679216940735584
+      },
+      "sourceRouteIds": [
+        "100100057"
+      ],
+      "originalRouteNumber": "360",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-seoul-100100057.json",
+      "stationCount": 48,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "복정역환승센터3번승강장",
+        "장지역.가든파이브",
+        "문정법조단지.건영아파트",
+        "문정로데오거리입구",
+        "가락시장.가락시장역",
+        "송파역",
+        "석촌역",
+        "석촌호수.한솔병원",
+        "잠실역.롯데월드",
+        "잠실5단지",
+        "잠실새내역.잠실2동주민센터",
+        "잠실엘스아파트앞",
+        "종합운동장사거리",
+        "잠실종합운동장",
+        "강남경찰서.강남운전면허시험장",
+        "한국무역센터.삼성역",
+        "포스코건너편",
+        "선릉역",
+        "서울상록회관.한국기술센터",
+        "아가방빌딩.하나은행",
+        "역삼역4번출구",
+        "강남역12번출구",
+        "지하철2호선강남역",
+        "논현역",
+        "논현역7번출구",
+        "반포역",
+        "고속터미널",
+        "신반포역.세화여중고",
+        "구반포역.세화고등학교",
+        "동작역.국립현충원",
+        "흑석동한강현대아파트",
+        "비계",
+        "흑석역.명수대현대아파트",
+        "흑석동효사정앞",
+        "노들역",
+        "노량진역",
+        "노량진수산시장.씨티에스기독교티브이",
+        "현대아파트.유한양행",
+        "대방역6번출구",
+        "신길1동새마을금고",
+        "신길역1번출구",
+        "한국경제인협회",
+        "여의도환승센터",
+        "파크원타워.엘지트윈타워",
+        "여의나루역1번.한강버스선착장",
+        "여의도공작아파트",
+        "더현대서울",
+        "여의도공원1번출입구",
+        "신길역5호선",
+        "신길역1호선",
+        "대방역",
+        "현대아파트",
+        "동작실버센터입구.용양봉저정",
+        "논현역6번출구",
+        "강남역1번출구.역삼세무서",
+        "역삼역.포스코타워역삼",
+        "대한사회복지회",
+        "한국자산신탁.센터필드",
+        "포스코빌딩.디비금융센터",
+        "잠실새내역4번출구",
+        "잠실트리지움아파트앞",
+        "복정역환승주차장"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-seoul-100100611",
+      "countryId": "kr",
+      "mode": "bus",
+      "line": {
+        "ko": "서울 2312비번"
+      },
+      "operatorId": "kr-bus-operator-72fd01795b62",
+      "operator": {
+        "ko": "대원여객"
+      },
+      "regionId": "seoul",
+      "regionKo": "서울특별시",
+      "routeNumber": "2312비",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "지선버스",
+      "regionalCategory": "지선버스",
+      "color": "#46a548",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://data.seoul.go.kr/dataList/OA-15066/F/1/datasetView.do",
+          "download": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false",
+          "form": {
+            "infId": "OA-15066",
+            "seq": "75",
+            "infSeq": "1",
+            "seqNo": ""
+          },
+          "sourceDate": "20261102",
+          "retrievedAt": "2026-12-20T06:33:11.631Z",
+          "sha256": "6e995f2ff2e58642971be655d948476fcc678db27db6b356cd38198dec0f16ab",
+          "file": "seoul-OA-15066-20261102.xlsx",
+          "license": "공공누리 제1유형",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-OA-15066-20261102.xlsx"
+        },
+        {
+          "url": "https://data.seoul.go.kr/dataList/OA-1095/S/1/datasetView.do",
+          "download": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false",
+          "form": {
+            "infId": "OA-1095",
+            "seq": "61",
+            "infSeq": "2",
+            "seqNo": ""
+          },
+          "sourceDate": "20261102",
+          "retrievedAt": "2026-12-20T06:33:12.566Z",
+          "sha256": "f69a815276cc8208138f53e28f5a6b6a1de86d7cf3c604eec8bdcb2478d4c039",
+          "file": "seoul-OA-1095-20261102.xlsx",
+          "license": "공공누리 제1유형",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-OA-1095-20261102.xlsx"
+        },
+        {
+          "url": "https://topis.seoul.go.kr/map/busMap/selectBusLineList.do",
+          "method": "POST",
+          "form": {
+            "routId": "100100611"
+          },
+          "retrievedAt": "2026-12-20T06:33:16.189Z",
+          "sha256": "a469ec38fc43403050749dc8ef8fb0efc6a0a06d0012c1f852ed7eb1ef6fa8e7",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-100100611-geometry.json.gz",
+          "license": "서울특별시 공공데이터 출처표시",
+          "attribution": "서울특별시 TOPIS",
+          "evidenceSha256": "a469ec38fc43403050749dc8ef8fb0efc6a0a06d0012c1f852ed7eb1ef6fa8e7",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://topis.seoul.go.kr/map/busMap/selectBusLineStnXMLList.do",
+          "method": "POST",
+          "form": {
+            "routId": "100100611",
+            "url": "/getBusPosByRtidDetourAt",
+            "url2": "/getStaionByRoute"
+          },
+          "retrievedAt": "2026-12-20T06:33:16.552Z",
+          "sha256": "0c1b81a0406ee5112ae838c30e67cb0f0ca911b484e1b83144d3fea903471c81",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/seoul-100100611-stops.json.gz",
+          "license": "서울특별시 공공데이터 출처표시",
+          "attribution": "서울특별시 TOPIS",
+          "evidenceSha256": "0c1b81a0406ee5112ae838c30e67cb0f0ca911b484e1b83144d3fea903471c81",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://topis.seoul.go.kr/",
+        "checkedAt": "2026-12-20T06:33:16.552Z",
+        "routeId": "100100611",
+        "endpoint": "/map/busMap/selectBusLineStnXMLList.do"
+      },
+      "geometryEvidence": {
+        "kind": "collinear-source-edge-stop-projection",
+        "sourceSha256": "a469ec38fc43403050749dc8ef8fb0efc6a0a06d0012c1f852ed7eb1ef6fa8e7",
+        "stopsSha256": "0c1b81a0406ee5112ae838c30e67cb0f0ca911b484e1b83144d3fea903471c81",
+        "maximumStopOffsetKm": 0.01839475336865683
+      },
+      "sourceRouteIds": [
+        "100100611"
+      ],
+      "originalRouteNumber": "2312B",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-seoul-100100611.json",
+      "stationCount": 54,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "강동공영차고지",
+        "강일초등학교",
+        "강일고등학교.강일리버파크7단지",
+        "강일리버파크9단지후문",
+        "강일리버파크9단지.10단지",
+        "강일역2번출구",
+        "강일역.고덕리엔파크2단지.3단지",
+        "고덕천교차로",
+        "고덕자이.고덕천물놀이장",
+        "고덕자이.상일여고",
+        "상일1동주민센터.고덕사회체육센터",
+        "상일동산.롯데캐슬베네루체",
+        "상일근린공원",
+        "상일동주몽재활원",
+        "상일동빌라단지",
+        "길동자연생태공원",
+        "일자산입구.둔촌도서관",
+        "중앙보훈병원역2번출구",
+        "중앙보훈병원역1번출구",
+        "보훈회관",
+        "농협둔촌동지점",
+        "약수터",
+        "서울프라임한방병원",
+        "길동역3번출구",
+        "천동초교입구사거리",
+        "십자성마을",
+        "굽은다리역구민회관.강동홈플러스",
+        "사랑플러스병원건강증진센터",
+        "명일역4번출구.명일전통시장",
+        "명일역3번출구.래미안솔베뉴",
+        "서울기술교육원동부.명덕초교",
+        "아남.대우아파트",
+        "사가정시장",
+        "사가정역",
+        "면목두산아파트2차",
+        "사가정센트럴아이파크아파트",
+        "늘푸른공원.사가정센트럴아이파크",
+        "장안시장",
+        "면목2동사거리",
+        "면목2동주민센터.중목초등학교",
+        "상봉2동복합청사.도서관",
+        "상봉역.중랑우체국",
+        "망우역",
+        "망우역.망우지구대",
+        "신내지하차도",
+        "성원아파트.경남아너스빌앞",
+        "중랑구청사거리",
+        "신내동성3차아파트",
+        "신내동성1.2차아파트",
+        "신내9단지아파트.서울의료원",
+        "서울의료원후문",
+        "신내데시앙아파트후문",
+        "중랑공영차고지",
+        "중랑공영차고지.신내역",
+        "신내8단지아파트.서울의료원",
+        "신내9단지아파트",
+        "신내10단지아파트",
+        "면목5동주민센터",
+        "늘푸른공원.면목라온프라이빗",
+        "홈플러스면목동점",
+        "사가정역3번출구",
+        "사가정역4번출구.사가정시장",
+        "강동롯데캐슬퍼스트아파트",
+        "명일역2번출구",
+        "명일역1번출구.명일전통시장",
+        "봄담한방병원",
+        "길동역1번출구",
+        "둔촌하이츠아파트",
+        "중앙보훈병원역3번출구",
+        "상일1동주민센터.롯데캐슬베네루체",
+        "강명초등학교.고덕천물놀이장",
+        "강일역.고덕리엔파크3단지.2단지",
+        "강일역3번출구",
+        "강일리버파크10단지.9단지",
+        "강일리버파크6단지"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-jeju-405249002",
+      "countryId": "kr",
+      "regionId": "jeju",
+      "regionKo": "제주특별자치도",
+      "mode": "bus",
+      "category": "city_bus",
+      "normalizedCategory": "city_bus",
+      "categoryKo": "지선버스",
+      "line": {
+        "ko": "제주 490번",
+        "aliases": [
+          "490-2"
+        ]
+      },
+      "routeNumber": "490",
+      "operatorId": "kr-jeju-operator-4ca69e2467bc39",
+      "operator": {
+        "ko": "(주)삼화여객"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405249002"
+          },
+          "retrievedAt": "2026-12-20T06:32:48.954Z",
+          "sha256": "f34aea5bef4733577bd74a1b86e10c9efd883f7313c82742a8dcf08227464c5e",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405249002-info.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "f34aea5bef4733577bd74a1b86e10c9efd883f7313c82742a8dcf08227464c5e",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLinkInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405249002"
+          },
+          "retrievedAt": "2026-12-20T06:32:49.399Z",
+          "sha256": "706b9a8b45684e5079444e89712658dde62593753ffa7570176711787e76d222",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405249002-shape.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "706b9a8b45684e5079444e89712658dde62593753ffa7570176711787e76d222",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/publicTrafficInformation/generalBusSchedule",
+          "retrievedAt": "2026-12-20T06:32:18.224Z",
+          "sha256": "8981405e1a292350f4a6c6033bf21be30e8141beadebb4306070cad23526e843",
+          "file": "jeju-current-operator-schedule.html",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-operator-table.html",
+          "evidenceSha256": "5b3dd6a17980da7439842a5f25781ccc704ae4ab2530de6fbf23706ad31bcf54",
+          "license": "제주특별자치도 공개 운수업체별 버스노선 현황",
+          "attribution": "제주특별자치도"
+        }
+      ],
+      "sourceRouteIds": [
+        "405249002"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+        "checkedAt": "2026-12-20T06:32:48.954Z",
+        "routeId": "405249002",
+        "officialRosterAndOperatorAllocation": true
+      },
+      "originalRouteNumber": "490",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-jeju-405249002.json",
+      "stationCount": 13,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "제주대학교[남]",
+        "제주모자원입구[남]",
+        "영주고등학교[남]",
+        "제이디씨제주첨단 리슈빌",
+        "첨단꿈에그린2단지 아파트",
+        "첨단꿈에그린3단지 아파트",
+        "한국비엠아이",
+        "디지털융합센터",
+        "제주국제자유도시 개발센터",
+        "제주장애인요양원",
+        "첨단과기단지 입구 교학촌아파트",
+        "제주모자원[북]",
+        "제주대학교[서]"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-jeju-405410151",
+      "countryId": "kr",
+      "regionId": "jeju",
+      "regionKo": "제주특별자치도",
+      "mode": "express_bus",
+      "category": "express_bus",
+      "normalizedCategory": "express_bus",
+      "categoryKo": "급행버스",
+      "line": {
+        "ko": "제주 101번",
+        "aliases": [
+          "101-51"
+        ]
+      },
+      "routeNumber": "101",
+      "operatorId": "kr-jeju-operator-e6306f1194b7c0",
+      "operator": {
+        "ko": "금남여객(주)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405410151"
+          },
+          "retrievedAt": "2026-12-20T06:32:53.076Z",
+          "sha256": "31942814528fcd6af61162f0be3181bdcee2e0cc83bd91d5ede4d76706f3e9a1",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405410151-info.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "31942814528fcd6af61162f0be3181bdcee2e0cc83bd91d5ede4d76706f3e9a1",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLinkInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405410151"
+          },
+          "retrievedAt": "2026-12-20T06:32:53.895Z",
+          "sha256": "2c60382b02bf8b4ea15b3aaeb5a81b7336e4e4701e7e09bc7454f22acc83431d",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405410151-shape.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "2c60382b02bf8b4ea15b3aaeb5a81b7336e4e4701e7e09bc7454f22acc83431d",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/publicTrafficInformation/generalBusSchedule",
+          "retrievedAt": "2026-12-20T06:32:18.224Z",
+          "sha256": "8981405e1a292350f4a6c6033bf21be30e8141beadebb4306070cad23526e843",
+          "file": "jeju-current-operator-schedule.html",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-operator-table.html",
+          "evidenceSha256": "5b3dd6a17980da7439842a5f25781ccc704ae4ab2530de6fbf23706ad31bcf54",
+          "license": "제주특별자치도 공개 운수업체별 버스노선 현황",
+          "attribution": "제주특별자치도"
+        }
+      ],
+      "sourceRouteIds": [
+        "405410151"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+        "checkedAt": "2026-12-20T06:32:53.076Z",
+        "routeId": "405410151",
+        "officialRosterAndOperatorAllocation": true
+      },
+      "originalRouteNumber": "101",
+      "airportIds": [
+        "jeju"
+      ],
+      "airportNamesKo": [
+        "제주국제공항"
+      ],
+      "airportServiceKind": "airport_connection",
+      "airportEvidence": "방향별 원본 정차지의 공항명·김해 청사 좌표·광주공항역 출구 좌표 대조. 공항역 연계는 청사 직행과 구분",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-jeju-405410151.json",
+      "stationCount": 20,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "제주국제공항2(일주동로, 516도로)",
+        "제주버스터미널[남]",
+        "동광양[남]",
+        "천수동[동]",
+        "오현중고등학교",
+        "화북남문[동]",
+        "삼양초등학교",
+        "신촌초등학교[남]",
+        "조천환승정류장(조천리사무소)[남]",
+        "신흥리(마을입구), 함덕고등학교[남]",
+        "함덕환승정류장(함덕해수욕장)",
+        "김녕환승정류장(김녕초등학교)[남]",
+        "월정리[남]",
+        "용암해수단지",
+        "세화환승정류장(세화리)",
+        "세화고등학교",
+        "성산고등학교[남]",
+        "성산항입구[남]",
+        "성산일출봉입구[서]",
+        "고성환승정류장(고성리 한국물류)[북]"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-jeju-405410253",
+      "countryId": "kr",
+      "regionId": "jeju",
+      "regionKo": "제주특별자치도",
+      "mode": "express_bus",
+      "category": "express_bus",
+      "normalizedCategory": "express_bus",
+      "categoryKo": "급행버스",
+      "line": {
+        "ko": "제주 102번",
+        "aliases": [
+          "102-53"
+        ]
+      },
+      "routeNumber": "102",
+      "operatorId": "kr-jeju-operator-0c321558817fca",
+      "operator": {
+        "ko": "제주여객(주)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405410253"
+          },
+          "retrievedAt": "2026-12-20T06:32:57.470Z",
+          "sha256": "e1206f5145d0ca9afed1c58844f9a33ec550b5cce961ab1f77b18c25282d72c0",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405410253-info.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "e1206f5145d0ca9afed1c58844f9a33ec550b5cce961ab1f77b18c25282d72c0",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLinkInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405410253"
+          },
+          "retrievedAt": "2026-12-20T06:32:57.957Z",
+          "sha256": "82a5531f42573508caaf917a8cc7dc947785d94904f99769af1bc703a03b3291",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405410253-shape.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "82a5531f42573508caaf917a8cc7dc947785d94904f99769af1bc703a03b3291",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/publicTrafficInformation/generalBusSchedule",
+          "retrievedAt": "2026-12-20T06:32:18.224Z",
+          "sha256": "8981405e1a292350f4a6c6033bf21be30e8141beadebb4306070cad23526e843",
+          "file": "jeju-current-operator-schedule.html",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-operator-table.html",
+          "evidenceSha256": "5b3dd6a17980da7439842a5f25781ccc704ae4ab2530de6fbf23706ad31bcf54",
+          "license": "제주특별자치도 공개 운수업체별 버스노선 현황",
+          "attribution": "제주특별자치도"
+        }
+      ],
+      "sourceRouteIds": [
+        "405410253"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+        "checkedAt": "2026-12-20T06:32:57.470Z",
+        "routeId": "405410253",
+        "officialRosterAndOperatorAllocation": true
+      },
+      "originalRouteNumber": "102",
+      "airportIds": [
+        "jeju"
+      ],
+      "airportNamesKo": [
+        "제주국제공항"
+      ],
+      "airportServiceKind": "airport_connection",
+      "airportEvidence": "방향별 원본 정차지의 공항명·김해 청사 좌표·광주공항역 출구 좌표 대조. 공항역 연계는 청사 직행과 구분",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-jeju-405410253.json",
+      "stationCount": 12,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "제주국제공항4(대정,화순,일주서로)",
+        "제주민속오일장[북]",
+        "외도초등학교[북]",
+        "하귀환승정류장(하귀하나로마트)[북]",
+        "하귀초등학교[북]",
+        "애월고등학교[북]",
+        "애월환승정류장(애월리)",
+        "한림환승정류장(한림리)",
+        "한림고등학교[서]",
+        "협재 너븐밭(해수욕장입구)[북]",
+        "신창환승정류장(한경면사무소)[서]",
+        "고산환승정류장(고산1리)[남]"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-jeju-405412151",
+      "countryId": "kr",
+      "regionId": "jeju",
+      "regionKo": "제주특별자치도",
+      "mode": "express_bus",
+      "category": "express_bus",
+      "normalizedCategory": "express_bus",
+      "categoryKo": "급행버스",
+      "line": {
+        "ko": "제주 121번",
+        "aliases": [
+          "121-51"
+        ]
+      },
+      "routeNumber": "121",
+      "operatorId": "kr-jeju-operator-0c321558817fca",
+      "operator": {
+        "ko": "제주여객(주)"
+      },
+      "lineColor": "#2876bd",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405412151"
+          },
+          "retrievedAt": "2026-12-20T06:32:59.549Z",
+          "sha256": "43a5be1f83fba65803cd4243fc4a581c215dbf7537a640b03554234e38d974a3",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405412151-info.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "43a5be1f83fba65803cd4243fc4a581c215dbf7537a640b03554234e38d974a3",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/data/search/getLinkInfoByLineId",
+          "method": "POST",
+          "form": {
+            "lineId": "405412151"
+          },
+          "retrievedAt": "2026-12-20T06:33:00.050Z",
+          "sha256": "5e358f92f58f06a4ea8a23063e44d77e9fc53b855e26c0ac5f6a118dacac9f1d",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-405412151-shape.json.gz",
+          "license": "제주 버스정보시스템 공개 운행 사실정보; 제주특별자치도 공공데이터 이용 조건",
+          "attribution": "제주특별자치도 버스정보시스템",
+          "evidenceSha256": "5e358f92f58f06a4ea8a23063e44d77e9fc53b855e26c0ac5f6a118dacac9f1d",
+          "evidenceScope": "정류장·노선형상·운행 근거로 제한한 공식 응답"
+        },
+        {
+          "url": "https://bus.jeju.go.kr/publicTrafficInformation/generalBusSchedule",
+          "retrievedAt": "2026-12-20T06:32:18.224Z",
+          "sha256": "8981405e1a292350f4a6c6033bf21be30e8141beadebb4306070cad23526e843",
+          "file": "jeju-current-operator-schedule.html",
+          "localFile": "data/kr/canonical/bis-append-source-20261220/jeju-operator-table.html",
+          "evidenceSha256": "5b3dd6a17980da7439842a5f25781ccc704ae4ab2530de6fbf23706ad31bcf54",
+          "license": "제주특별자치도 공개 운수업체별 버스노선 현황",
+          "attribution": "제주특별자치도"
+        }
+      ],
+      "sourceRouteIds": [
+        "405412151"
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.jeju.go.kr/data/search/getLineInfoByLineId",
+        "checkedAt": "2026-12-20T06:32:59.549Z",
+        "routeId": "405412151",
+        "officialRosterAndOperatorAllocation": true
+      },
+      "originalRouteNumber": "121",
+      "airportIds": [
+        "jeju"
+      ],
+      "airportNamesKo": [
+        "제주국제공항"
+      ],
+      "airportServiceKind": "airport_connection",
+      "airportEvidence": "방향별 원본 정차지의 공항명·김해 청사 좌표·광주공항역 출구 좌표 대조. 공항역 연계는 청사 직행과 구분",
+      "canonicalContract": "kr-canonical-v1",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-jeju-405412151.json",
+      "stationCount": 12,
+      "serviceCount": 1,
+      "serviceWindows": [
+        {}
+      ],
+      "searchStations": [
+        "제주국제공항1(표선,성산,남원)",
+        "제주버스터미널[남]",
+        "동광양[남]",
+        "천수동[동]",
+        "봉개동[서]",
+        "남조로검문소[남]",
+        "거문오름입구[서]",
+        "대천환승정류장(표선방향)[남]",
+        "성읍환승정류장(성읍1리사무소)",
+        "표선고등학교[북]",
+        "표선환승정류장(표선면사무소)[서]",
+        "남원환승정류장(남원읍사무소)"
+      ],
+      "stations": [],
+      "services": []
     }
   ],
   "operators": [
@@ -1120731,6 +1123089,14 @@
         "ja": "남성여객",
         "en": "남성여객"
       }
+    },
+    {
+      "id": "kr-gbis-operator-9c5c92c956745c8d",
+      "names": {
+        "ko": "금호익스프레스",
+        "ja": "금호익스프레스",
+        "en": "금호익스프레스"
+      }
     }
   ],
   "counts": {
@@ -1120836,15 +1123202,16 @@
       "tsbis-396-batch.json",
       "tsbis-397-batch.json",
       "tsbis-398-batch.json",
-      "ulsan-batch.json"
+      "ulsan-batch.json",
+      "bis-append-20261220-batch.json"
     ],
-    "publicRoutes": 8277,
-    "playableDirections": 18106,
-    "uniqueStops": 118240,
+    "publicRoutes": 8296,
+    "playableDirections": 18132,
+    "uniqueStops": 118526,
     "byMode": {
-      "express_bus": 640,
-      "bus": 6387,
-      "village_bus": 1193,
+      "express_bus": 646,
+      "bus": 6399,
+      "village_bus": 1194,
       "subway": 17,
       "light_rail": 7,
       "rail": 12,
@@ -1120855,12 +1123222,12 @@
       "river_bus": 2
     },
     "byCategory": {
-      "other_bus": 108,
-      "city_bus": 3015,
-      "metropolitan_bus": 486,
-      "village_bus": 1193,
+      "other_bus": 109,
+      "city_bus": 3027,
+      "metropolitan_bus": 488,
+      "village_bus": 1194,
       "rural_bus": 3355,
-      "express_bus": 63,
+      "express_bus": 66,
       "subway": 18,
       "light_rail": 7,
       "conventional_rail": 12,
