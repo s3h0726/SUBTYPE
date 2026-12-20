@@ -1,4 +1,15 @@
 const fs=require('node:fs'), zlib=require('node:zlib'), assert=require('node:assert/strict');
+// 춘천시 교통포털 시내·마을버스 안내 https://www.chuncheon.go.kr/traffic/info/notice/?flag=view&nttId=466
+function operatorFor(r) {
+  if (['kr-bus-chuncheon-250090602','kr-bus-chuncheon-250090603'].includes(r.id))
+    return ['unconfirmed','운영사 미확인'];
+  if (r.categoryKo==='일반형시내버스') return ['citizen','춘천시민버스'];
+  const name=r.line.ko.replace(/^춘천\s+/,'');
+  if (/^(신북|사북|북산|서면)/.test(name)) return ['maeil','매일관광'];
+  if (/^(신동|남면|남산)/.test(name)) return ['hanil','한일여행사'];
+  if (/^(동면|동산|동내)/.test(name)) return ['newkorea','뉴코리아고속관광'];
+  throw Error('Unknown Chuncheon operator area: '+r.id);
+}
 const dir='data/kr/generated/routes';
 const rows=fs.readdirSync(dir).filter(f=>/^kr-bus-chuncheon-\d+\.json$/.test(f)).sort().map(f=>{
   const payload=JSON.parse(fs.readFileSync(dir+'/'+f));
@@ -15,10 +26,11 @@ const rows=fs.readdirSync(dir).filter(f=>/^kr-bus-chuncheon-\d+\.json$/.test(f))
     });
   }
   const category=r.categoryKo==='마을버스'?'village_bus':'city_bus';
+  const [key,ko]=operatorFor(r);
   return {id:r.id,countryId:'kr',schemaVersion:2,mode:'bus',category,normalizedCategory:category,
     regionId:'gangwon',regionKo:'강원특별자치도',regionalCategory:r.categoryKo,categoryKo:r.categoryKo,
-    line:r.line,routeNumber:r.routeNumber,color:r.color,operatorId:'kr-chuncheon-game',
-    operator:{ko:'춘천시 버스 · 게임용'},releaseStatus:'draft',geometryReady:true,playable:true,
+    line:r.line,routeNumber:r.routeNumber,color:r.color,operatorId:'kr-chuncheon-'+key,
+    operator:{ko},operatorNamesKo:key==='unconfirmed'?[]:[ko],releaseStatus:'draft',geometryReady:true,playable:true,
     serviceNote:'춘천시 BIS 기반 게임용 운행 · 실제 시간표 미검증',lazySource:dir+'/'+f,
     stationCount:r.stations.length,searchStations:[...new Set(['춘천시',...r.draftJourneys.flatMap(j=>j.stations.map(s=>s.ko))])]};
 });
