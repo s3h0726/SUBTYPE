@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {geometry,candidates,separateOverlappingPaths}=require('../js/map-route-picker.js');
+const {geometry}=require('../js/map-route-picker.js');
 const points=[[35.6,139.7],[35.61,139.71],[35.62,139.72]];
 assert.deepEqual(geometry({geometryReady:true,geometry:points}),[points]);
 assert.deepEqual(geometry({geometryReady:false,geometry:points}),[]);
@@ -10,45 +10,53 @@ assert.deepEqual(geometry({geometryReady:true,geometry:points,missingSegments:['
 assert.deepEqual(geometry({geometryReady:true,directedSegments:[{geometry:points,geometryStatus:'ready'},{geometry:points,geometryStatus:'missing'}]}),[]);
 assert.deepEqual(geometry({geometryReady:true,directedSegments:[{geometry:points,geometryStatus:'ready'}]}),[points]);
 assert.deepEqual(geometry({geometryReady:true,geometry:[[91,139],[35,139]]}),[]);
-const r=[{id:'bus',mode:'bus'},{id:'rail',mode:'rail'},{id:'metro',mode:'subway'}];
-assert.deepEqual(candidates(r,1,null).map(x=>x.id),['rail']);
-assert.deepEqual(candidates(r,1,r[0]).map(x=>x.id),['rail','bus']);
 
-// Shared track geometry must become parallel lanes even when one route runs
-// in the opposite direction. Unrelated and crossing lines remain untouched.
-const project=([lat,lng])=>({x:lng,y:lat});
-const unproject=(x,y)=>[y,x];
-const laidOut=separateOverlappingPaths(new Map([
- ['route-a',[[[0,0],[0,24]]]],
- ['route-b',[[[0,24],[0,0]]]],
- ['route-c',[[[30,0],[30,24]]]]
-]),project,unproject);
-const a=laidOut.get('route-a')[0],b=laidOut.get('route-b')[0],c=laidOut.get('route-c')[0];
-const middle=Math.floor(a.length/2);
-assert(Math.abs(a[middle][0]-b[middle][0])>5,'Overlapping lines must be visibly separated');
-assert(c.every(point=>Math.abs(point[0]-30)<1e-9),'Unrelated route geometry must not move');
-const partial=separateOverlappingPaths(new Map([
- ['long-route',[[[0,0],[0,24]]]],
- ['short-route',[[[0,8],[0,16]]]]
-]),project,unproject);
-const long=partial.get('long-route')[0],short=partial.get('short-route')[0];
-assert.equal(long[0][0],0,'Non-overlapping lead-in must remain on the source line');
-assert.equal(long.at(-1)[0],0,'Non-overlapping tail must remain on the source line');
-assert(Math.abs(long[Math.floor(long.length/2)][0]-short[Math.floor(short.length/2)][0])>3.5,'Only the shared section must be split into visible lanes');
-const crossing=separateOverlappingPaths(new Map([
- ['horizontal',[[[0,0],[0,24]]]],
- ['vertical',[[[-12,12],[12,12]]]]
-]),project,unproject);
-assert.deepEqual(crossing.get('horizontal'),[[[0,0],[0,24]]],'Crossings alone are not overlaps');
-assert.deepEqual(crossing.get('vertical'),[[[-12,12],[12,12]]],'Crossings alone are not overlaps');
-
-const html=fs.readFileSync('index.html','utf8');
-for(const x of ['id="route-picker-map"','data-route-view="map"','data-route-view="list"','id="route-map-more"','id="selected-line-preview"','id="route-grid"'])assert(html.includes(x),x);
-assert(html.indexOf('js/map-route-picker.js')<html.indexOf('js/app.bundle.js'),'Picker script must precede app bridge');
-for(const file of ['js/app.js','js/app.bundle.js'])assert(fs.readFileSync(file,'utf8').includes('window.TRTMapPicker?.update({countryId,routes:filtered,query,selected,blocked:koreanRouteUnavailableReason,hydrate:hydrateRailLine'),'Map must use same filtered catalogue and hydration as existing UI');
-if(fs.existsSync('data/generated/japan-map-preview.json')){
- const preview=JSON.parse(fs.readFileSync('data/generated/japan-map-preview.json','utf8')).routes;
- assert(Object.keys(preview).length>=400,'Nationwide Japan overview must contain at least 400 verified routes');
- for(const [id,segments] of Object.entries(preview))assert(segments.length&&segments.every(s=>geometry({geometryReady:true,geometry:s}).length===1),'Malformed preview '+id);
-}
-console.log('PASS: map picker geometry, overlap lanes, crossings, UI contract and verified Japan preview (when generated)');
+// Exercise the actual browser runtime against a small Leaflet stand-in.
+const vm=require('node:vm');
+const groups=[],loads=[],fits=[];
+const empty=()=>({textContent:'',dataset:{},classList:{contains:()=>true},querySelectorAll:()=>[]});
+const els={'screen-select':empty(),'route-map-status':empty(),'route-picker-map':empty()};
+const map={fitBounds:b=>fits.push(b),invalidateSize(){},on(){},getZoom:()=>12,getBounds:()=>({pad(){return this},contains:()=>true})};
+const L={map:()=>map,tileLayer:()=>({addTo(){}}),layerGroup:()=>{const group={items:[],addTo(){return this},clearLayers(){this.items=[]}};groups.push(group);return group;},
+ latLngBounds:coords=>({coords,isValid:()=>coords.length>0}),
+ polyline:(segments,options)=>({addTo(group){group.items.push({segments,options});return this}}),
+ circleMarker:point=>({addTo(group){group.items.push(point);return this},bindTooltip(){}})};
+const document={getElementById:id=>els[id],createElement:()=>({}),addEventListener(){}};
+const window={document,L,addEventListener(){}};
+vm.runInNewContext(fs.readFileSync('js/map-route-picker.js','utf8'),{window,setTimeout,clearTimeout});
+const route=(id,geometry)=>({id,line:{ko:id},lineColor:'#123456',geometryReady:true,geometry,stations:[{latitude:geometry[0][0],longitude:geometry[0][1],ko:id}]});
+const a=route('a',points),b=route('b',[[36,140],[36.1,140.1]]);
+const update=selected=>window.TRTMapPicker.update({countryId:'jp',routes:[a,b,{id:'unused',lazy:true}],selected,hydrate:async r=>{loads.push(r.id);return b}});
+const wait=()=>new Promise(resolve=>setTimeout(resolve,120));
+(async()=>{
+ update(null);await wait();
+ assert.equal(groups[0].items.length,0,'No routes before selection');
+ assert.deepEqual(loads,[],'Never hydrate unselected routes');
+ update(a);await wait();
+ assert.equal(groups[0].items.length,1);
+ assert.equal(JSON.stringify(groups[0].items[0].segments),JSON.stringify([points]));
+ assert.equal(groups[1].items.length,1);
+ update(b);
+ assert.equal(groups[0].items.length,0,'Clear old route immediately on selection change');
+ assert.equal(groups[1].items.length,0,'Clear old station markers immediately');
+ await wait();
+ assert.equal(groups[0].items.length,1);
+ assert.equal(JSON.stringify(groups[0].items[0].segments),JSON.stringify([b.geometry]));
+ assert.match(els['route-map-status'].textContent,/^1개 노선 선로 표시/);
+ update(null);await wait();
+ assert.equal(groups[0].items.length,0);
+ assert.equal(groups[1].items.length,0);
+ assert.deepEqual(loads,[]);
+ // A previous asynchronous request must not redraw after another selection.
+ let finish;
+ window.TRTMapPicker.update({countryId:'jp',selected:{id:'slow',lazy:true},hydrate:()=>new Promise(resolve=>{finish=resolve})});
+ await wait();assert.equal(typeof finish,'function');
+ update(a);finish(b);await wait();
+ assert.equal(groups[0].items.length,1);
+ assert.equal(JSON.stringify(groups[0].items[0].segments),JSON.stringify([points]));
+ const html=fs.readFileSync('index.html','utf8');
+ for(const x of ['id="route-picker-map"','data-route-view="map"','data-route-view="list"','id="selected-line-preview"','id="route-grid"'])assert(html.includes(x),x);
+ assert(!html.includes('id="route-map-more"'),'No nationwide route-loading control');
+ assert(html.indexOf('js/map-route-picker.js')<html.indexOf('js/app.bundle.js'),'Picker script must precede app bridge');
+ console.log('PASS: single-route geometry, clear on change, stale request guard, and UI contract');
+})().catch(error=>{console.error(error);process.exitCode=1;});

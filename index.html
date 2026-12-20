@@ -279,14 +279,14 @@
 <div id="country-network-status" class="country-network-status" hidden></div>
       <div class="line-select-layout">
         <section class="route-map-panel" aria-labelledby="route-map-title">
-          <header class="route-map-toolbar"><div><strong id="route-map-title">철도 네트워크 지도</strong><small>선로를 선택하거나 확대하여 정차역을 확인하세요.</small></div><button type="button" id="route-map-reset">전국 보기</button></header>
+          <header class="route-map-toolbar"><div><strong id="route-map-title">선택 노선 지도</strong><small>목록에서 선택한 한 노선의 선로와 정차역을 표시합니다.</small></div><button type="button" id="route-map-reset">노선 맞춤</button></header>
           <div id="route-picker-map" role="region" aria-label="노선 선택 지도"></div>
-          <footer class="route-map-footer"><span id="route-map-status" role="status" aria-live="polite">노선 지도를 준비하고 있습니다.</span><button id="route-map-more" type="button" hidden>지도 노선 더 보기</button></footer>
+          <footer class="route-map-footer"><span id="route-map-status" role="status" aria-live="polite">노선 지도를 준비하고 있습니다.</span></footer>
         </section>
         <section class="selected-line-panel" aria-labelledby="selected-line-heading">
           <header><span>SELECTED LINE</span><button id="clear-route-selection" type="button">↻ 선택 초기화</button></header>
           <div id="selected-line-preview" class="selected-line-preview" aria-live="polite">
-            <div class="selected-line-empty"><h3 id="selected-line-heading">노선을 선택하세요.</h3><p>지도에서 선로를 클릭하거나 목록에서 노선을 선택하세요.</p></div>
+            <div class="selected-line-empty"><h3 id="selected-line-heading">노선을 선택하세요.</h3><p>목록에서 플레이할 노선을 선택하세요.</p></div>
           </div>
           <section id="selected-route-stops" class="selected-route-stops" aria-label="선택 노선 역 목록" hidden></section>
           <button type="button" id="selected-route-plan" class="btn ghost" hidden>자유주행 경로 계획 →</button>
@@ -641,7 +641,7 @@
   <script defer src="./js/gtx-a-south-track-data.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/gtx-a-south-service.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/airport-free-drive.js?v=20261118-multiterminal"></script>
-  <script defer src="./js/map-route-picker.js?v=20261218-overlap-lanes-v1"></script>
+  <script defer src="./js/map-route-picker.js?v=20261220-single-route-v1"></script>
   <script defer src="./js/app.bundle.js?v=af7ab8ce9e6d"></script>
   <script defer src="./js/route-card-labels.js?v=20261129-operator-row-v2"></script>
   <script defer src="./js/operator-nameplate-identity.js?v=20261115-all-operators"></script>
