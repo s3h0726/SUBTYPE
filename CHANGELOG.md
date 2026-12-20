@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.1] — 2026-12-20
+
+- fix(ui): show only the selected route on route picker map
+
 ## [v0.21.0] — 2026-12-18
 
 - 지도·국가 디렉터리와 노선 상세, 운행 설정, HUD 및 커스텀 노선 제작 화면의 탐색 구조를 재설계.
