@@ -36,7 +36,6 @@ async function captureBaseline(page,url,label){
   await loaded(page,url);
   await screenshot(page,`before-home-${label}`);
   await page.locator('.country-continue').click();
-  await page.locator('button[data-route-view="list"]').click();
   await page.locator('#route-search').fill('山手線');
   await page.locator('#route-grid [data-route="line-11302"]').click({timeout:30000});
   await page.locator('[data-selected-play]').waitFor({timeout:90000});
@@ -102,7 +101,6 @@ test('actual application layout, navigation and theme tokens at requested viewpo
         await page.locator('.country-continue').click();
         await visible(page).filter({has:page.locator('#route-grid')}).waitFor();
         if(width<=580)for(const button of await page.locator('.topbar nav button').all())assert(await button.isVisible(),'mobile primary navigation must remain visible');
-        await page.locator('button[data-route-view="list"]').click();
         await page.locator('button[data-route-density="cards"]').click();
         assert.equal(await page.locator('#screen-select').getAttribute('data-route-density'),'cards');
         await page.locator('button[data-route-density="rows"]').click();
@@ -111,7 +109,7 @@ test('actual application layout, navigation and theme tokens at requested viewpo
         await route.waitFor({timeout:30000});await route.click();
         await page.locator('[data-selected-play]').waitFor({timeout:90000});
         const columns=await page.locator('#route-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-        assert.equal(columns,1,'dense list must render as one column');
+        assert(columns>=2,'dense list must render multiple columns');
         await layout(page,'route list '+label);await screenshot(page,`after-route-${label}`);
         await page.locator('[data-selected-play]').click();
         await page.locator('#screen-setup.active').waitFor();
@@ -174,8 +172,11 @@ test('all supported country catalogues, selected map and free-drive planner',{ti
     await page.locator('#route-search').fill('山手線');
     await page.locator('#route-grid [data-route="line-11302"]').click({timeout:30000});
     await page.locator('[data-selected-play]').waitFor({timeout:90000});
+    await page.locator('[data-selected-play]').click();
+    await page.locator('#screen-setup.active').waitFor();
     await page.waitForFunction(()=>/^[1-9]\d*개 노선 선로 표시/.test(document.getElementById('route-map-status')?.textContent||''),{},{timeout:60000});
     await screenshot(page,'after-map-selected-1280x720');
+    await page.locator('#screen-setup [data-nav="rail-map"]').click();
     await page.locator('#selected-route-plan').click();
     await page.locator('#screen-free-drive.active').waitFor({timeout:90000});
     const origin=await page.locator('#planner-origin-station').inputValue();

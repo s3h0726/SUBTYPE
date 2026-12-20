@@ -18,7 +18,7 @@
     const button = event.target.closest('button[data-country-view]');
     if (button) setView(home.querySelector('.world-home-layout'), 'countryView', button.dataset.countryView);
   });
-  setView(select, 'routeDensity', 'rows');
+  setView(select, 'routeDensity', 'cards');
   select.addEventListener('click', event => {
     const button = event.target.closest('button[data-route-density]');
     if (button) setView(select, 'routeDensity', button.dataset.routeDensity);

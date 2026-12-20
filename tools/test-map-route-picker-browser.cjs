@@ -25,14 +25,15 @@ $('#selected-line-preview').innerHTML='<div class="selected-line-card"><h3 id="s
 for(const theme of ['light','dark']){
  document.documentElement.dataset.theme=theme;
  show('screen-select','rail-map');
- for(const selector of ['#route-grid h3','#route-grid .operator','#route-grid p','#route-grid footer span','#selected-line-heading','.selected-line-native-name','.selected-play','.route-map-toolbar strong','.route-map-toolbar small'])contrast($(selector),theme+':'+selector);
- const map=$('.route-map-panel'),list=$('.line-list-panel');
- if(!map.getClientRects().length||!list.getClientRects().length)issues.push(theme+':missing map or list');
- if(innerWidth>760&&map.getBoundingClientRect().right>list.getBoundingClientRect().left+1)issues.push(theme+':desktop map overlaps list');
- if(innerWidth<=760&&map.getBoundingClientRect().bottom>list.getBoundingClientRect().top+1)issues.push(theme+':mobile map overlaps list');
- $('#screen-select').dataset.routeView='list';
- if(getComputedStyle(map).display!=='none')issues.push(theme+':list toggle does not hide map');
- $('#screen-select').dataset.routeView='map';
+ for(const selector of ['#route-grid h3','#route-grid .operator','#route-grid p','#route-grid footer span','#selected-line-heading','.selected-line-native-name','.selected-play'])contrast($(selector),theme+':'+selector);
+ const list=$('.line-list-panel');
+ if(!list.getClientRects().length||$('#screen-select .route-map-panel')||$('#screen-select [data-route-view]'))issues.push(theme+':catalogue must contain list only');
+ $('#screen-select').dataset.routeDensity='cards';
+ if(getComputedStyle($('#route-grid')).gridTemplateColumns.trim().split(/\s+/).length<2)issues.push(theme+':catalogue must have multiple columns');
+ show('screen-setup','game-setup');
+ const map=$('.route-map-panel');
+ if(!map.getClientRects().length||!$('#screen-setup').contains(map))issues.push(theme+':setup map missing');
+ for(const selector of ['.route-map-toolbar strong','.route-map-toolbar small'])contrast($(selector),theme+':'+selector);
  show('screen-home','home');
  for(const selector of ['.country-card-content strong','.country-card-content small','.world-home-heading h1','.country-continue span','.home-version-badge'])contrast($(selector),theme+':'+selector);
 }

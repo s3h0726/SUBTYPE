@@ -1,46 +1,48 @@
-/* Geographic route selector, shared readable UI surfaces. Loaded last. */
-html[data-theme] #screen-select{--map-ui-bg:var(--surface);--map-ui-fg:var(--ink);--map-ui-muted:var(--muted);--map-ui-border:var(--line)}
+/* Multi-column catalogue and single selected-service map. */
 html body[data-current-screen="rail-map"]{height:auto!important;overflow:auto!important}
 html body[data-current-screen="rail-map"] #main{height:auto!important;max-height:none!important;overflow:visible!important}
 html body #screen-select.active{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important;padding:18px clamp(12px,2.4vw,32px)!important}
 html #screen-select .line-select-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:10px}
 html #screen-select .line-select-heading h2{font-size:clamp(22px,2.5vw,28px)!important}
-html #screen-select .route-view-switch{display:flex;gap:3px;padding:3px;background:var(--surface-soft);border:1px solid var(--line);border-radius:7px;align-self:center}
-html #screen-select .route-view-switch button{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;border-radius:4px;padding:8px 12px;cursor:pointer}
-html #screen-select .route-view-switch button[aria-pressed="true"]{background:var(--ui-primary);color:var(--ui-on-primary)}
-html #screen-select .line-select-layout{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)!important;grid-template-rows:minmax(0,auto) auto;gap:var(--space-3)!important;align-items:start!important;height:auto!important;max-height:none!important;overflow:visible!important}
-html #screen-select .route-map-panel{grid-column:1;grid-row:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;overflow:hidden}
-html #screen-select .route-map-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink)}
-html #screen-select .route-map-toolbar strong{display:block;font-size:14px}
-html #screen-select .route-map-toolbar small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-html #screen-select .route-map-toolbar button,html #screen-select .route-map-footer button{flex-shrink:0;background:var(--surface-soft);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 10px;cursor:pointer;font-weight:650}
-html #screen-select #route-picker-map{width:100%;height:clamp(330px,57dvh,690px);min-height:280px;background:var(--surface-soft);isolation:isolate;z-index:0}
-html #screen-select .route-map-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:45px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-html #screen-select .route-map-footer button[hidden]{display:none!important}
-html #screen-select .selected-line-panel{grid-column:1;grid-row:2;order:initial!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
-html #screen-select .line-list-panel{grid-column:2;grid-row:1 / span 2;order:initial!important;display:flex!important;flex-direction:column!important;height:min(80dvh,900px)!important;min-height:420px!important;max-height:none!important;overflow:hidden!important;padding-top:0!important;gap:6px!important}
+html #screen-select .line-select-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(220px,280px)!important;grid-template-rows:auto!important;gap:var(--space-3)!important;align-items:start!important;height:auto!important;max-height:none!important;overflow:visible!important}
+html #screen-select .line-select-layout:has(.selected-line-empty){grid-template-columns:minmax(0,1fr)!important}
+html #screen-select .selected-line-panel:has(.selected-line-empty){display:none!important}
+html #screen-select .selected-line-panel{grid-column:2;grid-row:1;order:initial!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:var(--space-3)!important}
+html #screen-select .line-list-panel{grid-column:1;grid-row:1;order:initial!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-top:0!important;gap:6px!important}
 html #screen-select .line-list-panel>header{height:auto!important;min-height:48px}
-html #screen-select[data-route-density] .line-list-panel #route-grid.line-card-grid{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;align-content:start!important;grid-template-columns:minmax(0,1fr)!important}
-html #screen-select[data-route-density="rows"] .line-list-panel #route-grid.line-card-grid>.line-card{min-height:64px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,100px)!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:var(--space-2)!important;row-gap:var(--space-1)!important;padding:var(--space-2) var(--space-3)!important;border-radius:0!important}
-html #screen-select .line-list-panel #route-grid>.line-card .line-card-identity{grid-column:1;grid-row:1}
-html #screen-select .line-list-panel #route-grid>.line-card>p{grid-column:1;grid-row:auto}
-html #screen-select .line-list-panel #route-grid>.line-card footer{grid-column:2;grid-row:1 / span 3;display:flex!important;flex-direction:column;align-items:flex-end!important;gap:4px!important;border:0!important;margin:0!important;text-align:right!important}
-html #screen-select .line-list-panel #route-grid>.line-card h3{font-size:15px!important;line-height:1.25!important}
-html #screen-select .line-list-panel #route-grid>.line-card.random,html #screen-select .line-list-panel #route-grid>.line-card.route-more{display:flex!important;min-height:65px!important}
-html #screen-select[data-route-view="list"] .route-map-panel{display:none!important}
-html #screen-select[data-route-view="list"] .line-select-layout{grid-template-columns:minmax(230px,.34fr) minmax(0,1fr)!important}
-html #screen-select[data-route-view="list"] .selected-line-panel{grid-column:1;grid-row:1}
-html #screen-select[data-route-view="list"] .line-list-panel{grid-column:2;grid-row:1}
-html #screen-select[data-route-density="cards"] .line-list-panel #route-grid.line-card-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr))!important}
+html #screen-select[data-route-density] .line-list-panel #route-grid.line-card-grid{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;align-content:start!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr))!important}
+html #screen-select[data-route-density="rows"] .line-list-panel #route-grid.line-card-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))!important}
+html #screen-select[data-route-density="rows"] .line-list-panel #route-grid.line-card-grid>.line-card{min-height:78px!important;max-height:none!important;gap:4px!important;padding:7px 10px!important}
 html #screen-select[data-route-density="cards"] .line-list-panel #route-grid.line-card-grid>.line-card{display:flex!important;min-height:118px!important;align-items:stretch!important;border-radius:var(--radius-control)!important}
-html #screen-select[data-route-density="cards"] .line-list-panel #route-grid>.line-card footer{flex-direction:row;align-items:center!important;border-top:1px solid var(--line)!important;margin-top:auto!important}
 .route-density{display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-2);color:var(--text-secondary);font-size:var(--type-caption)}
 .route-density .view-switch button{min-height:32px}
 #selected-route-stops .stop-pattern-list{max-height:160px}
-html #screen-select .selected-line-panel{padding:var(--space-3)!important}
 html #screen-select .selected-line-card .selected-line-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
 html #screen-select .selected-line-card .selected-line-actions button{min-height:var(--control-height);width:100%;white-space:normal;overflow-wrap:anywhere}
 html #screen-select #selected-route-plan{margin:var(--space-2) 0;width:100%}
+html body #screen-setup .setup-layout{grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr)!important;align-items:start!important}
+html #screen-setup .setup-map-column{display:flex;flex-direction:column;gap:12px;min-width:0;align-self:start}
+html #screen-setup .route-map-panel{min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;overflow:hidden}
+html #screen-setup .route-map-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink)}
+html #screen-setup .route-map-toolbar strong{display:block;font-size:14px}
+html #screen-setup .route-map-toolbar small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+html #screen-setup .route-map-toolbar button{flex-shrink:0;background:var(--surface-soft);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 10px;cursor:pointer;font-weight:650}
+html #screen-setup #route-picker-map{width:100%;height:clamp(300px,48dvh,540px);min-height:260px;background:var(--surface-soft);isolation:isolate;z-index:0}
+html #screen-setup .route-map-footer{min-height:45px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+html #screen-setup .setup-map-column .route-ticket{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:900px){
+ html #screen-select .line-select-layout{grid-template-columns:minmax(0,1fr)!important}
+ html #screen-select .selected-line-panel{grid-column:1;grid-row:1}
+ html #screen-select .line-list-panel{grid-column:1;grid-row:2}
+ html #screen-select .line-select-layout:has(.selected-line-empty) .line-list-panel{grid-row:1}
+ html #screen-select[data-route-density] .line-list-panel #route-grid.line-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ html body #screen-setup .setup-layout{grid-template-columns:minmax(0,1fr)!important}
+ html #screen-setup #route-picker-map{height:40dvh;min-height:240px}
+ html #screen-setup .setup-map-column .setup-stations{max-height:130px;overflow:auto}
+}
+@media(max-width:340px){html #screen-select[data-route-density] .line-list-panel #route-grid.line-card-grid{grid-template-columns:minmax(0,1fr)!important}}
 /* Explicit foreground/background pairs; no blanket recoloring of actual railway signs. */
 html[data-theme] #screen-select #route-grid.line-card-grid>.line-card{color:var(--ink)!important;background:var(--surface)!important}
 html[data-theme] #screen-select #route-grid.line-card-grid>.line-card:is(.selected,[aria-pressed="true"]){background:var(--ui-selected)!important}
@@ -73,78 +75,8 @@ html[data-theme] body :is(#screen-custom,#screen-custom-list,#screen-stats,#scre
 html[data-theme] body :is(#screen-custom,#screen-custom-list,#screen-stats,#screen-ranking,#screen-result,#screen-settings,.auth-card) :is(.settings-option-copy,.settings-choice,.settings-toggle,.library-card,.result-card,.ranking-panel,.record-row:not(.header),.station-search-result,.saved-item) small{color:var(--muted)!important}
 html[data-theme] #screen-game.active :is(.game-top,.service-summary,.hud-strip) :is(h2,p,b,strong,small,span){color:var(--ink)!important}
 html[data-theme] #screen-game.active .hud-strip>div>span{color:var(--muted)!important}
-html[data-theme] #screen-select .leaflet-tooltip{background:var(--surface);color:var(--ink);border-color:var(--line)}
-html[data-theme] #screen-select .leaflet-control-zoom a{background:var(--surface);color:var(--ink)}
-html[data-theme] #screen-select .leaflet-control-attribution{background:var(--surface);color:var(--ink)}
-html[data-theme] #screen-select .leaflet-control-attribution a{color:var(--ui-primary)}
-html[data-theme="dark"] #screen-select .leaflet-tile-pane{filter:brightness(.72) saturate(.72)}
-@media(max-width:760px){
- html #screen-select .line-select-layout,html #screen-select[data-route-view="list"] .line-select-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
- html #screen-select .route-map-panel{grid-column:1;grid-row:1}
- html #screen-select .selected-line-panel{grid-column:1;grid-row:2}
- html #screen-select .line-list-panel{grid-column:1;grid-row:3;height:65dvh!important;min-height:320px!important}
- html #screen-select[data-route-view="list"] .line-list-panel{grid-column:1;grid-row:1}
- html #screen-select[data-route-view="list"] .selected-line-panel{grid-column:1;grid-row:2}
- html #screen-select #route-picker-map{height:42dvh;min-height:240px}
- html #screen-select .route-map-footer{flex-wrap:wrap}
-}
-@media(max-width:580px){html #screen-select[data-route-density="cards"] .line-list-panel #route-grid.line-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:340px){html #screen-select[data-route-density="cards"] .line-list-panel #route-grid.line-card-grid{grid-template-columns:minmax(0,1fr)!important}}
-
-
-/* Keep the selected route's primary action visible in map mode. On desktop,
-   the detail card shares the right rail with the scrollable route catalogue. */
-@media(min-width:761px){
- html #screen-select[data-route-view="map"] .line-select-layout{
-  grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr)!important;
-  grid-template-rows:minmax(0,1fr) auto!important;
-  align-items:stretch!important;
- }
- html #screen-select[data-route-view="map"] .route-map-panel{
-  grid-column:1!important;grid-row:1 / span 2!important;
-  display:flex!important;flex-direction:column!important;
-  min-height:480px!important;height:clamp(480px,calc(100dvh - 170px),1000px)!important;
- }
- html #screen-select[data-route-view="map"] #route-picker-map{
-  flex:1 1 auto!important;height:clamp(360px,56dvh,570px)!important;
-  min-height:360px!important;
- }
- html #screen-select[data-route-view="map"] .selected-line-panel{
-  grid-column:2!important;grid-row:1!important;
-  align-self:start!important;min-height:0!important;
- }
- html #screen-select[data-route-view="map"] .line-list-panel{
-  grid-column:2!important;grid-row:2!important;
-  height:clamp(260px,calc(100dvh - 440px),580px)!important;min-height:220px!important;
-  max-height:none!important;
- }
-}
-
-/* On narrow screens, lift the selected card over the lower edge of the map.
-   Its action row stays pinned while longer line details can scroll inside it. */
-@media(max-width:760px){
- html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions){
-  position:fixed!important;left:10px!important;right:10px!important;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
-  z-index:2400!important;width:auto!important;max-width:none!important;
-  max-height:min(42dvh,340px)!important;overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  margin:0!important;padding:9px 12px 10px!important;
-  border:1px solid var(--line)!important;border-radius:10px!important;
-  background:var(--surface)!important;
-  box-shadow:0 10px 34px #07111c55!important;
- }
- html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions)>header{
-  position:sticky!important;top:0!important;z-index:3!important;
-  min-height:30px!important;padding:2px 0 7px!important;
-  background:var(--surface)!important;
- }
- html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions) .selected-line-actions{
-  position:sticky!important;bottom:0!important;z-index:2!important;
-  margin-top:8px!important;padding:8px 0 max(8px,env(safe-area-inset-bottom,0px))!important;
-  background:var(--surface)!important;
- }
- html #screen-select[data-route-view="map"] .selected-line-panel:has(.selected-line-actions) .selected-line-actions button{
-  min-height:46px!important;
- }
-}
+html[data-theme] #screen-setup .leaflet-tooltip{background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme] #screen-setup .leaflet-control-zoom a{background:var(--surface);color:var(--ink)}
+html[data-theme] #screen-setup .leaflet-control-attribution{background:var(--surface);color:var(--ink)}
+html[data-theme] #screen-setup .leaflet-control-attribution a{color:var(--ui-primary)}
+html[data-theme="dark"] #screen-setup .leaflet-tile-pane{filter:brightness(.72) saturate(.72)}

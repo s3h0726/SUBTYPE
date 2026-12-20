@@ -1,4 +1,4 @@
-/* Selected-route preview. The app owns selection and game navigation. */
+/* Operating-service map. Only the setup screen renders a verified route. */
 (function(root){
   'use strict';
   const COUNTRY_VIEWS={jp:[[24,122],[46,146]],kr:[[33,124],[39,132]],hk:[[22.17,113.82],[22.56,114.43]],mo:[[22.09,113.51],[22.23,113.61]],tw:[[21.9,119.8],[25.4,122.1]],th:[[5.6,97],[20.6,106]],uk:[[49.8,-8.6],[59.5,2]],fr:[[41,-5.5],[51.4,9.8]]};
@@ -48,7 +48,7 @@
       layer=L.layerGroup().addTo(map);stationLayer=L.layerGroup().addTo(map);
       map.on('moveend',renderSelectedStations);
       return true;
-    })().catch(()=>{initPromise=null;status('지도를 불러오지 못했습니다. 목록은 계속 사용할 수 있습니다.');return false;});
+    })().catch(()=>{initPromise=null;status('지도를 불러오지 못했습니다. 운행계통 선택은 계속 사용할 수 있습니다.');return false;});
     return initPromise;
   }
   function fitCountry(){
@@ -74,14 +74,14 @@
       marker.bindTooltip(label,{direction:'top',permanent:zoom>=15});
     }
   }
-  function isVisible(){return $('screen-select')?.classList.contains('active')&&$('screen-select').dataset.routeView!=='list';}
+  function isVisible(){return $('screen-setup')?.classList.contains('active');}
   async function render(){
     if(!state||!isVisible())return;
     const g=generation,context=state,route=context.selected||null;
     if(!await init()||g!==generation||!isVisible())return;
     map.invalidateSize({pan:false});
     if(activeCountry!==context.countryId){activeCountry=context.countryId;clearRoute();fitCountry();}
-    if(!route){clearRoute();status('목록에서 노선을 선택하면 지도에 표시됩니다.');return;}
+    if(!route){clearRoute();status('표시할 검증 운행 구간이 없습니다.');return;}
     if(displayed?.source===route){renderSelectedStations();return;}
     clearRoute();status(name(route)+' · 선형 불러오는 중');
     let resolved=route,segments=geometry(route);
@@ -102,32 +102,21 @@
     if(!isVisible())return;
     timer=setTimeout(()=>{render().catch(()=>{clearRoute();status('지도 표시 중 오류가 발생했습니다. 노선 목록은 계속 사용할 수 있습니다.');});},60);
   }
-  function setView(view){
-    const screen=$('screen-select');if(!screen)return;
-    screen.dataset.routeView=view;
-    for(const button of screen.querySelectorAll('[data-route-view]'))if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(button.dataset.routeView===view));
-    if(view==='list'){clearRoute();status('목록 모드');}
-    schedule();
-  }
   root.TRTMapPicker={update(next){
     if(!next)return;
     const changed=state?.countryId!==next.countryId||selected()!==(next.selected||null);
     state=next;
-    if(changed){clearRoute();status(selected()?'선택한 노선의 선형 불러오는 중':'목록에서 노선을 선택하세요.');}
+    if(changed){clearRoute();status(selected()?'선택한 운행 구간의 선형 불러오는 중':'표시할 검증 운행 구간이 없습니다.');}
     schedule();
+  },showService(route,applied){
+    // Game resolver supplies ordered verified segments, not straight-line fallback.
+    const ready=!!(route&&applied&&!applied.fallbackGeometry&&!applied.unverifiedRailGeometry&&!applied.sequenceOnly&&applied.segments?.length);
+    const preview=ready?{...route,lazy:false,geometryReady:true,missingSegments:[],loop:false,geometry:applied.geometry,directedSegments:applied.segments,stations:applied.stations}:null;
+    this.update({...state,countryId:route?.countryId||state?.countryId,selected:preview});
   }};
-  // chooseRoute clears the detail panel before asynchronous hydration. Mirror
-  // that state immediately so no previous route remains while a new one loads.
-  const preview=$('selected-line-preview');
-  if(preview&&root.MutationObserver)new root.MutationObserver(()=>{
-    if(state?.selected&&!preview.querySelector('[data-selected-play]')){
-      root.TRTMapPicker.update({...state,selected:null});
-    }
-  }).observe(preview,{childList:true,subtree:true});
   doc.addEventListener('click',event=>{
-    const toggle=event.target.closest('button[data-route-view]');if(toggle){setView(toggle.dataset.routeView);return;}
     if(event.target.closest('#route-map-reset')){if(displayed?.segments.length)fitRoute();else fitCountry();}
   });
-  root.addEventListener('trt:screenchange',e=>{if(e.detail?.name==='rail-map')schedule();else{clearTimeout(timer);generation++;}});
+  root.addEventListener('trt:screenchange',e=>{if(e.detail?.name==='game-setup')schedule();else{clearTimeout(timer);generation++;clearRoute();}});
   root.addEventListener('resize',()=>{if(map&&isVisible())map.invalidateSize({pan:false});});
 })(typeof window!=='undefined'?window:globalThis);
