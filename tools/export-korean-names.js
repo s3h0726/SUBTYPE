@@ -143,7 +143,6 @@ const stationRows=[];const missing=[];
 for(const x of lines){
  // Chuncheon bus routes are included in operator/line name editing, but their
  // stop catalogue is maintained separately from the nationwide rail-station editor.
- if(x.file===chuncheonFile)continue;
  const route=byId.get(x.meta.id);
  if(!route){missing.push(x.meta.id);continue}
  for(const s of route.stations||[]){
