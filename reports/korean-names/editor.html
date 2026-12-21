@@ -398,7 +398,13 @@ async function countryTable(name){
   if(!res.ok)throw Error('CSV '+res.status);
   const arr=parseCSV(await res.text()),header=arr.shift();
   const keyCol=name==='operators'?0:name==='lines'?2:name==='stations-by-line'?2:6;
-  const filtered=arr.filter(r=>String(r[keyCol]||'').startsWith('tw-')===(country==='tw'));
+  const filtered=arr.filter(r=>{
+   const id=String(r[keyCol]||'');
+   if(country==='tw')return id.startsWith('tw-');
+   // The shared CSV also carries Korean Chuncheon bus entries for the KR editor.
+   // Keep those out of the Japan editor; Japanese records are not prefixed kr-.
+   return !id.startsWith('tw-')&&!id.startsWith('kr-');
+  });
   if(country==='jp'&&name==='stations-by-line'){
    // Supersede the old unified Main Line and any stale nickname CSV rows.
    const hidden=new Set(['line-99601',...OHMI_NICKNAME_IDS]);
