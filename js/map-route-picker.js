@@ -8,7 +8,10 @@
   const clean=points=>Array.isArray(points)&&points.length>1&&points.every(coord)?points.map(p=>[p[0],p[1]]):[];
   function geometry(route){
     if(!route||route.geometryReady===false||route.missingSegments?.length)return [];
-    const segments=Array.isArray(route.directedSegments)?route.directedSegments:[];
+    const display=route.mapDisplaySegments;
+    const matches=Array.isArray(display)&&display.length>0&&display.length===route.stations?.length-1&&
+      display.every((s,i)=>s.fromStationId===route.stations[i].id&&s.toStationId===route.stations[i+1].id);
+    const segments=matches?display:Array.isArray(route.directedSegments)?route.directedSegments:[];
     if(segments.length){
       if(segments.some(s=>s.geometryStatus&&s.geometryStatus!=='ready'||clean(s.geometry).length<2))return [];
       return segments.map(s=>clean(s.geometry));
