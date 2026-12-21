@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.10] — 2026-12-21
+
+- Merge pull request #147 from s3h0726/fix/kr-regional-bus-types 전국 17개 시도 버스 유형 선택 및 시내버스 세부 필터 적용
+
 ## [v0.21.9] — 2026-12-21
 
 - data: apply unified Korean name editor changes to game
