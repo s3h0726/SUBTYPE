@@ -26,6 +26,8 @@ jobs:
         with: {node-version: '22'}
       - name: Check Hangang other-bus category is clean
         run: node tools/test-kr-hangang-other-bus.cjs
+      - name: Check bulk RGB editing in the Korean name editor
+        run: node tools/test-korean-name-bulk-rgb.cjs
       - name: Verify KORAIL nameboard is installed for real KORAIL journeys
         run: node tools/test-korail-nameplate.cjs
       - name: Verify Enoden EN01-EN15 and photo-style sign
