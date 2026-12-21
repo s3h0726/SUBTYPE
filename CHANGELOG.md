@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.9] — 2026-12-21
+
+- data: apply unified Korean name editor changes to game
+
 ## [v0.21.8] — 2026-12-21
 
 - v0.8. Fix bulk RGB editor test script extraction
