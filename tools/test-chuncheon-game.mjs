@@ -32,3 +32,19 @@ for(const row of globalThis.TRT_CHUNCHEON_GAME){
 }
 assert.deepEqual(counts,{'춘천시민버스':73,'매일관광':54,'한일여행사':49,'뉴코리아고속관광':47,'운영사 미확인':2});
 console.log(counts);
+const editorOverrides=JSON.parse(fs.readFileSync('data/editor-overrides.json','utf8'));
+const operatorCsv=fs.readFileSync('reports/korean-names/operators.csv','utf8');
+const lineCsv=fs.readFileSync('reports/korean-names/lines.csv','utf8');
+const editorHtml=fs.readFileSync('reports/korean-names/editor.html','utf8');
+assert(editorHtml.includes('chuncheon-game-index.js'));
+assert(editorHtml.includes('globalThis.TRT_CHUNCHEON_GAME'));
+for(const [id,ko] of Object.entries(counts)){
+  assert.equal(editorOverrides.operators[id],ko);
+  assert(operatorCsv.includes('"'+id+'"'));
+}
+for(const row of globalThis.TRT_CHUNCHEON_GAME){
+  assert.equal(editorOverrides.lines[row.id]?.ko,row.line.ko);
+  assert(lineCsv.includes('"'+row.id+'"'));
+}
+assert.equal(lineRowsCount(lineCsv),886);
+function lineRowsCount(text){return text.trim().split(/\r?\n/).length-1;}
