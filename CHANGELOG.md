@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.14] — 2026-12-21
+
+- Merge pull request #151 from s3h0726/fix/ktx-daejeon-osm-default 대전 이남 KTX 경부고속선 기본 적용과 선택 지도 보정
+
 ## [v0.21.13] — 2026-12-21
 
 - Merge pull request #150 from s3h0726/fix/bus-editor-colors-layout 버스 분류 글자 잘림 수정 및 기본·사용자 분류 RGB 편집과 삭제·복원
