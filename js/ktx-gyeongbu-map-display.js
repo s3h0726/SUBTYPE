@@ -60,36 +60,46 @@ export function mapOnlyKtxJourneySegments(route,journey,reference=globalThis.TRT
  if(!/KTX|케이티엑스/.test(name)||/SRT|에스알티/.test(name))return null;
  const sections=journey.directedSegments;
  if(sections.length!==journey.stations.length-1)return null;
- // Gupo-bound KTX uses the conventional Gyeongbu Line south of Dongdaegu.
- // Only direct non-Gupo southbound KTX legs are eligible for this display correction.
- const viaGupo=journey.stations.some(station=>station.ko==='구포');
+ // Split the two OSM centerlines at the actual calls, including skipped stops.
+ // Branches keep their own geometry beyond the last shared station.
+ const names=journey.stations.map(s=>String(s?.ko||'').replace(/김천\s*\(구미\)/,'김천구미').replace(/\s|역$|\([^)]*\)/g,'').replace(/^신경주$/,'경주'));
+ const gupo=names.includes('구포')||/구포/.test(name);
+ const west=names.includes('서대구')||/서대구/.test(name);
+ const north=['대전','김천구미','동대구'];
+ const south=['동대구','경주','울산','부산'];
+ const nearestIndex=(line,point)=>{
+  let best=Infinity,index=-1;
+  line.forEach((p,i)=>{
+   const distance=ktxDisplayDistanceKm(p,point);
+   if(distance<best){best=distance;index=i;}
+  });
+  return index;
+ };
  let corrections=0;
  const display=sections.map((segment,i)=>{
-  const from=journey.stations[i]?.ko,to=journey.stations[i+1]?.ko;
-  let key=null,minimum=Infinity;
-  if(i===0&&journey.stations[0]?.ko==='행신'&&from==='행신'&&to==='서울역'){
-   key='haengsinToSeoul';minimum=1.3;
-  }else if(from==='대전'&&to==='동대구'||from==='동대구'&&to==='대전'){
-   key='daejeonToDongdaegu';minimum=12;
-  }else if(!viaGupo&&((from==='경주'&&to==='부산')||(from==='부산'&&to==='경주'))){
-   key='gyeongjuToBusan';minimum=8;
-  }else if(!viaGupo&&((from==='동대구'&&to==='부산')||(from==='부산'&&to==='동대구'))){
-   key='dongdaeguToBusan';minimum=8;
+  const from=names[i],to=names[i+1],source=segment.geometry;
+  const unchanged={...segment,geometryStatus:'ready'};
+  if(!Array.isArray(source)||source.length<2||!ktxDisplayValid(source[0])||!ktxDisplayValid(source.at(-1)))return unchanged;
+  let ref,line;
+  if(i===0&&from==='행신'&&to==='서울'){
+   ref=reference.tracks.haengsinToSeoul;
+   if(!ref||ktxDisplayLength(source)-ref.km<1.3)return unchanged;
+   line=ref.geometry;
+  }else{
+   const calls=north.includes(from)&&north.includes(to)?north:
+    south.includes(from)&&south.includes(to)?south:null;
+   if(!calls||from===to)return unchanged;
+   if(calls===south&&gupo||calls===north&&west&&[from,to].includes('동대구'))return unchanged;
+   ref=calls===north?reference.tracks.daejeonToDongdaegu:reference.tracks.dongdaeguToBusan;
+   if(!ref?.geometry)return unchanged;
+   const index=(stop,point)=>stop===calls[0]?0:stop===calls.at(-1)?ref.geometry.length-1:nearestIndex(ref.geometry,point);
+   const start=index(from,source[0]),end=index(to,source.at(-1));
+   if((end-start)*(calls.indexOf(to)-calls.indexOf(from))<=0)return unchanged;
+   line=ref.geometry.slice(Math.min(start,end),Math.max(start,end)+1);
+   if(start>end)line.reverse();
   }
-  if(!key)return {...segment,geometryStatus:'ready'};
-  const source=segment.geometry,ref=reference.tracks[key];
-  if(!Array.isArray(source)||source.length<2||!ref?.geometry)return {...segment,geometryStatus:'ready'};
-  const difference=ktxDisplayLength(source)-ref.km;
-  const southReference=key==='gyeongjuToBusan'||key==='dongdaeguToBusan';
-  // A conventional shortcut may be shorter than the real high-speed railway.
-  // For southern KTX use absolute deviation, not just excessive route length.
-  if(southReference?Math.abs(difference)<minimum:difference<minimum)
-   return {...segment,geometryStatus:'ready'};
-  // This is the SAME published OSM-derived railway display reference; the
-  // reverse is visual-only and never asserts a new operational OSM way.
-  const referenceGeometry=from===ref.displayTo&&to===ref.displayFrom?
-   ref.geometry.slice().reverse():ref.geometry;
-  const adapted=adaptKtxMapToStationAnchors(referenceGeometry,source);
+  if(line.length===source.length&&line.every((p,j)=>ktxDisplaySame(p,source[j])))return unchanged;
+  const adapted=adaptKtxMapToStationAnchors(line,source);
   if(!adapted)return {...segment,geometryStatus:'ready'};
   corrections++;
   return {...segment,geometry:adapted,geometryStatus:'ready',
