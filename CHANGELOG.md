@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.15] — 2026-12-21
+
+- Merge pull request #152 from s3h0726/fix/suseo-gyeongbu-runtime 수서평택 및 경부고속선 지도 보정과 실행 파일 갱신
+
 ## [v0.21.14] — 2026-12-21
 
 - Merge pull request #151 from s3h0726/fix/ktx-daejeon-osm-default 대전 이남 KTX 경부고속선 기본 적용과 선택 지도 보정
