@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.7] — 2026-12-21
+
+- v0.8. Re-run Korea-only Chuncheon editor regression
+
 ## [v0.21.6] — 2026-12-21
 
 - v0.8. Add Chuncheon Korea-only editor regression test
