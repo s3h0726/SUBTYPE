@@ -82,6 +82,14 @@ export async function loadEditorNameOverrides(){
     published=await response.json();
   }catch(error){console.warn('Published editor names unavailable; using built names and local drafts',error)}
   editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides());
+  let busGroups=published.busGroups;
+  try{
+    const saved=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');
+    if(saved?.branch==='main'&&Date.now()-saved.savedAt>=0&&Date.now()-saved.savedAt<EDITOR_PENDING_MAX_AGE&&Array.isArray(saved.overrides?.busGroups))busGroups=saved.overrides.busGroups;
+    const draft=JSON.parse(localStorage.getItem('subtype-kr-bus-groups-v1:main')||'null');
+    if(Array.isArray(draft?.groups))busGroups=draft.groups;
+  }catch{ /* published catalog remains available */ }
+  editorNameOverrides.busGroups=Array.isArray(busGroups)?busGroups.filter(g=>/^g[0-9a-f-]{36}$/.test(g?.id)&&typeof g.name==='string'&&Array.isArray(g.routes)):[];
   globalThis.TRT_EDITOR_OVERRIDES=editorNameOverrides;
   return editorNameOverrides;
 }
