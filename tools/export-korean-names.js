@@ -38,34 +38,7 @@ const lines=walk(path.join(root,'data/lines'),'line.json').map(file=>({file,meta
   .filter(x=>x.meta.legacy?.retiredDuplicate!==true && x.meta.visibility!=='hidden' && x.meta.id!=='line-30005' && x.meta.id!=='line-11103' && x.meta.id!=='line-99809' && x.meta.id!=='line-99601');
 
 lines.push(...taiwan.lines.map(route=>({file:taiwanFile,meta:{id:route.id,operatorId:route.operatorId,names:route.line,color:route.lineColor,visibility:route.visibility}})));
- // Chuncheon BIS routes are published as a separate playable index rather than
- // canonical data/lines workspaces. Include this source in every name-editor export.
- const chuncheonFile=path.join(root,'js/chuncheon-game-index.js');
- const chuncheonContext={};
- vm.runInNewContext(fs.readFileSync(chuncheonFile,'utf8'),chuncheonContext,{filename:'chuncheon-game-index.js'});
- const chuncheonRoutes=chuncheonContext.TRT_CHUNCHEON_GAME||[];
- if(chuncheonRoutes.length!==225)throw Error('Chuncheon name-editor source must contain 225 routes');
- const chuncheonOperatorNames=new Map();
- for(const route of chuncheonRoutes){
-  if(!route.id||!route.operatorId||!route.line?.ko)throw Error('Incomplete Chuncheon editor route: '+route.id);
-  const ko=route.operator?.ko||route.operatorNamesKo?.[0]||'운영사 미확인';
-  if(chuncheonOperatorNames.has(route.operatorId)&&chuncheonOperatorNames.get(route.operatorId)!==ko)
-   throw Error('Conflicting Chuncheon operator names: '+route.operatorId);
-  chuncheonOperatorNames.set(route.operatorId,ko);
- }
- const operatorIds=new Set(operators.map(x=>x.meta.id));
- for(const [id,ko] of chuncheonOperatorNames)if(!operatorIds.has(id)){
-  operators.push({file:chuncheonFile,meta:{id,names:{ko}}});operatorIds.add(id);
- }
- const lineIds=new Set(lines.map(x=>x.meta.id));
- for(const route of chuncheonRoutes){
-  if(lineIds.has(route.id))throw Error('Duplicate Chuncheon route in name editor: '+route.id);
-  lines.push({file:chuncheonFile,meta:{id:route.id,operatorId:route.operatorId,
-   names:{ko:route.line.ko,ja:route.line.ja||'',en:route.line.en||''},
-   color:route.color||'#22CBD1',visibility:'public'}});
-  lineIds.add(route.id);
- }
-// Ohmi Railway's physical Main Line is displayed as three nickname sections.
+ // Ohmi Railway's physical Main Line is displayed as three nickname sections.
 // Export exactly the public nicknames (not the hidden unified line-99601);
 // preserve the separate Taga and Yokaichi branch workspaces unchanged.
 const ohmiNicknameIds=[
