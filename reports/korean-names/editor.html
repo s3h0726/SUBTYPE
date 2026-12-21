@@ -6,6 +6,7 @@
 *{box-sizing:border-box}body{margin:0}header{background:#12273b;color:#fff;padding:25px max(20px,calc((100vw - 1400px)/2))}
 header h1{font-size:24px;margin:0 0 8px}header p{margin:0;color:#bed0e2}
 main{max-width:1420px;padding:20px;margin:auto}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+#bulk-rgb-bar[hidden]{display:none}.bulk-rgb-bar{padding:10px 12px;background:#eaf2f8;border:1px solid #cfdeea;border-radius:10px}.bulk-rgb-bar input[type=color]{width:46px;height:38px;padding:3px;border:1px solid #bdccd8;border-radius:7px;background:#fff}.bulk-rgb-bar input[type=text]{width:112px;min-width:112px;padding:9px;border:1px solid #bdccd8;border-radius:7px;font-family:ui-monospace,monospace}.bulk-rgb-bar small{flex-basis:100%;margin-left:78px}
 button,input,select{font:inherit}button{cursor:pointer;border:1px solid #c9d4df;background:#fff;border-radius:8px;padding:9px 14px;color:#18374e}
 button:hover{background:#e6f2fa}button.primary{background:#11659a;color:white;border-color:#11659a}
 button.primary:hover{background:#094f7c}input[type=search]{padding:10px 12px;border:1px solid #bdccd8;border-radius:8px;flex:1;min-width:230px;max-width:520px}
@@ -58,6 +59,14 @@ small{color:#668498}kbd{padding:2px 5px;border:1px solid #cbd5de;border-radius:4
 <button id="reset">현재 표 변경 취소</button>
 </div>
 <div class="toolbar" id="route-filter-bar" hidden><label for="route-filter">노선 선택</label><select id="route-filter" aria-label="역명·운행계통을 편집할 노선"><option value="">노선을 선택하세요</option></select><small>홍콩은 실제 노선별로 한 번만 표시하며, 역명 수정은 해당 노선의 모든 운행계통에 적용됩니다. 다른 노선의 임시 편집은 별도로 보관됩니다.</small></div>
+<div class="toolbar bulk-rgb-bar" id="bulk-rgb-bar" hidden role="group" aria-label="노선 RGB 일괄 수정">
+  <strong>노선 RGB 일괄 수정</strong>
+  <input type="color" id="bulk-rgb-picker" value="#60736A" aria-label="일괄 적용할 RGB 색상 선택">
+  <input type="text" id="bulk-rgb-text" value="#60736A" maxlength="7" spellcheck="false" aria-label="일괄 적용할 RGB 16진수 값">
+  <button type="button" id="bulk-rgb-page">현재 페이지 적용</button>
+  <button type="button" id="bulk-rgb-results" class="primary">검색 결과 전체 적용</button>
+  <small id="bulk-rgb-hint">검색어 및 ‘수정된 항목만’ 필터가 적용된 노선에 일괄 적용합니다. 색상 형식: #RRGGBB</small>
+ </div>
 <div class="toolbar"><label for="githubToken">GitHub fine-grained 토큰 (Contents: Read and write)</label><input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_..." style="flex:1;min-width:200px;padding:9px;border:1px solid #bdccd8;border-radius:8px"><small>토큰은 서버·브라우저 저장소에 저장하지 않습니다.</small></div>
 <div class="panel"><div id="status" role="status">자료 읽는 중…</div><div id="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div></div>
 <div id="pager"><button id="prev">이전</button><span id="pageinfo"></span><button id="next">다음</button></div>
@@ -122,6 +131,7 @@ let FRESH_DATA_QUERY='ts='+Date.now();
 const EDIT_BRANCH=new URLSearchParams(location.search).get('branch')||'main';
 const size=100,table=document.querySelector('#table'),status=document.querySelector('#status');
 const q=document.querySelector('#q'),changesOnly=document.querySelector('#changesOnly');
+const bulkRgbBar=document.querySelector('#bulk-rgb-bar'),bulkRgbPicker=document.querySelector('#bulk-rgb-picker'),bulkRgbText=document.querySelector('#bulk-rgb-text');
 const editNameCol={'operators':'한국어명','lines':'노선 한글명','services':'한글명','stations-by-line':'역 한글명'};
 const HEADERS={
  operators:['운영사ID','한국어명','원어명','영어명','데이터경로'],
@@ -481,7 +491,38 @@ function render(){
  status.textContent=COUNTRIES[country]+' · 총 '+rows.length.toLocaleString()+'건 · 검색 결과 '+visible.length.toLocaleString()+'건 · 수정 '+changes.toLocaleString()+'건';
  document.querySelector('#pageinfo').textContent=visible.length?(page*size+1).toLocaleString()+'–'+e.toLocaleString()+' / '+visible.length.toLocaleString():'0건';
  document.querySelector('#prev').disabled=page===0;document.querySelector('#next').disabled=e>=visible.length;
+ bulkRgbBar.hidden=!(file==='lines'&&rgb>=0);
+ if(!bulkRgbBar.hidden){
+  const pageCount=Math.max(0,e-page*size);
+  document.querySelector('#bulk-rgb-page').textContent='현재 페이지 '+pageCount.toLocaleString()+'개 적용';
+  document.querySelector('#bulk-rgb-results').textContent='검색 결과 전체 '+visible.length.toLocaleString()+'개 적용';
+ }
 }
+function normalizeBulkRgb(value){
+ const raw=String(value||'').trim();
+ if(/^#[0-9a-f]{6}$/i.test(raw))return raw.toUpperCase();
+ if(/^#[0-9a-f]{3}$/i.test(raw))return '#'+[...raw.slice(1)].map(ch=>ch+ch).join('').toUpperCase();
+ return null;
+}
+function applyBulkRgb(scope){
+ const color=normalizeBulkRgb(bulkRgbText.value);
+ if(!color){bulkRgbText.setCustomValidity('RGB 값은 #RRGGBB 또는 #RGB 형식으로 입력하세요.');bulkRgbText.reportValidity();return;}
+ bulkRgbText.setCustomValidity('');
+ const targets=scope==='page'?visible.slice(page*size,(page+1)*size):visible.slice();
+ if(!targets.length){status.textContent='색상을 적용할 검색 결과가 없습니다.';return;}
+ const scopeName=scope==='page'?'현재 페이지':'검색 결과 전체';
+ if(!confirm(scopeName+' '+targets.length.toLocaleString()+'개 노선의 RGB 색상을 '+color+'로 변경할까요?'))return;
+ const rgbColumn=heads.indexOf('RGB 색상');
+ if(file!=='lines'||rgbColumn<0)return;
+ for(const index of targets)rows[index][rgbColumn]=color;
+ bulkRgbPicker.value=color;bulkRgbText.value=color;
+ persist();render();
+ status.textContent=targets.length.toLocaleString()+'개 노선의 RGB 색상을 '+color+'로 변경했습니다. 게임에 공개하려면 GitHub 저장을 누르세요.';
+}
+bulkRgbPicker.addEventListener('input',()=>{bulkRgbText.value=bulkRgbPicker.value.toUpperCase();bulkRgbText.setCustomValidity('')});
+bulkRgbText.addEventListener('input',()=>{const color=normalizeBulkRgb(bulkRgbText.value);if(color){bulkRgbPicker.value=color;bulkRgbText.setCustomValidity('')}else bulkRgbText.setCustomValidity('RGB 값은 #RRGGBB 또는 #RGB 형식으로 입력하세요.')});
+document.querySelector('#bulk-rgb-page').addEventListener('click',()=>applyBulkRgb('page'));
+document.querySelector('#bulk-rgb-results').addEventListener('click',()=>applyBulkRgb('results'));
 table.addEventListener('input',e=>{
  if(!e.target.matches('td input[data-r]'))return;
  const el=e.target,r=+el.dataset.r,c=+el.dataset.c,isColor=c===heads.indexOf('RGB 색상')||c===heads.indexOf('라벨 RGB');
