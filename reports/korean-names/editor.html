@@ -91,6 +91,7 @@ small{color:#668498}kbd{padding:2px 5px;border:1px solid #cbd5de;border-radius:4
 </section>
 </main>
 <script src="../../js/service-data.js?v=services-editor-20261026"></script>
+<script src="../../js/chuncheon-game-index.js?v=chuncheon-name-editor-1"></script>
 <script>
 'use strict';
 const FILES=['operators','lines','services','stations-by-line','stations-unique'];
@@ -245,6 +246,18 @@ async function countryIndex(requestedCountry=country){
  if(requestedCountry==='kr'){
   const restore=await krBusRestorer();
   data.routes=(data.routes||[]).map(route=>route?.countryId==='kr'?restore(route):route);
+  const chuncheonRoutes=globalThis.TRT_CHUNCHEON_GAME||[];
+  const knownRouteIds=new Set(data.routes.map(route=>route.id));
+  const additions=chuncheonRoutes.filter(route=>!knownRouteIds.has(route.id));
+  data.routes.push(...additions);
+  data.operators||=[];
+  const knownOperatorIds=new Set(data.operators.map(operator=>operator.id));
+  for(const route of additions){
+   if(route.operatorId&&!knownOperatorIds.has(route.operatorId)){
+    data.operators.push({id:route.operatorId,names:{ko:route.operator?.ko||route.operatorNamesKo?.[0]||'운영사 미확인'}});
+    knownOperatorIds.add(route.operatorId);
+   }
+  }
  }
  return indexCache[requestedCountry]=data;
 }
