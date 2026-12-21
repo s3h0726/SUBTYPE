@@ -58,6 +58,19 @@ small{color:#668498}kbd{padding:2px 5px;border:1px solid #cbd5de;border-radius:4
 <button id="exportChanges">변경 항목만 CSV 저장</button>
 <button id="reset">현재 표 변경 취소</button>
 </div>
+<style>#bus-groups[hidden]{display:none!important}#bus-groups :is(select,input[type=text],#group-name){max-width:100%;padding:8px;border:1px solid #bdccd9;border-radius:6px}</style>
+<div id="bus-groups" class="toolbar" hidden style="flex-wrap:wrap">
+  <strong>버스 분류</strong>
+  <input id="group-name" maxlength="32" placeholder="새 분류 이름" aria-label="분류 이름">
+  <button id="group-create">분류 만들기</button>
+  <select id="group-list" aria-label="편집할 버스 분류"></select>
+  <button id="group-rename">이름 변경</button><button id="group-delete">분류 삭제</button>
+  <button id="group-add" class="primary">선택 추가</button><button id="group-remove">선택 제외</button>
+  <button id="group-all">검색 결과 전체 추가</button>
+  <label><input type="checkbox" id="group-only"> 이 분류만 보기</label>
+  <button id="group-clear">선택 해제</button><button id="group-reset">분류 변경 취소</button>
+  <small id="group-info" role="status"></small>
+</div>
 <div class="toolbar" id="route-filter-bar" hidden><label for="route-filter">노선 선택</label><select id="route-filter" aria-label="역명·운행계통을 편집할 노선"><option value="">노선을 선택하세요</option></select><small>홍콩은 실제 노선별로 한 번만 표시하며, 역명 수정은 해당 노선의 모든 운행계통에 적용됩니다. 다른 노선의 임시 편집은 별도로 보관됩니다.</small></div>
 <div class="toolbar bulk-rgb-bar" id="bulk-rgb-bar" hidden role="group" aria-label="노선 RGB 일괄 수정">
   <strong>노선 RGB 일괄 수정</strong>
@@ -152,7 +165,7 @@ function cssToHex(value){value=String(value||'').trim();if(colorRE.test(value))r
  const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};
  return ('#'+f(0)+f(8)+f(4)).toUpperCase();
 }
-async function fetchOverrides(){const r=await fetch('../../data/editor-overrides.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const x=await r.json();remoteOverrides={operators:x.operators||{},lines:x.lines||{},stations:x.stations||{},services:x.services||{}}}}
+async function fetchOverrides(){const r=await fetch('../../data/editor-overrides.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const x=await r.json();remoteOverrides={operators:x.operators||{},lines:x.lines||{},stations:x.stations||{},services:x.services||{},busGroups:x.busGroups||[]}}}
 function applyRemote(){
  for(let i=0;i<rows.length;i++){const row=rows[i],id=file==='operators'?row[0]:(file==='lines'||file==='korea-lines')?row[2]:null;
  if(file==='operators'&&remoteOverrides.operators[id])row[1]=remoteOverrides.operators[id];
@@ -454,6 +467,7 @@ async function updateRouteSelector(){
  escape((r.line?.ko||r.names?.ko||r.id)+' · '+r.id)+'</option>').join('');
 }
 async function load(name){if(!FILES.includes(name))return;
+ document.getElementById('bus-groups').hidden=true;
  file=name;const sequence=++loadSequence;page=0;q.value='';changesOnly.checked=false;status.textContent='자료 읽는 중…';
  document.querySelectorAll('#countries .country').forEach(b=>{const active=b.dataset.country===country;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.file===name));
@@ -465,20 +479,100 @@ async function load(name){if(!FILES.includes(name))return;
   const count=document.getElementById('count-'+name);if(count)count.textContent=rows.length.toLocaleString('ko-KR');
   try{await fetchOverrides()}catch(e){console.warn('Could not fetch editor overrides',e)}
   if(sequence!==loadSequence)return;
+  if(editingBuses())initGroups();
+  document.getElementById('bus-groups').hidden=!editingBuses();
   applyRemote();original=rows.map(r=>r.slice());applyDraft();refresh();
   if(!routeBar.hidden&&!routeSelection[country])status.textContent=COUNTRIES[country]+' · 역명이나 운행계통을 열려면 노선을 선택하세요.';
  }catch(e){if(sequence===loadSequence){heads=[];rows=[];original=[];visible=[];table.querySelector('thead').innerHTML='';table.querySelector('tbody').innerHTML='';
    status.textContent='파일을 열 수 없습니다: '+e.message;}}
 }
+const groupKey='subtype-kr-bus-groups-v1:'+EDIT_BRANCH;
+const groupEl=id=>document.getElementById('group-'+id);
+const groupList=groupEl('list'),groupOnly=groupEl('only'),picked=new Set();
+let busIds=new Set(),groups=[],groupBase=[],groupDirty=false;
+const editingBuses=()=>country==='kr'&&file==='lines';
+const currentGroup=()=>groups.find(g=>g.id===groupList.value);
+function initGroups(){
+ busIds=new Set(indexCache.kr.routes.filter(r=>['bus','village_bus','express_bus','brt'].includes(r.mode)).map(r=>r.id));
+ const draft=JSON.parse(localStorage.getItem(groupKey)||'null');
+ try{
+  const saved=JSON.parse(localStorage.getItem('subtype-editor-published-pending-v1')||'null');
+  const age=Date.now()-saved?.savedAt;
+  if(saved?.branch===EDIT_BRANCH&&age>=0&&age<7200000&&Array.isArray(saved.overrides?.busGroups))
+   remoteOverrides.busGroups=saved.overrides.busGroups;
+ }catch{}
+ groupBase=draft?.base||remoteOverrides.busGroups||[];
+ groups=structuredClone(draft?.groups||groupBase);
+ groupDirty=!!draft;
+ picked.clear();groupOnly.checked=false;updateGroups();
+}
+function updateGroups(id=groupList.value){
+ groupList.replaceChildren(...groups.map(g=>new Option(g.name+' ('+g.routes.length+')',g.id)));
+ if(groups.some(g=>g.id===id))groupList.value=id;
+ if(!groups.length)groupOnly.checked=false;
+ for(const key of ['rename','delete','only','add','remove','all'])groupEl(key).disabled=!groups.length;
+ groupEl('info').textContent=picked.size+'개 선택 · '+(groupDirty?'임시 저장됨 · 공개하려면 게임에 적용을 누르세요.':'여러 분류에 같은 노선을 넣을 수 있습니다.');
+}
+function storeGroups(next,id){
+ const dirty=JSON.stringify(next)!==JSON.stringify(groupBase);
+ try{
+  if(dirty)localStorage.setItem(groupKey,JSON.stringify({base:groupBase,groups:next}));
+  else localStorage.removeItem(groupKey);
+ }catch{alert('브라우저 저장 공간이 부족합니다.');return}
+ groups=next;groupDirty=dirty;picked.clear();updateGroups(id);refresh();
+}
+function changeGroupName(create){
+ const g=currentGroup();
+ const input=create?groupEl('name').value:prompt('새 분류 이름',g.name);
+ if(input===null)return;
+ const name=input.trim().normalize('NFC');
+ if(!name||name.length>32||groups.some(x=>x.name===name&&(create||x!==g)))return alert('중복되지 않는 이름을 1~32자로 입력하세요.');
+ const id=create?'g'+crypto.randomUUID():g.id;
+ const next=create?[...groups,{id,name,routes:[]}]:groups.map(x=>x===g?{...x,name}:x);
+ groupEl('name').value='';groupOnly.checked=false;storeGroups(next,id);
+}
+function assignGroup(remove,all){
+ const g=currentGroup();
+ const ids=all?visible.map(i=>rows[i][2]).filter(id=>busIds.has(id)):[...picked];
+ if(!ids.length)return alert('대상 버스 노선이 없습니다.');
+ if(all&&!confirm('검색 결과의 버스 '+ids.length+'개를 “'+g.name+'”에 추가할까요?'))return;
+ const members=new Set(g.routes);
+ for(const id of ids)remove?members.delete(id):members.add(id);
+ storeGroups(groups.map(x=>x===g?{...x,routes:[...members]}:x),g.id);
+}
+groupEl('create').onclick=()=>changeGroupName(true);
+groupEl('rename').onclick=()=>changeGroupName(false);
+groupEl('delete').onclick=()=>{const g=currentGroup();if(confirm('“'+g.name+'” 분류를 삭제할까요? 노선은 유지됩니다.'))storeGroups(groups.filter(x=>x!==g))};
+groupEl('add').onclick=()=>assignGroup(false,false);
+groupEl('remove').onclick=()=>assignGroup(true,false);
+groupEl('all').onclick=()=>assignGroup(false,true);
+groupEl('clear').onclick=()=>{picked.clear();updateGroups();render()};
+groupEl('reset').onclick=()=>{if(confirm('임시 분류 변경을 모두 취소할까요?')){groupBase=remoteOverrides.busGroups||[];storeGroups(structuredClone(groupBase))}};
+groupList.onchange=groupOnly.onchange=()=>{page=0;picked.clear();updateGroups();refresh()};
+table.addEventListener('change',e=>{
+ const id=e.target.dataset.busPick;
+ if(!id)return;
+ e.target.checked?picked.add(id):picked.delete(id);
+ updateGroups();
+});
+function groupCell(row){
+ if(!editingBuses())return '';
+ const id=row[2];
+ if(!busIds.has(id))return '<td>—</td>';
+ const names=groups.filter(g=>g.routes.includes(id)).map(g=>escape(g.name));
+ return '<td><label><input style="width:auto;min-width:0" type="checkbox" data-bus-pick="'+escape(id)+'" '+(picked.has(id)?'checked':'')+' aria-label="'+escape(row[3])+' 선택"> '+(names.join(' · ')||'선택')+'</label></td>';
+}
+
 function refresh(){
  const key=q.value.trim().toLocaleLowerCase('ko');visible=[];
- rows.forEach((r,i)=>{if(changesOnly.checked&&!isChanged(i))return;if(key&&!r.some(v=>String(v).toLocaleLowerCase('ko').includes(key)))return;visible.push(i)});
+ const members=editingBuses()&&groupOnly.checked?new Set(currentGroup()?.routes):null;
+ rows.forEach((r,i)=>{if(members&&!members.has(r[2]))return;if(changesOnly.checked&&!isChanged(i))return;if(key&&!r.some(v=>String(v).toLocaleLowerCase('ko').includes(key)))return;visible.push(i)});
  page=Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));render()
 }
 function render(){
  const e=Math.min(visible.length,(page+1)*size),part=visible.slice(page*size,e),edit=heads.indexOf(editNameCol[file]),rgb=heads.indexOf('RGB 색상'),label=heads.indexOf('라벨'),labelRgb=heads.indexOf('라벨 RGB');
- table.querySelector('thead').innerHTML='<tr><th>#</th>'+heads.map(h=>'<th>'+escape(h)+'</th>').join('')+'</tr>';
- table.querySelector('tbody').innerHTML=part.map(i=>'<tr><td>'+(i+1)+'</td>'+rows[i].map((v,j)=>{
+ table.querySelector('thead').innerHTML='<tr><th>#</th>'+(editingBuses()?'<th>버스 분류</th>':'')+heads.map(h=>'<th>'+escape(h)+'</th>').join('')+'</tr>';
+ table.querySelector('tbody').innerHTML=part.map(i=>'<tr><td>'+(i+1)+'</td>'+groupCell(rows[i])+rows[i].map((v,j)=>{
   const isColor=j===rgb||j===labelRgb,isEditable=j===edit||j===label||isColor;
   if(!isEditable)return '<td>'+(heads[j]==='근거 URL'&&/^https:\/\//i.test(String(v))?'<a href="'+escape(v)+'" target="_blank" rel="noopener noreferrer">근거 보기</a>':escape(v))+'</td>';
   let contents='';
@@ -488,7 +582,7 @@ function render(){
   return '<td class="editable '+(v!==original[i][j]?'edited':'')+'">'+contents+'</td>';
  }).join('')+'</tr>').join('');
  const changes=rows.reduce((n,r,i)=>n+(isChanged(i)?1:0),0);
- status.textContent=COUNTRIES[country]+' · 총 '+rows.length.toLocaleString()+'건 · 검색 결과 '+visible.length.toLocaleString()+'건 · 수정 '+changes.toLocaleString()+'건';
+ status.textContent=COUNTRIES[country]+' · 총 '+rows.length.toLocaleString()+'건 · 검색 결과 '+visible.length.toLocaleString()+'건 · 표 수정 '+changes.toLocaleString()+'건'+(editingBuses()&&groupDirty?' · 분류 변경 있음':'');
  document.querySelector('#pageinfo').textContent=visible.length?(page*size+1).toLocaleString()+'–'+e.toLocaleString()+' / '+visible.length.toLocaleString():'0건';
  document.querySelector('#prev').disabled=page===0;document.querySelector('#next').disabled=e>=visible.length;
  bulkRgbBar.hidden=!(file==='lines'&&rgb>=0);
@@ -550,7 +644,8 @@ routePicker.addEventListener('change',()=>{routeSelection[country]=routePicker.v
 document.querySelector('#prev').onclick=()=>{page--;render()};document.querySelector('#next').onclick=()=>{page++;render()};
 document.querySelector('#export').onclick=()=>saveCSV([heads,...rows],country+'-'+file+(routeSelection[country]?'-'+routeSelection[country]:'')+'-edited.csv');
 document.querySelector('#exportChanges').onclick=()=>{const a=rows.filter((r,i)=>isChanged(i));saveCSV([heads,...a],country+'-'+file+(routeSelection[country]?'-'+routeSelection[country]:'')+'-changes-only.csv')};
-document.querySelector('#reset').onclick=()=>{if(!confirm('현재 표의 임시 수정 내용을 모두 취소할까요?'))return;rows=original.map(r=>r.slice());localStorage.removeItem(draftKey());refresh()};
+document.querySelector('#reset').onclick=()=>{if(!confirm('현재 표의 임시 수정 내용을 모두 취소할까요?'))return;if(editingBuses()){groupBase=remoteOverrides.busGroups||[];storeGroups(structuredClone(groupBase))}
+ rows=original.map(r=>r.slice());localStorage.removeItem(draftKey());refresh()};
 document.querySelector('#reloadLatest').onclick=async()=>{
   // Preserve each country's pending edits by stable IDs before reloading fresh catalog files.
   persist();
@@ -583,7 +678,9 @@ async function saveToGame(){
  try{
   persist();
   const {pending,keys}=pendingEditorRows();
-  if(!pending.length){status.textContent='발행할 변경 항목이 없습니다.';return}
+  const groupSnapshot=localStorage.getItem(groupKey);
+  const groupDraft=JSON.parse(groupSnapshot||'null');
+  if(!pending.length&&!groupDraft){status.textContent='발행할 변경 항목이 없습니다.';return}
   if(pending.some(item=>item.country==='hk'))await countryIndex('hk');
   const url='https://api.github.com/repos/s3h0726/SUBTYPE/contents/data/editor-overrides.json';
   const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
@@ -599,6 +696,10 @@ async function saveToGame(){
   if(!json||typeof json!=='object'||Array.isArray(json))throw Error('원격 설정 파일 형식이 올바르지 않습니다.');
   json.operators||={};json.lines||={};json.stations||={};json.services||={};
   let applied=0;
+  if(groupDraft){
+   if(JSON.stringify(json.busGroups||[])!==JSON.stringify(groupDraft.base))throw Error('원격 분류가 변경되었습니다. 임시 분류를 확인하고 최신 원본을 불러오세요.');
+   json.busGroups=groupDraft.groups;applied++;
+  }
   for(const {country:targetCountry,kind,row} of pending){
    if(kind==='services'&&row.length>=5){
     const id=String(row[0]||'').trim(),ko=String(row[4]||'').trim();
@@ -637,6 +738,9 @@ async function saveToGame(){
   if(!put.ok){const data=await put.text();throw Error('GitHub 저장 실패: '+put.status+' '+data.slice(0,220))}
   if(EDIT_BRANCH==='main')try{localStorage.setItem('subtype-editor-published-pending-v1',JSON.stringify({branch:EDIT_BRANCH,savedAt:Date.now(),overrides:json}))}catch{}
   for(const key of keys)localStorage.removeItem(key);
+  if(groupDraft&&localStorage.getItem(groupKey)===groupSnapshot){
+   localStorage.removeItem(groupKey);groupBase=json.busGroups;groupDirty=false;updateGroups();
+  }
   remoteOverrides=json;original=rows.map(r=>r.slice());refresh();
   status.textContent='GitHub에 '+applied+'개 항목 저장 완료. 게임은 지금 새로고침 시 적용되며 전체 공개는 Pages 배포 후 적용됩니다.';
   alert('총 '+applied+'개 변경사항 발행 완료. 이 브라우저에서 게임을 새로고침하면 바로 적용됩니다.');
