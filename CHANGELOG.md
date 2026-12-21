@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.6] — 2026-12-21
+
+- v0.8. Add Chuncheon Korea-only editor regression test
+
 ## [v0.21.5] — 2026-12-21
 
 - Merge pull request #146 from s3h0726/fix/chuncheon-operators 춘천 시내·마을버스 운영사 및 필터 연결
