@@ -25,10 +25,11 @@ for(const row of globalThis.TRT_CHUNCHEON_GAME){
   }
 }
 console.log({routes:ids.size,directions:count});
-const counts={};
+const counts={},operatorNamesById={};
 for(const row of globalThis.TRT_CHUNCHEON_GAME){
   assert(row.operatorId && row.operator.ko);
   counts[row.operator.ko]=(counts[row.operator.ko]||0)+1;
+  operatorNamesById[row.operatorId]=row.operator.ko;
 }
 assert.deepEqual(counts,{'춘천시민버스':73,'매일관광':54,'한일여행사':49,'뉴코리아고속관광':47,'운영사 미확인':2});
 console.log(counts);
@@ -40,7 +41,7 @@ assert(editorHtml.includes('chuncheon-game-index.js'));
 assert(editorHtml.includes('globalThis.TRT_CHUNCHEON_GAME'));
 assert(editorHtml.includes("if(requestedCountry==='kr'){"));
 assert(editorHtml.includes('data.routes.push(...additions);'));
-for(const [id,ko] of Object.entries(counts)){
+for(const [id,ko] of Object.entries(operatorNamesById)){
   assert.equal(editorOverrides.operators[id],ko);
   assert(!operatorCsv.includes('"'+id+'"'));
 }
