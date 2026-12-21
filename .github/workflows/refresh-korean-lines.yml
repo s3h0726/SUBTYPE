@@ -41,6 +41,8 @@ jobs:
           if (!ids.includes('jp-disney-resort-line')) throw new Error('Disney Resort Line missing');
           console.log('Validated ' + ids.length + ' line rows; IDs unique; Disney Resort Line present.');
           NODE
+      - name: Ensure Chuncheon routes stay Korea-only in the name editor
+        run: node tools/test-chuncheon-game.mjs
       - name: Commit refreshed line table
         run: |
           set -euo pipefail
