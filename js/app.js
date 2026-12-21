@@ -106,8 +106,8 @@ function regionalBusTabs(){
   return [['all','전체 버스 '+total],...entries.map(([label,n])=>{
     const palette=colors.get(label);
     const color=palette?.size===1?[...palette][0]:'';
-    const marker=/^#[a-f0-9]{6}$/.test(color)?'<span aria-hidden="true" style="color:'+color+'">●</span> ':'';
-    return [regionalBusKey(label),marker+escapeHtml(label)+' '+n];
+
+    return [regionalBusKey(label),escapeHtml(label)+' '+n,color];
   })];
 }
 let busGroupSource,groupMembership=new Map();
@@ -115,7 +115,7 @@ function customBusGroups(){
  const source=globalThis.TRT_EDITOR_OVERRIDES?.busGroups;
  if(source!==busGroupSource){
    busGroupSource=source;
-   groupMembership=new Map((source||[]).map(g=>[g.id,{name:g.name,ids:new Set(g.routes)}]));
+   groupMembership=new Map((source||[]).map(g=>[g.id,{name:g.name,color:g.color,ids:new Set(g.routes)}]));
  }
  return groupMembership;
 }
@@ -127,12 +127,26 @@ function customBusTabs(){
  for(const [id,g] of groups){
    let n=0;
    for(const key of g.ids)if(scope.has(key))n++;
-   if(n)tabs.push(['user-'+id,'★ '+escapeHtml(g.name)+' '+n]);
+   if(n)tabs.push(['user-'+id,'★ '+escapeHtml(g.name)+' '+n,g.color]);
  }
  return tabs;
 }
+function busStyle(id,region=regionFilter){
+ return globalThis.TRT_EDITOR_OVERRIDES?.busTypeStyles?.get('builtin:'+region+':'+id);
+}
+function styledBusTabs(){
+ const items=[];
+ for(const [id,label,original] of [...busCategories(),...customBusTabs()]){
+  const style=busStyle(id);
+  if(id!=='all'&&style?.deleted)continue;
+  const color=style?.color||original;
+  const marker=/^#[a-f0-9]{6}$/i.test(color)?'<i aria-hidden="true" style="background-color:'+color+'"></i>':'';
+  items.push([id,marker+label]);
+ }
+ return items;
+}
 function krBusLabel(r){
-  return [...regionalBusLabels(r),...[...customBusGroups().values()].filter(g=>g.ids.has(r.id)).map(g=>g.name)].join(' · ');
+  return [...regionalBusLabels(r).filter(label=>!busStyle(regionalBusKey(label),r.regionId)?.deleted),...[...customBusGroups().values()].filter(g=>g.ids.has(r.id)).map(g=>g.name)].join(' · ');
 }
 function busCategories(){
   if(regionFilter!=='all')return regionalBusTabs();
@@ -145,7 +159,7 @@ function busCategories(){
     if(type==='city_bus')add('city_bus-'+krBusDetail(r));
   }
   const items=[['all','전체 버스'],...KR_BUS_CATEGORIES];
-  if(category==='city_bus'||category.startsWith('city_bus-')){
+  if(category==='city_bus'||category.startsWith('city_bus-')||busStyle('city_bus')?.deleted){
     const details=krBusDetails.map(([id,name])=>['city_bus-'+id,name]).filter(([id])=>counts.has(id));
     if(details.length>1)items.splice(2,0,...details);
   }
@@ -154,7 +168,7 @@ function busCategories(){
 function renderTransportFilters(){
   $('#category-tabs').removeAttribute('title');
   $('#category-tabs').setAttribute('aria-label','노선 세부 분류');
-  if(countryId==='mo'){const g=$('#transport-mode-tabs'),r=$('#region-tabs'),c=$('#category-tabs');g.hidden=true;r.hidden=true;c.hidden=false;renderTabs(c,[['all','전체'],['light_rail','경전철']],'category',category);return}if(countryId==='fr'||countryId==='uk'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),countryId==='fr'?FRANCE_CATEGORIES:UK_CATEGORIES,'category',category);return}if(countryId==='th'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),THAILAND_CATEGORIES,'category',category);return}const groupTabs=$('#transport-mode-tabs'),regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');if(countryId==='tw'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,TAIWAN_CATEGORIES,'category',category);return}if(countryId==='hk'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,HONG_KONG_CATEGORIES,'category',category);return}if(countryId==='jp'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,JP_CATEGORIES.filter(([id])=>id==='all'||id==='custom'||id==='limited-express'||routes.some(route=>routeGroup(route)===id)),'category',category);return}groupTabs.hidden=false;renderTabs(groupTabs,KR_GROUPS,'transport-group',transportGroup);regionTabs.hidden=transportGroup==='custom';if(!regionTabs.hidden)renderTabs(regionTabs,KR_REGIONS,'region',regionFilter);const items=transportGroup==='bus'?[...busCategories(),...customBusTabs()]:KR_CATEGORIES[transportGroup]||[];categoryTabs.hidden=!items.length;if(items.length)renderTabs(categoryTabs,items,'category',category);
+  if(countryId==='mo'){const g=$('#transport-mode-tabs'),r=$('#region-tabs'),c=$('#category-tabs');g.hidden=true;r.hidden=true;c.hidden=false;renderTabs(c,[['all','전체'],['light_rail','경전철']],'category',category);return}if(countryId==='fr'||countryId==='uk'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),countryId==='fr'?FRANCE_CATEGORIES:UK_CATEGORIES,'category',category);return}if(countryId==='th'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),THAILAND_CATEGORIES,'category',category);return}const groupTabs=$('#transport-mode-tabs'),regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');if(countryId==='tw'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,TAIWAN_CATEGORIES,'category',category);return}if(countryId==='hk'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,HONG_KONG_CATEGORIES,'category',category);return}if(countryId==='jp'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,JP_CATEGORIES.filter(([id])=>id==='all'||id==='custom'||id==='limited-express'||routes.some(route=>routeGroup(route)===id)),'category',category);return}groupTabs.hidden=false;renderTabs(groupTabs,KR_GROUPS,'transport-group',transportGroup);regionTabs.hidden=transportGroup==='custom';if(!regionTabs.hidden)renderTabs(regionTabs,KR_REGIONS,'region',regionFilter);const items=transportGroup==='bus'?styledBusTabs():KR_CATEGORIES[transportGroup]||[];categoryTabs.hidden=!items.length;if(items.length)renderTabs(categoryTabs,items,'category',category);
   if(transportGroup==='bus'&&regionFilter!=='all'){
     categoryTabs.setAttribute('aria-label','지역 버스 유형 및 운행 특성 (중복 포함)');
     categoryTabs.title='한 노선이 여러 유형에 포함될 수 있습니다.';
