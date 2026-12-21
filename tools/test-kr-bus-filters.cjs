@@ -23,9 +23,20 @@ module.exports = function testBusFilters() {
     const ids=categories().filter(id=>id!=='all');
     const n=count('all');
     if(region==='all')national=n;else total+=n;
-    check(ids.reduce((sum,id)=>sum+count(id),0)===n,region+' category count');
+    if(region==='all')check(ids.reduce((sum,id)=>sum+count(id),0)===n,region+' category count');
+    const local=label=>'local-'+encodeURIComponent(label);
+    if(region==='seoul'||region==='gyeonggi'){
+      const expected=region==='seoul'?['간선버스','지선버스','심야버스','새벽동행버스']:['일반시내버스','직행좌석버스','광역급행버스','마을버스'];
+      for(const label of expected)check(ids.includes(local(label)),region+' '+label);
+    }
     for(const id of ids){
       checkCategory(region,id);tested++;
+      if(id.startsWith('local-')){
+        const label=decodeURIComponent(id.slice(6));
+        check(all('.line-card[data-route]').every(c=>c.querySelector('.route-card-secondary')?.textContent.includes(label)),region+' '+label);
+        if(region==='seoul'&&['공항버스','심야버스'].includes(label))
+          check(all('.line-card h3').some(h=>h.textContent.includes('N6002')),label+' N6002');
+      }
       if(id==='city_bus'){
         const details=categories().filter(k=>k.startsWith('city_bus-'));
         if(details.length)check(details.reduce((sum,k)=>sum+count(k),0)===count(id),region+' city count');
