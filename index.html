@@ -99,6 +99,19 @@
   <link rel="stylesheet" href="./css/experience-redesign.css?v=20261129-original-station-layout">
   <link rel="stylesheet" href="./css/platform-design.css?v=20261218-system-reboot">
   <link rel="stylesheet" href="./css/map-route-picker.css?v=20261220-setup-map-v2">
+<style id="route-tab-sizing">
+#screen-select :is(#region-tabs,#category-tabs,#transport-mode-tabs):not([hidden]){
+ height:auto!important;min-height:42px!important;align-items:center!important;
+ padding-block:4px!important;overflow-y:hidden!important;overflow-x:auto!important;flex-wrap:nowrap!important
+}
+#screen-select :is(#region-tabs,#category-tabs,#transport-mode-tabs) button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;box-sizing:border-box!important;height:auto!important;
+ min-height:34px!important;max-height:none!important;padding:6px 12px!important;
+ line-height:1.4!important;white-space:nowrap!important;gap:6px!important
+}
+#screen-select #category-tabs button>i{display:block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #8886}
+</style>
 </head>
 <body data-console-errors="0">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -645,7 +658,7 @@
   <script defer src="./js/gtx-a-south-service.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/airport-free-drive.js?v=20261118-multiterminal"></script>
   <script defer src="./js/map-route-picker.js?v=20261220-setup-map-v2"></script>
-  <script defer src="./js/app.bundle.js?v=8f455feef8f2"></script>
+  <script defer src="./js/app.bundle.js?v=c46edd60bbbf"></script>
   <script defer src="./js/route-card-labels.js?v=20261129-operator-row-v2"></script>
   <script defer src="./js/operator-nameplate-identity.js?v=20261115-all-operators"></script>
   <script defer src="./js/country-home.js?v=20261115-hk-mo-dialog-fix"></script>

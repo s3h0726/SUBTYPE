@@ -89,7 +89,8 @@ export async function loadEditorNameOverrides(){
     const draft=JSON.parse(localStorage.getItem('subtype-kr-bus-groups-v1:main')||'null');
     if(Array.isArray(draft?.groups))busGroups=draft.groups;
   }catch{ /* published catalog remains available */ }
-  editorNameOverrides.busGroups=Array.isArray(busGroups)?busGroups.filter(g=>/^g[0-9a-f-]{36}$/.test(g?.id)&&typeof g.name==='string'&&Array.isArray(g.routes)):[];
+  editorNameOverrides.busTypeStyles=new Map((Array.isArray(busGroups)?busGroups:[]).filter(g=>typeof g?.id==='string'&&g.id.startsWith('builtin:')).map(g=>[g.id,g]));
+  editorNameOverrides.busGroups=Array.isArray(busGroups)?busGroups.filter(g=>!g?.deleted&&/^g[0-9a-f-]{36}$/.test(g?.id)&&typeof g.name==='string'&&Array.isArray(g.routes)):[];
   globalThis.TRT_EDITOR_OVERRIDES=editorNameOverrides;
   return editorNameOverrides;
 }
