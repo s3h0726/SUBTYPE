@@ -38,13 +38,15 @@ const lineCsv=fs.readFileSync('reports/korean-names/lines.csv','utf8');
 const editorHtml=fs.readFileSync('reports/korean-names/editor.html','utf8');
 assert(editorHtml.includes('chuncheon-game-index.js'));
 assert(editorHtml.includes('globalThis.TRT_CHUNCHEON_GAME'));
+assert(editorHtml.includes("if(requestedCountry==='kr'){"));
+assert(editorHtml.includes('data.routes.push(...additions);'));
 for(const [id,ko] of Object.entries(counts)){
   assert.equal(editorOverrides.operators[id],ko);
-  assert(operatorCsv.includes('"'+id+'"'));
+  assert(!operatorCsv.includes('"'+id+'"'));
 }
 for(const row of globalThis.TRT_CHUNCHEON_GAME){
   assert.equal(editorOverrides.lines[row.id]?.ko,row.line.ko);
-  assert(lineCsv.includes('"'+row.id+'"'));
+  assert(!lineCsv.includes('"'+row.id+'"'));
 }
-assert.equal(lineRowsCount(lineCsv),886);
+assert.equal(lineRowsCount(lineCsv),661);
 function lineRowsCount(text){return text.trim().split(/\r?\n/).length-1;}
