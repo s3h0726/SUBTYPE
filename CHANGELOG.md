@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.13] — 2026-12-21
+
+- Merge pull request #150 from s3h0726/fix/bus-editor-colors-layout 버스 분류 글자 잘림 수정 및 기본·사용자 분류 RGB 편집과 삭제·복원
+
 ## [v0.21.12] — 2026-12-21
 
 - Merge pull request #149 from s3h0726/feat/kr-editor-bus-groups 한글명 편집표에서 버스 분류 생성 및 노선 일괄 배정
