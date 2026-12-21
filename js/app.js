@@ -63,12 +63,58 @@ function krBusDetail(r){
   if(krSeoulNight(r))return 'night';
   return krBusDetails.find(([,label,re])=>re.test(r.categoryKo||r.regionalCategory||''))[0];
 }
+// Codes are local to each BIS. Never apply an Incheon code to another city.
+const incheonBusTypes=new Map(Object.entries({1:'지선버스',2:'간선버스',3:'좌석버스',4:'광역버스',6:'마을버스',8:'급행버스',9:'지선버스',10:'좌석버스'}));
+const regionalBusCache=new WeakMap();
+function regionalBusLabels(r){
+  if(regionalBusCache.has(r))return regionalBusCache.get(r);
+  const localCode=r.regionId==='incheon'&&incheonBusTypes.get(String(r.officialCategoryCode));
+  const local=localCode||r.regionalCategory||r.categoryKo||krBusNames.get(krBusType(r));
+  const main=krSeoulNight(r)?'심야버스':local==='비알티'?'BRT':local;
+  const labels=new Set([main]);
+  const number=String(r.routeNumber||'');
+  const service=number+' '+(r.line?.ko||'');
+  if(/심야/.test(service)||(['seoul','gyeonggi'].includes(r.regionId)&&/^(N|엔)\d/i.test(number)))labels.add('심야버스');
+  if(/새벽/.test(service))labels.add(r.regionId==='seoul'?'새벽동행버스':'새벽버스');
+  if(/맞춤/.test(service))labels.add('맞춤버스');
+  if(/통학/.test(service))labels.add('통학버스');
+  if(/순환/.test(number))labels.add('순환버스');
+  if(krBusType(r)==='airport_bus')labels.add('공항버스');
+  for(const tag of Array.isArray(r.serviceTags)?r.serviceTags:[])if(typeof tag==='string'&&tag.trim())labels.add(tag.trim());
+  const result=[...labels];
+  regionalBusCache.set(r,result);
+  return result;
+}
+const regionalBusKey=label=>'local-'+encodeURIComponent(label);
+function regionalBusTabs(){
+  const counts=new Map(),colors=new Map();
+  let total=0;
+  for(const r of routes){
+    if(r.regionId!==regionFilter||routeTransportGroup(r)!=='bus')continue;
+    total++;
+    const labels=regionalBusLabels(r);
+    for(const label of labels)counts.set(label,(counts.get(label)||0)+1);
+    // Show a type color only if its primary routes agree on the source color.
+    const color=String(r.lineColor||r.color||'').toLowerCase();
+    const primary=labels[0];
+    if(!colors.has(primary))colors.set(primary,new Set());
+    colors.get(primary).add(color);
+  }
+  const order=['간선버스','지선버스','순환버스','마을버스','광역버스','일반시내버스','좌석버스','직행좌석버스','광역급행버스','공항버스','심야버스'];
+  const rank=s=>order.includes(s)?order.indexOf(s):order.length;
+  const entries=[...counts].sort(([a],[b])=>rank(a)-rank(b)||a.localeCompare(b,'ko'));
+  return [['all','전체 버스 '+total],...entries.map(([label,n])=>{
+    const palette=colors.get(label);
+    const color=palette?.size===1?[...palette][0]:'';
+    const marker=/^#[a-f0-9]{6}$/.test(color)?'<span aria-hidden="true" style="color:'+color+'">●</span> ':'';
+    return [regionalBusKey(label),marker+escapeHtml(label)+' '+n];
+  })];
+}
 function krBusLabel(r){
-  const type=krBusType(r),name=krBusNames.get(type);
-  const detail=krSeoulNight(r)?'심야버스':r.categoryKo||r.regionalCategory;
-  return detail&&detail!==name&&type!=='brt'?name+' · '+detail:name;
+  return regionalBusLabels(r).join(' · ');
 }
 function busCategories(){
+  if(regionFilter!=='all')return regionalBusTabs();
   const counts=new Map();
   function add(key){counts.set(key,(counts.get(key)||0)+1)}
   for(const r of routes){
@@ -84,7 +130,14 @@ function busCategories(){
   }
   return items.filter(([id])=>id==='all'||counts.has(id)).map(([id,name])=>[id,name+' '+(counts.get(id)||0)]);
 }
-function renderTransportFilters(){if(countryId==='mo'){const g=$('#transport-mode-tabs'),r=$('#region-tabs'),c=$('#category-tabs');g.hidden=true;r.hidden=true;c.hidden=false;renderTabs(c,[['all','전체'],['light_rail','경전철']],'category',category);return}if(countryId==='fr'||countryId==='uk'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),countryId==='fr'?FRANCE_CATEGORIES:UK_CATEGORIES,'category',category);return}if(countryId==='th'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),THAILAND_CATEGORIES,'category',category);return}const groupTabs=$('#transport-mode-tabs'),regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');if(countryId==='tw'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,TAIWAN_CATEGORIES,'category',category);return}if(countryId==='hk'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,HONG_KONG_CATEGORIES,'category',category);return}if(countryId==='jp'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,JP_CATEGORIES.filter(([id])=>id==='all'||id==='custom'||id==='limited-express'||routes.some(route=>routeGroup(route)===id)),'category',category);return}groupTabs.hidden=false;renderTabs(groupTabs,KR_GROUPS,'transport-group',transportGroup);regionTabs.hidden=transportGroup==='custom';if(!regionTabs.hidden)renderTabs(regionTabs,KR_REGIONS,'region',regionFilter);const items=transportGroup==='bus'?busCategories():KR_CATEGORIES[transportGroup]||[];categoryTabs.hidden=!items.length;if(items.length)renderTabs(categoryTabs,items,'category',category)}
+function renderTransportFilters(){
+  $('#category-tabs').removeAttribute('title');
+  $('#category-tabs').setAttribute('aria-label','노선 세부 분류');
+  if(countryId==='mo'){const g=$('#transport-mode-tabs'),r=$('#region-tabs'),c=$('#category-tabs');g.hidden=true;r.hidden=true;c.hidden=false;renderTabs(c,[['all','전체'],['light_rail','경전철']],'category',category);return}if(countryId==='fr'||countryId==='uk'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),countryId==='fr'?FRANCE_CATEGORIES:UK_CATEGORIES,'category',category);return}if(countryId==='th'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),THAILAND_CATEGORIES,'category',category);return}const groupTabs=$('#transport-mode-tabs'),regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');if(countryId==='tw'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,TAIWAN_CATEGORIES,'category',category);return}if(countryId==='hk'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,HONG_KONG_CATEGORIES,'category',category);return}if(countryId==='jp'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,JP_CATEGORIES.filter(([id])=>id==='all'||id==='custom'||id==='limited-express'||routes.some(route=>routeGroup(route)===id)),'category',category);return}groupTabs.hidden=false;renderTabs(groupTabs,KR_GROUPS,'transport-group',transportGroup);regionTabs.hidden=transportGroup==='custom';if(!regionTabs.hidden)renderTabs(regionTabs,KR_REGIONS,'region',regionFilter);const items=transportGroup==='bus'?busCategories():KR_CATEGORIES[transportGroup]||[];categoryTabs.hidden=!items.length;if(items.length)renderTabs(categoryTabs,items,'category',category);
+  if(transportGroup==='bus'&&regionFilter!=='all'){
+    categoryTabs.setAttribute('aria-label','지역 버스 유형 및 운행 특성 (중복 포함)');
+    categoryTabs.title='한 노선이 여러 유형에 포함될 수 있습니다.';
+  }}
 function applyCountryUi(){const ui=COUNTRY_UI[countryId];$('#route-search').placeholder=countryId==='fr'?'노선 검색 · 한국어 / 프랑스어':countryId==='uk'?'노선 검색 · 한국어 / English':countryId==='th'?'노선 검색 · 한국어 / ไทย / English':['tw','hk','mo'].includes(countryId)?'노선 검색 · 한국어 / 번체중문 / English':'노선 검색 · 한국어 / 일본어 / English';document.documentElement.dataset.country=countryId;document.documentElement.dataset.featureKorea=String(FEATURE_FLAGS.korea);$('#brand-subtitle').textContent=ui.subtitle;$('#home-country-mark').textContent=ui.mark;$('#home-country-subtitle').textContent=ui.subtitle;$('#home-country-status').textContent=ui.status;$('#hero-title').innerHTML=ui.title;$('#home-intro').innerHTML=ui.intro;document.querySelector('.line-select-heading p').textContent=ui.network;renderTransportFilters();applyKoreanMenuCopy(countryId);const memoryHint=document.querySelector('.input-mode-choice input[value="memory"]')?.closest('label')?.querySelector('small');if(memoryHint)memoryHint.textContent=countryId==='fr'?'프랑스어 역명을 보고 한국어로 입력':countryId==='uk'?'영문 역명을 보고 한국어로 입력':countryId==='th'?'태국어·영문 역명을 보고 한국어로 입력':countryId==='tw'?'번체중문·영문 역명을 보고 한국어로 입력':countryId==='mo'?'번체중문·영문 역명을 보고 한국어로 입력':countryId==='hk'?'번체중문·영문 역명을 보고 입력':countryId==='kr'?'정답을 기억해서 입력':'일본어·로마자만 보고 입력';const languageHint=document.querySelector('.korean-only-notice span');if(languageHint)languageHint.textContent=countryId==='fr'?'한국어 역명을 입력합니다. 프랑스어 원명은 보조 안내입니다.':countryId==='uk'?'공식 영문 역명과 한국어 역명을 함께 보고 한국어로 입력합니다.':countryId==='th'?'한국어 역명을 입력합니다. 태국어·영문 원명은 함께 표시합니다.':countryId==='tw'?'번체중문 역명과 한국어 역명을 함께 보며 한국어로 입력합니다.':countryId==='mo'?'마카오의 번체중문과 영어 역명에 대응하는 한국어 역명을 입력합니다.':countryId==='hk'?'번체중문과 한국어 역명을 함께 보고, 표시된 한국어 역명을 입력합니다.':countryId==='kr'?'표시된 한국어 정차지 이름을 정확히 입력합니다.':'일본어와 한국어 역명을 함께 보고, 표시된 한국어 역명을 입력합니다.';$$('[data-country]').forEach(button=>{const enabled=isCountryEnabled(button.dataset.country);button.hidden=!enabled;button.disabled=!enabled;button.setAttribute('aria-hidden',String(!enabled));button.classList.toggle('active',enabled&&button.dataset.country===countryId)})}
 function refreshCountryCopy(){if(countryId==='mo'){document.title='SUBTYPE — 마카오 경전철 타이핑';const play=document.querySelector('.launch-menu [data-nav="rail-map"] small'),footer=document.querySelector('.home-footer span:nth-child(2)');if(play)play.textContent='마카오 경전철 노선 선택';if(footer)footer.textContent='마카오 경전철 한국어 타이핑';return}if(countryId==='uk'||countryId==='fr'){const country=countryId==='fr'?'프랑스':'영국';document.title='SUBTYPE — '+country+' 철도 타이핑';const play=document.querySelector('.launch-menu [data-nav="rail-map"] small'),footer=document.querySelector('.home-footer span:nth-child(2)');if(play)play.textContent=country+' 철도에서 노선 선택';if(footer)footer.textContent=country+' 철도 한국어 타이핑';return}if(countryId==='th'){document.title='SUBTYPE — 태국 철도 타이핑';const play=document.querySelector('.launch-menu [data-nav="rail-map"] small'),footer=document.querySelector('.home-footer span:nth-child(2)');if(play)play.textContent='태국 철도에서 노선 선택';if(footer)footer.textContent='태국 철도 한국어 타이핑';return}if(countryId==='hk'){if(currentScreen==='home')document.title='SUBTYPE — 홍콩 철도 타이핑';const play=document.querySelector('.launch-menu [data-nav="rail-map"] small'),footer=document.querySelector('.home-footer span:nth-child(2)'),custom=document.querySelector('[data-feature-index="2"] h2');if(play)play.textContent='홍콩 철도에서 노선 선택';if(footer)footer.textContent='홍콩 철도 타이핑';if(custom)custom.textContent='나만의 노선';return}if(countryId==='tw'){const play=document.querySelector('.launch-menu [data-nav="rail-map"] small'),footer=document.querySelector('.home-footer span:nth-child(2)');if(play)play.textContent='대만 철도에서 노선 선택';if(footer)footer.textContent='대만 철도 한국어 타이핑';return}const korea=countryId==='kr',play=document.querySelector('.launch-menu [data-nav="rail-map"] small'),footer=document.querySelector('.home-footer span:nth-child(2)'),featureButtons=$$('#feature-viewport [data-feature-route]');if(play)play.textContent=korea?'대한민국 교통에서 노선 선택':'일본 전국 철도에서 노선 선택';if(footer)footer.textContent=korea?'대한민국 대중교통 타이핑':'일본 전국 철도 타이핑';if(!korea){if(featureButtons[0])featureButtons[0].dataset.featureRoute='line-11302';if(featureButtons[1])featureButtons[1].dataset.featureRoute='line-28001'}const custom=document.querySelector('[data-feature-index="2"] h2');if(custom)custom.textContent=korea?'나만의 노선':'新路線';document.querySelectorAll('#feature-viewport .feature-meta span:nth-child(2)').forEach(span=>{span.hidden=korea})}
 
@@ -267,6 +320,7 @@ function isDedicatedKoreanAirportBus(route){
 }
 function routeCategoryMatches(route){if(category==='all')return true;if(route.countryId==='fr'&&category==='international')return route.international===true||route.category==='international';if(countryId==='kr'&&transportGroup==='bus'){
   if(routeTransportGroup(route)!=='bus')return false;
+  if(category.startsWith('local-'))return regionalBusLabels(route).some(label=>regionalBusKey(label)===category);
   const type=krBusType(route);
   return category===type||(type==='city_bus'&&category==='city_bus-'+krBusDetail(route));
 }return routeGroup(route)===category||route.mode===category}
