@@ -86,7 +86,7 @@ function animateTrain(rail,from,to,motion,index){
 }
 function typingSegment(rail,from,to){const key=`${from}:${to}`;if(rail.segmentCache.has(key))return rail.segmentCache.get(key);const a=rail.stationOffsets[from],b=rail.stationOffsets[to],last=rail.stationOffsets.length-1,closing=rail.loopClosingGeometry,segment=closing&&from===last&&to===0?closing.map(p=>[...p]):closing&&from===0&&to===last?closing.map(p=>[...p]).reverse():a<=b?rail.points.slice(a,b+1):rail.points.slice(b,a+1).reverse(),lengths=new Float64Array(segment.length);for(let i=1;i<segment.length;i++){const p=segment[i-1],q=segment[i],dx=(q[1]-p[1])*Math.cos((p[0]+q[0])*Math.PI/360),dy=q[0]-p[0];lengths[i]=lengths[i-1]+Math.hypot(dx,dy)}const cached={segment,lengths,total:lengths.at(-1)||0};rail.segmentCache.set(key,cached);return cached}
 // Display-only matching for road buses. Keep source geometry and visit order immutable.
-function isRoadBus(route){
+export function isRoadBus(route){
   const mode=String(route.mode||'').toLowerCase();
   return !['river_bus','water_bus','ferry'].includes(mode) &&
     (mode==='brt'||/(^|_)bus$/.test(mode)||/^kr-bus-/.test(route.id));
@@ -325,9 +325,9 @@ function createRouteLayers(rail,route,index,options={}){
       if(part.length<2)part.push([arrival.latitude,arrival.longitude]);
       L.polyline(part,{color:air?'#ffbd64':route.lineColor,weight:air?5:7,opacity:air?0.9:0.8,dashArray:air?'12 12':undefined}).addTo(rail.railLayer);
     }
-  }else rail.base=L.polyline(points,{color:'#182923',weight:11,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);if(Array.isArray(route.segments))for(const segment of route.segments){const from=travel.offsets[segment.fromStation],to=travel.offsets[segment.toStation];const line=L.polyline(points.slice(Math.min(from,to),Math.max(from,to)+1),{color:segment.lineColor,weight:7,opacity:.72,lineCap:'round'}).addTo(rail.railLayer);if(bus)rail.busLines.push([line,segment.fromStation,segment.toStation])}
-  rail.remaining=L.polyline(virtualStops?[]:points.slice(travel.offsets[index]),{color:route.lineColor,weight:7,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);
-  rail.completed=L.polyline(virtualStops?[]:points.slice(0,travel.offsets[index]+1),{color:route.lineColor,weight:8,opacity:1,lineCap:'round'}).addTo(rail.railLayer);
+  }else rail.base=L.polyline(points,{color:'#182923',weight:bus?13:11,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);if(Array.isArray(route.segments))for(const segment of route.segments){const from=travel.offsets[segment.fromStation],to=travel.offsets[segment.toStation];const line=L.polyline(points.slice(Math.min(from,to),Math.max(from,to)+1),{color:segment.lineColor,weight:bus?9:7,opacity:.72,lineCap:'round'}).addTo(rail.railLayer);if(bus)rail.busLines.push([line,segment.fromStation,segment.toStation])}
+  rail.remaining=L.polyline(virtualStops?[]:points.slice(travel.offsets[index]),{color:route.lineColor,weight:bus?9:7,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);
+  rail.completed=L.polyline(virtualStops?[]:points.slice(0,travel.offsets[index]+1),{color:route.lineColor,weight:bus?10:8,opacity:1,lineCap:'round'}).addTo(rail.railLayer);
   rail.markers=route.stations.map((station,i)=>L.marker(stationPoints[i],{interactive:false,keyboard:false,zIndexOffset:i===index?500:0,icon:stationIcon(L,station,i===index?'current':i===rail.nextIndex?'next':i===index-1?'previous':'other',route.lineColor,route.countryId,route)}).addTo(rail.stationLayer));
   rail.train=L.marker(stationPoints[index],{interactive:false,keyboard:false,zIndexOffset:1000,icon:vehicleIcon(L,route)}).addTo(rail.trainLayer);
   if(bus)busControls(rail,route,raw,travel);
