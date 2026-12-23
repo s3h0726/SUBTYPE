@@ -64,6 +64,7 @@ small{color:#668498}kbd{padding:2px 5px;border:1px solid #cbd5de;border-radius:4
   <input id="group-name" maxlength="32" placeholder="새 분류 이름" aria-label="분류 이름">
   <button id="group-create">분류 만들기</button>
   <select id="group-list" aria-label="편집할 버스 분류"></select>
+  <label>지역 <select id="group-region" aria-label="분류 지역"><option value="all">전국</option></select></label>
   <button id="group-rename">이름 변경</button><button id="group-delete">분류 삭제</button>
   <label>분류 RGB <input type="color" id="group-picker" aria-label="분류 색상 선택"></label>
   <input id="group-hex" maxlength="7" placeholder="#RRGGBB" aria-label="분류 RGB 코드" style="width:105px">
@@ -491,12 +492,87 @@ async function load(name){if(!FILES.includes(name))return;
 }
 const groupKey='subtype-kr-bus-groups-v1:'+EDIT_BRANCH;
 const groupEl=id=>document.getElementById('group-'+id);
-const groupList=groupEl('list'),groupOnly=groupEl('only'),picked=new Set();
-let busIds=new Set(),groups=[],groupBase=[],groupDirty=false;
+const groupList=groupEl('list'),groupOnly=groupEl('only'),groupRegion=groupEl('region'),picked=new Set();
+let busIds=new Set(),busRouteById=new Map(),regionNames=new Map(),groups=[],groupBase=[],groupDirty=false;
 const editingBuses=()=>country==='kr'&&file==='lines';
 const builtinTypes=[{"id":"builtin:all:airport_bus","name":"전국 · 공항버스","sourceColor":""},{"id":"builtin:all:city_bus","name":"전국 · 시내버스","sourceColor":""},{"id":"builtin:all:city_bus-trunk","name":"전국 · 간선버스","sourceColor":""},{"id":"builtin:all:city_bus-branch","name":"전국 · 지선버스","sourceColor":""},{"id":"builtin:all:metropolitan_bus","name":"전국 · 광역버스","sourceColor":""},{"id":"builtin:all:city_bus-night","name":"전국 · 심야버스","sourceColor":""},{"id":"builtin:all:village_bus","name":"전국 · 마을버스","sourceColor":""},{"id":"builtin:all:city_bus-loop","name":"전국 · 순환버스","sourceColor":""},{"id":"builtin:all:other_bus","name":"전국 · 기타 버스","sourceColor":""},{"id":"builtin:all:rural_bus","name":"전국 · 농어촌버스","sourceColor":""},{"id":"builtin:all:express_bus","name":"전국 · 급행버스","sourceColor":""},{"id":"builtin:all:city_bus-general","name":"전국 · 일반 시내버스","sourceColor":""},{"id":"builtin:all:city_bus-seat","name":"전국 · 좌석버스","sourceColor":""},{"id":"builtin:all:intercity_bus","name":"전국 · 시외버스","sourceColor":"#7961AD"},{"id":"builtin:all:brt","name":"전국 · BRT","sourceColor":"#2876BD"},{"id":"builtin:seoul:local-%EB%A6%AC%EB%AC%B4%EC%A7%84%20%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"서울 · 리무진 공항버스","sourceColor":"#7961AD"},{"id":"builtin:seoul:local-%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"서울 · 공항버스","sourceColor":""},{"id":"builtin:seoul:local-%EC%8B%AC%EC%95%BC%EB%B2%84%EC%8A%A4","name":"서울 · 심야버스","sourceColor":""},{"id":"builtin:seoul:local-%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"서울 · 간선버스","sourceColor":"#2965B1"},{"id":"builtin:seoul:local-%EC%83%88%EB%B2%BD%EB%8F%99%ED%96%89%EB%B2%84%EC%8A%A4","name":"서울 · 새벽동행버스","sourceColor":"#2965B1"},{"id":"builtin:seoul:local-%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"서울 · 지선버스","sourceColor":"#46A548"},{"id":"builtin:seoul:local-%EA%B4%91%EC%97%AD%EB%B2%84%EC%8A%A4","name":"서울 · 광역버스","sourceColor":"#D83C3C"},{"id":"builtin:seoul:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"서울 · 마을버스","sourceColor":"#5BB025"},{"id":"builtin:seoul:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"서울 · 순환버스","sourceColor":"#E1B900"},{"id":"builtin:seoul:local-%EA%B8%B0%ED%83%80%20%EB%B2%84%EC%8A%A4","name":"서울 · 기타 버스","sourceColor":"#687584"},{"id":"builtin:busan:local-%EA%B3%B5%ED%95%AD%EB%A6%AC%EB%AC%B4%EC%A7%84","name":"부산 · 공항리무진","sourceColor":"#9D8650"},{"id":"builtin:busan:local-%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"부산 · 공항버스","sourceColor":"#9D8650"},{"id":"builtin:busan:local-%EC%9D%BC%EB%B0%98%EB%B2%84%EC%8A%A4","name":"부산 · 일반버스","sourceColor":"#3169B2"},{"id":"builtin:busan:local-%EC%A2%8C%EC%84%9D%EB%B2%84%EC%8A%A4(%EC%82%B0%EC%84%B1)","name":"부산 · 좌석버스(산성)","sourceColor":"#EF333B"},{"id":"builtin:busan:local-%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"부산 · 급행버스","sourceColor":"#EF333B"},{"id":"builtin:busan:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"부산 · 마을버스","sourceColor":"#4AA544"},{"id":"builtin:daegu:local-%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"대구 · 간선버스","sourceColor":"#2876BD"},{"id":"builtin:daegu:local-%EB%A7%9E%EC%B6%A4%EB%B2%84%EC%8A%A4","name":"대구 · 맞춤버스","sourceColor":"#2876BD"},{"id":"builtin:daegu:local-%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"대구 · 지선버스","sourceColor":"#2876BD"},{"id":"builtin:daegu:local-%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"대구 · 농어촌버스","sourceColor":"#2876BD"},{"id":"builtin:daegu:local-%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"대구 · 급행버스","sourceColor":"#2876BD"},{"id":"builtin:daegu:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"대구 · 순환버스","sourceColor":"#2876BD"},{"id":"builtin:daegu:local-%EC%A7%81%ED%96%89%EB%B2%84%EC%8A%A4","name":"대구 · 직행버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"인천 · 간선버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"인천 · 지선버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EA%B4%91%EC%97%AD%EB%B2%84%EC%8A%A4","name":"인천 · 광역버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EC%A2%8C%EC%84%9D%EB%B2%84%EC%8A%A4","name":"인천 · 좌석버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"인천 · 마을버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"인천 · 급행버스","sourceColor":"#2876BD"},{"id":"builtin:incheon:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"인천 · 순환버스","sourceColor":"#2876BD"},{"id":"builtin:gwangju:local-%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"광주 · 간선버스","sourceColor":"#2876BD"},{"id":"builtin:gwangju:local-%EA%B8%89%ED%96%89%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"광주 · 급행간선버스","sourceColor":"#2876BD"},{"id":"builtin:gwangju:local-%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"광주 · 지선버스","sourceColor":"#2876BD"},{"id":"builtin:gwangju:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"광주 · 순환버스","sourceColor":"#2876BD"},{"id":"builtin:gwangju:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"광주 · 마을버스","sourceColor":"#2876BD"},{"id":"builtin:daejeon:local-%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"대전 · 급행버스","sourceColor":"#2876BD"},{"id":"builtin:daejeon:local-%EB%8F%84%EC%8B%9C%EB%B2%84%EC%8A%A4","name":"대전 · 도시버스","sourceColor":"#2876BD"},{"id":"builtin:daejeon:local-%EC%99%B8%EA%B3%BD%EB%B2%84%EC%8A%A4","name":"대전 · 외곽버스","sourceColor":"#2876BD"},{"id":"builtin:daejeon:local-%EA%B4%91%EC%97%AD%EB%B2%84%EC%8A%A4","name":"대전 · 광역버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"울산 · 시내버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EC%A2%8C%EC%84%9D%EB%B2%84%EC%8A%A4","name":"울산 · 좌석버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EB%A6%AC%EB%AC%B4%EC%A7%84%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"울산 · 리무진급행버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"울산 · 공항버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"울산 · 마을버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"울산 · 지선버스","sourceColor":"#2876BD"},{"id":"builtin:ulsan:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"울산 · 순환버스","sourceColor":"#2876BD"},{"id":"builtin:sejong:local-%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"세종 · 시내버스","sourceColor":"#2876BD"},{"id":"builtin:sejong:local-BRT","name":"세종 · BRT","sourceColor":"#2876BD"},{"id":"builtin:sejong:local-%EA%B4%91%EC%97%AD%EB%B2%84%EC%8A%A4","name":"세종 · 광역버스","sourceColor":"#2876BD"},{"id":"builtin:gyeonggi:local-%EC%9D%BC%EB%B0%98%20%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"경기 · 일반 농어촌버스","sourceColor":"#3BAD5A"},{"id":"builtin:gyeonggi:local-%EC%A7%81%ED%96%89%EC%A2%8C%EC%84%9D%20%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"경기 · 직행좌석 농어촌버스","sourceColor":"#E4473C"},{"id":"builtin:gyeonggi:local-%EC%A7%81%ED%96%89%EC%A2%8C%EC%84%9D%EB%B2%84%EC%8A%A4","name":"경기 · 직행좌석버스","sourceColor":"#E4473C"},{"id":"builtin:gyeonggi:local-%EC%9D%BC%EB%B0%98%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"경기 · 일반시내버스","sourceColor":"#3BAD5A"},{"id":"builtin:gyeonggi:local-%EC%9D%BC%EB%B0%98%ED%98%95%20%EC%8B%9C%EC%99%B8%EB%B2%84%EC%8A%A4","name":"경기 · 일반형 시외버스","sourceColor":"#7961AD"},{"id":"builtin:gyeonggi:local-%EC%9D%BC%EB%B0%98%ED%98%95%20%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"경기 · 일반형 공항버스","sourceColor":"#7961AD"},{"id":"builtin:gyeonggi:local-%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"경기 · 공항버스","sourceColor":"#7961AD"},{"id":"builtin:gyeonggi:local-%EB%A6%AC%EB%AC%B4%EC%A7%84%20%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"경기 · 리무진 공항버스","sourceColor":"#7961AD"},{"id":"builtin:gyeonggi:local-%EC%8B%AC%EC%95%BC%EB%B2%84%EC%8A%A4","name":"경기 · 심야버스","sourceColor":""},{"id":"builtin:gyeonggi:local-%EC%A2%8C%EC%84%9D%ED%98%95%20%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"경기 · 좌석형 공항버스","sourceColor":"#7961AD"},{"id":"builtin:gyeonggi:local-%EC%A2%8C%EC%84%9D%EB%B2%84%EC%8A%A4","name":"경기 · 좌석버스","sourceColor":"#338BD0"},{"id":"builtin:gyeonggi:local-%EA%B4%91%EC%97%AD%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"경기 · 광역급행버스","sourceColor":"#338BD0"},{"id":"builtin:gyeonggi:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"경기 · 마을버스","sourceColor":"#EAB500"},{"id":"builtin:gyeonggi:local-%EC%83%88%EB%B2%BD%EB%B2%84%EC%8A%A4","name":"경기 · 새벽버스","sourceColor":"#EAB500"},{"id":"builtin:gyeonggi:local-%EB%A7%9E%EC%B6%A4%EB%B2%84%EC%8A%A4","name":"경기 · 맞춤버스","sourceColor":"#EAB500"},{"id":"builtin:gyeonggi:local-%ED%86%B5%ED%95%99%EB%B2%84%EC%8A%A4","name":"경기 · 통학버스","sourceColor":"#3BAD5A"},{"id":"builtin:gyeonggi:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"경기 · 순환버스","sourceColor":""},{"id":"builtin:gangwon:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"강원 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:gangwon:local-%EC%9D%BC%EB%B0%98%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"강원 · 일반형시내버스","sourceColor":"#22CBD1"},{"id":"builtin:gangwon:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"강원 · 마을버스","sourceColor":"#22CBD1"},{"id":"builtin:chungbuk:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"충북 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:chungnam:local-%EC%9D%BC%EB%B0%98%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"충남 · 일반형시내버스","sourceColor":"#2A9D64"},{"id":"builtin:chungnam:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"충남 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:chungnam:local-%EA%B4%91%EC%97%AD%EA%B8%89%ED%96%89%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"충남 · 광역급행형시내버스","sourceColor":"#2A9D64"},{"id":"builtin:chungnam:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"충남 · 순환버스","sourceColor":"#2A9D64"},{"id":"builtin:jeonbuk:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"전북 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:jeonnam:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"전남 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:jeonnam:local-%EC%9D%BC%EB%B0%98%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"전남 · 일반형시내버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongbuk:local-%EC%9D%BC%EB%B0%98%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"경북 · 일반형시내버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongbuk:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"경북 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongbuk:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"경북 · 순환버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongnam:local-%EC%9D%BC%EB%B0%98%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"경남 · 일반형시내버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongnam:local-%EC%A2%8C%EC%84%9D%ED%98%95%EC%8B%9C%EB%82%B4%EB%B2%84%EC%8A%A4","name":"경남 · 좌석형시내버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongnam:local-%EB%A7%88%EC%9D%84%EB%B2%84%EC%8A%A4","name":"경남 · 마을버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongnam:local-%EC%9D%BC%EB%B0%98%ED%98%95%EB%86%8D%EC%96%B4%EC%B4%8C%EB%B2%84%EC%8A%A4","name":"경남 · 일반형농어촌버스","sourceColor":"#2A9D64"},{"id":"builtin:gyeongnam:local-%EC%88%9C%ED%99%98%EB%B2%84%EC%8A%A4","name":"경남 · 순환버스","sourceColor":"#2A9D64"},{"id":"builtin:jeju:local-%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"제주 · 간선버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"제주 · 지선버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EC%9D%BC%EB%B0%98%EA%B0%84%EC%84%A0%EB%B2%84%EC%8A%A4","name":"제주 · 일반간선버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EA%B8%89%ED%96%89%EB%B2%84%EC%8A%A4","name":"제주 · 급행버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EC%9D%8D%EB%A9%B4%EC%A7%80%EC%84%A0%EB%B2%84%EC%8A%A4","name":"제주 · 읍면지선버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EA%B3%B5%ED%95%AD%EB%A6%AC%EB%AC%B4%EC%A7%84%EB%B2%84%EC%8A%A4","name":"제주 · 공항리무진버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EA%B3%B5%ED%95%AD%EB%B2%84%EC%8A%A4","name":"제주 · 공항버스","sourceColor":"#2876BD"},{"id":"builtin:jeju:local-%EC%8B%AC%EC%95%BC%EB%B2%84%EC%8A%A4","name":"제주 · 심야버스","sourceColor":"#2876BD"}];
 const builtinGroup=g=>g.id.startsWith('builtin:');
 const currentGroup=()=>groups.find(g=>g.id===groupList.value)||builtinTypes.find(g=>g.id===groupList.value);
+const editorBusTypeNames={airport_bus:'공항버스',city_bus:'시내버스',village_bus:'마을버스',rural_bus:'농어촌버스',metropolitan_bus:'광역버스',express_bus:'급행버스',intercity_bus:'시외버스',brt:'BRT',other_bus:'기타 버스'};
+const editorIncheonBusTypes=new Map(Object.entries({1:'지선버스',2:'간선버스',3:'좌석버스',4:'광역버스',6:'마을버스',8:'급행버스',9:'지선버스',10:'좌석버스'}));
+function editorRouteRegion(route){return String(route?.regionId||'').trim()||'__unknown__'}
+function editorRegionMatches(route,regionId){return !regionId||regionId==='all'||editorRouteRegion(route)===regionId}
+function populateGroupRegions(){
+ const routes=[...(indexCache.kr?.routes||[])].filter(route=>busIds.has(route.id));
+ busRouteById=new Map(routes.map(route=>[route.id,route]));
+ const regions=new Map();let unknown=0;
+ for(const route of routes){
+  const id=editorRouteRegion(route);
+  if(id==='__unknown__'){unknown++;continue}
+  const label=String(route.regionKo||route.region?.ko||route.regionNameKo||id).trim();
+  if(!regions.has(id))regions.set(id,label);
+ }
+ regionNames=new Map([['all','전국'],...regions]);
+ const options=[new Option('전국 · 모든 지역','all'),...Array.from(regions,([id,label])=>new Option(label,id))
+  .sort((a,b)=>a.text.localeCompare(b.text,'ko'))];
+ if(unknown)options.push(new Option('지역 미지정','__unknown__'));
+ groupRegion.replaceChildren(...options);
+ groupRegion.value='all';
+}
+function editorIsSeoulNight(route){
+ return route?.category==='other_bus'&&route?.categoryKo==='기타 버스'&&route?.regionId==='seoul'&&/^(?:엔|N|심야에이|심야A)\d+$/i.test(String(route?.routeNumber||''));
+}
+function editorBusType(route){
+ if(editorIsSeoulNight(route))return 'city_bus';
+ const label=[route?.regionalCategory,route?.categoryKo].join(' ');
+ if(route?.airportServiceKind!=='airport_connection'&&(['airport_bus','airport_limousine'].includes(route?.airportServiceKind)||/공항\s*(버스|리무진)/.test(label)))return 'airport_bus';
+ if(/시외버스/.test(label))return 'intercity_bus';
+ if(/비알티|BRT/i.test(label)||route?.mode==='brt')return 'brt';
+ if(/마을버스/.test(label)||route?.mode==='village_bus')return 'village_bus';
+ if(/농어촌/.test(label))return 'rural_bus';
+ const valid=['city_bus','village_bus','rural_bus','metropolitan_bus','express_bus','intercity_bus','airport_bus','brt','other_bus'];
+ return [route?.normalizedCategory,route?.routeType,route?.category].find(value=>valid.includes(value))||'other_bus';
+}
+function editorBusDetail(route){
+ if(editorIsSeoulNight(route))return 'night';
+ const label=String(route?.categoryKo||route?.regionalCategory||'');
+ if(/간선/.test(label))return 'trunk';
+ if(/지선/.test(label))return 'branch';
+ if(/좌석/.test(label))return 'seat';
+ if(/심야/.test(label))return 'night';
+ if(/순환/.test(label))return 'loop';
+ return 'general';
+}
+function editorRegionalBusLabels(route){
+ const localCode=route?.regionId==='incheon'&&editorIncheonBusTypes.get(String(route?.officialCategoryCode));
+ const local=localCode||route?.regionalCategory||route?.categoryKo||editorBusTypeNames[editorBusType(route)]||'기타 버스';
+ const main=editorIsSeoulNight(route)?'심야버스':local==='비알티'?'BRT':local;
+ const labels=new Set(main?[main]:[]);
+ const number=String(route?.routeNumber||''),service=number+' '+(route?.line?.ko||'');
+ if(/심야/.test(service)||(['seoul','gyeonggi'].includes(route?.regionId)&&/^(N|엔)\d/i.test(number)))labels.add('심야버스');
+ if(/새벽/.test(service))labels.add(route?.regionId==='seoul'?'새벽동행버스':'새벽버스');
+ if(/맞춤/.test(service))labels.add('맞춤버스');
+ if(/통학/.test(service))labels.add('통학버스');
+ if(/순환/.test(number))labels.add('순환버스');
+ if(editorBusType(route)==='airport_bus')labels.add('공항버스');
+ for(const tag of Array.isArray(route?.serviceTags)?route.serviceTags:[])if(typeof tag==='string'&&tag.trim())labels.add(tag.trim());
+ return [...labels];
+}
+function editorBuiltinGroupMatches(group,route){
+ const [,scope,category]=String(group?.id||'').split(':');
+ if(!category||!editorRegionMatches(route,scope||'all'))return false;
+ if(category.startsWith('local-')){
+  let label=category.slice(6);try{label=decodeURIComponent(label)}catch{}
+  return editorRegionalBusLabels(route).includes(label);
+ }
+ if(category.startsWith('city_bus-'))return editorBusType(route)==='city_bus'&&editorBusDetail(route)===category.slice('city_bus-'.length);
+ return editorBusType(route)===category;
+}
+function groupRouteIds(group){
+ if(!group)return new Set();
+ if(!builtinGroup(group))return new Set(Array.isArray(group.routes)?group.routes:[]);
+ return new Set([...busIds].filter(id=>editorBuiltinGroupMatches(group,busRouteById.get(id))));
+}
 function patchGroup(fields){
  const g=currentGroup();
  if(!g)return;
@@ -521,6 +597,7 @@ groupEl('color').onclick=()=>{
 groupEl('default').onclick=()=>patchGroup({color:undefined});
 function initGroups(){
  busIds=new Set(indexCache.kr.routes.filter(r=>['bus','village_bus','express_bus','brt'].includes(r.mode)).map(r=>r.id));
+ populateGroupRegions();
  const draft=JSON.parse(localStorage.getItem(groupKey)||'null');
  try{
   const saved=JSON.parse(localStorage.getItem('subtype-editor-published-pending-v1')||'null');
@@ -541,15 +618,21 @@ function updateGroups(id=groupList.value){
   const section=document.createElement('optgroup');section.label=title;
   for(const item of list){
    const g=groups.find(x=>x.id===item.id)||item;
-   section.append(new Option((g.deleted?'[삭제됨] ':'')+item.name+(builtinGroup(g)?'':' ('+g.routes.length+')'),g.id));
+   const regionTag=!builtinGroup(g)&&(g.regionId||'all')!=='all'?' · '+(regionNames.get(g.regionId)||g.regionId):'';
+   section.append(new Option((g.deleted?'[삭제됨] ':'')+item.name+(builtinGroup(g)?'':' ('+g.routes.length+')'+regionTag),g.id));
   }
   if(list.length)groupList.append(section);
  }
  if([...groupList.options].some(o=>o.value===id))groupList.value=id;
  const g=currentGroup();
- const locked=!g||builtinGroup(g)||g.deleted;
- if(locked)groupOnly.checked=false;
- for(const key of ['rename','only','add','remove','all'])groupEl(key).disabled=!!locked;
+ const isBuiltin=!!g&&builtinGroup(g),locked=!g||isBuiltin||g.deleted;
+ if(!g||g.deleted)groupOnly.checked=false;
+ for(const key of ['rename','add','remove','all'])groupEl(key).disabled=!!locked;
+ groupOnly.disabled=!g||!!g.deleted;
+ groupRegion.disabled=!!g&&(isBuiltin||!!g.deleted);
+ const regionValue=g?(isBuiltin?(g.id.split(':')[1]||'all'):(g.regionId||'all')):(groupRegion.value||'all');
+ if(![...groupRegion.options].some(option=>option.value===regionValue))groupRegion.add(new Option(regionValue,regionValue));
+ groupRegion.value=regionValue;
  groupEl('delete').textContent=g?.deleted?'분류 복원':'분류 삭제';
  if(prev!==groupList.value||!picked.size)syncGroupColor();
  groupEl('info').textContent=picked.size+'개 선택 · '+(groupDirty?'임시 저장됨 · 공개하려면 게임에 적용을 누르세요.':'여러 분류에 같은 노선을 넣을 수 있습니다.');
@@ -569,13 +652,15 @@ function changeGroupName(create){
  const name=input.trim().normalize('NFC');
  if(!name||name.length>32||groups.some(x=>x.name===name&&(create||x!==g)))return alert('중복되지 않는 이름을 1~32자로 입력하세요.');
  const id=create?'g'+crypto.randomUUID():g.id;
- const next=create?[...groups,{id,name,routes:[]}]:groups.map(x=>x===g?{...x,name}:x);
+ const next=create?[...groups,{id,name,regionId:groupRegion.value||'all',routes:[]}]:groups.map(x=>x===g?{...x,name}:x);
  groupEl('name').value='';groupOnly.checked=false;storeGroups(next,id);
 }
 function assignGroup(remove,all){
  const g=currentGroup();
- const ids=all?visible.map(i=>rows[i][2]).filter(id=>busIds.has(id)):[...picked];
- if(!ids.length)return alert('대상 버스 노선이 없습니다.');
+ const scope=g?.regionId||'all';
+ const candidates=all?visible.map(i=>rows[i][2]):[...picked];
+ const ids=candidates.filter(id=>busIds.has(id)&&editorRegionMatches(busRouteById.get(id),scope));
+ if(!ids.length)return alert('선택한 분류 지역에 추가할 버스 노선이 없습니다.');
  if(all&&!confirm('검색 결과의 버스 '+ids.length+'개를 “'+g.name+'”에 추가할까요?'))return;
  const members=new Set(g.routes);
  for(const id of ids)remove?members.delete(id):members.add(id);
@@ -592,7 +677,13 @@ groupEl('remove').onclick=()=>assignGroup(true,false);
 groupEl('all').onclick=()=>assignGroup(false,true);
 groupEl('clear').onclick=()=>{picked.clear();updateGroups();render()};
 groupEl('reset').onclick=()=>{if(confirm('임시 분류 변경을 모두 취소할까요?')){groupBase=remoteOverrides.busGroups||[];storeGroups(structuredClone(groupBase))}};
-groupList.onchange=groupOnly.onchange=()=>{page=0;picked.clear();updateGroups();refresh()};
+groupList.onchange=()=>{page=0;picked.clear();groupOnly.checked=false;updateGroups();refresh()};
+groupOnly.onchange=()=>{page=0;picked.clear();updateGroups();refresh()};
+groupRegion.onchange=()=>{
+ const g=currentGroup();
+ if(g&&!builtinGroup(g)&&!g.deleted)patchGroup({regionId:groupRegion.value||'all'});
+ else refresh();
+};
 table.addEventListener('change',e=>{
  const id=e.target.dataset.busPick;
  if(!id)return;
@@ -609,8 +700,16 @@ function groupCell(row){
 
 function refresh(){
  const key=q.value.trim().toLocaleLowerCase('ko');visible=[];
- const members=editingBuses()&&groupOnly.checked?new Set(currentGroup()?.routes):null;
- rows.forEach((r,i)=>{if(members&&!members.has(r[2]))return;if(changesOnly.checked&&!isChanged(i))return;if(key&&!r.some(v=>String(v).toLocaleLowerCase('ko').includes(key)))return;visible.push(i)});
+ const selectedGroup=editingBuses()?currentGroup():null;
+ const scope=selectedGroup&&!builtinGroup(selectedGroup)&&!selectedGroup.deleted?(selectedGroup.regionId||'all'):'all';
+ const members=editingBuses()&&groupOnly.checked?groupRouteIds(selectedGroup):null;
+ rows.forEach((r,i)=>{
+  if(scope!=='all'&&!editorRegionMatches(busRouteById.get(r[2]),scope))return;
+  if(members&&!members.has(r[2]))return;
+  if(changesOnly.checked&&!isChanged(i))return;
+  if(key&&!r.some(v=>String(v).toLocaleLowerCase('ko').includes(key)))return;
+  visible.push(i);
+ });
  page=Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));render()
 }
 function render(){
