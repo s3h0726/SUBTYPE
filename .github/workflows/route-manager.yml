@@ -1,0 +1,51 @@
+name: Route Manager Windows
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['route-manager/**', '.github/workflows/route-manager.yml']
+  push:
+    branches: [main]
+    paths: ['route-manager/**', '.github/workflows/route-manager.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: route-manager
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /route-manager/
+            /tools/lib/kr-*.cjs
+            /tools/build-kr-canonical.cjs
+            /js/typing-model.js
+            /js/feature-flags.js
+            /js/chuncheon-game-index.js
+            /data/kr/generated/index.json
+            /data/kr/canonical/provincial-gbis-inventory.json
+            /data/kr/canonical/provincial-gbis-source/240000156-*.gz
+            /data/kr/canonical/bus-source/topis/119900007-*.gz
+            /data/kr/canonical/bus-candidates.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m venv .venv
+          .venv/Scripts/python -m pip install -r requirements.txt
+          ./node.ps1
+          $env:PATH="$pwd/.venv;$env:PATH"
+          .venv/Scripts/python -m unittest discover -s tests -v
+      - run: ./build.bat
+      - run: |
+          $env:QT_QPA_PLATFORM="offscreen"
+          $p=Start-Process -FilePath dist/SUBTYPE-Route-Manager.exe -ArgumentList '--smoke' -PassThru -Wait -WindowStyle Hidden
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SUBTYPE-Route-Manager-Windows-x64
+          path: route-manager/dist/*.exe
+          if-no-files-found: error
