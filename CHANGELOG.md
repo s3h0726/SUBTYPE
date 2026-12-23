@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.21] — 2026-12-23
+
+- Add four Gyeonggi loop routes and 76 simulated Ddokbus courses to the Korean bus catalog
+
 ## [v0.21.20] — 2026-12-23
 
 - Increase default road bus strokes in typing and network maps
