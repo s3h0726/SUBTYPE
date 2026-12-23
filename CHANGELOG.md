@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.19] — 2026-12-23
+
+- Enable bus road snapping by default and remember opt-outs
+
 ## [v0.21.18] — 2026-12-23
 
 - Merge pull request #153 from s3h0726/bus-road-snap-all-routes 전국 버스 타이핑 지도에 도로 스냅과 원본 비교 추가
