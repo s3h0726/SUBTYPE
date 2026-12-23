@@ -85,7 +85,213 @@ function animateTrain(rail,from,to,motion,index){
   const frame=now=>{const p=duration?Math.min(1,(now-start)/duration):1,eased=1-Math.pow(1-p,3),point=pointAtTrackDistance(path,startDistance+(path.total-startDistance)*eased)||to;rail.train.setLatLng(point);if(p<1)rail.animation=requestAnimationFrame(frame);else rail.animation=null};frame(start)
 }
 function typingSegment(rail,from,to){const key=`${from}:${to}`;if(rail.segmentCache.has(key))return rail.segmentCache.get(key);const a=rail.stationOffsets[from],b=rail.stationOffsets[to],last=rail.stationOffsets.length-1,closing=rail.loopClosingGeometry,segment=closing&&from===last&&to===0?closing.map(p=>[...p]):closing&&from===0&&to===last?closing.map(p=>[...p]).reverse():a<=b?rail.points.slice(a,b+1):rail.points.slice(b,a+1).reverse(),lengths=new Float64Array(segment.length);for(let i=1;i<segment.length;i++){const p=segment[i-1],q=segment[i],dx=(q[1]-p[1])*Math.cos((p[0]+q[0])*Math.PI/360),dy=q[0]-p[0];lengths[i]=lengths[i-1]+Math.hypot(dx,dy)}const cached={segment,lengths,total:lengths.at(-1)||0};rail.segmentCache.set(key,cached);return cached}
-function clearRouteLayers(rail){rail.map.stop();stopAnimation(rail);rail.railLayer.clearLayers();rail.stationLayer.clearLayers();rail.trainLayer.clearLayers();rail.markers=[];rail.train=null;rail.routeId=null;rail.routeKey=null;rail.points=[];updateDebug()}
+// Display-only matching for road buses. Keep source geometry and visit order immutable.
+function isRoadBus(route){
+  const mode=String(route.mode||'').toLowerCase();
+  return !['river_bus','water_bus','ferry'].includes(mode) &&
+    (mode==='brt'||/(^|_)bus$/.test(mode)||/^kr-bus-/.test(route.id));
+}
+function busMeters(a,b){
+  return 111195*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180));
+}
+function busLength(points){
+  return points.reduce((s,p,i)=>i?s+busMeters(points[i-1],p):0,0);
+}
+// Keep every stop and simplify only the intermediate observations sent to OSRM.
+function busSamples(points,first,last){
+  const keep=new Set([first,last]),stack=[[first,last]];
+  while(stack.length){
+    const [l,r]=stack.pop(),a=points[l],b=points[r],cos=Math.cos(a[0]*Math.PI/180);
+    const x=(b[1]-a[1])*cos,y=b[0]-a[0];
+    let best=6,split;
+    for(let i=l+1;i<r;i++){
+      const p=points[i],u=(p[1]-a[1])*cos,v=p[0]-a[0];
+      const t=Math.max(0,Math.min(1,(u*x+v*y)/(x*x+y*y||1)));
+      const d=111195*Math.hypot(u-t*x,v-t*y);
+      if(d>best){best=d;split=i}
+    }
+    if(split===undefined&&r>l+1&&busMeters(a,b)>180)split=(l+r)>>1;
+    if(split!==undefined){keep.add(split);stack.push([l,split],[split,r])}
+  }
+  return [...keep].sort((a,b)=>a-b);
+}
+function busBatches({points,offsets}){
+  const indexes=[offsets[0]];
+  for(let i=1;i<offsets.length;i++)indexes.push(...busSamples(points,offsets[i-1],offsets[i]).slice(1));
+  const batches=[];
+  for(let i=0;i<indexes.length-1;i+=79)batches.push(indexes.slice(i,i+80));
+  return batches;
+}
+function busMatchUrl(points,indexes){
+  const coords=indexes.map(i=>points[i][1].toFixed(6)+','+points[i][0].toFixed(6));
+  const base=globalThis.SUBTYPE_OSRM_URL||'https://router.project-osrm.org';
+  return base+'/match/v1/driving/'+coords.join(';')+'?geometries=geojson&overview=full&tidy=false&radiuses='+indexes.map(()=>12).join(';');
+}
+// Match only successive observations within one continuous road trace.
+// Never bridge an unmatched stop, split trace or implausible detour.
+function busMatchParts(points,indexes,data){
+  const parts=[];
+  if(data?.code!=='Ok'||data.tracepoints?.length!==indexes.length)return parts;
+  const paths=new Map();
+  let prev;
+  data.tracepoints.forEach((tp,i)=>{
+    const m=data.matchings?.[tp?.matchings_index];
+    if(!tp||!m?.geometry?.coordinates||!Array.isArray(tp.location)){prev=null;return}
+    if(!paths.has(m))paths.set(m,m.geometry.coordinates.map(([x,y])=>[y,x]));
+    const path=paths.get(m),at=[tp.location[1],tp.location[0]],index=indexes[i];
+    const same=prev?.m===m&&prev.wp+1===tp.waypoint_index;
+    let k=same?prev.k:0;
+    while(k<path.length&&busMeters(at,path[k])>0.5)k++;
+    if(k===path.length||!(busMeters(at,points[index])<=32)){prev=null;return}
+    if(same&&k>prev.k){
+      const line=path.slice(prev.k,k+1),original=points.slice(prev.index,index+1);
+      const d=busLength(line),raw=busLength(original);
+      if(d<=raw*1.28+20&&raw<=d*1.35+25)parts.push([prev.index,index,line]);
+    }
+    prev={m,k,index,wp:tp.waypoint_index};
+  });
+  return parts;
+}
+function busAssemble(raw,parts){
+  const points=[],visits=new Map(),edges=new Map(parts.map(p=>[p[0],p]));
+  for(let i=0;i<raw.points.length;){
+    const part=edges.get(i);
+    visits.set(i,points.length);
+    if(!part){points.push(raw.points[i++]);continue}
+    points.push(...part[2].slice(0,-1));
+    i=part[1];
+    if(!edges.has(i)){visits.set(i,points.length);points.push(part[2].at(-1));i++}
+  }
+  return {points,offsets:raw.offsets.map(i=>visits.get(i))};
+}
+// A short sideways step between two long, parallel runs can be softened
+// without a road service. Preserve all stops and real turns.
+function busLocalTravel(raw){
+  const points=raw.points.slice(),stops=new Set(raw.offsets);
+  for(let i=1;i+2<points.length;i++){
+    if(stops.has(i)||stops.has(i+1))continue;
+    const [a,b,c,d]=raw.points.slice(i-1,i+3);
+    const step=busMeters(b,c),u=busMeters(a,b),v=busMeters(c,d);
+    if(step<1||step>16||Math.min(u,v)<step*3||Math.max(u,v)>220)continue;
+    const cos=Math.cos(a[0]*Math.PI/180);
+    const angle=(p,q)=>Math.atan2(q[0]-p[0],(q[1]-p[1])*cos);
+    if(Math.cos(angle(a,b)-angle(c,d))<.995||Math.abs(Math.cos(angle(a,b)-angle(b,c)))>.6)continue;
+    const lerp=t=>a.map((x,j)=>x+(d[j]-x)*t);
+    points[i]=lerp(u/(u+step+v));
+    points[i+1]=lerp((u+step)/(u+step+v));
+    i++;
+  }
+  return {points,offsets:raw.offsets};
+}
+const busConsentKey='subtype.bus.osrm.v1';
+function busStorage(key,value){
+  try{
+    if(value===undefined)return localStorage.getItem(key);
+    localStorage.setItem(key,value);
+  }catch{}
+}
+let busLastRequest=0;
+async function busLoadParts(raw,indexes,signal){
+  const url=busMatchUrl(raw.points,indexes);
+  const digest=await globalThis.crypto?.subtle?.digest('SHA-256',new TextEncoder().encode(url));
+  const key=digest&&'subtype.bus.match.v1.'+Array.from(new Uint8Array(digest)).join('.');
+  if(key){
+    try{
+      const cached=JSON.parse(busStorage(key));
+      if(cached?.until>Date.now())return busMatchParts(raw.points,indexes,cached.data);
+    }catch{}
+  }
+  await new Promise(done=>setTimeout(done,Math.max(0,busLastRequest+1200-Date.now())));
+  signal.throwIfAborted();
+  busLastRequest=Date.now();
+  const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),credentials:'omit',referrerPolicy:'no-referrer'});
+  if(response.status===400)return [];
+  if(!response.ok)throw Error('OSRM '+response.status);
+  const data=await response.json(),parts=busMatchParts(raw.points,indexes,data);
+  if(key&&parts.length){
+    const compact={code:data.code,tracepoints:data.tracepoints,matchings:data.matchings.map(({geometry})=>({geometry}))};
+    busStorage(key,JSON.stringify({until:Date.now()+7*86400000,data:compact}));
+  }
+  return parts;
+}
+function busRefresh(rail,route,travel,state){
+  if(rail.busState!==state)return;
+  clearTimeout(state.timer);
+  if(rail.animation||rail.typingAnimation){
+    state.timer=setTimeout(()=>busRefresh(rail,route,travel,state),80);
+    return;
+  }
+  const {points,offsets}=travel;
+  rail.points=points;rail.stationOffsets=offsets;rail.segmentCache.clear();
+  rail.stationPoints=state.original?latLngs(route):offsets.map(i=>points[i]);
+  rail.markers.forEach((marker,i)=>marker.setLatLng(rail.stationPoints[i]));
+  rail.base.setLatLngs(points);
+  rail.remaining.setLatLngs(points.slice(offsets[rail.index]));
+  rail.completed.setLatLngs(points.slice(0,offsets[rail.index]+1));
+  rail.busLines.forEach(([line,a,b])=>line.setLatLngs(points.slice(offsets[Math.min(a,b)],offsets[Math.max(a,b)]+1)));
+  const path=typingSegment(rail,rail.index,rail.nextIndex);
+  rail.typingDistance=path.total*(rail.typingProgress||0);
+  rail.train.setLatLng(pointAtTrackDistance(path,rail.typingDistance)||rail.stationPoints[rail.index]);
+}
+function busControls(rail,route,raw,local){
+  const status=$('#basemap-status');
+  if(!status)return;
+  const panel=document.createElement('div'),toggle=document.createElement('button'),compare=document.createElement('button');
+  panel.className='basemap-status';
+  panel.style.cssText='pointer-events:auto;display:flex;gap:5px;padding:3px';
+  for(const btn of [toggle,compare]){
+    btn.type='button';btn.style.cssText='font-size:12px;padding:5px 8px;min-height:28px;cursor:pointer';
+    panel.append(btn);
+  }
+  status.hidden=true;status.after(panel);
+  const state=rail.busState={panel,status,original:false,travel:local};
+  const base=globalThis.SUBTYPE_OSRM_URL||'https://router.project-osrm.org';
+  const refresh=()=>{
+    compare.textContent=state.original?'보정 보기':'원본 보기';
+    busRefresh(rail,route,state.original?raw:state.travel,state);
+  };
+  compare.textContent='원본 보기';
+  compare.onclick=()=>{state.original=!state.original;refresh()};
+  const start=async()=>{
+    const controller=state.controller=new AbortController(),parts=[],batches=busBatches(local);
+    toggle.title='클릭하면 모든 버스 노선의 외부 도로 스냅을 끕니다';
+    let failed=false;
+    try{
+      for(const [i,batch] of batches.entries()){
+        if(i>0&&document.body?.dataset.currentScreen&&document.body.dataset.currentScreen!=='game')break;
+        toggle.textContent='도로 대조 '+(i+1)+'/'+batches.length;
+        const result=await busLoadParts(local,batch,controller.signal);
+        if(controller.signal.aborted)return;
+        parts.push(...result);
+        if(result.length){
+          state.travel=busAssemble(local,parts);
+          if(!state.original)refresh();
+        }
+      }
+    }catch{failed=true}
+    if(controller.signal.aborted)return;
+    const complete=!failed&&parts.length===batches.reduce((n,b)=>n+b.length-1,0);
+    toggle.textContent=complete?'도로 스냅 ON':parts.length?'일부 스냅':'도로 대조 실패';
+  };
+  toggle.onclick=()=>{
+    if(state.controller){
+      state.controller.abort();state.controller=null;state.travel=local;busStorage(busConsentKey,'off');
+      toggle.textContent='도로 스냅 켜기';toggle.title='';refresh();return;
+    }
+    if(!confirm('모든 버스 노선에 도로 스냅을 켤까요? 앞으로 플레이하는 버스의 경로 좌표를 '+base+'에 보내 도로와 대조합니다. 결과는 이 브라우저에 7일간 캐시하며 이 버튼으로 언제든 끌 수 있습니다.'))return;
+    busStorage(busConsentKey,base);start();
+  };
+  toggle.textContent='도로 스냅 켜기';
+  if(busStorage(busConsentKey)===base)start();
+}
+
+function clearRouteLayers(rail){
+  if(rail.busState){
+    const state=rail.busState;
+    state.controller?.abort();clearTimeout(state.timer);state.panel.remove();state.status.hidden=false;
+    rail.busState=null;
+  }
+  rail.map.stop();stopAnimation(rail);rail.railLayer.clearLayers();rail.stationLayer.clearLayers();rail.trainLayer.clearLayers();rail.markers=[];rail.train=null;rail.routeId=null;rail.routeKey=null;rail.points=[];updateDebug()}
 function stationGapZoom(rail,index,nextIndex){
  const a=rail.stationPoints?.[index],b=rail.stationPoints?.[nextIndex];
  if(!a||!b)return 14;
@@ -101,7 +307,14 @@ function centerArrivalCamera(rail,index,nextIndex,initial=false){
 }
 function createRouteLayers(rail,route,index,options={}){
   rail.loopClosingGeometry=route.countryId==='tw'&&route.loop?route.loopClosingGeometry:null;
-  clearRouteLayers(rail);const {L,map}=rail,stationPoints=latLngs(route),travel=travelGeometry(route);if(!travel)return false;const points=travel.points;rail.routeId=route.id;rail.routeKey=route.renderKey||route.id;rail.points=points;rail.stationPoints=stationPoints;rail.stationOffsets=travel.offsets;rail.segmentCache=new Map();rail.index=index;rail.nextIndex=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(index+1,route.stations.length-1);
+  clearRouteLayers(rail);
+  const {L,map}=rail,raw=travelGeometry(route);
+  if(!raw)return false;
+  const bus=isRoadBus(route)&&!route.stations.some(s=>s.airportIncomingTransfer);
+  const travel=bus?busLocalTravel(raw):raw,points=travel.points;
+  const stationPoints=bus?travel.offsets.map(i=>points[i]):latLngs(route);
+  rail.busLines=[];rail.typingProgress=0;
+  rail.routeId=route.id;rail.routeKey=route.renderKey||route.id;rail.points=points;rail.stationPoints=stationPoints;rail.stationOffsets=travel.offsets;rail.segmentCache=new Map();rail.index=index;rail.nextIndex=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(index+1,route.stations.length-1);
   const virtualStops=route.category==='custom'&&route.stations.some(station=>station.airportIncomingTransfer);
   if(virtualStops){
     rail.base=L.layerGroup().addTo(rail.railLayer);
@@ -111,11 +324,12 @@ function createRouteLayers(rail,route,index,options={}){
       if(part.length<2)part.push([arrival.latitude,arrival.longitude]);
       L.polyline(part,{color:air?'#ffbd64':route.lineColor,weight:air?5:7,opacity:air?0.9:0.8,dashArray:air?'12 12':undefined}).addTo(rail.railLayer);
     }
-  }else rail.base=L.polyline(points,{color:'#182923',weight:11,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);if(Array.isArray(route.segments))for(const segment of route.segments){const from=travel.offsets[segment.fromStation],to=travel.offsets[segment.toStation];L.polyline(points.slice(Math.min(from,to),Math.max(from,to)+1),{color:segment.lineColor,weight:7,opacity:.72,lineCap:'round'}).addTo(rail.railLayer)}
+  }else rail.base=L.polyline(points,{color:'#182923',weight:11,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);if(Array.isArray(route.segments))for(const segment of route.segments){const from=travel.offsets[segment.fromStation],to=travel.offsets[segment.toStation];const line=L.polyline(points.slice(Math.min(from,to),Math.max(from,to)+1),{color:segment.lineColor,weight:7,opacity:.72,lineCap:'round'}).addTo(rail.railLayer);if(bus)rail.busLines.push([line,segment.fromStation,segment.toStation])}
   rail.remaining=L.polyline(virtualStops?[]:points.slice(travel.offsets[index]),{color:route.lineColor,weight:7,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);
   rail.completed=L.polyline(virtualStops?[]:points.slice(0,travel.offsets[index]+1),{color:route.lineColor,weight:8,opacity:1,lineCap:'round'}).addTo(rail.railLayer);
   rail.markers=route.stations.map((station,i)=>L.marker(stationPoints[i],{interactive:false,keyboard:false,zIndexOffset:i===index?500:0,icon:stationIcon(L,station,i===index?'current':i===rail.nextIndex?'next':i===index-1?'previous':'other',route.lineColor,route.countryId,route)}).addTo(rail.stationLayer));
   rail.train=L.marker(stationPoints[index],{interactive:false,keyboard:false,zIndexOffset:1000,icon:vehicleIcon(L,route)}).addTo(rail.trainLayer);
+  if(bus)busControls(rail,route,raw,travel);
   const cameraRouteKey=rail.routeKey;requestAnimationFrame(()=>{if(rail.routeKey!==cameraRouteKey||rail.index!==index)return;map.invalidateSize({pan:false});centerArrivalCamera(rail,index,rail.nextIndex,true)});updateDebug()
 }
 function updateRouteProgress(rail,route,index,motion,options={}){
