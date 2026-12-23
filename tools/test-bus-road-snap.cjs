@@ -41,8 +41,7 @@ let calls=0;
 context.fetch=async()=>{calls++;return {ok:true,json:async()=>data}};
 busControls(rail,route,raw,raw);
 const [toggle,compare]=status.panel.children;
-assert.equal(calls,0);
-toggle.onclick();
+assert.ok(rail.busState.controller);
 setTimeout(()=>{
   assert.equal(calls,1);
   assert.equal(rail.points.length,4);
@@ -51,5 +50,11 @@ setTimeout(()=>{
   compare.onclick();assert.equal(rail.points,raw.points);
   compare.onclick();assert.equal(rail.points.length,4);
   toggle.onclick();assert.equal(rail.points,raw.points);
+  busControls(rail,route,raw,raw);
+  assert.equal(status.panel.children[0].textContent,'도로 스냅 켜기');
+  assert.ok(!rail.busState.controller);
+  status.panel.children[0].onclick();
+  assert.ok(rail.busState.controller);
+  status.panel.children[0].onclick();
   console.log('Bus road snap tests passed');
 },50);

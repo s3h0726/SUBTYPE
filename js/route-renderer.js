@@ -254,7 +254,7 @@ function busControls(rail,route,raw,local){
   compare.onclick=()=>{state.original=!state.original;refresh()};
   const start=async()=>{
     const controller=state.controller=new AbortController(),parts=[],batches=busBatches(local);
-    toggle.title='클릭하면 모든 버스 노선의 외부 도로 스냅을 끕니다';
+    toggle.title='버스 노선 좌표를 '+base+'에 보내 도로와 대조합니다. 클릭하면 모든 버스의 도로 스냅을 끕니다.';
     let failed=false;
     try{
       for(const [i,batch] of batches.entries()){
@@ -282,7 +282,8 @@ function busControls(rail,route,raw,local){
     busStorage(busConsentKey,base);start();
   };
   toggle.textContent='도로 스냅 켜기';
-  if(busStorage(busConsentKey)===base)start();
+  const preference=busStorage(busConsentKey);
+  if(preference===base || (preference==null && base==='https://router.project-osrm.org'))start();
 }
 
 function clearRouteLayers(rail){
