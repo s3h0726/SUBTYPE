@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.23] — 2026-12-24
+
+- Remove all 76 simulated Ddokbus courses and preserve four Gyeonggi loop routes
+
 ## [v0.21.22] — 2026-12-24
 
 - Add Windows Route Manager for user-driven bulk bus imports (#154)
