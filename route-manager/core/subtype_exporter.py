@@ -74,7 +74,9 @@ def convert(root, r):
         "dirs",
     ):
         if not r.get(k):
-            raise Problem("미확인 · " + k)
+            from collectors.local_bis import COLUMNS, KOREAN
+
+            raise Problem("미확인 · " + dict(zip(COLUMNS, KOREAN)).get(k, k))
     if r["region"] not in REGIONS:
         raise Problem("관할 광역자치단체 확인")
     if not re.fullmatch(r"https://[\w.-]+(?:/[\w./%-]*)?", r["url"]):
