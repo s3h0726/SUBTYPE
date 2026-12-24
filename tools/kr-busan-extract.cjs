@@ -19,7 +19,7 @@ for(const file of fs.readdirSync(src).filter(f=>/^kr-bus-busan-.*\.json$/.test(f
  if(!st.length)throw Error('missing stations');
  const detail=[tag('line',{value1:rid,text1:r.routeNumber,text2:r.categoryKo,text3:st[0].ko,text4:st.at(-1).ko,text6:(r.operatorNamesKo||[r.operator?.ko]).join(',')}),tag('line',{})];
  for(const s of st)detail.push(tag('line',{value1:s.sourceStopId||s.id,text1:s.sourceName||s.ko,text2:s.longitude,text3:s.latitude,text4:s.arsId}));
- const files={'detail-'+key+'.xml':xml('lines',detail)};
+ const files={['detail-'+key+'.xml']:xml('lines',detail)};
  if(g.length&&g.every(p=>Array.isArray(p)&&p.length>=2&&p.every(Number.isFinite)))files['shape-'+key+'.xml']=xml('coords',[tag('coord',{value1:rid}),...g.map(p=>tag('coord',{value2:p[1],value3:p[0]}))]);
  const ops=(r.operatorNamesKo||[r.operator?.ko]).filter(Boolean);
  if(ops.length)files['operator-'+key+'.xml']=xml('buses',ops.map(o=>tag('bus',{text3:o})));
