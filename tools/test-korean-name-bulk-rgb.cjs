@@ -23,6 +23,6 @@ assert(html.includes('/^#[0-9a-f]{6}$/i')&&html.includes('/^#[0-9a-f]{3}$/i'),
   'RGB input must validate #RRGGBB and #RGB values');
 
 const inline=html.split('<script>').slice(1).map(source=>source.split('</script>')[0]).filter(Boolean);
-assert(inline.length===1,'Expected one inline editor script');
-new vm.Script(inline[0],{filename:'reports/korean-names/editor.html'});
+assert(inline.filter(source=>source.includes('bulkRgbBar.hidden')).length===1,'Expected one bulk RGB editor script');
+for(const source of inline) new vm.Script(source,{filename:'reports/korean-names/editor.html'});
 console.log('PASS: bulk RGB controls, page/search scopes, validation, persistence, and editor JavaScript syntax.');
