@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.25] — 2026-12-24
+
+- Add files via upload
+
 ## [v0.21.24] — 2026-12-24
 
 - Check every editor script and identify the bulk RGB script separately
