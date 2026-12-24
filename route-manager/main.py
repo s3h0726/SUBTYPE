@@ -36,11 +36,14 @@ from core.database import DB, HOME, secret
 from core.jobs import Job, details, error, matches
 from ui.mapview import Map
 from ui.manual import Manual
+from ui.importer import Review
+from collectors.files import EXT
+from PySide6.QtWidgets import QFrame
 from core.database import key
 
 MENUS = [
     "대시보드",
-    "노선 수집",
+    "노선 관리",
     "신규 노선 탐색",
     "기존 노선 업데이트",
     "노선 편집",
@@ -130,7 +133,12 @@ def field(box, hint):
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.resize(1330, 820)
+        self.resize(1330, 850)
+        self.setAcceptDrops(True)
+        self.queueFiles = []
+        self.pendingReview = None
+        self.lastReview = None
+        self.exportCount = 0
         self.setWindowTitle("SUBTYPE   /   Route Manager")
         self.prefs = self.db = DB()
         self.cat = None
@@ -142,16 +150,20 @@ class Window(QMainWindow):
         base = QHBoxLayout(w)
         side = QVBoxLayout()
         base.addLayout(side)
-        side.addWidget(QLabel("  SUBTYPE   /   RM", objectName="title"))
+        side.addWidget(QLabel("SUBTYPE  /  RM", objectName="brand"))
+        side.setSpacing(10)
         self.nav = QListWidget()
         self.nav.addItems(MENUS)
-        self.nav.setFixedWidth(195)
+        self.nav.setFixedWidth(185)
+        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(self.nav)
         box = QVBoxLayout()
         base.addLayout(box, 1)
         top = row(box)
         self.title = QLabel(objectName="title")
         top.addWidget(self.title, 1)
+        self.location = QLabel("저장소를 연결해 주세요")
+        top.addWidget(self.location)
         button(top, "저장소 선택", self.choose)
         self.pages = QStackedWidget()
         box.addWidget(self.pages, 1)
@@ -162,13 +174,77 @@ class Window(QMainWindow):
             return QVBoxLayout(p)
 
         dash = page()
-        self.metrics = QLabel(objectName="metrics")
+        dash.setSpacing(16)
+        self.drop = QFrame()
+        self.drop.setObjectName("drop")
+        panel = QVBoxLayout(self.drop)
+        panel.setContentsMargins(30, 24, 30, 26)
+        panel.setSpacing(12)
+        panel.addWidget(
+            QLabel(
+                "01   파일 선택      /      02   열 확인과 검증      /      03   신규 노선 등록",
+                objectName="step",
+            )
+        )
+        panel.addWidget(QLabel("노선 파일을 여기에 놓으세요", objectName="hero"))
+        panel.addWidget(
+            QLabel(
+                "정류장 표와 도로 경로를 함께 넣을 수 있습니다.   XLSX  ·  CSV  ·  TSV  ·  JSON  ·  XML  ·  GeoJSON"
+            )
+        )
+        h = row(panel)
+        button(h, "  파일 선택  →  ", self.file).setObjectName("primary")
+        button(h, "표 붙여넣기", self.paste)
+        button(h, "빈 양식 저장", self.template)
+        h.addStretch()
+        dash.addWidget(self.drop)
+        cards = row(dash)
+        self.values = []
+        for label in ["한국 전체 노선", "등록 버스", "등록 가능", "검토 필요"]:
+            card = QFrame()
+            card.setObjectName("card")
+            tile = QVBoxLayout(card)
+            tile.addWidget(QLabel(label))
+            value = QLabel("—", objectName="number")
+            tile.addWidget(value)
+            self.values.append(value)
+            cards.addWidget(card)
+        self.metrics = QLabel(
+            "저장소 선택 후 파일을 열면 기존 노선과 자동으로 비교합니다."
+        )
         dash.addWidget(self.metrics)
-        self.regions = QPlainTextEdit(readOnly=True)
+        h = row(dash)
+        h.addWidget(QLabel("지역별 등록 버스", objectName="heading"))
+        h.addStretch()
+        button(h, "작업 목록 열기", self.allrows)
+        self.regions = QLabel()
+        self.regions.setObjectName("distribution")
+        self.regions.setText(
+            "처음 시작하시나요?\n\n1. 우측 상단에서 전체 SUBTYPE 저장소 폴더를 선택하세요.\n2. 노선 파일을 여러 개 선택하거나 이 창으로 끌어오세요.\n3. 열을 확인한 뒤 검증된 신규 노선만 등록하세요."
+        )
+        self.regions.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         dash.addWidget(self.regions)
-        button(dash, "수집 시작  →", lambda: self.nav.setCurrentRow(1))
         table = page()
+        self.summary = QLabel(
+            "파일을 선택하면 검증된 신규 노선만 등록할 수 있습니다.", objectName="step"
+        )
+        table.addWidget(self.summary)
         h = row(table)
+        button(h, "파일 열기", self.file)
+        button(h, "직접 추가", self.manual)
+        button(h, "전체 작업", self.allrows)
+        button(h, "신규만 보기", lambda: self.showScope(True))
+        button(h, "이번 결과", lambda: self.showScope(False))
+        self.searchToggle = button(h, "고급 검색  ▾", self.toggleSearch)
+        h.addStretch()
+        self.bulkButton = button(h, "신규 전체 일괄 등록", self.bulkExport)
+        self.bulkButton.setObjectName("primary")
+        self.bulkButton.setEnabled(False)
+        self.extra = QWidget()
+        table.addWidget(self.extra)
+        advanced = QVBoxLayout(self.extra)
+        advanced.setContentsMargins(0, 0, 0, 0)
+        h = row(advanced)
         h.addWidget(QLabel("대한민국"))
         self.source = QComboBox()
         self.source.addItems(
@@ -187,27 +263,20 @@ class Window(QMainWindow):
             k: field(h, v)
             for k, v in zip(
                 ["region", "city", "operator", "no", "kind"],
-                ["광역 (쉼표 구분)", "시·군 (쉼표 구분)", "회사", "번호", "분류"],
+                ["광역", "시·군", "회사", "번호", "분류"],
             )
         }
-        h = row(table)
+        h = row(advanced)
         for title, fn in [
             ("전국 전체", self.clear),
             ("전체 노선 검색", lambda: self.search(False)),
             ("미등록 노선만 검색", lambda: self.search(True)),
-            ("캐시 필터 적용", self.filter),
-            ("전체 기록 보기", self.allrows),
+            ("필터 적용", self.filter),
+            ("선택 노선 수집", self.collect),
+            ("전체 노선 수집", lambda: self.collect(True)),
         ]:
             button(h, title, fn)
-        h = row(table)
-        for title, fn in [
-            ("직접 추가", self.manual),
-            ("여러 파일 가져오기", self.file),
-            ("엑셀 표 붙여넣기", self.paste),
-            ("빈 양식 저장", self.template),
-            ("신규 전체 일괄 등록", self.bulkExport),
-        ]:
-            button(h, title, fn)
+        self.extra.hide()
         self.view = QTableView()
         self.model = Model()
         self.view.setModel(self.model)
@@ -223,8 +292,6 @@ class Window(QMainWindow):
         for title, fn in [
             ("전체 선택", self.view.selectAll),
             ("선택 해제", self.view.clearSelection),
-            ("선택 노선 수집", self.collect),
-            ("전체 노선 수집", lambda: self.collect(True)),
             ("실패 노선 재시도", lambda: self.retry(False)),
             ("이어받기", lambda: self.retry(True)),
         ]:
@@ -370,12 +437,29 @@ class Window(QMainWindow):
             self.load(Path(p))
 
     def load(self, p):
+        if not all(
+            (p / f).is_file()
+            for f in (
+                "data/kr/generated/index.json",
+                "tools/build-kr-canonical.cjs",
+                "tools/lib/kr-road-binding.cjs",
+                "js/typing-model.js",
+            )
+        ):
+            self.queueFiles = []
+            self.status.setText(
+                "SUBTYPE 전체 폴더를 선택하세요. data, tools, js 폴더가 필요합니다."
+            )
+            return
         self.root = p.resolve()
         self.cat = None
         self.scope = None
         self.records = []
         self.folder = HOME / hashlib.sha256(str(self.root).encode()).hexdigest()[:14]
         self.db = DB(self.folder)
+        self.location.setText("저장소 읽는 중…")
+        self.lastReview = None
+        self.summary.setText("파일을 선택하면 기존 노선과 비교합니다.")
         self.repo.setText(str(p))
         self.model.beginResetModel()
         self.model.rows = []
@@ -388,16 +472,37 @@ class Window(QMainWindow):
             return self.status.setText("진행 중인 작업을 먼저 완료하세요")
         if not initial and not self.cat:
             return self.status.setText("저장소 선택 필요")
+        self.exportCount = len(kw.get("keys", [])) if task == "export" else 0
         j = self.job = Job(self.root, None, **kw)
         j.folder = self.folder
         j.task = task if initial else getattr(j, task)
         j.status.connect(self.updateStatus)
         j.result.connect(self.done)
-        j.finished.connect(self.refresh)
+        j.finished.connect(self.afterJob)
         self.updateStatus("처리 중…", 0)
         j.start()
 
+    def afterJob(self):
+        self.refresh()
+        if self.pendingReview is not None:
+            obj = self.pendingReview
+            self.pendingReview = None
+            QTimer.singleShot(0, lambda: self.review(obj))
+        elif self.cat and self.queueFiles:
+            sources = self.queueFiles
+            self.queueFiles = []
+            QTimer.singleShot(0, lambda: self.importMany(sources))
+        elif not self.cat:
+            self.location.setText("저장소 확인 필요")
+
     def updateStatus(self, msg, n):
+        if (
+            n == 0
+            and self.job
+            and getattr(self.job.task, "__name__", "") == "bulk"
+            and msg != "처리 중…"
+        ):
+            self.summary.setText(msg)
         self.status.setText(msg[:74])
         self.status.setToolTip(msg)
         self.progress.setValue(n)
@@ -405,12 +510,38 @@ class Window(QMainWindow):
     def done(self, obj):
         if isinstance(obj, Catalog):
             self.cat = obj
-            self.updateStatus("저장소 로드 완료", 100)
+            self.location.setText("●  " + self.root.name[:45])
+            self.location.setToolTip(str(self.root))
+            if self.exportCount and self.nav.currentRow() != 1:
+                self.nav.setCurrentRow(1)
+            if self.exportCount:
+                self.summary.setText(
+                    f"등록 완료  ·  {self.exportCount}개 신규 노선을 로컬 저장소에 추가했습니다."
+                )
+                self.updateStatus(self.summary.text(), 100)
+            else:
+                self.updateStatus("저장소 로드 완료", 100)
+        if isinstance(obj, dict) and "tables" in obj:
+            self.pendingReview = obj
+            self.updateStatus("파일 분석 완료", 100)
+            return
         if isinstance(obj, set):
             self.scope = obj
             self.updateStatus(f"검색 {len(obj):,}건", 100)
         if isinstance(obj, dict) and "keys" in obj:
-            self.scope = obj["keys"]
+            self.lastReview = self.scope = obj["keys"]
+            self.nav.setCurrentRow(1)
+            self.summary.setText(obj["msg"])
+            self.summary.setToolTip("\n".join(obj["issues"]))
+            if obj["issues"]:
+                QTimer.singleShot(
+                    0,
+                    lambda: QMessageBox.warning(
+                        self,
+                        "일부 자료를 읽지 못했습니다",
+                        obj["msg"] + "\n\n" + "\n".join(obj["issues"][:6]),
+                    ),
+                )
             self.updateStatus(obj["msg"], 100)
             return
         if isinstance(obj, dict):
@@ -458,16 +589,41 @@ class Window(QMainWindow):
             )
         if i == 0:
             if not self.cat:
+                for v in self.values:
+                    v.setText("—")
                 self.metrics.setText("로컬 SUBTYPE 저장소를 선택하세요")
                 return
+            for v, n in zip(
+                self.values,
+                [
+                    len(self.cat.routes),
+                    sum(self.cat.count.values()),
+                    count["신규"],
+                    sum(
+                        count[x]
+                        for x in ["중복 의심", "데이터 부족", "경로 오류", "변경"]
+                    ),
+                ],
+            ):
+                v.setText(f"{n:,}")
             self.metrics.setText(
-                f"한국 등록 {len(self.cat.routes):,}    버스 {sum(self.cat.count.values()):,}    신규 {count['신규']}    변경 {count['변경']}\n폐선 의심 {count['폐선 의심']}    실패 {count['수집 실패']}    대기 {sum(x[4] for x in rows)}"
+                f"변경 {count['변경']}   ·   폐선 의심 {count['폐선 의심']}   ·   실패 {count['수집 실패']}   ·   대기 {sum(x[4] for x in rows)}"
             )
-            self.regions.setPlainText(
-                "마지막 처리    "
+            from html import escape
+
+            cells = [
+                f'<td width="33%"><span style="color:#cadbf1">{escape(str(name))}</span> &nbsp; <b style="color:#78dfce">{num:,}</b></td>'
+                for name, num in self.cat.count.most_common()
+            ]
+            table = "".join(
+                "<tr>" + "".join(cells[n : n + 3]) + "</tr>"
+                for n in range(0, len(cells), 3)
+            )
+            self.regions.setText(
+                '<table width="100%" cellpadding="6">'
+                + table
+                + "</table><br>최근 작업 &nbsp; "
                 + max([r[-1] for r in rows], default="기록 없음")
-                + "\n\n"
-                + "\n".join(f"{k}     {v:,}개" for k, v in self.cat.count.most_common())
             )
             return
         if i == 5:
@@ -482,6 +638,9 @@ class Window(QMainWindow):
             rows = [r for r in rows if r[0] in self.scope]
         self.model.beginResetModel()
         self.model.rows = rows
+        ready = sum(row[2] == "신규" and not row[4] for row in rows)
+        self.bulkButton.setText(f"신규 전체 일괄 등록  ·  {ready:,}")
+        self.bulkButton.setEnabled(ready > 0)
         self.model.endResetModel()
 
     def filtersNow(self):
@@ -495,6 +654,7 @@ class Window(QMainWindow):
             e.clear()
 
     def allrows(self):
+        self.summary.setText("저장된 전체 작업")
         self.scope = None
         self.nav.setCurrentRow(1)
         self.refresh()
@@ -506,6 +666,7 @@ class Window(QMainWindow):
         self.refresh()
 
     def search(self, new):
+        self.summary.setText("고급 검색 결과")
         self.nav.setCurrentRow(1)
         self.start(
             "search", provider=self.source.currentText(), f=self.filtersNow(), new=new
@@ -544,19 +705,85 @@ class Window(QMainWindow):
         if self.confirm(f"클립보드의 표 {len(text.splitlines())}줄을 읽을까요"):
             self.importMany([text])
 
+    def toggleSearch(self):
+        self.extra.setVisible(not self.extra.isVisible())
+        self.searchToggle.setText(
+            "고급 검색  ▴" if self.extra.isVisible() else "고급 검색  ▾"
+        )
+
+    def showScope(self, only):
+        self.nav.setCurrentRow(1)
+        self.scope = self.lastReview
+        if self.lastReview is None and not only:
+            self.scope = set()
+            self.summary.setText("먼저 노선 파일을 선택하세요.")
+            self.refresh()
+            return
+        if only:
+            self.scope = {
+                x[0]
+                for x in self.db.rows()
+                if x[2] == "신규" and (self.scope is None or x[0] in self.scope)
+            }
+        self.refresh()
+        self.summary.setText(
+            f"{'등록 가능' if only else '가져오기 결과'}  ·  {len(self.model.rows):,}건"
+        )
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls() and all(
+            u.isLocalFile() and Path(u.toLocalFile()).suffix.lower() in EXT
+            for u in event.mimeData().urls()
+        ):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        event.acceptProposedAction()
+        self.importMany([Path(u.toLocalFile()) for u in event.mimeData().urls()])
+
     def file(self):
         paths = QFileDialog.getOpenFileNames(
-            self, "공공파일 여러 개 선택", filter="Data (*.json *.csv *.tsv *.xml)"
+            self,
+            "노선 파일 선택",
+            "",
+            "노선 자료 (*.xlsx *.csv *.tsv *.xml *.json *.geojson)",
         )[0]
         if paths:
             self.importMany([Path(p) for p in paths])
 
     def importMany(self, sources):
-        self.nav.setCurrentRow(1)
-        replace = self.confirm(
-            "같은 지역·ID의 이전 파일 작업본을 갱신할까요? 아니요를 선택하면 기존 자료를 유지합니다. 직접 편집한 자료는 항상 유지합니다"
-        )
-        self.start("bulk", sources=sources, replace=replace)
+        if self.busy():
+            return self.status.setText("진행 중인 작업이 있습니다")
+        if not self.cat:
+            self.queueFiles = sources
+            self.choose()
+            if not self.busy():
+                self.queueFiles = []
+            return
+        self.start("inspect_files", sources=sources)
+
+    def review(self, obj):
+        if not obj["tables"]:
+            QMessageBox.warning(
+                self,
+                "파일 확인",
+                "\n".join(obj["issues"][:8]) or "가져올 표가 없습니다",
+            )
+            return
+        dialog = Review(self, obj["tables"], obj["issues"])
+        if dialog.exec():
+            self.nav.setCurrentRow(1)
+            self.extra.hide()
+            self.searchToggle.setText("고급 검색  ▾")
+            self.lastReview = self.scope = set()
+            self.refresh()
+            self.summary.setText("파일의 노선과 기존 카탈로그를 비교하고 있습니다…")
+            self.start(
+                "bulk",
+                sources=obj["tables"],
+                replace=dialog.replace.isChecked(),
+                defaults=dialog.defaults,
+            )
 
     def bulkExport(self):
         keys = [r[0] for r in self.model.rows if r[2] == "신규" and not r[4]]
@@ -731,8 +958,38 @@ class Window(QMainWindow):
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    from PySide6.QtGui import QFontDatabase
+    import os
+
+    if "Malgun Gothic" not in QFontDatabase.families():
+        for filename in ("malgun.ttf", "malgunbd.ttf"):
+            QFontDatabase.addApplicationFont(
+                str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / filename)
+            )
     app.setStyleSheet(
         """QWidget{background:#101723;color:#e3eaf7;font:10pt 'Malgun Gothic'} QListWidget,QPlainTextEdit,QTableView{background:#151f2f;alternate-background-color:#192538;border:1px solid #283447;selection-background-color:#275ca2} QListWidget::item{padding:13px} QListWidget::item:selected{background:#21497b;color:#fff} QLineEdit,QComboBox,QPushButton,QHeaderView::section{padding:8px;background:#21314a;border:1px solid #354665;border-radius:5px} QPushButton:hover{background:#285399} QLabel#title{font:bold 16pt 'Malgun Gothic';padding:14px;color:#75dada} QLabel#metrics{font:bold 14pt 'Malgun Gothic';padding:22px;background:#203353;border-radius:12px} QProgressBar::chunk{background:#27bcad} QToolTip{background:#142238;color:white}"""
+    )
+    app.setStyleSheet(
+        app.styleSheet()
+        + """
+    QWidget {font:10pt 'Malgun Gothic'; background:#0c1320}
+    QFrame#card,QFrame#drop {background:#152338;border:1px solid #2b405e;border-radius:14px}
+    QFrame#drop {background:#112c36;border:2px dashed #338386}
+    QLabel {background:transparent;color:#abc1d8}
+    QLabel#brand {font:bold 14pt "Malgun Gothic";color:#75dada;padding:14px 8px;}
+    QLabel#hero {font:bold 21pt 'Malgun Gothic';color:#f3ffff}
+    QLabel#heading {font:bold 13pt 'Malgun Gothic';color:#ecf6ff}
+    QLabel#step {font:bold 10pt 'Malgun Gothic';color:#66ded0;padding:5px}
+    QLabel#distribution {background:#142034;border-radius:12px;padding:12px}
+    QLabel#number {font:bold 18pt 'Malgun Gothic';color:#edffff}
+    QPushButton {border-radius:7px;padding:8px 12px}
+    QPushButton#primary {background:#5ce0ca;color:#082930;font-weight:bold;border:none;padding:10px 17px}
+    QPushButton#primary:hover {background:#92f7e4}
+    QListWidget {border:none;background:#101c2c}
+    QListWidget::item {padding:12px;margin:2px;border-radius:6px}
+    QListWidget::item:selected {background:#204452;color:#84f6e5}
+    QTableView {gridline-color:#243248}
+    """
     )
     w = Window()
     w.show()
@@ -746,6 +1003,11 @@ def main():
         ).startswith(b"v")
         Manual(w, w.categories)
 
+        from collectors.files import table
+        from openpyxl import Workbook
+
+        Workbook().close()
+        Review(w, [table("열 확인", [{"노선ID": ""}])], [])
         QTimer.singleShot(1200, app.quit)
     sys.exit(app.exec())
 

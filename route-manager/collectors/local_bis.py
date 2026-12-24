@@ -69,11 +69,18 @@ def candidate(k, records):
                 if name in meta and meta[name] != str(row[name]):
                     raise Problem("노선 정보 불일치 · " + name)
                 meta[name] = str(row[name])
+        if any(
+            not str(row.get(k) or "").strip()
+            for k in ("stopId", "stopName", "lat", "lon", "order")
+        ):
+            raise Problem("정류장 ID·이름·순서·좌표 누락")
         if not str(row.get("direction", "")).strip():
             raise Problem("방향 누락")
         directions.setdefault(str(row["direction"]), []).append(row)
     if meta.get("sourceDate") and date.fromisoformat(meta["sourceDate"]) > date.today():
         raise Problem("운행 근거 날짜 확인")
+    if meta.get("color") and len(meta["color"]) == 6:
+        meta["color"] = "#" + meta["color"]
     url = meta.pop("url", "")
     if any(c in url for c in "?#@"):
         raise Problem("인증 정보 없는 URL 필요")

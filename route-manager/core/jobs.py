@@ -125,7 +125,12 @@ class Job(QThread):
                 if "_city" in x:
                     yield archive(x)
 
-    def bulk(self, sources, replace):
+    def inspect_files(self, sources):
+        from collectors.files import inspect
+
+        return inspect(sources, self.check)
+
+    def bulk(self, sources, replace, defaults=None):
         cat = Catalog(self.root)
         db = self.db
         issues = []
@@ -133,12 +138,18 @@ class Job(QThread):
         kept = 0
 
         def issue(msg):
+            if len(issues) < 200:
+                db.log(msg)
             issues.append(msg)
-            db.log(msg)
 
-        groups = local_bis.group(sources, self.check, issue)
+        from collectors.files import combine
+
+        groups = combine(sources, defaults or {}, self.check, issue)
         from .subtype_exporter import session
 
+        from collections import defaultdict, Counter
+
+        numbers = defaultdict(list)
         with session(self.root):
             for i, (group, records) in enumerate(groups.items(), 1):
                 self.check()
@@ -155,15 +166,39 @@ class Job(QThread):
                     ).fetchone() and (not replace or db.get(k).get("edited")):
                         kept += 1
                         continue
-                    state, why = assess(cat, r)
+                    existing, exact = cat.match(r)
+                    if existing:
+                        state, why = (
+                            ("기등록" if exact else "중복 의심"),
+                            existing["line"]["ko"],
+                        )
+                    else:
+                        state, why = assess(cat, r)
+                    if state == "신규":
+                        numbers[r["region"], r.get("city"), r["no"]].append(k)
                     with db.c:
                         db.save(r, state, why)
                     keys.add(k)
                 except Exception as e:
-                    issue(f"묶음 {i} · " + error(e))
-        msg = f"가져옴 {len(keys)} · 기존 유지 {kept} · 형식 오류 {len(issues)} (작업 기록)"
+                    detail = (
+                        error(e)
+                        if isinstance(e, Problem)
+                        else "순서, 좌표, 확인일 또는 경로 형식 확인"
+                    )
+                    issue(f"노선 묶음 {i} · " + detail)
+        with db.c:
+            for same in numbers.values():
+                if len(same) > 1:
+                    db.c.executemany(
+                        "update items set status='중복 의심',reason='파일 내 동일 관할·번호' where k=?",
+                        [(k,) for k in same],
+                    )
+        states = Counter(x[2] for x in db.rows() if x[0] in keys)
+        ready = states["신규"]
+        registered = states["기등록"]
+        msg = f"신규 {ready}  ·  기등록 {registered}  ·  검토 {len(keys) - ready - registered}  ·  기존 유지 {kept}  ·  형식 오류 {len(issues)}"
         db.log(msg)
-        return dict(keys=keys, msg=msg)
+        return dict(keys=keys, msg=msg, issues=issues[:20], ready=ready)
 
     def search(self, provider, f, new):
         self.cat = Catalog(self.root)

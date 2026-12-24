@@ -96,11 +96,15 @@ class Catalog:
             self.numbers[
                 area, str(x.get("originalRouteNumber") or x.get("routeNumber"))
             ].append(x)
-            for uid in [
-                x["id"].split("-")[-1],
-                x.get("sourceRouteId"),
-                x.get("operationalEvidence", {}).get("routeId"),
-            ] + [s.get("routeId") for s in x.get("sourceRefs", [])]:
+            for uid in (
+                [
+                    x["id"].split("-")[-1],
+                    x.get("sourceRouteId"),
+                    x.get("operationalEvidence", {}).get("routeId"),
+                ]
+                + list(x.get("sourceRouteIds") or [])
+                + [s.get("routeId") for s in x.get("sourceRefs", [])]
+            ):
                 if uid:
                     self.ids[area, str(uid)] = x
 
