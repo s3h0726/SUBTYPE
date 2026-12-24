@@ -1,0 +1,25 @@
+name: Busan XML reconstruction
+on:
+  push:
+    branches: [busan-xml-reconstruction]
+    paths:
+      - tools/kr-busan-extract.cjs
+      - .github/workflows/kr-busan-extract.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/kr-busan-extract.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: busan-reconstructed-xml
+          path: data/kr/canonical/regional-busan-reconstructed/
+          if-no-files-found: error
