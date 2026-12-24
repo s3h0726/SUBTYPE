@@ -6381,6 +6381,42 @@ function sortJapaneseRouteCards(items){
  }
  return result;
 }
+const KR_BUS_CATEGORY_ORDER=['간선버스','지선버스','순환버스','광역버스','직행좌석버스','좌석버스','급행버스','일반버스','일반형시내버스','시내버스','농어촌버스','마을버스','공항버스','심야버스','BRT'];
+function isKrBusRoute(r){return Boolean(r&&r.countryId==='kr'&&(['bus','village_bus','express_bus','brt'].includes(r.mode)||['bus','city_bus','village_bus','express_bus','brt','airport_bus'].includes(r.category)));}
+function krBusCategoryRank(r){const raw=String(r?.regionalCategory||r?.categoryKo||'').trim();const i=KR_BUS_CATEGORY_ORDER.indexOf(raw);return i>=0?i:KR_BUS_CATEGORY_ORDER.length;}
+function parseBusRouteNumber(r){
+  const label=String(r?.line?.ko||'').trim();
+  const stripped=label.replace(/^(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|춘천|속초|원주|강릉|동해|태백|삼척|수원|성남|고양|용인|청주|천안|전주|포항|창원|진주|김해|양산|거제|통영|사천|밀양|여수|순천|목포|광양|나주|군산|익산|정읍|남원|김제|아산|서산|논산|계룡|당진|공주|보령|충주|제천|경주|김천|안동|구미|영주|영천|상주|문경|경산|서귀포)\s+/,'').replace(/번$/,'').trim();
+  const rawNum=String(r?.routeNumber||stripped).replace(/\([^)]*\)/g,'').trim();
+  const hasParen=/\([^)]*\)/.test(label)||/\([^)]*\)/.test(String(r?.routeNumber||''));
+  const m=rawNum.match(/^([^\d]*)(\d+)(?:-(\d+))?(?:[- ]?([A-Za-z가-힣]+))?/);
+  if(!m)return{hasNum:1,prefix:rawNum,major:Infinity,minor:-1,branch:'',hasParen:hasParen?1:0,label};
+  return{hasNum:0,prefix:m[1].trim(),major:Number(m[2]),minor:m[3]!==undefined?Number(m[3]):-1,branch:(m[4]||'').trim(),hasParen:hasParen?1:0,label};
+}
+function compareKrBusRoutes(a,b){
+  const regionA=String(a?.regionKo||a?.regionId||''),regionB=String(b?.regionKo||b?.regionId||'');
+  const regionDiff=regionA.localeCompare(regionB,'ko');if(regionDiff)return regionDiff;
+  const catDiff=krBusCategoryRank(a)-krBusCategoryRank(b);if(catDiff)return catDiff;
+  const catNameDiff=String(a?.regionalCategory||a?.categoryKo||'').localeCompare(String(b?.regionalCategory||b?.categoryKo||''),'ko');if(catNameDiff)return catNameDiff;
+  const pa=parseBusRouteNumber(a),pb=parseBusRouteNumber(b);
+  if(pa.hasNum!==pb.hasNum)return pa.hasNum-pb.hasNum;
+  if((pa.prefix==='')!==(pb.prefix===''))return pa.prefix===''?-1:1;
+  const prefixDiff=pa.prefix.localeCompare(pb.prefix,'ko',{numeric:true});if(prefixDiff)return prefixDiff;
+  if(pa.major!==pb.major)return pa.major-pb.major;
+  if(pa.minor!==pb.minor)return pa.minor-pb.minor;
+  if((pa.branch==='')!==(pb.branch===''))return pa.branch===''?-1:1;
+  const branchDiff=pa.branch.localeCompare(pb.branch,'ko',{numeric:true});if(branchDiff)return branchDiff;
+  if(pa.hasParen!==pb.hasParen)return pa.hasParen-pb.hasParen;
+  const labelDiff=pa.label.localeCompare(pb.label,'ko',{numeric:true});if(labelDiff)return labelDiff;
+  return String(a?.id||'').localeCompare(String(b?.id||''));
+}
+function sortKoreanBusRoutes(items){
+  const nonBus=[],bus=[];
+  for(const r of items){(isKrBusRoute(r)?bus:nonBus).push(r);}
+  if(bus.length<2)return items;
+  bus.sort(compareKrBusRoutes);
+  return nonBus.concat(bus);
+}
 function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter)&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):filtered;}
 function stopWord(route){return['bus','village_bus','express_bus','brt'].includes(route.mode)?'정류장':['river_bus','ferry'].includes(route.mode)?'선착장':'역'}
 function krLineFamily(r){if(/^kr-service-\d+$/.test(r?.id||''))return r.passengerLineId||r.id;return r.countryId==='kr'?(r.passengerLineId||r.id):null}
