@@ -1,0 +1,23 @@
+name: Rebuild Korean bus indexes
+on:
+  push:
+    branches: [remove-ddok-courses-76]
+permissions:
+  contents: write
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'JS'
+          const fs=require('fs'),a=require('assert/strict'),x=require('./data/kr/generated/index.json');global.window={};require('./js/korea-index-data.js');a.deepEqual(x,window.TRT_KOREA_INDEX);
+          x.routes=x.routes.filter(r=>!r.id.startsWith('kr-bus-ddok-'));x.operators=x.operators.filter(o=>o.id!=='kr-ddok-game');a.equal(x.routes.length,8281);let c=x.counts;c.publicRoutes-=76;c.playableDirections-=76;c.byMode.bus-=76;c.byCategory.other_bus-=76;c.batches=c.batches.map(b=>b.replace('loop-ddok','loop'));a(!/똑버스|kr-bus-ddok/.test(JSON.stringify(x)));fs.writeFileSync('newjson',JSON.stringify(x,null,2)+'\n');fs.writeFileSync('newjs',fs.readFileSync('js/korea-index-data.js','utf8').split('=')[0]+'='+JSON.stringify(x)+';\n')
+          JS
+          test "$(git hash-object newjson)" = 386803d48321bf74bb1f826ae478f920957cda66
+          test "$(git hash-object newjs)" = 95b6a09565d5d7659229d2c2615517f4e770dc96
+          mv newjson data/kr/generated/index.json
+          mv newjs js/korea-index-data.js
+          git add data/kr/generated/index.json js/korea-index-data.js
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Remove 76 simulated Ddokbus courses from both Korean catalogs'
+          git push origin HEAD:remove-ddok-courses-76
