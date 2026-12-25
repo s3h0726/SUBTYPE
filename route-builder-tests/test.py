@@ -51,6 +51,19 @@ with tempfile.TemporaryDirectory() as td:
     shutil.copytree(railout/'REPORT',e/'MULTIPLE')
     print('PASS bulk bus + rail')
     del merged,index
-    rebuilt=b.build(s,[r],tmp/'full',full=True)
-    shutil.copytree(rebuilt/'REPORT',e/'FULL')
-    print('PASS full')
+    try:
+        rebuilt=b.build(s,[r],tmp/'full',full=True)
+    except ValueError as err:
+        shutil.copytree(tmp/'full'/'REPORT',e/'FULL')
+        if '기존 공개 운행계통 변경 차단' not in str(err): raise
+        print(b.run(['node','--max-old-space-size=12288','route-builder-tests/compare.cjs'],Path.cwd()))
+        delta=json.loads((e/'baseline.json').read_bytes())
+        assert any(j[1] in str(err) for j in delta['bad']+delta['onlyOrder'])
+        print('WARNING full build blocked by baseline drift')
+        base=tmp/'main-baseline'
+        base.mkdir()
+        b.compile_stage(s,base,{},True)
+        raise
+    else:
+        shutil.copytree(rebuilt/'REPORT',e/'FULL')
+        print('PASS full')
