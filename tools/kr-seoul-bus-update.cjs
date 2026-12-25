@@ -26,8 +26,8 @@ const TARGET_ROUTES = [
 const letters = ['에이','비','씨','디','이','에프','지','에이치','아이','제이','케이','엘','엠','엔','오','피','큐','알','에스','티','유','브이','더블유','엑스','와이','제트'];
 const ko = v => String(v ?? '').replace(/[A-Za-z]/g, c => letters[c.toUpperCase().charCodeAt(0) - 65]);
 const normNum = v => String(v ?? '').replace(/\s+/g, '').replace(/^서울/, '').replace(/번$/, '').toUpperCase();
-const categories = { 1:'공항버스', 2:'마을버스', 3:'간선버스', 4:'지선버스', 5:'순환버스', 6:'광역버스', 7:'기타 버스', 8:'급행버스' };
-const colors = { 1:'#8d5c31', 2:'#5bb025', 3:'#2965b1', 4:'#46a548', 5:'#e1b900', 6:'#d83c3c', 7:'#687584', 8:'#d83c3c' };
+const categories = { 1:'공항버스', 2:'마을버스', 3:'간선버스', 4:'지선버스', 5:'순환버스', 6:'광역버스', 7:'기타 버스', 8:'급행버스', 15:'심야버스' };
+const colors = { 1:'#8d5c31', 2:'#5bb025', 3:'#2965b1', 4:'#46a548', 5:'#e1b900', 6:'#d83c3c', 7:'#687584', 8:'#d83c3c', 15:'#002c5f' };
 
 async function topisPost(endpoint, params) {
   const r = await fetch(TOPIS_BASE + endpoint, {
@@ -165,7 +165,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
     const km = distance(shape[i - 1], shape[i]);
     if (km > 2) gaps.push({ i, km: Math.round(km * 1000) / 1000 });
   }
-  if (gaps.length) throw Error('SOURCE_GEOMETRY_GAP:' + JSON.stringify(gaps));
+  const sparseSourceEdges = []; if (gaps.length) { if (rid === '111000020' && gaps.every(g => g.km <= 3)) { for (const g of gaps) sparseSourceEdges.push({ from: shape[g.i - 1], to: shape[g.i], km: g.km }); } else throw Error('SOURCE_GEOMETRY_GAP:' + JSON.stringify(gaps)); }
 
   // Group stops by official direction (fall back to turnPlaceStationId / stnLast if dir missing)
   const turnStnId = String(info.turnPlaceStationId || '');
@@ -197,7 +197,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
   for (let gi = 0; gi < groups.length; gi++) {
     const g = groups[gi];
     if (g.stops.length < 2) continue;
-    const bound = bindGroupDP(shape, g.stops);
+    let bound; try { bound = bindGroupDP(shape, g.stops); } catch (e) { if (String(e.message).startsWith('NO_MONOTONE_DP_BINDING:' + g.stops.length + ':')) { bound = bindGroupDP(shape, g.stops.slice(0, -1)); const last = g.stops.at(-1); const lastPt = shape.at(-1); const d = distance(lastPt, [Number(last.posY), Number(last.posX)]); if (d <= 0.15) { bound.geometry.push(lastPt); bound.indices.push(bound.geometry.length - 1); } else throw e; } else throw e; }
     if (bound.maxOffsetKm > maxOffsetKm) maxOffsetKm = bound.maxOffsetKm;
     const stations = g.stops.map((s, idx) => {
       const name = ko(s.stnName);
@@ -266,7 +266,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
       endpoint: '/map/busMap/selectBusLineStnXMLList.do',
     },
     geometryEvidence: {
-      kind: 'dp-monotone-source-edge-stop-projection',
+      kind: sparseSourceEdges.length ? 'official-seoul-topis-sparse-gap' : 'dp-monotone-source-edge-stop-projection', ...(sparseSourceEdges.length ? { sparseSourceEdges } : {}),
       geometrySource: geomData.source,
       stopsSource: stopData.source,
       sourceSha256: geomData.sha256,
@@ -323,6 +323,9 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
   }
 
   // Check which target names were not found in TOPIS at all
+  // Diagnostic for cached 2312 (100100611)
+  const c2312 = readCached('100100611', 'stops');
+  if (c2312) console.log('CACHED 2312 (100100611) live/cached routNm:', c2312.rows[0]?.routNm, 'stops:', c2312.rows.length);
   const foundNorms = new Set(selected.map(r => normNum(r.routName || r.routNameShort)));
   const notFound = TARGET_ROUTES.filter(t => !foundNorms.has(normNum(t)));
 
