@@ -4,6 +4,13 @@ const MODES=new Set(['rail','subway','commuter_rail','high_speed_rail','light_ra
 const korean=value=>typeof value==='string'&&/[가-힣]/u.test(value)&&!/[A-Za-z\u3040-\u30ff\u3400-\u9fff]/u.test(value);
 const coordinate=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=32&&p[0]<=39.5&&p[1]>=124&&p[1]<=132;
 const distance=(a,b)=>111.195*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos((a[0]+b[0])*Math.PI/360));
+// 거가대교·가덕해저터널(부산 2000번) 등 공식 BIMS 원본의 2km 초과 연속 좌표 예외만 엄격히 허용
+function verifiedOfficialBusanGap(route,from,to){
+ if(route.id!=='kr-bus-busan-2100091343'||route.geometryEvidence?.kind!=='official-busan-bims-sparse-gap'||distance(from,to)>10)return false;
+ return (route.geometryEvidence.sparseSourceEdges||[]).some(e=>
+  (JSON.stringify(e.from)===JSON.stringify(from)&&JSON.stringify(e.to)===JSON.stringify(to))||
+  (JSON.stringify(e.from)===JSON.stringify(to)&&JSON.stringify(e.to)===JSON.stringify(from)));
+}
 let sparseSourceWays;
 function verifiedSparseEdge(route,from,to){
  if(route.geometryEvidence?.kind!=='exact-osm-source-edges'||distance(from,to)>5)return false;
@@ -38,7 +45,7 @@ function validateRoute(route){
   if(geometry.some(p=>!coordinate(p)))fail('유효하지 않은 경로 좌표');
   // A source polyline may be sparse, but a kilometre-scale edge cannot be
   // treated as verified detailed navigation geometry without investigation.
-  if(geometry.some((p,i)=>i&&coordinate(p)&&coordinate(geometry[i-1])&&distance(p,geometry[i-1])>2&&!verifiedSparseEdge(route,geometry[i-1],p)))fail('경로 연결 간격 초과');
+  if(geometry.some((p,i)=>i&&coordinate(p)&&coordinate(geometry[i-1])&&distance(p,geometry[i-1])>2&&!verifiedSparseEdge(route,geometry[i-1],p)&&!verifiedOfficialBusanGap(route,geometry[i-1],p)))fail('경로 연결 간격 초과');
   let previous=-1;
   for(const stop of stops){
    if(!stop.id||!korean(stop.ko)||!coordinate([stop.latitude,stop.longitude]))fail('정차지 식별자·한국어 이름·좌표 오류');
