@@ -25,3 +25,7 @@
 [신규 노선 없는 대조군 실행](https://github.com/s3h0726/SUBTYPE/actions/runs/51760296385/job/160013683425)에서 기존 공개 payload를 해제해 assembleCanonicalRoutes 결과와 비교했다. 키 순서만 다른 계통은 0건, 값이 다른 계통은 55건이었다. 첫 오류는 kr-rail-continuity-pohang-highspeed의 patternName, service, nameKo 차이였다. 대조군에서도 공식 빌드의 동일 보호 조건에서 중단됐다. 새 배치를 추가하는 기본 증분 모드는 기존 공개본을 재작성하지 않는다.
 
 전체 재빌드 실패 시 기존 데이터를 임의 교정하거나 보호 조건을 해제하지 않는다. CI의 보호 검사에서는 신규 자료가 있는 경우와 없는 경우의 오류가 같은지, 실패한 작업에서 PATCH가 나오지 않았는지 확인한다. 이 보호 검사의 통과는 공식 전체 빌드 성공을 뜻하지 않는다.
+
+## 최종 확인
+
+[GitHub Actions 51760681355](https://github.com/s3h0726/SUBTYPE/actions/runs/51760681355)에서 Windows GUI 검사와 Linux Chrome 통합 검사, ZIP 복원과 .srb 재분석, 변경 전 해시 대조, 적용 후 백업 복원본 생성, 대상 변조 감지, 전체 빌드 실패 시 PATCH 차단을 확인했다. 공식 전체 재빌드 판정은 FAIL로 유지한다. [검사 산출물](https://github.com/s3h0726/SUBTYPE/actions/runs/51760681355/artifacts/17838203527)에 실행별 보고서가 있다.
