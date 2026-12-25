@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.22.0] — 2026-12-25
+
+- Merge pull request #158 from s3h0726/feat/busan-queue-recovery data(kr): 부산 BIMS 대기 노선 87개 복구 (2000번 간격 예외·PR #157 중복 포함)
+
 ## [v0.21.26] — 2026-12-25
 
 - Revert "Add files via upload" This reverts commit 7d4d8349b942064c185e236424ba39873c72fd08.
