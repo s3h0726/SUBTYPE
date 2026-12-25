@@ -13,14 +13,7 @@ fs.mkdirSync(reportDir, { recursive: true });
 
 const base = 'http://bus.busan.go.kr/busanBIMS/';
 const checkedAt = '2026-12-25';
-const PR157_IDS = new Set([
-  'kr-bus-busan-2100061167', 'kr-bus-busan-2100061178', 'kr-bus-busan-2100061179',
-  'kr-bus-busan-2100061188', 'kr-bus-busan-2100061210', 'kr-bus-busan-2100061224',
-  'kr-bus-busan-2100061241', 'kr-bus-busan-2100061245', 'kr-bus-busan-2100061249',
-  'kr-bus-busan-2100061253', 'kr-bus-busan-2100061258', 'kr-bus-busan-2100061274',
-  'kr-bus-busan-2100061277', 'kr-bus-busan-2100061335', 'kr-bus-busan-2100061358',
-  'kr-bus-busan-2100062332', 'kr-bus-busan-2100062337', 'kr-bus-busan-2100091288',
-]);
+const PR157_IDS = new Set([]); // 사용자 요청으로 PR #157 중복 노선도 포함
 const SPARSE_EXCEPTION_ROUTE_ID = '2100091343'; // 부산 2000번 (거가대교·가덕해저터널)
 
 const letters = ['에이','비','씨','디','이','에프','지','에이치','아이','제이','케이','엘','엠','엔','오','피','큐','알','에스','티','유','브이','더블유','엑스','와이','제트'];
