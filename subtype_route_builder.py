@@ -145,6 +145,7 @@ class Source:
         need(self.hashes.setdefault(n,h)==h,'분석 후 변경됨 '+n)
         return b
     def snapshot(self,p):
+        if self.root: need(not p.resolve().is_relative_to(self.root),'저장소 밖에 분석 파일을 저장하세요')
         save(p,enc(dict(src=self.src,rev=self.rev,fingerprint=self.fingerprint)))
     def check(self):
         if self.root and self.rev: need(run(['git','rev-parse','HEAD'],self.root).strip()==self.rev,'브랜치 변경')
@@ -185,6 +186,7 @@ class Source:
         std=[i for i in ids if self.rows[i].get('releaseStatus')!='draft']
         batches=self.scan()[2] if std else {}
         for rid in ids:
+            need(re.fullmatch(r'kr-[a-zA-Z0-9_-]+',rid),'잘못된 노선 ID')
             self.log('역추출 '+rid)
             row=self.rows[rid]
             r=self.route(rid)
@@ -381,7 +383,9 @@ def _build(src,records,out,policy='keep',part='all',full=False,browser=False,arc
     numbers={}
     def key(r): return (r.get('regionId'),str(r.get('routeNumber') or r['line']['ko']))
     for row in src.rows.values(): numbers.setdefault(key(row),[]).append(row)
-    for r in records:
+    for raw in records:
+        r=copy.deepcopy(raw)
+        if 'lineColor' in r and r.get('color'): r['lineColor']=r['color']
         validate(r)
         rid=r['id']
         need(not rid.startswith('kr-bus-chuncheon-'),'별도 초안 식별자는 정식 신규 등록에 사용할 수 없습니다')
@@ -452,7 +456,7 @@ def _build(src,records,out,policy='keep',part='all',full=False,browser=False,arc
             n=CAN+batchmap[rid][0]
             batch=json.loads(batches[n] if n in batches else src.get(n))
             orig=next(x for x in batch['routes'] if x['id']==rid)
-            for k in ('line','category','categoryKo','normalizedCategory','regionalCategory','operator','operatorId','operatorNamesKo','color','routeNumber','originalRouteNumber','regionId','regionKo','municipalityKo'):
+            for k in ('line','category','categoryKo','normalizedCategory','regionalCategory','operator','operatorId','operatorNamesKo','color','lineColor','routeNumber','originalRouteNumber','regionId','regionKo','municipalityKo'):
                 if k in r: orig[k]=r[k]
             batches[n]=(dump(batch)+'\n').encode()
         else:
@@ -584,6 +588,8 @@ const output=await p.evaluate(async ids=>{
  if(!row)throw Error('loader '+id);
  const card=a.probe(d.lines,row);
  if(!card[0]||!card[1])throw Error('label/color '+id);
+ const expected=window.TRT_KOREA_INDEX.routes.find(x=>x.id===id);
+ if(expected?.color&&card[1].trim().toLowerCase()!==expected.color.toLowerCase())throw Error('RGB '+id+' '+expected.color+' / '+card[1]+' (편집표와 테마 확인)');
  const r=await a.hydrateRailLine(row),draft=r.releaseStatus==='draft';
  const choices=draft?a.chuncheonGameChoices(r):a.koreanVerifiedChoices(r);
  if(!choices.length||!a.searchable(row)||!row.operator?.ko||!row.line?.ko)throw Error('choice/search '+id);
@@ -604,7 +610,16 @@ const output=await p.evaluate(async ids=>{
  }
  return results;
 },JSON.parse(fs.readFileSync('ids.json','utf8')));
-console.log(JSON.stringify(output));
+await p.goto('http://localhost:8787/reports/korean-names/editor.html?country=kr');
+const editor=await p.evaluate(async ids=>{
+ const rows=await window.koreaLineRows();
+ return ids.slice(0,-1).map(id=>{
+ const item=rows.find(x=>x[2]===id);
+ if(!item||!item[1]||!item[3]||!item[7])throw Error('editor '+id);
+ return [id,item[1],item[3],item[6]];
+ });
+},JSON.parse(fs.readFileSync('ids.json','utf8')));
+console.log(JSON.stringify({output,editor}));
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
