@@ -26,11 +26,11 @@
     "8155",
     "8156"
   ],
-  "builtCount": 8,
-  "added": 8,
-  "updated": 0,
+  "builtCount": 9,
+  "added": 1,
+  "updated": 8,
   "deletedOld2115": false,
-  "totalPublicRoutes": 8376,
+  "totalPublicRoutes": 8377,
   "builtRoutes": [
     {
       "id": "kr-bus-seoul-100100155",
@@ -76,7 +76,7 @@
       "id": "kr-bus-seoul-100100586",
       "routeNumber": "엔26",
       "line": "서울 엔26번",
-      "categoryKo": "기타 버스",
+      "categoryKo": "심야버스",
       "operator": "다모아자동차 · 메트로버스",
       "dirs": 2
     },
@@ -84,7 +84,7 @@
       "id": "kr-bus-seoul-117000002",
       "routeNumber": "엔51",
       "line": "서울 엔51번",
-      "categoryKo": "기타 버스",
+      "categoryKo": "심야버스",
       "operator": "범일운수 · 한성여객",
       "dirs": 2
     },
@@ -92,9 +92,17 @@
       "id": "kr-bus-seoul-100100588",
       "routeNumber": "엔62",
       "line": "서울 엔62번",
-      "categoryKo": "기타 버스",
+      "categoryKo": "심야버스",
       "operator": "경성여객 · 도원교통",
       "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-111000020",
+      "routeNumber": "서울03출근",
+      "line": "서울 서울03출근번",
+      "categoryKo": "광역버스",
+      "operator": "선진운수",
+      "dirs": 1
     }
   ],
   "failed": [
@@ -102,11 +110,6 @@
       "routId": "100100549",
       "routName": "100",
       "reason": "NO_MONOTONE_DP_BINDING:65:한성여객종점"
-    },
-    {
-      "routId": "111000020",
-      "routName": "서울03출근",
-      "reason": "SOURCE_GEOMETRY_GAP:[{\"i\":249,\"km\":2.057}]"
     }
   ]
 }
