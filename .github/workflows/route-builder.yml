@@ -2,7 +2,7 @@ name: Route Builder integration
 on:
   push:
     branches: [dev/subtype-route-builder-b7d4c923]
-    paths: ['subtype_route_builder.py', 'route-builder-tests/**', '.github/workflows/route-builder.yml']
+    paths: ['subtype_route_builder.py', 'route-builder-tests/*.py', '.github/workflows/route-builder.yml']
 permissions:
   contents: read
 jobs:

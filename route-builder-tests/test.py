@@ -22,12 +22,22 @@ with tempfile.TemporaryDirectory() as td:
     print('test only, no publication')
     out=b.build(s,[r],tmp/'result',browser=True,archive=True,diff=True)
     shutil.copytree(out/'REPORT',e/'REPORT')
+    b.verify_folder(out,Path.cwd())
     index=json.loads((out/'PATCH'/b.IDX).read_bytes())
     assert len(index['routes'])==len(s.index['routes'])+1
     assert index['routes'][:-1]==s.index['routes']
     assert b.decode(json.loads((out/'PATCH'/b.jsfile(r['id'])).read_bytes()))['verifiedJourneys']==r['verifiedJourneys']
     b.run(['git','apply','--check',str(out/'changes.diff')],Path.cwd())
     assert not (b.build(s,[src],tmp/'skip')/'PATCH').exists()
+    replay=tmp/'replay'
+    for n in b.READ:
+        patched=out/'PATCH'/n
+        b.save(replay/n,patched.read_bytes() if patched.exists() else s.get(n))
+    merged=b.Source(replay)
+    assert r['id'] in merged.rows
+    merged.inventory=s.inventory
+    assert not (b.build(merged,[r],tmp/'skip-replay')/'PATCH').exists()
+    print('PASS merged catalog reload and replay')
     if hasattr(b,'App'):
         app=b.App()
         app.update()

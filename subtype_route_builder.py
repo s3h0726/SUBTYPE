@@ -72,7 +72,7 @@ def run(cmd,root,timeout=1800):
 def jsfile(rid): return BASE+'generated/routes/'+pathok(rid)+'.json'
 def journeys(r): return r.get('verifiedJourneys') or r.get('draftJourneys') or []
 def title(r): return ' · '.join(str(v or '') for v in (r.get('regionKo') or r.get('regionId'),r.get('line',{}).get('ko'),r.get('operator',{}).get('ko'),r.get('id')))
-def log0(*args): pass
+def log0(*args): return None
 
 class Source:
     def __init__(self,src='github',log=log0):
@@ -148,7 +148,7 @@ class Source:
         save(p,enc(dict(src=self.src,rev=self.rev,fingerprint=self.fingerprint)))
     def check(self):
         if self.root and self.rev: need(run(['git','rev-parse','HEAD'],self.root).strip()==self.rev,'브랜치 변경')
-        if self.root:
+        if self.root or self.zip:
             for n in list(self.hashes): self.get(n)
     def route(self,rid):
         x=self.rows[rid]
@@ -355,7 +355,18 @@ def patch_lines(before,after,n):
     for line in b[start:len(b)-end]: yield b'+'+line
     for line in a[len(a)-end:hi]: yield b' '+line
 
-def build(src,records,out,policy='keep',part='all',full=False,browser=False,archive=False,diff=False):
+def build(src,records,out,*args,**kwargs):
+    out=src.outside(out)
+    try:
+        return _build(src,records,out,*args,**kwargs)
+    except Exception as e:
+        if not isinstance(e,InterruptedError):
+            save(out/'INCOMPLETE','적용 금지')
+            save(out/'REPORT/validation_report.html',page('검증 실패',[['FAIL',str(e)],['NOT TESTED','실패 이후 단계']]))
+            save(out/'REPORT/execution_log.txt',traceback.format_exc())
+            src.log('실패 보고서 '+str(out))
+        raise
+def _build(src,records,out,policy='keep',part='all',full=False,browser=False,archive=False,diff=False):
     out=src.outside(out)
     need(records,'입력 노선을 선택하세요')
     checks=[]; events=[]; duplicates=[]; accepted={}; updates=set()
@@ -373,6 +384,7 @@ def build(src,records,out,policy='keep',part='all',full=False,browser=False,arch
     for r in records:
         validate(r)
         rid=r['id']
+        need(not rid.startswith('kr-bus-chuncheon-'),'별도 초안 식별자는 정식 신규 등록에 사용할 수 없습니다')
         need(rid not in accepted,'입력 ID 중복 '+rid)
         old=src.rows.get(rid)
         candidates=numbers.get(key(r),[])
@@ -557,7 +569,7 @@ await p.route('**/*',async req=>{
  const n=u.pathname.slice(1);
  if(!/^[\w./-]+$/.test(n)||n.includes('..')||!fs.existsSync(n)||!fs.statSync(n).isFile())return req.fulfill({status:404,body:''});
  if(n==='js/app.bundle.js'){
- const code=fs.readFileSync(n,'utf8').replace(/const game=new Game\([^\n]+/,m=>m+'\nwindow.rb={game,loadTransportData,hydrateRailLine,koreanVerifiedChoices,resolveKoreanVerifiedChoice,chuncheonGameChoices,resolveChuncheonGame,searchable};');
+ const code=fs.readFileSync(n,'utf8').replace(/const game=new Game\([^\n]+/,m=>m+'\nwindow.rb={game,loadTransportData,hydrateRailLine,koreanVerifiedChoices,resolveKoreanVerifiedChoice,chuncheonGameChoices,resolveChuncheonGame,searchable,probe(list,row){countryId="kr";builtin=routes=list;regionFilter=row.regionId;transportGroup=routeTransportGroup(row);category=transportGroup==="bus"?krBusType(row):"all";operatorFilter=operatorKey(row);document.getElementById("route-search").value=row.line.ko;renderRoutes();const card=[...document.querySelectorAll("#route-grid [data-route]")].find(b=>b.dataset.route===row.id);if(!filteredRoutes().some(y=>y.id===row.id)||!card||card.disabled)throw Error("filter/card "+row.id);return [card.textContent.trim().slice(0,90),card.style.getPropertyValue("--route-color"),category]}};');
  return req.fulfill({contentType:'application/javascript',body:code});
  }
  return req.fulfill({path:path.resolve(n)});
@@ -570,6 +582,8 @@ const output=await p.evaluate(async ids=>{
  for(const id of ids){
  const row=d.lines.find(x=>x.id===id);
  if(!row)throw Error('loader '+id);
+ const card=a.probe(d.lines,row);
+ if(!card[0]||!card[1])throw Error('label/color '+id);
  const r=await a.hydrateRailLine(row),draft=r.releaseStatus==='draft';
  const choices=draft?a.chuncheonGameChoices(r):a.koreanVerifiedChoices(r);
  if(!choices.length||!a.searchable(row)||!row.operator?.ko||!row.line?.ko)throw Error('choice/search '+id);
@@ -585,7 +599,7 @@ const output=await p.evaluate(async ids=>{
  g.advance();
  }
  if(!done?.routeIntegrity)throw Error('completion '+id+' '+g.phase+' '+g.typedStationIds.length);
- results.push([id,c.id,done.completed]);
+ results.push([id,c.id,done.completed,card]);
  }
  }
  return results;
