@@ -47,8 +47,8 @@ def fetch(url):
                 b=f.read(160000001)
                 need(len(b)<=160000000,'160 MB 제한 초과')
                 return b
-        except Exception:
-            if i==2: raise
+        except Exception as e:
+            if i==2 or getattr(e,'code',0)==404: raise
             time.sleep(i+1)
 def latest():
     s=json.loads(fetch('https://api.github.com/repos/'+REPO+'/commits/main'))['sha']
@@ -334,6 +334,27 @@ def csvbytes(rows):
 def page(t,items):
     return '<!doctype html><meta charset=utf-8><title>'+html.escape(t)+'</title><style>body{font:16px/1.7 system-ui;margin:6%;color:#18344a}td{padding:8px;border-bottom:1px solid #ccd}td:first-child{font-weight:bold;white-space:nowrap}</style><h1>'+html.escape(t)+'</h1><table>'+''.join('<tr>'+''.join('<td>'+html.escape(str(v))+'</td>' for v in row)+'</tr>' for row in items)+'</table>'
 
+def patch_lines(before,after,n):
+    a,b=before.splitlines(True),after.splitlines(True)
+    old=('a/'+n if before else '/dev/null').encode()
+    new=('b/'+n).encode()
+    if max(len(a),len(b))<22000:
+        yield from difflib.diff_bytes(difflib.unified_diff,a,b,old,new)
+        return
+    start=end=0
+    limit=min(len(a),len(b))
+    while start<limit and a[start]==b[start]:start+=1
+    while start+end<limit and a[-end-1]==b[-end-1]:end+=1
+    lo=max(0,start-3)
+    hi=len(a)-max(0,end-3)
+    hj=len(b)-max(0,end-3)
+    yield b'--- '+old+b'\n+++ '+new+b'\n'
+    yield f'@@ -{lo+1 if a else 0},{hi-lo} +{lo+1},{hj-lo} @@\n'.encode()
+    for line in a[lo:start]: yield b' '+line
+    for line in a[start:len(a)-end]: yield b'-'+line
+    for line in b[start:len(b)-end]: yield b'+'+line
+    for line in a[len(a)-end:hi]: yield b' '+line
+
 def build(src,records,out,policy='keep',part='all',full=False,browser=False,archive=False,diff=False):
     out=src.outside(out)
     need(records,'입력 노선을 선택하세요')
@@ -482,6 +503,7 @@ def build(src,records,out,policy='keep',part='all',full=False,browser=False,arch
                 if n.endswith('.json'): json.loads(b)
             need(assigned((stage/JS).read_bytes(),'window.TRT_KOREA_INDEX')[1]==json.loads((stage/IDX).read_bytes()),'로더 미러 오류')
             check('PASS',f"한국 {len(src.rows)} → {summary['kr']['routes']} · JSON 문법 · JS 동기화 · 편집표 참조 경로")
+            if browser: note('브라우저 검사 시작')
             if browser: check('PASS','브라우저 '+browser_test(src,stage,list(accepted)))
             else: check('NOT TESTED','브라우저 검색·지도·타이핑·완주')
         else: warn('등록 대상 없음 · 중복 처리 확인')
@@ -503,11 +525,12 @@ def build(src,records,out,policy='keep',part='all',full=False,browser=False,arch
                 save(out/'PATCH'/n,b)
                 if old: save(out/'BACKUP'/n,old)
         if diff:
+            note('Git diff 생성')
             with (out/'changes.diff').open('wb') as f:
                 for n,b in selected.items():
                     before=originals.get(n,b'')
                     f.write(('diff --git a/'+n+' b/'+n+'\n'+('' if before else 'new file mode 100644\n')).encode())
-                    for ln in difflib.diff_bytes(difflib.unified_diff,before.splitlines(True),b.splitlines(True),('a/'+n if before else '/dev/null').encode(),('b/'+n).encode()):
+                    for ln in patch_lines(before,b,n):
                         f.write(ln if ln.endswith(b'\n') else ln+b'\n\\ No newline at end of file\n')
         save(reportdir/'changed_files.csv',csvbytes(rows))
         save(reportdir/'duplicate_report.csv',csvbytes([['id','reason','candidates','action']]+duplicates))
@@ -579,7 +602,7 @@ def browser_test(src,stage,ids):
     save(stage/control['lazySource'],src.get(control['lazySource']))
     save(stage/'ids.json',enc(ids+[control['id']]))
     save(stage/'probe.cjs',PW)
-    return run(['node','probe.cjs'],stage).strip()
+    return run(['node','probe.cjs'],stage,240).strip()
 
 def verify_folder(out,target,restore=None):
     need(not (out/'INCOMPLETE').exists(),'불완전한 출력')
