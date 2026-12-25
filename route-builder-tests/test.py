@@ -1,0 +1,35 @@
+import sys,tempfile,os,shutil,json
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
+import subtype_route_builder as b
+os.environ['CHROME_BIN']=shutil.which('google-chrome') or shutil.which('chromium') or ''
+e=Path('evidence')
+e.mkdir(exist_ok=True)
+s=b.Source('.',lambda m,p=None: print(m) if not m.startswith('원본 ') or p%10==0 else None)
+assert len(s.extra)==225
+with tempfile.TemporaryDirectory() as td:
+    tmp=Path(td)/'등록 시험'
+    tmp.mkdir()
+    rid=s.extra[0]['id']
+    out=s.reverse([rid,s.extra[1]['id']],tmp/'reverse')
+    first=b.readfiles([out/'TEMPLATES'/(rid+'.json')])[0]
+    assert first==s.route(rid)
+    print('reverse',first['line'],len(b.journeys(first)))
+    shutil.copy(out/'dependencies.json',e/'reverse.json')
+    src=s.route('kr-bus-seoul-100000024')
+    r=b.clone(src,'kr-bus-builder-test-99999')
+    r.update(routeNumber='99999',originalRouteNumber='99999',line={'ko':'시험 전용 99999번'},operatorId='kr-builder-test',operator={'ko':'시험교통'},color='#227799')
+    print('test only, no publication')
+    out=b.build(s,[r],tmp/'result',browser=True,archive=True,diff=True)
+    shutil.copytree(out/'REPORT',e/'REPORT')
+    index=json.loads((out/'PATCH'/b.IDX).read_bytes())
+    assert len(index['routes'])==len(s.index['routes'])+1
+    assert index['routes'][:-1]==s.index['routes']
+    assert b.decode(json.loads((out/'PATCH'/b.jsfile(r['id'])).read_bytes()))['verifiedJourneys']==r['verifiedJourneys']
+    b.run(['git','apply','--check',str(out/'changes.diff')],Path.cwd())
+    assert not (b.build(s,[src],tmp/'skip')/'PATCH').exists()
+    if hasattr(b,'App'):
+        app=b.App()
+        app.update()
+        app.destroy()
+    print('PASS')
