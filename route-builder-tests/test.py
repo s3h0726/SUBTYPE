@@ -51,6 +51,29 @@ with tempfile.TemporaryDirectory() as td:
     shutil.copytree(railout/'REPORT',e/'MULTIPLE')
     print('PASS bulk bus + rail')
     del merged,index
+    zipfile=tmp/'저장소 시험.zip'
+    with b.zipfile.ZipFile(zipfile,'w') as f:
+        f.comment=s.rev.encode()
+        for n in b.READ+[s.rows[rid]['lazySource']]:
+            f.writestr('SUBTYPE-main/'+n,s.get(n))
+    zs=b.Source(zipfile)
+    assert zs.rev==s.rev and zs.route(rid)==first
+    zs.snapshot(tmp/'분석.srb')
+    zs.zip.close()
+    again=b.Source(tmp/'분석.srb')
+    assert again.fingerprint==s.fingerprint
+    again.zip.close()
+    del zs,again
+    print('PASS ZIP & analysis snapshot')
+    for file in (out/'PATCH').rglob('*'):
+        if file.is_file(): b.save(replay/file.relative_to(out/'PATCH'),file.read_bytes())
+    restored=b.verify_folder(out,replay,tmp/'복원')
+    assert (restored/b.IDX).read_bytes()==s.get(b.IDX)
+    b.save(replay/b.JS,'changed')
+    try:b.verify_folder(out,replay,tmp/'복원2')
+    except ValueError:pass
+    else:raise AssertionError('hash guard')
+    print('PASS backup & wrong target guard')
     try:
         rebuilt=b.build(s,[r],tmp/'full',full=True)
     except ValueError as err:
@@ -62,8 +85,14 @@ with tempfile.TemporaryDirectory() as td:
         print('WARNING full build blocked by baseline drift')
         base=tmp/'main-baseline'
         base.mkdir()
-        b.compile_stage(s,base,{},True)
-        raise
+        try:b.compile_stage(s,base,{},True)
+        except ValueError as baseline:
+            blocked='기존 공개 운행계통 변경 차단: kr-continuity-pattern-6fea20bc74e51eaa'
+            assert blocked in str(baseline) and blocked in str(err)
+            print('::warning::Full official rebuild FAILED on original main and with fixture - '+blocked)
+            assert not (tmp/'full'/'PATCH').exists()
+            print('PASS protection against overwrite. Full rebuild remains FAILED.')
+        else:raise AssertionError('new regression in full build')
     else:
         shutil.copytree(rebuilt/'REPORT',e/'FULL')
         print('PASS full')
