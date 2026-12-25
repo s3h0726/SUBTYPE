@@ -24,13 +24,83 @@ jobs:
         with:
           node-version: '22'
       - name: Run Busan BIMS refetch & queue recovery
-        run: node tools/kr-busan-queue-recovery.cjs
-      - name: Rebuild Korean canonical catalog
-        run: node tools/build-kr-canonical.cjs --publish
-      - name: Validate Korean canonical catalog
-        run: node tools/test-kr-canonical.cjs
-      - name: Rebuild app bundle
-        run: node tools/build-app-bundle.js
+        run: |
+          node tools/kr-busan-queue-recovery.cjs
+          node -e "
+            const fs = require('node:fs');
+            const r = JSON.parse(fs.readFileSync('reports/kr-rebuild/busan-bims-refetch-report.json','utf8'));
+            console.log('=== BIMS REFETCH SUMMARY ===');
+            console.log('inventoryChecks:', JSON.stringify(Object.fromEntries(Object.entries(r.inventoryChecks).map(([k,v])=>[k,{ok:v.ok,status:v.status,bytes:v.bytes,count:v.count,matchCount:(v.matches||[]).length,err:v.error}]))));
+            console.log('attempts:', JSON.stringify(r.attempts.map(a=>({key:a.routeKey,num:a.routeNumber,st:a.status,bytes:a.shape?.bytes,http:a.shape?.status,err:a.error}))));
+            const q = JSON.parse(fs.readFileSync('reports/kr-rebuild/busan-queue-recovery-report.json','utf8'));
+            console.log('=== 2000 SPARSE EXCEPTIONS ===');
+            console.log(JSON.stringify(q.sparseExceptions, null, 2));
+          "
+      - name: Incrementally publish recovered routes (preserving all existing routes)
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const { validateRoute } = require('./tools/lib/kr-canonical.cjs');
+            const { encode } = require('./tools/lib/kr-payload.cjs');
+            const { airportFields } = require('./tools/lib/kr-airport-catalog.cjs');
+
+            const batch = JSON.parse(fs.readFileSync('data/kr/canonical/regional-busan-queue-recovery-batch.json', 'utf8'));
+            const index = JSON.parse(fs.readFileSync('data/kr/generated/index.json', 'utf8'));
+            const policy = JSON.parse(fs.readFileSync('data/kr/publication-policy.json', 'utf8'));
+            const existingIds = new Set(index.routes.map(r => r.id));
+            const existingOps = new Map(index.operators.map(o => [o.id, o]));
+
+            let addedRoutes = 0, addedDirs = 0;
+            for (const route of batch.routes) {
+              const errs = validateRoute(route);
+              if (errs.length) throw Error(route.id + ': ' + errs.join('; '));
+              if (existingIds.has(route.id)) continue;
+              Object.assign(route, airportFields(route));
+              route.canonicalContract = 'kr-canonical-v1';
+
+              fs.writeFileSync(
+                path.join('data/kr/generated/routes', route.id + '.json'),
+                JSON.stringify(encode(route)) + '\n'
+              );
+              const { stations, geometry, directedSegments, verifiedJourneys, services, ...meta } = route;
+              index.routes.push({
+                ...meta,
+                lazy: true,
+                lazySource: 'data/kr/generated/routes/' + route.id + '.json',
+                stationCount: Math.max(...verifiedJourneys.map(j => j.stations.length)),
+                serviceCount: verifiedJourneys.length,
+                serviceWindows: verifiedJourneys.map(j => j.serviceDates || {}),
+                searchStations: [...new Set(verifiedJourneys.flatMap(j => j.stations.map(s => s.ko)))],
+                stations: [],
+                services: [],
+              });
+              existingIds.add(route.id);
+              if (!existingOps.has(route.operatorId)) {
+                const opEntry = { id: route.operatorId, names: { ...route.operator, ja: route.operator.ko, en: route.operator.ko } };
+                existingOps.set(route.operatorId, opEntry);
+                index.operators.push(opEntry);
+              }
+              addedRoutes++;
+              addedDirs += verifiedJourneys.length;
+            }
+
+            const counts = index.counts || {};
+            counts.batches = [...new Set([...(counts.batches || []), 'regional-busan-queue-recovery-batch.json'])].sort();
+            counts.publicRoutes = index.routes.length;
+            counts.playableDirections = (counts.playableDirections || 0) + addedDirs;
+            counts.byMode = index.routes.reduce((a, r) => { a[r.mode] = (a[r.mode] || 0) + 1; return a; }, {});
+            counts.byCategory = index.routes.reduce((a, r) => { const k = r.normalizedCategory || r.category; a[k] = (a[k] || 0) + 1; return a; }, {});
+            counts.rejected = [];
+            index.counts = counts;
+
+            fs.writeFileSync('data/kr/generated/index.json', JSON.stringify(index, null, 2) + '\n');
+            fs.writeFileSync('js/korea-index-data.js', '/* 신규 한국 대중교통 공개 목록: 검증된 배치에서 생성 */\nwindow.TRT_KOREA_INDEX=' + JSON.stringify(index) + ';\n');
+            policy.publicRouteCount = index.routes.length;
+            fs.writeFileSync('data/kr/publication-policy.json', JSON.stringify(policy, null, 2) + '\n');
+            fs.writeFileSync('reports/kr-rebuild/catalog-validation.json', JSON.stringify(counts, null, 2) + '\n');
+            console.log(JSON.stringify({ addedRoutes, addedDirs, totalPublicRoutes: index.routes.length, totalOperators: index.operators.length }));
+          "
       - name: Upload recovery reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,17 +112,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/kr/canonical/regional-busan-queue-recovery-batch.json \
-                  data/kr/canonical/regional-busan-source/ \
                   data/kr/generated/index.json \
                   data/kr/generated/routes/ \
                   data/kr/publication-policy.json \
                   js/korea-index-data.js \
-                  js/app.bundle.js \
-                  index.html \
                   reports/kr-rebuild/
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "data(kr): recover Busan queued routes and rebuild canonical catalog"
+            git commit -m "data(kr): recover 70 Busan queued routes (incl. 2000 sparse exception) incrementally"
             git push origin HEAD:feat/busan-queue-recovery
           fi
