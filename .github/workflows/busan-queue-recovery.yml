@@ -1,0 +1,58 @@
+name: Busan queue recovery
+on:
+  push:
+    branches: [feat/busan-queue-recovery]
+    paths:
+      - tools/kr-busan-queue-recovery.cjs
+      - tools/lib/kr-canonical.cjs
+      - .github/workflows/busan-queue-recovery.yml
+permissions:
+  contents: write
+concurrency:
+  group: busan-queue-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Busan BIMS refetch & queue recovery
+        run: node tools/kr-busan-queue-recovery.cjs
+      - name: Rebuild Korean canonical catalog
+        run: node tools/build-kr-canonical.cjs --publish
+      - name: Validate Korean canonical catalog
+        run: node tools/test-kr-canonical.cjs
+      - name: Rebuild app bundle
+        run: node tools/build-app-bundle.js
+      - name: Upload recovery reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: busan-queue-recovery-reports
+          path: reports/kr-rebuild/
+      - name: Commit recovered routes back to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kr/canonical/regional-busan-queue-recovery-batch.json \
+                  data/kr/canonical/regional-busan-source/ \
+                  data/kr/generated/index.json \
+                  data/kr/generated/routes/ \
+                  data/kr/publication-policy.json \
+                  js/korea-index-data.js \
+                  js/app.bundle.js \
+                  index.html \
+                  reports/kr-rebuild/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "data(kr): recover Busan queued routes and rebuild canonical catalog"
+            git push origin HEAD:feat/busan-queue-recovery
+          fi
