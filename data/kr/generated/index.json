@@ -1114207,6 +1114207,2457 @@
       ],
       "stations": [],
       "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061224",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "81",
+      "originalRouteNumber": "81",
+      "line": {
+        "ko": "부산 81번"
+      },
+      "operator": {
+        "ko": "동원여객"
+      },
+      "operatorId": "kr-busan-operator-8e5f8f758ede",
+      "operatorNamesFromWebsite": [
+        "동원"
+      ],
+      "operatorAliasesFromAPI": [
+        "동원"
+      ],
+      "sourceRouteIds": [
+        "2100061224",
+        "5200081000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061224",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061224",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          37
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=81"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:40",
+        "endtime": "22:40",
+        "headway": "4-5",
+        "headwaypeak": "3",
+        "headwaynorm": "6",
+        "headwayholi": "6"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061224.json",
+      "stationCount": 45,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "연제공용버스차고지",
+        "시민도서관",
+        "초읍삼거리",
+        "어린이대공원",
+        "어린이대공원입구",
+        "삼광사입구",
+        "성곡시장입구",
+        "성곡시장",
+        "엘지디스커버리랩",
+        "부암교차로",
+        "부산진구청",
+        "부전시장입구",
+        "서면역.서면지하상가",
+        "서면한전",
+        "범내골역",
+        "중앙시장,골드테마거리",
+        "범일역",
+        "부산진시장",
+        "봉생병원",
+        "부산진역 (해양수산부.동구청)",
+        "와이엠씨에이",
+        "경남여중입구",
+        "초량역.초량교차로",
+        "부산역",
+        "영주동",
+        "중부소방서",
+        "제일은행앞",
+        "국제시장",
+        "보수동책방골목",
+        "보수사거리",
+        "영락교회",
+        "동아대부민캠퍼스",
+        "서부교회",
+        "구덕운동장",
+        "경성전자고등학교",
+        "서부교육청",
+        "서대신금호아파트(종점)",
+        "대신중학교",
+        "부경고교",
+        "서대신역.서부경찰서",
+        "서대시장.동대신역",
+        "국제시장.부산근현대역사관",
+        "백산기념관.영화체험박물관",
+        "중앙역.부산우체국",
+        "중앙역.중부소방서",
+        "자성대교차로",
+        "서면역.롯데호텔백화점",
+        "부암역.당감입구",
+        "부산진구청정문",
+        "부산진구청.시민공원남1문",
+        "부산시설공단",
+        "초읍고개"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061167",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "11",
+      "originalRouteNumber": "11",
+      "line": {
+        "ko": "부산 11번"
+      },
+      "operator": {
+        "ko": "동진여객"
+      },
+      "operatorId": "kr-busan-operator-bfbab3eb51db",
+      "operatorNamesFromWebsite": [
+        "동진"
+      ],
+      "operatorAliasesFromAPI": [
+        "동진"
+      ],
+      "sourceRouteIds": [
+        "2100061167",
+        "5200011000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061167",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061167",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          60
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=11"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "22:00",
+        "headway": "5-6",
+        "headwaypeak": "8",
+        "headwaynorm": "12",
+        "headwayholi": "15"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061167.json",
+      "stationCount": 60,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "다대포",
+        "대우아파트",
+        "몰운대아파트",
+        "다대포해수욕장",
+        "다대자유아파트",
+        "다대회센터",
+        "다대포항역.다대수협",
+        "다대새마을금고",
+        "다대큰샘",
+        "다대푸르지오아파트",
+        "다대현대아파트",
+        "낫개역",
+        "다대롯데캐슬블루",
+        "고려냉장",
+        "신장림역",
+        "영남중학교",
+        "장림초등학교",
+        "장림우체국",
+        "장림중소기업은행",
+        "장림시장",
+        "장림1동행정복지센터",
+        "장림포구입구",
+        "한국주철관",
+        "신평2동교차로",
+        "동성화학",
+        "신평역",
+        "신남초등학교",
+        "가락타운2.3지구",
+        "하단1동행정복지센터",
+        "하단역",
+        "낙동초등학교",
+        "사하구청.당리역",
+        "당리중학교",
+        "사하역",
+        "괴정삼익아파트",
+        "괴정자유아파트",
+        "괴정역.괴정사거리",
+        "괴정시장",
+        "괴정초등학교",
+        "대티터널입구",
+        "서대신역.서대신교차로",
+        "부경고교",
+        "동신초등학교",
+        "서여고",
+        "화랑초등학교",
+        "보수초등학교",
+        "부평시장",
+        "서구청",
+        "자갈치역.비프광장",
+        "남포동",
+        "남포역.옛시청교차로",
+        "부산데파트",
+        "부산항만공사",
+        "영도봉래시장",
+        "해동병원",
+        "영도우체국",
+        "대교사거리",
+        "남항동",
+        "영선아랫교차로",
+        "영선위교차로",
+        "영도경찰서",
+        "영도대교.남포역",
+        "서구청.충무동",
+        "서대신교차로.서대신역",
+        "부영아파트",
+        "괴정시장.괴정역",
+        "장림역",
+        "다대1동행정복지센터",
+        "다대포항역",
+        "다대농협",
+        "다대우신아파트"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061274",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "24",
+      "originalRouteNumber": "24",
+      "line": {
+        "ko": "부산 24번"
+      },
+      "operator": {
+        "ko": "시민여객"
+      },
+      "operatorId": "kr-busan-operator-95ee67336fa5",
+      "operatorNamesFromWebsite": [
+        "시민"
+      ],
+      "operatorAliasesFromAPI": [
+        "시민"
+      ],
+      "sourceRouteIds": [
+        "2100061274",
+        "5200024000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061274",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061274",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          31
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=24"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "23:00",
+        "headway": "4-5",
+        "headwaypeak": "3",
+        "headwaynorm": "6",
+        "headwayholi": "6"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061274.json",
+      "stationCount": 32,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "백운포",
+        "오륙도초중학교",
+        "오륙도에스케이뷰정문",
+        "오륙도스카이워크",
+        "백운포고개",
+        "부산성모병원",
+        "용호시장.용호골목시장",
+        "용호사거리",
+        "이기대입구",
+        "용문중학교",
+        "남부운전면허시험장",
+        "한국도로교통공단",
+        "부경대대연캠퍼스",
+        "경성대학교입구",
+        "경성대학교",
+        "대연역",
+        "못골시장",
+        "남구청.못골역",
+        "대연고개",
+        "지게골역",
+        "문현교차로",
+        "삼성아파트.문현역",
+        "성동초등학교입구",
+        "국제금융센터.부산은행역",
+        "문전교차로",
+        "지오플레이스",
+        "서면한전",
+        "서면역.서면지하상가",
+        "전포초등학교",
+        "엔씨서면점",
+        "전포사거리",
+        "경남공고(전포역)",
+        "문현역",
+        "대연자이아파트"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061178",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "26",
+      "originalRouteNumber": "26",
+      "line": {
+        "ko": "부산 26번"
+      },
+      "operator": {
+        "ko": "신성여객"
+      },
+      "operatorId": "kr-busan-operator-fb2a33db1674",
+      "operatorNamesFromWebsite": [
+        "신성"
+      ],
+      "operatorAliasesFromAPI": [
+        "신성"
+      ],
+      "sourceRouteIds": [
+        "2100061178",
+        "5200026000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061178",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061178",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          35
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=26"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:40",
+        "endtime": "22:40",
+        "headway": "7",
+        "headwaypeak": "7",
+        "headwaynorm": "8",
+        "headwayholi": "10"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061178.json",
+      "stationCount": 35,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "감만동",
+        "감만시장",
+        "감만창의문화촌",
+        "우암자유아파트",
+        "우암도서관",
+        "우암초등학교",
+        "소막마을",
+        "7부두",
+        "문현교차로",
+        "부산진성공원",
+        "부산진시장",
+        "봉생병원",
+        "부산진역 (해양수산부.동구청)",
+        "와이엠씨에이",
+        "경남여중입구",
+        "초량역.초량교차로",
+        "부산역",
+        "영주동",
+        "중부소방서",
+        "중앙역.부산우체국",
+        "부산데파트",
+        "남포역.옛시청교차로",
+        "남포동",
+        "자갈치역.비프광장",
+        "충무동교차로",
+        "충무쇼핑.충무동새벽시장",
+        "공동어시장",
+        "대진아파트",
+        "등대시장",
+        "대림아파트",
+        "암남동행정복지센터",
+        "송도초등학교",
+        "송도해수욕장",
+        "송도공영주차장",
+        "송도혜성아파트·풍림아이원아파트",
+        "송도교차로",
+        "자갈치역.충무동해안시장",
+        "중앙역.중부소방서",
+        "눌원빌딩"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061179",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "27",
+      "originalRouteNumber": "27",
+      "line": {
+        "ko": "부산 27번"
+      },
+      "operator": {
+        "ko": "시민여객"
+      },
+      "operatorId": "kr-busan-operator-95ee67336fa5",
+      "operatorNamesFromWebsite": [
+        "시민"
+      ],
+      "operatorAliasesFromAPI": [
+        "시민"
+      ],
+      "sourceRouteIds": [
+        "2100061179",
+        "5200027000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061179",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061179",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          39
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=27"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:40",
+        "endtime": "22:35",
+        "headway": "5-6",
+        "headwaypeak": "7",
+        "headwaynorm": "7",
+        "headwayholi": "9"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061179.json",
+      "stationCount": 42,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "백운포",
+        "오륙도초중학교",
+        "오륙도에스케이뷰정문",
+        "오륙도스카이워크",
+        "백운포고개",
+        "부산성모병원",
+        "용호시장.용호골목시장",
+        "용호사거리",
+        "이기대입구",
+        "용문중학교",
+        "남부운전면허시험장",
+        "한국도로교통공단",
+        "부경대대연캠퍼스",
+        "경성대학교입구",
+        "경성대학교",
+        "대연역",
+        "못골시장",
+        "남구청.못골역",
+        "대연고개",
+        "지게골역",
+        "문현교차로",
+        "부산진성공원",
+        "부산진시장",
+        "봉생병원",
+        "부산진역 (해양수산부.동구청)",
+        "와이엠씨에이",
+        "경남여중입구",
+        "초량역.초량교차로",
+        "부산역",
+        "영주동",
+        "중부소방서",
+        "중앙역.부산우체국",
+        "부산데파트",
+        "남포역.옛시청교차로",
+        "남포동",
+        "자갈치역.비프광장",
+        "충무동해안시장",
+        "신동아시장",
+        "자갈치시장",
+        "중앙역.중부소방서",
+        "자성대교차로",
+        "범일역",
+        "자유.평화시장",
+        "시민회관.동부산우체국",
+        "대연자이아파트"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061277",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "338",
+      "originalRouteNumber": "338",
+      "line": {
+        "ko": "부산 338번"
+      },
+      "operator": {
+        "ko": "동원여객·동진여객"
+      },
+      "operatorId": "kr-busan-operator-992a5b7f28b2",
+      "operatorNamesFromWebsite": [
+        "동원",
+        "동진"
+      ],
+      "operatorAliasesFromAPI": [
+        "동원",
+        "동진"
+      ],
+      "sourceRouteIds": [
+        "2100061277",
+        "5200338000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061277",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061277",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          63
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=338"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "21:45",
+        "headway": "40",
+        "headwaypeak": "8",
+        "headwaynorm": "11",
+        "headwayholi": "14"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061277.json",
+      "stationCount": 65,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "다대포",
+        "다대문화체육센터",
+        "롯데캐슬201동앞",
+        "롯데캐슬211동앞",
+        "롯데캐슬215동앞",
+        "롯데캐슬상가앞",
+        "다대포해수욕장역",
+        "다대포해수욕장",
+        "다대자유아파트",
+        "다대회센터",
+        "다대포항역.다대수협",
+        "다대새마을금고",
+        "다대큰샘",
+        "다대푸르지오아파트",
+        "다대현대아파트",
+        "낫개역",
+        "다대롯데캐슬블루",
+        "고려냉장",
+        "신장림역",
+        "영남중학교",
+        "장림초등학교",
+        "장림우체국",
+        "장림중소기업은행",
+        "장림시장",
+        "장림1동행정복지센터",
+        "장림포구입구",
+        "한국주철관",
+        "신평2동교차로",
+        "동성화학",
+        "신평역",
+        "신남초등학교",
+        "가락타운2.3지구",
+        "하단1동행정복지센터",
+        "하단역",
+        "하단교차로",
+        "에덴공원",
+        "동아대입구",
+        "을숙도초등학교",
+        "하단에스케이뷰아파트앞",
+        "엄궁한신1차아파트",
+        "엄궁동행정복지센터",
+        "엄궁삼거리",
+        "경동스틸",
+        "케스텍코리아",
+        "유유철강",
+        "경북철강",
+        "대풍주유소",
+        "새벽시장",
+        "감전시장",
+        "케이이비하나은행",
+        "서부시외버스터미널.사상역",
+        "사상초등학교",
+        "덕포시장.덕포역",
+        "덕포초.부산도서관",
+        "부산항공고등학교",
+        "부산북부고용노동지청",
+        "자유아파트",
+        "동원아파트",
+        "홈플러스",
+        "모라주공1단지",
+        "모라주공3.4단지",
+        "모라주공아파트",
+        "운수사입구",
+        "덕포시장",
+        "신한은행",
+        "감전교회",
+        "장림역",
+        "다대1동행정복지센터",
+        "다대포항역",
+        "다대농협",
+        "다대우신아파트"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061258",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "103",
+      "originalRouteNumber": "103",
+      "line": {
+        "ko": "부산 103번"
+      },
+      "operator": {
+        "ko": "동원여객"
+      },
+      "operatorId": "kr-busan-operator-8e5f8f758ede",
+      "operatorNamesFromWebsite": [
+        "동원"
+      ],
+      "operatorAliasesFromAPI": [
+        "동원"
+      ],
+      "sourceRouteIds": [
+        "2100061258",
+        "5200103000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061258",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061258",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          61
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=103"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "22:00",
+        "headway": "8",
+        "headwaypeak": "8",
+        "headwaynorm": "12",
+        "headwayholi": "14"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061258.json",
+      "stationCount": 67,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "연제공용버스차고지",
+        "시민도서관",
+        "초읍초등학교",
+        "부산진고교",
+        "연지한신타워",
+        "래미안어반파크",
+        "국립부산국악원",
+        "연지일동아파트",
+        "부암교차로",
+        "부산진구청",
+        "부전시장입구",
+        "서면역.서면지하상가",
+        "서면한전",
+        "범내골역",
+        "범곡교차로",
+        "데레사여자고등학교",
+        "좌천동가구거리(좌천역)",
+        "봉생병원",
+        "부산진역 (해양수산부.동구청)",
+        "고관입구",
+        "경남여중",
+        "이편한세상부산항.(구)성분도병원",
+        "부산고교",
+        "초량지구대",
+        "부산역.초량시장입구",
+        "영주동",
+        "중부소방서",
+        "중앙역.부산우체국",
+        "부산데파트",
+        "남포역.옛시청교차로",
+        "남포동",
+        "자갈치역.비프광장",
+        "서구청.충무동",
+        "부평시장",
+        "보수초등학교",
+        "동아대부민캠퍼스",
+        "서부교회",
+        "서대신우체국",
+        "부경고교",
+        "서대신교차로.서대신역",
+        "부영아파트",
+        "괴정초등학교",
+        "괴정시장",
+        "괴정역.괴정사거리",
+        "괴정자유아파트",
+        "신평입구",
+        "사남신익아파트",
+        "사남초등학교",
+        "신평배고개",
+        "신평",
+        "동매역",
+        "신평시장",
+        "사하경찰서",
+        "제일제당",
+        "장림역",
+        "영남중학교",
+        "신장림역",
+        "협성르네상스타운아파트",
+        "벽산아파트",
+        "동원자동차정비공업사",
+        "성보냉장",
+        "고려냉장",
+        "배고개",
+        "대티터널입구",
+        "서대신역.서대신교차로",
+        "동대신역",
+        "서구청",
+        "중앙역.중부소방서",
+        "부산역",
+        "국민은행",
+        "(구)성분도병원",
+        "인창병원",
+        "초량역3번출구",
+        "경남여중입구",
+        "와이엠씨에이",
+        "한성기린아파트",
+        "범내골역.상공회의소",
+        "지오플레이스",
+        "경남공고",
+        "부전도서관",
+        "서면교차로",
+        "부산진구청.시민공원남1문",
+        "연지청구아파트",
+        "초읍삼거리",
+        "초읍고개"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061358",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "96-1",
+      "originalRouteNumber": "96-1",
+      "line": {
+        "ko": "부산 96-1번"
+      },
+      "operator": {
+        "ko": "동원여객"
+      },
+      "operatorId": "kr-busan-operator-8e5f8f758ede",
+      "operatorNamesFromWebsite": [
+        "동원"
+      ],
+      "operatorAliasesFromAPI": [
+        "동원"
+      ],
+      "sourceRouteIds": [
+        "2100061358",
+        "5200096100"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061358",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061358",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          50
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=96-1"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "22:00",
+        "headway": null,
+        "headwaypeak": "40",
+        "headwaynorm": "41",
+        "headwayholi": "41"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061358.json",
+      "stationCount": 50,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "다대포",
+        "다대문화체육센터",
+        "롯데캐슬201동앞",
+        "롯데캐슬211동앞",
+        "롯데캐슬215동앞",
+        "롯데캐슬상가앞",
+        "다대포해수욕장역",
+        "다대포해수욕장",
+        "다대자유아파트",
+        "다대회센터",
+        "다대포항역.다대수협",
+        "다대새마을금고",
+        "다대큰샘",
+        "다대푸르지오아파트",
+        "다대현대아파트",
+        "낫개역",
+        "다송중학교",
+        "두송중학교",
+        "대선조선",
+        "두송대선터널앞",
+        "한국선박수리공업",
+        "인터지스보세창고",
+        "세방",
+        "정현냉동",
+        "구평동",
+        "구평삼거리",
+        "구평동행정복지센터",
+        "구평이편한세상입구",
+        "와이케이스틸",
+        "구평초등학교",
+        "구평화신아파트",
+        "구평고개",
+        "감천삼거리",
+        "삼성여고",
+        "부일전자디자인고교",
+        "감천사거리",
+        "남성한빛가든",
+        "감천초등학교",
+        "알로이시오의원",
+        "고신대학교복음병원",
+        "송도입구",
+        "암남동행정복지센터",
+        "대림아파트",
+        "등대시장",
+        "대진아파트",
+        "공동어시장",
+        "충무쇼핑.충무동새벽시장",
+        "자갈치역.충무동해안시장",
+        "서구청.충무동",
+        "충무동교차로",
+        "부산천연가스발전소",
+        "다대1동행정복지센터",
+        "다대포항역",
+        "다대농협",
+        "다대우신아파트"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061188",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "210",
+      "originalRouteNumber": "210",
+      "line": {
+        "ko": "부산 210번"
+      },
+      "operator": {
+        "ko": "국제여객"
+      },
+      "operatorId": "kr-busan-operator-8dec21f08d0e",
+      "operatorNamesFromWebsite": [
+        "국제"
+      ],
+      "operatorAliasesFromAPI": [
+        "국제"
+      ],
+      "sourceRouteIds": [
+        "2100061188",
+        "5200210000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061188",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061188",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          55
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=210"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:45",
+        "endtime": "22:15",
+        "headway": "8",
+        "headwaypeak": "11",
+        "headwaynorm": "13",
+        "headwayholi": "15"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061188.json",
+      "stationCount": 55,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "연제공용버스차고지",
+        "초읍고개",
+        "개인택시조합",
+        "부산의료원 정문",
+        "부산의료원",
+        "삼정그린아파트",
+        "사직실내수영장",
+        "아시아드주경기장",
+        "사직119안전센터",
+        "사직여중",
+        "사직여고",
+        "사직중학교",
+        "사직초등학교",
+        "사직2동행정복지센터",
+        "삼익아파트",
+        "국민시장",
+        "사직야구장",
+        "사직운동장",
+        "사직역",
+        "금강초등학교",
+        "미남역.반도스카이뷰",
+        "럭키아파트",
+        "동래래미안아이파크",
+        "온천초등학교",
+        "롯데백화점동래점",
+        "명륜역.동래중학교",
+        "명륜자이아파트",
+        "명륜교차로",
+        "동래전화국",
+        "동래시장",
+        "낙민역.동래고등학교",
+        "안락교차로",
+        "벽산아파트",
+        "강변뜨란채아파트",
+        "동부산아이존빌아파트",
+        "안락경동아파트",
+        "토곡한양아파트",
+        "토곡사거리",
+        "부산소방본부.교통정보서비스센터",
+        "망미주공아파트",
+        "오양아파트",
+        "망미중앙시장",
+        "수영경찰서.수영아파트",
+        "수영사적공원",
+        "수영교차로.수영역",
+        "수영현대아파트.민락역",
+        "수영만아이파크",
+        "센텀비치푸르지오",
+        "롯데캐슬아파트",
+        "민락수변공원",
+        "진로아파트2단지옆",
+        "진로비치아파트",
+        "민락공영주차장",
+        "진로아파트2단지 정문",
+        "금호주유소",
+        "망미우체국",
+        "선경아파트",
+        "강변뜨란채입구",
+        "안락동우체국.동해선안락역",
+        "수안역.동래교차로",
+        "메가마트동래점",
+        "동래역.내성교차로",
+        "동래역",
+        "롯데백화점동래점.명륜역",
+        "원예고등학교",
+        "사직사거리",
+        "동인고등학교",
+        "원광사",
+        "홈플러스",
+        "부산의료원정문",
+        "국가기록원 부산분원"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061245",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "87",
+      "originalRouteNumber": "87",
+      "line": {
+        "ko": "부산 87번"
+      },
+      "operator": {
+        "ko": "삼성여객"
+      },
+      "operatorId": "kr-busan-operator-6e89adf712dc",
+      "operatorNamesFromWebsite": [
+        "삼성"
+      ],
+      "operatorAliasesFromAPI": [
+        "삼성"
+      ],
+      "sourceRouteIds": [
+        "2100061245",
+        "5200087000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061245",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061245",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          58
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=87"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:50",
+        "endtime": "22:20",
+        "headway": "8",
+        "headwaypeak": "5",
+        "headwaynorm": "8",
+        "headwayholi": "10"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061245.json",
+      "stationCount": 58,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "망미주공아파트종점",
+        "망미주공아파트",
+        "부산소방본부.교통정보서비스센터",
+        "토곡사거리",
+        "토곡한양아파트",
+        "연산8치안센터",
+        "파크시티아파트입구",
+        "연천시장",
+        "연동시장",
+        "경동아파트",
+        "경찰전직지원센터",
+        "웰니스병원.연산농협",
+        "연산교차로",
+        "연산역.연제초교",
+        "부산시청",
+        "상수도사업본부",
+        "양정역",
+        "송상현광장",
+        "부전역",
+        "부전시장.부전몰",
+        "서면역.롯데호텔백화점",
+        "부암역",
+        "신암입구",
+        "씨비에스방송국",
+        "범천건강문화센터",
+        "선암초등학교",
+        "약수터입구",
+        "서호정사",
+        "호천마을입구",
+        "안창삼거리",
+        "삼화약국",
+        "범일초등학교",
+        "성북고개",
+        "좌천할인마트.서린엘마르더뷰",
+        "수정삼거리",
+        "수정5동",
+        "수정성당입구",
+        "수정초등학교",
+        "수정시장",
+        "동구청",
+        "인창병원",
+        "초량역3번출구",
+        "부산역",
+        "영주동",
+        "중부소방서",
+        "중앙역.부산우체국",
+        "부산데파트",
+        "남포역.옛시청교차로",
+        "남포동",
+        "자갈치역.비프광장",
+        "충무동교차로",
+        "토성동",
+        "토성역.아미동입구",
+        "아동보호종합센터",
+        "천주교아파트",
+        "까치새길입구",
+        "아름다운교회",
+        "까치고개.서구아미드림도서관",
+        "중앙역.중부소방서",
+        "초량시장입구",
+        "(구)성분도병원",
+        "안창마을입구",
+        "부산경상대학입구"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100062337",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "200",
+      "originalRouteNumber": "200",
+      "line": {
+        "ko": "부산 200번"
+      },
+      "operator": {
+        "ko": "세익여객"
+      },
+      "operatorId": "kr-busan-operator-f36f2fbccd22",
+      "operatorNamesFromWebsite": [
+        "세익"
+      ],
+      "operatorAliasesFromAPI": [
+        "세익"
+      ],
+      "sourceRouteIds": [
+        "2100062337",
+        "5200200000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100062337",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100062337",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          64
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=200"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:40",
+        "endtime": "21:50",
+        "headway": "8-9",
+        "headwaypeak": "9",
+        "headwaynorm": "13",
+        "headwayholi": "15"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100062337.json",
+      "stationCount": 64,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "청강리공영차고지",
+        "연화교차로",
+        "오신",
+        "내리초등학교",
+        "내리",
+        "당사입구",
+        "브라보주유소",
+        "송정2휴먼시아",
+        "동해선송정역",
+        "송정해수욕장입구",
+        "송정1단지주공",
+        "부흥고.해운대백병원",
+        "한라아파트",
+        "영남아파트",
+        "대우아파트",
+        "삼정코아아파트",
+        "장산역",
+        "현대아파트",
+        "동백초등학교",
+        "중2동행정복지센터",
+        "중동119안전센터",
+        "미포.문탠로드입구",
+        "중1동",
+        "해운대구청",
+        "해운대구청어귀삼거리",
+        "해운대도시철도역",
+        "운촌",
+        "동백역",
+        "부산문화여고",
+        "올림픽교차로",
+        "벡스코.시립미술관",
+        "동해선벡스코역",
+        "센텀센시빌",
+        "센텀고등학교",
+        "동해선센텀역",
+        "동부지청어귀교차로",
+        "해운대경찰서",
+        "동해선재송역",
+        "원동아이씨교차로",
+        "부산원동역",
+        "안락뜨란채삼거리",
+        "동래한전",
+        "안락동우체국.동해선안락역",
+        "낙민역.동래고등학교",
+        "동래시장",
+        "수안역.동래교차로",
+        "메가마트동래점",
+        "동래역.내성교차로",
+        "동래럭키아파트",
+        "미남교차로.미남역",
+        "화신아파트",
+        "만덕삼성아파트.만덕역",
+        "만덕2동행정복지센터",
+        "백양디이스트아파트",
+        "만덕그린코아",
+        "백산공영주차장",
+        "벽산아파트",
+        "한성아파트",
+        "양천초등학교",
+        "청우파크",
+        "덕천주공아파트",
+        "덕천주공입구",
+        "덕천역",
+        "구포시장종점",
+        "만덕역.만덕사거리",
+        "광혜병원.미남교차로",
+        "올림픽교차로환승센터",
+        "해운대시장",
+        "해운대온천사거리",
+        "상록아파트",
+        "장산역.웅신시네아트",
+        "신도시시장.아세안문화원"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061210",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "183",
+      "originalRouteNumber": "183",
+      "line": {
+        "ko": "부산 183번"
+      },
+      "operator": {
+        "ko": "세익여객"
+      },
+      "operatorId": "kr-busan-operator-f36f2fbccd22",
+      "operatorNamesFromWebsite": [
+        "세익"
+      ],
+      "operatorAliasesFromAPI": [
+        "세익"
+      ],
+      "sourceRouteIds": [
+        "2100061210",
+        "5200183000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061210",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061210",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          53
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=183"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "22:20",
+        "headway": "14",
+        "headwaypeak": "11",
+        "headwaynorm": "16",
+        "headwayholi": "19"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061210.json",
+      "stationCount": 54,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "청강리공영차고지",
+        "청강리공영차고지입구",
+        "무곡",
+        "기장2주공",
+        "청강사거리",
+        "죽성사거리",
+        "기장성당",
+        "동해선기장역.기장중학교",
+        "기장지구대",
+        "한신아파트정문",
+        "기장도서관",
+        "교리",
+        "교리초등학교",
+        "기장교리아파트",
+        "한신아파트",
+        "이진아파트",
+        "만화리입구",
+        "농업기술센터",
+        "만화리영락동산",
+        "철마삼거리",
+        "안평차량기지",
+        "안평역.고촌마을",
+        "고촌주택단지",
+        "고촌마을입구",
+        "대진여객.고촌역",
+        "윗반송역",
+        "반송본동",
+        "반송보건지소",
+        "반송시장",
+        "반송우체국.영산대역",
+        "반송초등학교",
+        "옹기골",
+        "석대역",
+        "석대동",
+        "석대화훼단지",
+        "반여농산물도매시장.해운대우체국",
+        "서금지구대.금사역",
+        "금사전화국",
+        "서동역",
+        "협진태양맨션",
+        "명장정수사업소",
+        "조양삼거리",
+        "명장초등학교입구",
+        "농심가슈퍼",
+        "대명여자고등학교",
+        "용인고등학교",
+        "동래문화회관",
+        "명륜2차아이파크",
+        "온천입구",
+        "온천장역",
+        "래미안장전남문",
+        "금정초등학교",
+        "부산대학교정문",
+        "부산대학교후문",
+        "온천장역.에스케이허브스카이",
+        "온천장",
+        "동상초등학교.서동역",
+        "금사입구"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061241",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "85",
+      "originalRouteNumber": "85",
+      "line": {
+        "ko": "부산 85번"
+      },
+      "operator": {
+        "ko": "유한여객"
+      },
+      "operatorId": "kr-busan-operator-e6161e4734cd",
+      "operatorNamesFromWebsite": [
+        "유한"
+      ],
+      "operatorAliasesFromAPI": [
+        "유한"
+      ],
+      "sourceRouteIds": [
+        "2100061241",
+        "5200085000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061241",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061241",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          45
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=85"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:50",
+        "endtime": "22:50",
+        "headway": "7",
+        "headwaypeak": "10",
+        "headwaynorm": "15",
+        "headwayholi": "19"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061241.json",
+      "stationCount": 45,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "청학고개",
+        "영월사",
+        "봉래2동마을건강센터",
+        "센트럴에일린의뜰",
+        "영도배수지",
+        "외나무약국",
+        "남도여중",
+        "신선동행정복지센터",
+        "신선중학교",
+        "흰여울문화마을",
+        "부산보건고",
+        "영선위교차로",
+        "영선2동행정복지센터",
+        "남항시장",
+        "영선119안전센터",
+        "영도우체국",
+        "대교동",
+        "영도대교.남포역",
+        "부산데파트",
+        "중앙역.부산우체국",
+        "중앙역.중부소방서",
+        "영주동",
+        "부산역",
+        "초량역.초량교차로",
+        "경남여중입구",
+        "와이엠씨에이",
+        "부산진역 (해양수산부.동구청)",
+        "봉생병원",
+        "좌천동가구거리(좌천역)",
+        "한성기린아파트",
+        "경남아파트",
+        "범천2동주민센터.견우공원",
+        "신암",
+        "씨비에스방송국",
+        "신암입구",
+        "부암역",
+        "부산글로벌빌리지",
+        "서면역.롯데호텔백화점",
+        "서면부속상가",
+        "엔씨서면점",
+        "전포카페거리",
+        "부산진여자중학교",
+        "동성고교",
+        "성북초등학교",
+        "경남공고(전포역)",
+        "전포사거리",
+        "부산진소방서",
+        "이편한세상서면더센트럴",
+        "범곡교차로",
+        "데레사여자고등학교",
+        "중부소방서",
+        "영도경찰서",
+        "삼거리이용원"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061253",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "129-1",
+      "originalRouteNumber": "129-1",
+      "line": {
+        "ko": "부산 129-1번"
+      },
+      "operator": {
+        "ko": "대진여객"
+      },
+      "operatorId": "kr-busan-operator-c483b7caf276",
+      "operatorNamesFromWebsite": [
+        "대진"
+      ],
+      "operatorAliasesFromAPI": [
+        "대진"
+      ],
+      "sourceRouteIds": [
+        "2100061253",
+        "5200129100"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061253",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061253",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          62
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=129-1"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "22:00",
+        "headway": "6-7",
+        "headwaypeak": "6",
+        "headwaynorm": "10",
+        "headwayholi": "11"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061253.json",
+      "stationCount": 62,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "대진여객.고촌역",
+        "윗반송역",
+        "반송본동",
+        "반송보건지소",
+        "반송시장",
+        "반송우체국.영산대역",
+        "반송초등학교",
+        "옹기골",
+        "석대역",
+        "석대동",
+        "석대화훼단지",
+        "반여농산물도매시장.해운대우체국",
+        "서금지구대.금사역",
+        "금사전화국",
+        "서동역",
+        "협진태양맨션",
+        "명장정수사업소",
+        "명장조양맨션(명장역)",
+        "명장농협",
+        "충렬사역.서원시장",
+        "낙민역.동래고등학교",
+        "동래시장",
+        "수안역.동래교차로",
+        "메가마트동래점",
+        "동래역.내성교차로",
+        "내성중학교",
+        "부전교회",
+        "교대역",
+        "동해선교대역",
+        "거제1치안센터",
+        "법원공소청.거제역",
+        "경남아파트",
+        "동해선거제해맞이역",
+        "유림아시아드아파트.거제초교",
+        "하마정",
+        "양정대원칸타빌",
+        "송상현광장",
+        "부전역",
+        "부전시장.부전몰",
+        "서면역.롯데호텔백화점",
+        "부암역.당감입구",
+        "진양교차로",
+        "당감1치안센터",
+        "당감입구교차로",
+        "당평초등학교",
+        "당감3동우체국",
+        "개금주공아파트",
+        "개포초등학교",
+        "한국신발관",
+        "개금3동행복문화센터",
+        "신개금엘지아파트",
+        "신주례엘지아파트",
+        "반도보라아파트",
+        "보훈병원",
+        "주감초등학교",
+        "백양마을",
+        "주감중학교",
+        "사상근린공원",
+        "부산솔빛학교.능인사",
+        "신라대학교입구",
+        "한전북부산지점",
+        "신라대학교",
+        "덕포청구아파트",
+        "사상종합복지관",
+        "동래역",
+        "동상초등학교.서동역",
+        "금사입구"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100091288",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "express_bus",
+      "category": "express_bus",
+      "categoryKo": "일반좌석",
+      "normalizedCategory": "express_bus",
+      "routeNumber": "1001",
+      "originalRouteNumber": "1001",
+      "line": {
+        "ko": "부산 1001번"
+      },
+      "operator": {
+        "ko": "부일여객"
+      },
+      "operatorId": "kr-busan-operator-fa5caa43d10e",
+      "operatorNamesFromWebsite": [
+        "부일"
+      ],
+      "operatorAliasesFromAPI": [
+        "부일"
+      ],
+      "sourceRouteIds": [
+        "2100091288",
+        "5201001000"
+      ],
+      "color": "#EC008C",
+      "lineColor": "#EC008C",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100091288",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100091288",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          43
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=1001"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:30",
+        "endtime": "22:00",
+        "headway": "9-10",
+        "headwaypeak": "11",
+        "headwaynorm": "12",
+        "headwayholi": "12"
+      },
+      "regionalCategory": "일반좌석",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100091288.json",
+      "stationCount": 46,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "청강리공영차고지",
+        "동암후문",
+        "용궁사.국립수산과학원",
+        "오시리아관광단지",
+        "오시리아역.국립부산과학관입구",
+        "송정2휴먼시아",
+        "송정해수욕장입구",
+        "신도시시장.아세안문화원",
+        "동부아파트",
+        "대동아파트",
+        "대림1차아파트",
+        "좌동재래시장",
+        "장산역",
+        "이마트.중동역",
+        "해운대구청어귀삼거리",
+        "해운대도시철도역",
+        "부산문화여고",
+        "올림픽교차로",
+        "센텀시티역.벡스코",
+        "수영교차로.수영역",
+        "광안역",
+        "금련산역",
+        "대남교차로.남천역",
+        "경성대.부경대역",
+        "경성대학교",
+        "못골시장",
+        "문현교차로",
+        "봉생병원",
+        "부산진역 (해양수산부.동구청)",
+        "와이엠씨에이",
+        "경남여중입구",
+        "초량역.초량교차로",
+        "부산역",
+        "영주동",
+        "서대시장.동대신역",
+        "괴정초등학교.대티역",
+        "괴정시장.괴정역",
+        "괴정자유아파트",
+        "사하역",
+        "사하구청.당리역",
+        "낙동초등학교",
+        "에덴공원",
+        "동아대입구",
+        "을숙도초등학교",
+        "괴정시장",
+        "서대시장",
+        "부산터널입구",
+        "남천역",
+        "광안2동우편취급국",
+        "장산역.해운대문화회관",
+        "오시리아역"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061335",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "126-1",
+      "originalRouteNumber": "126-1",
+      "line": {
+        "ko": "부산 126-1번"
+      },
+      "operator": {
+        "ko": "삼진여객"
+      },
+      "operatorId": "kr-busan-operator-e85aed12cd7c",
+      "operatorNamesFromWebsite": [
+        "삼진"
+      ],
+      "operatorAliasesFromAPI": [
+        "삼진"
+      ],
+      "sourceRouteIds": [
+        "2100061335",
+        "5200126100"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061335",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061335",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          30
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=126-1"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:30",
+        "endtime": "21:30",
+        "headway": "40",
+        "headwaypeak": "27",
+        "headwaynorm": "30",
+        "headwayholi": "30"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061335.json",
+      "stationCount": 32,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "숙등역.부민병원",
+        "덕천역",
+        "구포시장",
+        "구포역",
+        "구포삼거리",
+        "북구청",
+        "삼락동",
+        "국제식품",
+        "금강화학",
+        "(주)대정.성지",
+        "서부주유소",
+        "삼락동행정복지센터",
+        "삼덕초등학교",
+        "삼락생태공원",
+        "괘법르네시떼역.르네시떼",
+        "부산낙동강정원",
+        "부산전문장례식장",
+        "감전동",
+        "감전교차로",
+        "부산은행사상공단지점",
+        "엄궁정비",
+        "중고차매매시장",
+        "엄궁삼거리",
+        "엄궁동행정복지센터",
+        "엄궁한신1차아파트",
+        "하단에스케이뷰아파트앞",
+        "동아대입구",
+        "에덴공원",
+        "하단교차로",
+        "하단역환승센터",
+        "을숙도초등학교",
+        "엄궁시장"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100061249",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "96",
+      "originalRouteNumber": "96",
+      "line": {
+        "ko": "부산 96번"
+      },
+      "operator": {
+        "ko": "동진여객"
+      },
+      "operatorId": "kr-busan-operator-bfbab3eb51db",
+      "operatorNamesFromWebsite": [
+        "동진"
+      ],
+      "operatorAliasesFromAPI": [
+        "동진"
+      ],
+      "sourceRouteIds": [
+        "2100061249",
+        "5200096000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061249",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100061249",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          54
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=96"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "05:00",
+        "endtime": "22:30",
+        "headway": "4",
+        "headwaypeak": "6",
+        "headwaynorm": "7",
+        "headwayholi": "9"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100061249.json",
+      "stationCount": 54,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "다대포",
+        "다대포해수욕장역",
+        "다대포해수욕장",
+        "다대자유아파트",
+        "다대회센터",
+        "다대포항역.다대수협",
+        "다대새마을금고",
+        "다대큰샘",
+        "다대푸르지오아파트",
+        "다대현대아파트",
+        "낫개역",
+        "다대롯데캐슬블루",
+        "고려냉장",
+        "신장림역",
+        "영남중학교",
+        "장림역",
+        "제일제당",
+        "대동중고등학교",
+        "와이케이스틸",
+        "구평초등학교",
+        "구평화신아파트",
+        "구평고개",
+        "유림아파트",
+        "감천삼거리",
+        "괴정동교차로",
+        "뉴코아아울렛",
+        "괴정시장",
+        "괴정초등학교",
+        "대티역",
+        "(구)괴정2치안센터",
+        "대티고개",
+        "민들레맨션",
+        "서대신동",
+        "삼육부산병원후문",
+        "삼육부산병원.서대신역",
+        "서대신역.서대신교차로",
+        "부경고교",
+        "동대신역",
+        "서부교회",
+        "동아대부민캠퍼스",
+        "보수초등학교",
+        "부평시장",
+        "서구청",
+        "충무동교차로",
+        "충무쇼핑.충무동새벽시장",
+        "공동어시장",
+        "대진아파트",
+        "등대시장",
+        "대림아파트",
+        "암남동행정복지센터",
+        "송도초등학교",
+        "송도해수욕장",
+        "송도공영주차장",
+        "송도혜성아파트·풍림아이원아파트",
+        "송도교차로",
+        "자갈치역.충무동해안시장",
+        "서구청.충무동",
+        "서대시장.동대신역",
+        "서대신역.서부경찰서",
+        "삼육부산병원",
+        "괴정사거리",
+        "삼풍아파트",
+        "다대1동행정복지센터",
+        "다대포항역",
+        "다대농협",
+        "다대우신아파트"
+      ],
+      "stations": [],
+      "services": []
+    },
+    {
+      "schemaVersion": 2,
+      "id": "kr-bus-busan-2100062332",
+      "countryId": "kr",
+      "regionId": "busan",
+      "regionKo": "부산광역시",
+      "mode": "bus",
+      "category": "city_bus",
+      "categoryKo": "일반버스",
+      "normalizedCategory": "city_bus",
+      "routeNumber": "59",
+      "originalRouteNumber": "59",
+      "line": {
+        "ko": "부산 59번"
+      },
+      "operator": {
+        "ko": "삼진여객"
+      },
+      "operatorId": "kr-busan-operator-e85aed12cd7c",
+      "operatorNamesFromWebsite": [
+        "삼진"
+      ],
+      "operatorAliasesFromAPI": [
+        "삼진"
+      ],
+      "sourceRouteIds": [
+        "2100062332",
+        "5200059000"
+      ],
+      "color": "#3169b2",
+      "lineColor": "#3169b2",
+      "releaseStatus": "verified",
+      "geometryReady": true,
+      "sourceRefs": [
+        {
+          "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100062332",
+          "license": "부산광역시 공공데이터포털 이용허락범위 제한 없음",
+          "sourceDate": "2026-12-24"
+        }
+      ],
+      "operationalEvidence": {
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineList.asp?optBusNum=2100062332",
+        "checkedAt": "2026-12-24"
+      },
+      "directionEvidence": {
+        "kind": "official-api-rpoint",
+        "turnSequences": [
+          69
+        ]
+      },
+      "geometryEvidence": {
+        "kind": "official-bims-road-shape",
+        "url": "https://bus.busan.go.kr/busanBIMS/Ajax/busLineCoordList.asp?busLineid=59"
+      },
+      "canonicalContract": "kr-canonical-v1",
+      "bimsSchedule": {
+        "firsttime": "04:40",
+        "endtime": "22:00",
+        "headway": "14",
+        "headwaypeak": "13",
+        "headwaynorm": "13",
+        "headwayholi": "17"
+      },
+      "regionalCategory": "일반버스",
+      "lazy": true,
+      "lazySource": "data/kr/generated/routes/kr-bus-busan-2100062332.json",
+      "stationCount": 69,
+      "serviceCount": 2,
+      "serviceWindows": [
+        {},
+        {}
+      ],
+      "searchStations": [
+        "금곡역",
+        "동원역",
+        "금곡동행정복지센터",
+        "율리역",
+        "벽산아파트",
+        "북구보건소.인도네시아센터",
+        "화신중학교.화명역",
+        "와석",
+        "대림아파트",
+        "북부경찰서",
+        "화명중학교",
+        "수정역",
+        "수정강변타운후문",
+        "구룡사",
+        "덕천교차로",
+        "구포시장",
+        "구포역",
+        "북구청",
+        "북부자동차학원",
+        "모라역",
+        "모라전통시장",
+        "부산은행모라동지점",
+        "청소년지원센터.모덕역",
+        "북부면허시험장",
+        "덕포역.덕포2동행정복지센터",
+        "덕포시장",
+        "사상초등학교",
+        "서부시외버스터미널.사상역",
+        "신한은행",
+        "감전교회",
+        "감전시장",
+        "새벽시장",
+        "대풍주유소",
+        "학장입구",
+        "사상전화국",
+        "부산구치소",
+        "주례교차로",
+        "주례역",
+        "좋은삼선병원",
+        "냉정역.동서대경남정보대",
+        "냉정고개",
+        "개금역",
+        "개금삼거리.개금골목시장",
+        "동의대역",
+        "부산진우체국(가야1치안센터)",
+        "가야역",
+        "신암입구",
+        "씨비에스방송국",
+        "이편한세상서면더센트럴",
+        "신암",
+        "범천2동주민센터.견우공원",
+        "경남아파트",
+        "범곡교차로",
+        "데레사여자고등학교",
+        "좌천동가구거리(좌천역)",
+        "봉생병원",
+        "부산진역 (해양수산부.동구청)",
+        "와이엠씨에이",
+        "경남여중입구",
+        "초량역.초량교차로",
+        "부산역",
+        "영주동",
+        "중부소방서",
+        "중앙역.부산우체국",
+        "부산데파트",
+        "남포역.옛시청교차로",
+        "남포동",
+        "자갈치역.비프광장",
+        "충무동해안시장",
+        "신동아시장",
+        "자갈치시장",
+        "중앙역.중부소방서",
+        "한성기린아파트",
+        "케이이비하나은행",
+        "구포삼거리",
+        "구포시장종점",
+        "북구문화빙상센터",
+        "화명역.화신중"
+      ],
+      "stations": [],
+      "services": []
     }
   ],
   "operators": [
@@ -1121028,6 +1123479,102 @@
         "ja": "남성여객",
         "en": "남성여객"
       }
+    },
+    {
+      "id": "kr-busan-operator-8e5f8f758ede",
+      "names": {
+        "ko": "동원여객",
+        "ja": "동원여객",
+        "en": "동원여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-bfbab3eb51db",
+      "names": {
+        "ko": "동진여객",
+        "ja": "동진여객",
+        "en": "동진여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-95ee67336fa5",
+      "names": {
+        "ko": "시민여객",
+        "ja": "시민여객",
+        "en": "시민여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-fb2a33db1674",
+      "names": {
+        "ko": "신성여객",
+        "ja": "신성여객",
+        "en": "신성여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-992a5b7f28b2",
+      "names": {
+        "ko": "동원여객·동진여객",
+        "ja": "동원여객·동진여객",
+        "en": "동원여객·동진여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-8dec21f08d0e",
+      "names": {
+        "ko": "국제여객",
+        "ja": "국제여객",
+        "en": "국제여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-6e89adf712dc",
+      "names": {
+        "ko": "삼성여객",
+        "ja": "삼성여객",
+        "en": "삼성여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-f36f2fbccd22",
+      "names": {
+        "ko": "세익여객",
+        "ja": "세익여객",
+        "en": "세익여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-e6161e4734cd",
+      "names": {
+        "ko": "유한여객",
+        "ja": "유한여객",
+        "en": "유한여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-c483b7caf276",
+      "names": {
+        "ko": "대진여객",
+        "ja": "대진여객",
+        "en": "대진여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-fa5caa43d10e",
+      "names": {
+        "ko": "부일여객",
+        "ja": "부일여객",
+        "en": "부일여객"
+      }
+    },
+    {
+      "id": "kr-busan-operator-e85aed12cd7c",
+      "names": {
+        "ko": "삼진여객",
+        "ja": "삼진여객",
+        "en": "삼진여객"
+      }
     }
   ],
   "counts": {
@@ -1121036,6 +1123583,24 @@
       "airport-busan-batch.json",
       "airport-gbis-batch.json",
       "airport-seoul-batch.json",
+      "builder-20413d41e9f87dea0f44-batch.json",
+      "builder-226609205006f0d9d3ba-batch.json",
+      "builder-2bc51755492550de81c9-batch.json",
+      "builder-36432b0231d9ed6a6683-batch.json",
+      "builder-46e99d776c88f0f1204e-batch.json",
+      "builder-784a22703b81ba228e3c-batch.json",
+      "builder-7ad4894b1ae576991add-batch.json",
+      "builder-80c69ae17e4c4d912318-batch.json",
+      "builder-ba278ffb11abc53ded87-batch.json",
+      "builder-bf98fd43adb44a069e8b-batch.json",
+      "builder-c27a2f6a9850fdabd575-batch.json",
+      "builder-c2996834332e782e2f16-batch.json",
+      "builder-d04537046a8bc7ad0637-batch.json",
+      "builder-d4cadc097dd37bbcc87b-batch.json",
+      "builder-d4e81854287a01d86733-batch.json",
+      "builder-f55e475fd13aaf5fc989-batch.json",
+      "builder-fc3d28c51c7ead25ce0b-batch.json",
+      "builder-fcffa2f5f5e802821010-batch.json",
       "bus-batch.json",
       "bus-recovered-batch.json",
       "bus-topis-batch.json",
@@ -1121136,12 +1123701,12 @@
       "ulsan-batch.json",
       "zz-gyeonggi-loop-batch.json"
     ],
-    "publicRoutes": 8281,
-    "playableDirections": 18114,
-    "uniqueStops": 118242,
+    "publicRoutes": 8299,
+    "playableDirections": 18150,
+    "uniqueStops": 118544,
     "byMode": {
-      "express_bus": 644,
-      "bus": 6387,
+      "express_bus": 645,
+      "bus": 6404,
       "village_bus": 1193,
       "subway": 17,
       "light_rail": 7,
@@ -1121154,11 +1123719,11 @@
     },
     "byCategory": {
       "other_bus": 108,
-      "city_bus": 3015,
+      "city_bus": 3032,
       "metropolitan_bus": 490,
       "village_bus": 1193,
       "rural_bus": 3355,
-      "express_bus": 63,
+      "express_bus": 64,
       "subway": 18,
       "light_rail": 7,
       "conventional_rail": 12,
