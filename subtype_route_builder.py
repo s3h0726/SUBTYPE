@@ -580,3 +580,310 @@ def browser_test(src,stage,ids):
     save(stage/'ids.json',enc(ids+[control['id']]))
     save(stage/'probe.cjs',PW)
     return run(['node','probe.cjs'],stage).strip()
+
+def verify_folder(out,target,restore=None):
+    need(not (out/'INCOMPLETE').exists(),'불완전한 출력')
+    meta=json.loads((out/'REPORT/dependency_report.json').read_bytes())
+    need(not meta['excluded'],'부분 패치 적용 불가')
+    for n,kind,old,new,inc in meta['changes']:
+        pathok(n)
+        p=target/n
+        need(p.resolve().is_relative_to(target.resolve()),'잘못된 경로')
+        need(sha((out/'PATCH'/n).read_bytes())==new,'패치 손상 '+n)
+        if restore:
+            need(not restore.resolve().is_relative_to(target.resolve()),'복원본은 저장소 밖에 추출하세요')
+            need(p.exists() and sha(p.read_bytes())==new,'적용 이후 변경됨 '+n)
+            if old:
+                data=(out/'BACKUP'/n).read_bytes()
+                need(sha(data)==old,'백업 손상 '+n)
+                save(restore/n,data)
+        else: need((sha(p.read_bytes()) if p.exists() else '')==old,'적용 대상 불일치 '+n)
+    if restore: save(restore/'삭제검토.txt','\n'.join(x[0] for x in meta['changes'] if x[1]=='A'))
+    return restore
+def openpath(p):
+    need(p is not None and p.exists(),'파일이 없습니다')
+    if os.name=='nt': os.startfile(p)
+    else: webbrowser.open(p.resolve().as_uri())
+def newdir(base,name='SUBTYPE_OUTPUT'):
+    return Path(base)/(name+'_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+def button(parent,text,fn):
+    b=ttk.Button(parent,text=text,command=fn)
+    b.pack(side='left',padx=3,pady=3)
+    return b
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title(TITLE)
+        self.geometry('1190x810')
+        self.minsize(900,640)
+        self.src=self.out=None
+        self.pending=[]; self.visible=[]; self.mapping={}
+        self.q=queue.Queue(); self.busy=False; self.cancel=threading.Event()
+        self.resume=threading.Event(); self.resume.set()
+        self.last=None
+        self.filter=tk.StringVar(); self.area=tk.StringVar(value='전체')
+        self.policy=tk.StringVar(value='기존 유지')
+        self.part=tk.StringVar(value='전체 변경')
+        self.browser=tk.BooleanVar(); self.full=tk.BooleanVar()
+        self.archive=tk.BooleanVar(); self.diff=tk.BooleanVar()
+        self.columnconfigure(0,weight=1); self.rowconfigure(3,weight=1)
+        self.info=tk.StringVar(value='저장소를 선택하세요  |  한국 공개 데이터 · 버스 및 철도')
+        self.stats=tk.StringVar(value='대기 0  ·  생성 전')
+        bar=tk.Frame(self,bg='#102c42')
+        bar.grid(row=0,column=0,sticky='ew')
+        tk.Label(bar,text=TITLE,bg='#102c42',fg='white',font=('맑은 고딕',17,'bold')).pack(side='left',padx=16,pady=13)
+        tk.Label(bar,textvariable=self.stats,bg='#102c42',fg='#98ead6').pack(side='right',padx=14)
+        ttk.Label(self,textvariable=self.info).grid(row=1,column=0,sticky='w',padx=12,pady=6)
+        top=ttk.Frame(self);top.grid(row=2,column=0,sticky='ew',padx=8)
+        menu=tk.Menu(self); self.config(menu=menu)
+        commands=[
+        ('저장소 관리',[('GitHub main',lambda:self.load('github')),('ZIP',lambda:self.load(fd.askopenfilename(filetypes=[('ZIP','*.zip')]))),('로컬 폴더',lambda:self.load(fd.askdirectory())),('분석 열기',lambda:self.load(fd.askopenfilename(filetypes=[('분석','*.srb')]))),('분석 저장',self.snapshot),('다시 분석',lambda:self.load(self.source().src)),('최신 버전 확인',lambda:self.job(lambda:self.log('main '+latest()+' / 현재 '+self.source().rev)))]),
+        ('노선 관리',[('신규 작성',self.form),('파일 추가',lambda:self.imports(False)),('폴더 추가',lambda:self.imports(True)),('필드 매핑',self.mapfields),('기존 복제',self.duplicate),('역추출',self.extract),('양식 생성',self.templates)]),
+        ('데이터 편집',[('노선·운영사·색상·정류장·계통 편집',self.edit),('선택 삭제 (대기열)',self.remove),('입력 저장',self.saverecords)]),
+        ('파일 생성',[('중복 후보 비교',self.compare),('의존성·무결성 검사 및 미리보기',lambda:self.generate(True)),('변경 전후 비교',self.comparefiles),('선택 PATCH 생성',self.generate)]),
+        ('검증',[('공식 빌드 및 브라우저 검사',self.play),('덮어쓰기 전 해시 검사',lambda:self.verify(False)),('검증 보고서',lambda:openpath(self.out/'REPORT/validation_report.html'))]),
+        ('내보내기',[('변경 파일 추출',self.generate),('백업 복원본 추출',lambda:self.verify(True)),('결과 폴더',lambda:openpath(self.out))])]
+        for name,cmds in commands:
+            m=tk.Menu(menu,tearoff=0);menu.add_cascade(label=name,menu=m)
+            for label,fn in cmds: m.add_command(label=label,command=fn)
+        for label,fn in commands[0][1][:3]+commands[1][1][:3]+commands[1][1][-1:]: button(top,label,fn)
+        middle=ttk.Panedwindow(self,orient='horizontal');middle.grid(row=3,column=0,sticky='nsew',padx=10,pady=6)
+        def panel(name):
+            f=ttk.LabelFrame(middle,text=name,padding=6); middle.add(f,weight=1)
+            return f
+        left=panel('등록 노선  /  Ctrl · Shift 다중 선택')
+        right=panel('추가 대기열  /  선택하지 않으면 전체 처리')
+        line=ttk.Frame(left);line.pack(fill='x')
+        self.combo=ttk.Combobox(line,textvariable=self.area,state='readonly',width=14,values=['전체'])
+        self.combo.pack(side='left')
+        ttk.Entry(line,textvariable=self.filter).pack(side='left',expand=True,fill='x')
+        button(line,'검색',self.refresh)
+        self.combo.bind('<<ComboboxSelected>>',lambda e:self.refresh())
+        def listing(parent):
+            holder=ttk.Frame(parent);holder.pack(fill='both',expand=True)
+            lb=tk.Listbox(holder,selectmode='extended',exportselection=False,width=46,bd=0,selectbackground='#17685e')
+            scroll=ttk.Scrollbar(holder,command=lb.yview)
+            scroll.pack(side='right',fill='y');lb.config(yscrollcommand=scroll.set)
+            x=ttk.Scrollbar(holder,orient='horizontal',command=lb.xview);x.pack(side='bottom',fill='x');lb.config(xscrollcommand=x.set)
+            lb.pack(fill='both',expand=True)
+            return lb
+        self.lb=listing(left)
+        self.pendingbox=listing(right)
+        self.pendingbox.bind('<Double-1>',lambda e:self.edit())
+        for label,fn in [('복제',self.duplicate),('역추출',self.extract),('지역 전체 선택',lambda:self.lb.selection_set(0,'end')),('대기열로',self.enqueue)]: button(left,label,fn)
+        for label,fn in [('편집',self.edit),('비교',self.compare),('제외',self.remove),('전체 선택',lambda:self.pendingbox.selection_set(0,'end'))]: button(right,label,fn)
+        opts=ttk.Frame(self);opts.grid(row=4,column=0,sticky='ew',padx=10)
+        for v,values in [(self.policy,['기존 유지','메타데이터 갱신','별도 등록','건너뛰기']),(self.part,['전체 변경','신규만','수정만'])]:
+            ttk.Combobox(opts,values=values,textvariable=v,width=15,state='readonly').pack(side='left')
+        for label,var in [('전체 재빌드',self.full),('브라우저',self.browser),('ZIP',self.archive),('Git diff',self.diff)]: ttk.Checkbutton(opts,text=label,variable=var).pack(side='left')
+        button(opts,'검사·미리보기',lambda:self.generate(True));button(opts,'PATCH 추출',self.generate)
+        button(opts,'결과 열기',lambda:openpath(self.out))
+        self.console=ScrolledText(self,height=8,bg='#112a39',fg='#e3f0f4',wrap='word',font=('맑은 고딕',10))
+        self.console.grid(row=5,column=0,sticky='ew',padx=10,pady=6)
+        foot=ttk.Frame(self);foot.grid(row=6,column=0,sticky='ew',padx=10)
+        self.progress=ttk.Progressbar(foot,maximum=100)
+        self.progress.pack(side='left',expand=True,fill='x')
+        button(foot,'일시정지',self.resume.clear);button(foot,'재개',self.again);button(foot,'취소',self.stop)
+        self.after(100,self.pump)
+        self.log('한국 원본 배치 첫 대조 시 대용량 다운로드가 발생합니다. 공식 빌드는 Node.js 22 이상이 필요합니다.')
+    def report_callback_exception(self,t,e,tb):
+        self.log('오류 1 · '+str(e));mb.showerror('작업 확인',str(e))
+    def source(self):
+        need(self.src,'저장소를 먼저 불러오세요')
+        return self.src
+    def log(self,msg,p=None):
+        if threading.current_thread()!=threading.main_thread():
+            self.resume.wait()
+            if self.cancel.is_set(): raise InterruptedError('취소됨 · 재개 시 마지막 작업을 다시 실행합니다')
+        self.q.put(('log',msg,p))
+    def job(self,fn,done=None):
+        need(not self.busy,'작업 중입니다')
+        self.busy=True; self.last=(fn,done); self.cancel.clear();self.resume.set()
+        self.progress['value']=0
+        def do():
+            try: self.q.put(('done',fn(),done))
+            except Exception as e: self.q.put(('error',str(e),traceback.format_exc()))
+        threading.Thread(target=do,daemon=True).start()
+    def stop(self): self.cancel.set();self.resume.set()
+    def again(self):
+        self.resume.set()
+        if not self.busy and self.last and self.cancel.is_set(): self.job(*self.last)
+    def pump(self):
+        self.after(100,self.pump)
+        while not self.q.empty():
+            kind,v,w=self.q.get()
+            if kind=='log':
+                self.console.insert('end',time.strftime('%H:%M:%S')+'  '+v+'\n');self.console.see('end')
+                if w is not None:self.progress['value']=w
+                if v.startswith('완료'):self.stats.set(f'대기 {len(self.pending)} · '+v)
+            else:
+                self.busy=False
+                if kind=='error':
+                    self.stats.set('오류 1 · 작업 중단')
+                    self.log(w);mb.showerror('작업 중단',v)
+                else:
+                    self.progress['value']=100
+                    if w:w(v)
+    def load(self,p):
+        if not p:return
+        def ready(s):
+            self.src=s
+            self.info.set(f"{s.rev or 'SHA 미상 '+s.fingerprint[:12]}  |  한국 {len(s.rows):,}개 · 정식 고유 정류장 {s.counts['uniqueStops']:,} · 정식 계통 {s.counts['playableDirections']:,} · 별도 목록 {len(s.extra)}개")
+            self.area.set('전체');self.combo['values']=['전체']+sorted({r['regionId'] for r in s.rows.values()})
+            self.refresh()
+        self.job(lambda:Source(p,self.log),ready)
+    def snapshot(self):
+        p=fd.asksaveasfilename(defaultextension='.srb')
+        if p:self.source().snapshot(Path(p))
+    def refresh(self):
+        term=self.filter.get().lower()
+        self.visible=[r for r in self.source().rows.values() if self.area.get() in ('전체',r['regionId']) and (not term or term in (title(r)+' '+' '.join(r.get('searchStations',[]))).lower())]
+        self.lb.delete(0,'end')
+        if self.visible:self.lb.insert('end',*[title(r) for r in self.visible])
+    def ids(self):
+        ids=[self.visible[i]['id'] for i in self.lb.curselection()]
+        need(ids,'왼쪽 등록 노선을 선택하세요')
+        return ids
+    def add(self,items):
+        self.pending.extend(items); self.pendingbox.delete(0,'end')
+        if self.pending:self.pendingbox.insert('end',*[title(r) for r in self.pending])
+        self.stats.set(f'대기 {len(self.pending)}개')
+    def enqueue(self):
+        src=self.source();ids=self.ids()
+        self.job(lambda:[src.route(i) for i in ids],self.add)
+    def duplicate(self):
+        src=self.source();rid=self.ids()[0]
+        uid=sd.askstring('복제','신규 ID (kr- 로 시작)')
+        if not uid:return
+        need(uid not in src.rows,'기존 ID입니다')
+        self.job(lambda:clone(src.route(rid),uid),lambda r:self.editor(r,None))
+    def remove(self):
+        for i in reversed(self.pendingbox.curselection()):self.pending.pop(i)
+        self.add([])
+    def selected(self):
+        return [self.pending[i] for i in self.pendingbox.curselection()] or self.pending[:]
+    def saverecords(self):
+        p=fd.asksaveasfilename(defaultextension='.json')
+        if p:save(Path(p),enc(self.selected()))
+    def result(self,p):
+        self.out=p;self.log('결과 '+str(p))
+    def extract(self):
+        src=self.source();ids=self.ids();p=fd.askdirectory()
+        if p:
+            whole=mb.askyesno('공유 원본','공유 원본 전체도 포함할까요?')
+            self.job(lambda:src.reverse(ids,newdir(p,'ROUTES'),whole),self.result)
+    def templates(self):
+        p=fd.askdirectory()
+        if p:self.result(forms(newdir(p,'양식')))
+    def imports(self,folder):
+        if folder:
+            p=fd.askdirectory()
+            if not p:return
+            paths=sorted(f for f in Path(p).rglob('*') if f.suffix.lower() in ('.csv','.xml','.json') and f.is_file())
+        else: paths=fd.askopenfilenames(filetypes=[('노선','*.csv *.json *.xml')])
+        if paths:self.job(lambda:readfiles(paths,self.mapping),self.add)
+    def mapfields(self):
+        text=sd.askstring('필드 연결','외부명=내부명, ...\n'+', '.join(FIELDS),initialvalue=', '.join(a+'='+b for a,b in self.mapping.items()))
+        if text is not None:
+            d=dict([v.strip() for v in p.split('=',1)] for p in text.split(',') if p.strip())
+            need(set(d.values())<=set(FIELDS),'오른쪽에 양식 필드명을 입력하세요')
+            self.mapping=d
+    def editor(self,r,i):
+        win=tk.Toplevel(self);win.title('노선 편집 · '+r['id'])
+        ttk.Label(win,text='한글명 · 운영사 · 분류 · 색상 · 계통 · 정류장 · 선형  |  초안은 근거 없이 공개할 수 없습니다.').pack()
+        t=ScrolledText(win,width=110,height=33,undo=True);t.pack(fill='both',expand=True)
+        t.insert('1.0',dump(r,True))
+        def accept():
+            x=json.loads(t.get('1.0','end'))
+            need(x.get('id') and journeys(x),'노선 ID 및 계통 필요')
+            if i is None:self.add([x])
+            else:self.pending[i]=x;self.add([])
+            win.destroy()
+        button(win,'대기열 저장',accept)
+    def edit(self):
+        idx=self.pendingbox.curselection();need(idx,'오른쪽 편집 대상을 선택하세요')
+        self.editor(self.pending[idx[0]],idx[0])
+
+    def form(self):
+        win=tk.Toplevel(self);win.title('대한민국 신규 노선')
+        frame=ttk.Frame(win,padding=10);frame.pack(fill='both',expand=True)
+        entries={}
+        for i,(k,name) in enumerate(zip(FIELDS,LABELS)):
+            row,col=divmod(i,3)
+            ttk.Label(frame,text=name).grid(row=row,column=col*2,sticky='e')
+            v=tk.StringVar(value=DEFAULT[k]);entries[k]=v
+            choices=[]
+            if self.src and k in ('regionId','mode','category'):
+                choices=sorted(set(x[k] for x in self.src.rows.values() if x.get(k)))
+            ttk.Combobox(frame,textvariable=v,values=choices,width=21).grid(row=row,column=col*2+1,padx=5,pady=3)
+        ttk.Label(frame,text='노선과 계통 정보는 유지됩니다. 노선 ID는 kr-로 시작합니다. 날짜 YYYY-MM-DD\n다음 정류장까지 선형은 [[위도,경도], ...] 배열입니다. 종점은 비웁니다. 반대 방향은 계통 ID 변경 후 순서 1부터 입력하세요.').grid(row=9,column=0,columnspan=6)
+        data=[]
+        listing=tk.Listbox(frame,height=9);listing.grid(row=10,column=0,columnspan=6,sticky='ew')
+        def insert():
+            row={k:v.get().strip() for k,v in entries.items()}
+            need(row['id'] and row['stopId'] and row['journey'],'노선·계통·정류장 ID 필요')
+            order=int(row['order'])
+            data.append(row);listing.insert('end',' | '.join(row[k] for k in ['journey','direction','order','stopId','ko','lat','lon']))
+            entries['order'].set(order+1)
+            for k in FIELDS[21:]:entries[k].set('')
+        def pop():
+            i=listing.curselection();need(i,'행을 선택하세요')
+            for k,v in data.pop(i[0]).items():entries[k].set(v)
+            listing.delete(i[0])
+        def finish():
+            need(data,'정류장 행을 추가하세요')
+            self.add(fromrows(data));win.destroy()
+        entries['order'].set(1)
+        button(win,'정류장 추가',insert);button(win,'선택 행 꺼내기',pop);button(win,'대기열로 전송',finish)
+    def compare(self):
+        src=self.source();r=self.selected()[0]
+        choices=[x for x in src.rows.values() if x['id']==r['id'] or (x['regionId']==r['regionId'] and x.get('routeNumber')==r.get('routeNumber') and r.get('routeNumber'))]
+        need(choices,'같은 ID 또는 지역·번호 후보 없음')
+        w=tk.Toplevel(self);w.title('비교 · 적용할 정책을 선택하세요')
+        t=ScrolledText(w,width=114,height=28);t.pack(fill='both',expand=True)
+        t.insert('end','입력  '+title(r)+'\n'+'\n'.join('기존  '+title(x)+'\n'+' → '.join(x.get('searchStations',[])) for x in choices)+'\n입력\n'+'\n'.join(' → '.join(s['ko'] for s in j['stations']) for j in journeys(r)))
+        for choice in ['기존 유지','별도 등록','메타데이터 갱신','건너뛰기']:
+            button(w,choice+' (선택 일괄)',lambda c=choice:(self.policy.set(c),w.destroy()))
+    def comparefiles(self):
+        p=fd.askopenfilename(initialdir=str(self.out/'PATCH') if self.out else None)
+        if not p:return
+        rel=Path(p).relative_to(self.out/'PATCH')
+        old=self.out/'BACKUP'/rel
+        w=tk.Toplevel(self);w.title(str(rel))
+        for label,path in [('변경 전',old),('변경 후',Path(p))]:
+            f=ttk.LabelFrame(w,text=label+' · 처음 80,000자');f.pack(side='left',fill='both',expand=True)
+            t=ScrolledText(f,width=58,height=38);t.pack(fill='both',expand=True)
+            t.insert('end',path.read_text(encoding='utf-8-sig')[:80000] if path.exists() else '신규')
+    def play(self):
+        self.browser.set(True);self.full.set(True);self.generate(True)
+    def generate(self,preview=False):
+        src=self.source();records=self.selected();need(records,'대기열이 비었습니다')
+        if not mb.askyesno('저장소 코드 실행','선택한 저장소의 Node.js 빌드 코드를 임시 폴더에서 실행합니다. 신뢰하는 SUBTYPE 원본인가요?\n첫 검사 시 원본 배치 전체를 조회합니다.'):return
+        if preview:
+            if not hasattr(self,'space'):self.space=tempfile.TemporaryDirectory()
+            dest=newdir(self.space.name,'preview')
+        else:
+            p=fd.askdirectory()
+            if not p:return
+            dest=newdir(p)
+        policy=['keep','update','separate','skip'][['기존 유지','메타데이터 갱신','별도 등록','건너뛰기'].index(self.policy.get())]
+        part=['all','new','old'][['전체 변경','신규만','수정만'].index(self.part.get())]
+        if part!='all' and not mb.askyesno('부분 추출','의존 파일이 누락될 수 있어 단독 적용할 수 없습니다. 계속할까요?'):return
+        args=(src,records,dest,policy,part,self.full.get(),self.browser.get(),self.archive.get(),self.diff.get())
+        def done(p):
+            self.result(p)
+            if preview:openpath(p/'REPORT/analysis_report.html')
+        self.job(lambda:build(*args),done)
+    def verify(self,restore):
+        p=fd.askdirectory(title='SUBTYPE_OUTPUT 선택')
+        if not p:return
+        target=fd.askdirectory(title='대상 저장소')
+        if not target:return
+        dst=None
+        if restore:
+            root=fd.askdirectory(title='복원본 추출 위치')
+            if not root:return
+            dst=newdir(root,'RESTORE')
+        self.job(lambda:verify_folder(Path(p),Path(target),dst),lambda result:self.result(result) if result else self.log('PASS · 변경 전 해시 일치'))
+if __name__=='__main__':
+    App().mainloop()
