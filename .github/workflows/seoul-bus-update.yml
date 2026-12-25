@@ -1,0 +1,48 @@
+name: Seoul bus update
+on:
+  push:
+    branches: [feat/seoul-bus-updates]
+    paths:
+      - tools/kr-seoul-bus-update.cjs
+      - .github/workflows/seoul-bus-update.yml
+permissions:
+  contents: write
+concurrency:
+  group: seoul-bus-update-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch, validate, and publish Seoul bus updates
+        run: node tools/kr-seoul-bus-update.cjs
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seoul-bus-update-report
+          path: reports/kr-rebuild/seoul-bus-update-report.json
+      - name: Commit changes back to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kr/canonical/seoul-bus-update-batch.json \
+                  data/kr/generated/index.json \
+                  data/kr/generated/routes/ \
+                  data/kr/publication-policy.json \
+                  js/korea-index-data.js \
+                  reports/kr-rebuild/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "data(kr): update requested Seoul bus routes and split 2115"
+            git push origin HEAD:feat/seoul-bus-updates
+          fi
