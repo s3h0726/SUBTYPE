@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.21.26] — 2026-12-25
+
+- Revert "Add files via upload" This reverts commit 7d4d8349b942064c185e236424ba39873c72fd08.
+
 ## [v0.21.25] — 2026-12-24
 
 - Add files via upload
