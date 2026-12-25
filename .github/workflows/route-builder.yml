@@ -1,0 +1,57 @@
+name: Route Builder integration
+on:
+  push:
+    branches: [dev/subtype-route-builder-b7d4c923]
+    paths: ['subtype_route_builder.py', 'route-builder-tests/**', '.github/workflows/route-builder.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /subtype_route_builder.py
+            /route-builder-tests/
+            /index.html
+            /package.json
+            /js/
+            /css/
+            /data/editor-overrides.json
+            /data/kr/canonical/*-batch.json
+            /data/kr/canonical/arex-short-turns.json
+            /data/kr/generated/
+            /data/kr/publication-policy.json
+            /data/kr/physical/suseo-pyeongtaek.json
+            /data/kr/v2/source/osm-ways.json
+            /tools/
+            /reports/korean-names/
+            /reports/kr-rebuild/catalog-validation.json
+            /korea-bus-generator/chuncheon_subtype/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Baseline
+        run: |
+          git rev-parse HEAD
+          node tools/test-chuncheon-game.mjs
+          python3 -c "import tkinter"
+      - name: Test builder
+        if: hashFiles('subtype_route_builder.py') != ''
+        run: |
+          python3 -m py_compile subtype_route_builder.py
+          npm install --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          xvfb-run -a python3 -u route-builder-tests/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SUBTYPE-Route-Builder
+          path: |
+            subtype_route_builder.py
+            route-builder-tests/*.md
+            evidence/
