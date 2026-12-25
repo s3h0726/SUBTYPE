@@ -39,6 +39,7 @@ jobs:
         run: |
           git rev-parse HEAD
           node tools/test-chuncheon-game.mjs
+          node tools/test-bus-road-snap.cjs
           sudo apt-get update -qq
           sudo apt-get install -y python3-tk xvfb xauth
           /usr/bin/python3 -c "import tkinter"
@@ -57,3 +58,17 @@ jobs:
             subtype_route_builder.py
             route-builder-tests/*.md
             evidence/
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /subtype_route_builder.py
+            /route-builder-tests/unit.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -X utf8 route-builder-tests/unit.py
