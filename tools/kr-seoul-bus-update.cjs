@@ -13,12 +13,12 @@ const canonicalDir = path.join(root, 'data/kr/canonical');
 const reportDir = path.join(root, 'reports/kr-rebuild');
 fs.mkdirSync(reportDir, { recursive: true });
 
-const checkedAt = '2026-12-25';
+const checkedAt = '2026-12-26';
 const TOPIS_BASE = 'https://topis.seoul.go.kr/map/busMap/';
 const OLD_2115_ID = 'kr-bus-seoul-100100598';
 const TARGET_ROUTES = [
   '100', '360',
-  '1140', '2115A', '2115B', '2301', '2312', '8155', '8156',
+  '1140', '2115A', '2115B', '2301', '2312A', '2312B', '급행150', '급행370', '급행470', '급행605', '반딧불이01', '8155', '8156',
   '9401', '9401-1', '9711',
   'N26', 'N51', 'N62',
   '서울03출근',
@@ -159,6 +159,13 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
     .filter((p, i, all) => !i || JSON.stringify(p) !== JSON.stringify(all[i - 1]));
   if (shape.length < 2) throw Error('NO_VALID_SHAPE');
 
+  // TOPIS 100 ends short of the depot. Use the official last stop as a terminal link.
+  const end = [Number(stops.at(-1).posY), Number(stops.at(-1).posX)];
+  const gap = distance(shape.at(-1), end);
+  const terminalLink = rid === '100100549' && stops.at(-1).stnName === '한성여객종점'
+    && gap > 0.15 && gap < 0.25 && distance(shape[0], end) < 0.06;
+  if (terminalLink) shape.push(end);
+
   // Check shape gaps > 2km
   const gaps = [];
   for (let i = 1; i < shape.length; i++) {
@@ -235,6 +242,8 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
 
   const type = Number(stops[0].rtCd || info.rtCd);
   const category = type === 2 ? 'village_bus' : type === 6 ? 'metropolitan_bus' : type === 8 ? 'express_bus' : [3, 4, 5].includes(type) ? 'city_bus' : 'other_bus';
+  const label = rawRouteNum.startsWith('급행') ? '간선급행버스'
+    : rawRouteNum === '반딧불이01' ? '반딧불이버스' : categories[type] || '기타 버스';
   const operator = operators.join(' · ');
   const route = {
     schemaVersion: 2,
@@ -247,11 +256,12 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
     regionId: 'seoul',
     regionKo: '서울특별시',
     routeNumber: routeNumKo,
+    ...(rawRouteNum === '반딧불이01' ? { aliases: ['반딧01'] } : {}),
     ...( /^[A-Z0-9-]+$/.test(rawRouteNum) && /[A-Z]/.test(rawRouteNum) ? { originalRouteNumber: rawRouteNum } : {} ),
     category,
     normalizedCategory: category,
-    categoryKo: categories[type] || '기타 버스',
-    regionalCategory: categories[type] || '기타 버스',
+    categoryKo: label,
+    regionalCategory: label,
     color: colors[type] || '#687584',
     releaseStatus: 'verified',
     geometryReady: true,
@@ -267,6 +277,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
     },
     geometryEvidence: {
       kind: sparseSourceEdges.length ? 'official-seoul-topis-sparse-gap' : 'dp-monotone-source-edge-stop-projection', ...(sparseSourceEdges.length ? { sparseSourceEdges } : {}),
+      ...(terminalLink ? { terminalLink: { source: 'TOPIS stop coordinate', km: gap } } : {}),
       geometrySource: geomData.source,
       stopsSource: stopData.source,
       sourceSha256: geomData.sha256,
@@ -283,7 +294,16 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
 }
 
 (async () => {
-  const allRows = await topisPost('selectBusList.do', {});
+  const batchPath = path.join(canonicalDir, 'seoul-bus-update-batch.json');
+  const previous = JSON.parse(fs.readFileSync(batchPath, 'utf8'));
+  const currentIds = new Set(JSON.parse(fs.readFileSync(path.join(root, 'data/kr/generated/index.json'))).routes.map(r => r.id));
+  // Publish verified offline imports before attempting a new live refresh.
+  const pending = previous.routes.filter(r => !currentIds.has(r.id));
+  for (const route of pending) {
+    const errors = validateRoute(route);
+    if (errors.length) throw Error(route.id + ': ' + errors.join('|'));
+  }
+  const allRows = pending.length ? [] : await topisPost('selectBusList.do', {});
   console.log('Live TOPIS selectBusList.do rows:', allRows.length);
 
   const candidates = JSON.parse(fs.readFileSync(path.join(canonicalDir, 'bus-candidates.json'), 'utf8')).routes.filter(r => r.regionId === 'seoul');
@@ -303,7 +323,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
   const targetNorms = new Set(TARGET_ROUTES.map(normNum));
   const selected = allRows.filter(r => targetNorms.has(normNum(r.routName || r.routNameShort)));
 
-  const built = [], failed = [];
+  const built = [...pending], failed = [];
   for (const info of selected) {
     const rid = String(info.routId);
     const label = info.routName;
@@ -327,7 +347,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
   const c2312 = readCached('100100611', 'stops');
   if (c2312) console.log('CACHED 2312 (100100611) live/cached routNm:', c2312.rows[0]?.routNm, 'stops:', c2312.rows.length);
   const foundNorms = new Set(selected.map(r => normNum(r.routName || r.routNameShort)));
-  const notFound = TARGET_ROUTES.filter(t => !foundNorms.has(normNum(t)));
+  const notFound = pending.length ? [] : TARGET_ROUTES.filter(t => !foundNorms.has(normNum(t)));
 
   // Publish incrementally to index.json, js/korea-index-data.js, routes/*.json, publication-policy.json
   const index = JSON.parse(fs.readFileSync(path.join(root, 'data/kr/generated/index.json'), 'utf8'));
@@ -348,11 +368,19 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
     console.log(`Kept old 2115 (has2115A=${has2115A}, has2115B=${has2115B})`);
   }
 
+
+  const merged = new Map(previous.routes.map(r => [r.id, r]));
+  const stopIds = routes => new Set(routes.flatMap(r => r.verifiedJourneys.flatMap(j => j.stations.map(s => s.id))));
+  const oldSeoul = index.routes.filter(r => r.id.startsWith('kr-bus-seoul-')).map(r =>
+    require('./lib/kr-payload.cjs').decode(JSON.parse(fs.readFileSync(path.join(root, r.lazySource)))).route);
+  const seoul = new Map(oldSeoul.map(r => [r.id, r]));
   const existingById = new Map(index.routes.map((r, i) => [r.id, i]));
   const existingOps = new Map(index.operators.map(o => [o.id, o]));
   let added = 0, updated = 0;
 
   for (const route of built) {
+    merged.set(route.id, route);
+    seoul.set(route.id, route);
     fs.writeFileSync(path.join(root, 'data/kr/generated/routes', route.id + '.json'), JSON.stringify(encode(route)) + '\n');
     const { stations, geometry, directedSegments, verifiedJourneys, services, ...meta } = route;
     const entry = {
@@ -383,12 +411,14 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
 
   const counts = index.counts || {};
   counts.batches = [...new Set([...(counts.batches || []), 'seoul-bus-update-batch.json'])].sort();
+  counts.playableDirections = index.routes.reduce((n,r) => n + r.serviceCount, 0);
+  counts.uniqueStops += stopIds([...seoul.values()]).size - stopIds(oldSeoul).size;
   counts.publicRoutes = index.routes.length;
   counts.byMode = index.routes.reduce((a, r) => { a[r.mode] = (a[r.mode] || 0) + 1; return a; }, {});
   counts.byCategory = index.routes.reduce((a, r) => { const k = r.normalizedCategory || r.category; a[k] = (a[k] || 0) + 1; return a; }, {});
   index.counts = counts;
 
-  fs.writeFileSync(path.join(canonicalDir, 'seoul-bus-update-batch.json'), JSON.stringify({ schemaVersion: 2, countryId: 'kr', routes: built }, null, 2) + '\n');
+  fs.writeFileSync(path.join(canonicalDir, 'seoul-bus-update-batch.json'), JSON.stringify({ schemaVersion: 2, countryId: 'kr', routes: [...merged.values()] }, null, 2) + '\n');
   fs.writeFileSync(path.join(root, 'data/kr/generated/index.json'), JSON.stringify(index, null, 2) + '\n');
   fs.writeFileSync(path.join(root, 'js/korea-index-data.js'), '/* 신규 한국 대중교통 공개 목록: 검증된 배치에서 생성 */\nwindow.TRT_KOREA_INDEX=' + JSON.stringify(index) + ';\n');
   policy.publicRouteCount = index.routes.length;
@@ -397,7 +427,7 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
 
   const report = {
     checkedAt,
-    targets: TARGET_ROUTES,
+    targets: pending.length ? pending.map(r => r.originalRouteNumber || r.routeNumber) : TARGET_ROUTES,
     notFoundInTopis: notFound,
     builtCount: built.length,
     added,
