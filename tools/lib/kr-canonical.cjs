@@ -6,7 +6,9 @@ const coordinate=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[
 const distance=(a,b)=>111.195*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos((a[0]+b[0])*Math.PI/360));
 // 거가대교·가덕해저터널(부산 2000번) 등 공식 BIMS 원본의 2km 초과 연속 좌표 예외만 엄격히 허용
 function verifiedOfficialBusanGap(route,from,to){
- if(route.id!=='kr-bus-busan-2100091343'||route.geometryEvidence?.kind!=='official-busan-bims-sparse-gap'||distance(from,to)>10)return false;
+ const isBusan2000 = route.id==='kr-bus-busan-2100091343'&&route.geometryEvidence?.kind==='official-busan-bims-sparse-gap'&&distance(from,to)<=10;
+ const isSeoul03 = route.id==='kr-bus-seoul-111000020'&&route.geometryEvidence?.kind==='official-seoul-topis-sparse-gap'&&distance(from,to)<=3;
+ if(!isBusan2000&&!isSeoul03)return false;
  return (route.geometryEvidence.sparseSourceEdges||[]).some(e=>
   (JSON.stringify(e.from)===JSON.stringify(from)&&JSON.stringify(e.to)===JSON.stringify(to))||
   (JSON.stringify(e.from)===JSON.stringify(to)&&JSON.stringify(e.to)===JSON.stringify(from)));

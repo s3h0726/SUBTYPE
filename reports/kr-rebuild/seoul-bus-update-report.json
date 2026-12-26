@@ -1,0 +1,115 @@
+{
+  "checkedAt": "2026-12-25",
+  "targets": [
+    "100",
+    "360",
+    "1140",
+    "2115A",
+    "2115B",
+    "2301",
+    "2312",
+    "8155",
+    "8156",
+    "9401",
+    "9401-1",
+    "9711",
+    "N26",
+    "N51",
+    "N62",
+    "서울03출근"
+  ],
+  "notFoundInTopis": [
+    "2115A",
+    "2115B",
+    "2301",
+    "2312",
+    "8155",
+    "8156"
+  ],
+  "builtCount": 9,
+  "added": 1,
+  "updated": 8,
+  "deletedOld2115": false,
+  "totalPublicRoutes": 8377,
+  "builtRoutes": [
+    {
+      "id": "kr-bus-seoul-100100155",
+      "routeNumber": "1140",
+      "line": "서울 1140번",
+      "categoryKo": "지선버스",
+      "operator": "삼화상운 · 한성여객",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-100100057",
+      "routeNumber": "360",
+      "line": "서울 360번",
+      "categoryKo": "간선버스",
+      "operator": "한국비알티",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-100100389",
+      "routeNumber": "9401",
+      "line": "서울 9401번",
+      "categoryKo": "광역버스",
+      "operator": "남성버스 · 동성교통",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-113000004",
+      "routeNumber": "9401-1",
+      "line": "서울 9401-1번",
+      "categoryKo": "광역버스",
+      "operator": "남성버스 · 동성교통",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-100100607",
+      "routeNumber": "9711",
+      "line": "서울 9711번",
+      "categoryKo": "광역버스",
+      "operator": "신흥기업운수",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-100100586",
+      "routeNumber": "엔26",
+      "line": "서울 엔26번",
+      "categoryKo": "심야버스",
+      "operator": "다모아자동차 · 메트로버스",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-117000002",
+      "routeNumber": "엔51",
+      "line": "서울 엔51번",
+      "categoryKo": "심야버스",
+      "operator": "범일운수 · 한성여객",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-100100588",
+      "routeNumber": "엔62",
+      "line": "서울 엔62번",
+      "categoryKo": "심야버스",
+      "operator": "경성여객 · 도원교통",
+      "dirs": 2
+    },
+    {
+      "id": "kr-bus-seoul-111000020",
+      "routeNumber": "서울03출근",
+      "line": "서울 서울03출근번",
+      "categoryKo": "광역버스",
+      "operator": "선진운수",
+      "dirs": 1
+    }
+  ],
+  "failed": [
+    {
+      "routId": "100100549",
+      "routName": "100",
+      "reason": "NO_MONOTONE_DP_BINDING:65:한성여객종점"
+    }
+  ]
+}
