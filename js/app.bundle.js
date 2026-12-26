@@ -5947,6 +5947,59 @@ function initAuth(storage){
 }
 
 
+// Passenger operators of consecutive sections in a single playable Japanese route.
+// Keep the primary operatorId for signs and assets. Parallel services and trains
+// running beyond the endpoints of the card do not change these assignments.
+const japanRouteCompanies = new Map([
+  // https://www.westjr.co.jp/company/info/issue/data/pdf/data2026_07.pdf
+  ['shinkansen-hokuriku', ['jr-east','jr-west']], // 上越妙高
+  ['line-11416', ['jr-central','jr-west']], // 猪谷
+  ['line-11409', ['jr-east','jr-west']], // 南小谷
+  ['line-11710', ['jr-west','jr-shikoku']], // 児島
+  // https://www.hapi-line.co.jp/route/ and https://www.ishikawa-railway.jp/
+  ['line-11415', ['jr-west','hapi-line-fukui','irishikawatetsudo']], // 敦賀, 大聖寺
+  ['line-11421', ['jr-west','hapi-line-fukui']], // 福井〜越前花堂
+  // https://www.shinanorailway.co.jp/corporate/docs/company2025.pdf
+  ['line-11407', ['jr-east','shinanotetsudo']], // 長野〜豊野
+  ['line-99403', ['shinanotetsudo','jr-east']], // 篠ノ井〜長野
+  // https://www.shr-isaribi.jp/route/goryokaku/
+  ['line-99108', ['michiminamiisaribitetsudo','jr-hokkaido']], // 五稜郭〜函館
+  // https://www.rintetsu.co.jp/company
+  ['line-99323', ['kashimarinkaitetsudo','jr-east']], // 鹿島サッカースタジアム〜鹿島神宮
+  // https://www.tosakuro.com/schedules-and-stations
+  ['line-11808', ['jr-shikoku','tosakuroshiotetsudo']], // 窪川〜若井
+]);
+
+// Hapi Line has no standalone route in the lightweight catalog.
+const japanCompanyNames = new Map([
+  ['hapi-line-fukui', {ko:'하피라인 후쿠이',ja:'ハピラインふくい',en:'Hapi-Line Fukui'}],
+  ['jr-east', {ko:'JR 동일본',ja:'JR東日本',en:'JR East'}],
+  ['jr-west', {ko:'JR 서일본',ja:'JR西日本',en:'JR West'}],
+  ['jr-hokkaido', {ko:'JR 홋카이도',ja:'JR北海道',en:'JR Hokkaido'}],
+  ['jr-shikoku', {ko:'JR 시코쿠',ja:'JR四国',en:'JR Shikoku'}],
+  ['irishikawatetsudo', {ko:'IR 이시카와 철도',ja:'IRいしかわ鉄道',en:'IR Ishikawa Railway'}],
+  ['shinanotetsudo', {ko:'시나노 철도',ja:'しなの鉄道',en:'Shinano Railway'}],
+  ['tosakuroshiotetsudo', {ko:'토사 쿠로시오 철도',ja:'土佐くろしお鉄道',en:'Tosa Kuroshio Railway'}],
+]);
+
+function withJapanOperators(route, edits={}){
+  const ids=japanRouteCompanies.get(route.id);
+  if(!ids || route.countryId!=='jp' || route.operatorId!==ids[0] || route.category==='custom')return route;
+  const operators=ids.map(id=>{
+    const names=japanCompanyNames.get(id)||route.operators?.find(op=>op.id===id)||route.operator;
+    return {id,ko:edits[id]||names.ko,ja:names.ja,en:names.en};
+  });
+  const names=Object.fromEntries(['ko','ja','en'].map(lang=>[lang,operators.map(op=>op[lang]).join(' · ')]));
+  return {...route,operatorIds:[...ids],operators,operator:{...route.operator,...names,names:{...route.operator.names,...names}}};
+}
+
+function japanOperatorOptions(route){
+  if(route.countryId!=='jp'||!japanRouteCompanies.has(route.id)||!route.operators?.length)return [route];
+  return route.operators.map(operator=>({countryId:'jp',operatorId:operator.id,operator}));
+}
+
+
+
 
 
 
@@ -6199,7 +6252,8 @@ if(route.operatorId==='uekedenkitetsudo')route={...route,operator:{...(route.ope
   const finalOperator=operatorEdit?{...operator,ko:operatorEdit,names:{...operator.names,ko:operatorEdit}}:operator;
   const finalLine=lineEdit.ko?{...line,ko:lineEdit.ko,names:{...line.names,ko:lineEdit.ko}}:line;
   const finalColor=/^#[0-9a-f]{6}$/i.test(lineEdit.color||'')?lineEdit.color:route.lineColor;
-  return applyYurikamomeLoopGeometry({...route,operator:finalOperator,line:finalLine,lineColor:finalColor,stations:stations.map(fixStation),directions:directions.map(dir=>({...dir,stops:(dir.stops||[]).map(fixStation)}))})
+  const displayRoute=withJapanOperators({...route,operator:finalOperator},override.operators);
+  return applyYurikamomeLoopGeometry({...displayRoute,line:finalLine,lineColor:finalColor,stations:stations.map(fixStation),directions:directions.map(dir=>({...dir,stops:(dir.stops||[]).map(fixStation)}))})
 }
 const JAPAN_STREETCAR_LINE_IDS=new Set(['line-99706','line-99707','line-99305','line-99521','line-99809','line-99810','line-99811','line-99812','line-99628','line-99629']);
 const JAPAN_CLOSED_LINE_IDS=new Set(['line-11113','line-99708']);
@@ -6231,7 +6285,7 @@ const operatorLogo=operatorLogoMarkup;
 const lineSurfaceOperatorLogo=(route,className)=>operatorLogoMarkup(route,className);
 function operatorKey(route){return route?.operatorId||route?.operator?.en}
 function operatorScopeRoutes(){return routes.filter(route=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(route)===transportGroup)&&(countryId!=='kr'||transportGroup!=='bus'||regionFilter==='all'||route.regionId===regionFilter)&&routeCategoryMatches(route))}
-function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
+function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.flatMap(japanOperatorOptions).map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
 function freeDriveNetworkRoutes(){if(countryId==='fr')return [...franceFreeDriveRoutes(routes),...routes.filter(route=>route.category==='custom')];if(countryId==='uk')return ukFreeDriveRoutes(routes);
   if(countryId==='tw')return[...routes,...taiwanFreeDriveTracks()];
   return routes.filter(route=>!route.famousExpress&&!koreanRouteUnavailableReason(route)).map(route=>{
@@ -6418,7 +6472,7 @@ function sortKoreanBusRoutes(items){
   bus.sort(compareKrBusRoutes);
   return nonBus.concat(bus);
 }
-function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter)&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):filtered;}
+function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter||(r.countryId==='jp'&&r.operatorIds?.includes(operatorFilter)))&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):filtered;}
 function stopWord(route){return['bus','village_bus','express_bus','brt'].includes(route.mode)?'정류장':['river_bus','ferry'].includes(route.mode)?'선착장':'역'}
 function krLineFamily(r){if(/^kr-service-\d+$/.test(r?.id||''))return r.passengerLineId||r.id;return r.countryId==='kr'?(r.passengerLineId||r.id):null}
 function krRouteLabel(r){return r?.integratedLine1===true?'수도권 전철 1호선':koreanRouteDisplayText(String(r.passengerLineName||r.line?.ko||r.id).trim(),r)}

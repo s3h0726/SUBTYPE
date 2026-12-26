@@ -1,3 +1,4 @@
+import{withJapanOperators,japanOperatorOptions}from'./japan-operators.js';
 import{FRANCE_CATEGORIES,franceOperatingChoices,resolveFranceChoice,franceFreeDriveRoutes,francePatternRoute}from'./france-network.js';
 import{UK_CATEGORIES,ukCategory,ukPresentation,ukOperatingChoices,resolveUKChoice,ukFreeDriveRoutes,ukPatternRoute}from'./uk-network.js';
 import{THAILAND_CATEGORIES,thailandPresentation,thailandNames,thailandNameText,thailandNameMarkup,thailandOperatingChoices,resolveThailandChoice}from'./thailand-network.js';
@@ -250,7 +251,8 @@ if(route.operatorId==='uekedenkitetsudo')route={...route,operator:{...(route.ope
   const finalOperator=operatorEdit?{...operator,ko:operatorEdit,names:{...operator.names,ko:operatorEdit}}:operator;
   const finalLine=lineEdit.ko?{...line,ko:lineEdit.ko,names:{...line.names,ko:lineEdit.ko}}:line;
   const finalColor=/^#[0-9a-f]{6}$/i.test(lineEdit.color||'')?lineEdit.color:route.lineColor;
-  return applyYurikamomeLoopGeometry({...route,operator:finalOperator,line:finalLine,lineColor:finalColor,stations:stations.map(fixStation),directions:directions.map(dir=>({...dir,stops:(dir.stops||[]).map(fixStation)}))})
+  const displayRoute=withJapanOperators({...route,operator:finalOperator},override.operators);
+  return applyYurikamomeLoopGeometry({...displayRoute,line:finalLine,lineColor:finalColor,stations:stations.map(fixStation),directions:directions.map(dir=>({...dir,stops:(dir.stops||[]).map(fixStation)}))})
 }
 const JAPAN_STREETCAR_LINE_IDS=new Set(['line-99706','line-99707','line-99305','line-99521','line-99809','line-99810','line-99811','line-99812','line-99628','line-99629']);
 const JAPAN_CLOSED_LINE_IDS=new Set(['line-11113','line-99708']);
@@ -282,7 +284,7 @@ const operatorLogo=operatorLogoMarkup;
 const lineSurfaceOperatorLogo=(route,className)=>operatorLogoMarkup(route,className);
 function operatorKey(route){return route?.operatorId||route?.operator?.en}
 function operatorScopeRoutes(){return routes.filter(route=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(route)===transportGroup)&&(countryId!=='kr'||transportGroup!=='bus'||regionFilter==='all'||route.regionId===regionFilter)&&routeCategoryMatches(route))}
-function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
+function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.flatMap(japanOperatorOptions).map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
 function freeDriveNetworkRoutes(){if(countryId==='fr')return [...franceFreeDriveRoutes(routes),...routes.filter(route=>route.category==='custom')];if(countryId==='uk')return ukFreeDriveRoutes(routes);
   if(countryId==='tw')return[...routes,...taiwanFreeDriveTracks()];
   return routes.filter(route=>!route.famousExpress&&!koreanRouteUnavailableReason(route)).map(route=>{
@@ -469,7 +471,7 @@ function sortKoreanBusRoutes(items){
   bus.sort(compareKrBusRoutes);
   return nonBus.concat(bus);
 }
-function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter)&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):filtered;}
+function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter||(r.countryId==='jp'&&r.operatorIds?.includes(operatorFilter)))&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):filtered;}
 function stopWord(route){return['bus','village_bus','express_bus','brt'].includes(route.mode)?'정류장':['river_bus','ferry'].includes(route.mode)?'선착장':'역'}
 function krLineFamily(r){if(/^kr-service-\d+$/.test(r?.id||''))return r.passengerLineId||r.id;return r.countryId==='kr'?(r.passengerLineId||r.id):null}
 function krRouteLabel(r){return r?.integratedLine1===true?'수도권 전철 1호선':koreanRouteDisplayText(String(r.passengerLineName||r.line?.ko||r.id).trim(),r)}
