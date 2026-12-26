@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.23.2] — 2026-12-26
+
+- perf(map): remove local and OSRM bus snapping and render source geometry directly
+
 ## [v0.23.1] — 2026-12-26
 
 - Merge #160: 서울 TOPIS 100·2312A/B·간선급행 4개·반딧불이01 반영 서울 TOPIS 8개 노선 추가 및 100번 종점 처리 수정
