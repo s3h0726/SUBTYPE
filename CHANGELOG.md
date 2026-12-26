@@ -2,6 +2,10 @@
 
 버전 형식: `vMAJOR.MINOR.PATCH` (표준 3자리; 이전 4자리 기록은 보존)
 
+## [v0.23.0] — 2026-12-26
+
+- Merge pull request #159 from s3h0726/feat/seoul-bus-updates data(kr): 서울 TOPIS 버스 9개 노선 반영 (360·1140·9401계열·9711·N26/N51/N62·서울03출근)
+
 ## [v0.22.0] — 2026-12-25
 
 - Merge pull request #158 from s3h0726/feat/busan-queue-recovery data(kr): 부산 BIMS 대기 노선 87개 복구 (2000번 간격 예외·PR #157 중복 포함)
