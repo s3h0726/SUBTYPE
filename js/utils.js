@@ -50,3 +50,9 @@ export function customStationSelectionKey(station,countryId){
  if(!id||countryId!=='jp')return id;
  return JSON.stringify([id,String(station.ja||station.names?.ja||''),String(station.ko||station.names?.ko||'')]);
 }
+
+export function isRoadBus(route){
+  const mode=String(route.mode||'').toLowerCase();
+  return !['river_bus','water_bus','ferry'].includes(mode) &&
+    (mode==='brt'||/(^|_)bus$/.test(mode)||/^kr-bus-/.test(route.id));
+}

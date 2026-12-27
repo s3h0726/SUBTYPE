@@ -16,7 +16,7 @@ assert.equal(setoshi.ja,'瀬戸市');assert.equal(setoshi.ko,'세토시');assert
 const card=lite.routes.find(r=>r.id==='line-99511');assert.ok(card.searchStations.includes('瀬戸市'));assert.ok(card.lazySource.includes('data/generated/routes/line-99511.json'));
 const app=read('js/app.js'),resolver=read('js/service-route-resolver.js').replace(/\bexport\s+/g,'');
 const extract=(a,b)=>{const i=app.indexOf(a),j=app.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return app.slice(i,j)};
-const api=new Function('builtin','globalThis',resolver+'\n'+extract('const jpCatalogNameCache=','// TrainLCD line IDs')+'\n'+extract('function resolvedJrCatalogSegments(','// A limited express')+'\n'+extract('function catalogConnectedSegments(','function resolveOperatingChoice(')+'\nreturn {catalogPatternChoice,buildCatalogResolved};')(routes,{TRT_NATIONWIDE_SERVICE_CATALOG:catalog});
+const api=new Function('builtin','globalThis',resolver+'\n'+extract('const jpCatalogNameCache=','// TrainLCD line IDs')+'\n'+extract('const catalogCorridors=','// A limited express')+'\n'+extract('function catalogConnectedSegments(','function resolveOperatingChoice(')+'\nreturn {catalogPatternChoice,buildCatalogResolved};')(routes,{TRT_NATIONWIDE_SERVICE_CATALOG:catalog});
 let count=0;
 for(const [id,from,to,stops] of [['103','名古屋','鳥羽',17],['872','亀山','鳥羽',19],['1082','名古屋','瀬戸口',13]]){
  const pattern=all.find(p=>p.id===id);assert.ok(pattern,id);

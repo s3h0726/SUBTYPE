@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "description": "Confirmed differently named interchange/walking-connection groups, applied to all Japanese lines with bounded coordinates; same-ID stations are also linked nationally. disabledNamedJoin prevents collapsing adjacent stations (Sendai JR Aoba-dori to Sendai).",
   "groups": [
     {
@@ -42,8 +42,9 @@
         139.7664
       ],
       "radiusKm": 0.65,
-      "source": "https://www.tokyometro.jp/ticket/guide/transfertime/index.html",
-      "region": "kanto"
+      "source": "https://www.tokyometro.jp/station/shin-ochanomizu/index.html",
+      "region": "kanto",
+      "type": "outside-gates"
     },
     {
       "id": "hibiya-yurakucho",
@@ -200,8 +201,9 @@
         135.4976
       ],
       "radiusKm": 0.9,
-      "source": "https://subway.osakametro.co.jp/station_guide/index.php",
-      "region": "kansai"
+      "source": "https://subway.osakametro.co.jp/station_guide/M/m16/map.php",
+      "region": "kansai",
+      "type": "passage"
     },
     {
       "id": "osaka-namba",
@@ -275,7 +277,8 @@
         136.8837
       ],
       "radiusKm": 0.65,
-      "source": "https://www.kintetsu.co.jp/foreign/english/about/station/yard/nagoya.html"
+      "source": "https://www.meitetsu.co.jp/train/station_info/line01/station/1201.html",
+      "type": "passage"
     },
     {
       "id": "toyama-jr-dentetsu",
@@ -594,6 +597,115 @@
       "source": "https://www.tokyometro.jp/station/zoshigaya/index.html",
       "region": "kanto",
       "kind": "walking"
+    },
+    {
+      "id": "maibara",
+      "names": [
+        "米原"
+      ],
+      "stationIds": [
+        "station-005075",
+        "station-1141501"
+      ],
+      "center": [
+        35.31519,
+        136.28963
+      ],
+      "radiusKm": 0.55,
+      "region": "kansai",
+      "source": "https://jr-central.co.jp/000044880.pdf#page=16",
+      "type": "station"
+    },
+    {
+      "id": "sendai-kagoshima",
+      "names": [
+        "川内"
+      ],
+      "stationIds": [
+        "station-1190401",
+        "station-009984"
+      ],
+      "center": [
+        31.81451,
+        130.31193
+      ],
+      "radiusKm": 0.55,
+      "region": "kyushu",
+      "source": "https://www.jrkyushu.co.jp/railway/station/1191646_1601.html",
+      "type": "station"
+    },
+    {
+      "id": "hamanomachi",
+      "names": [
+        "浜町アーケード"
+      ],
+      "stationIds": [
+        "station-9991511",
+        "station-9991613"
+      ],
+      "center": [
+        32.74487,
+        129.8769
+      ],
+      "radiusKm": 0.55,
+      "region": "kyushu",
+      "source": "https://www.naga-den.com/relays/download/9/1789/140//?file=%2Ffiles%2Flibs%2F5984%2F%2F202503311606211340.pdf",
+      "type": "station"
+    },
+    {
+      "id": "sendai-jr-subway",
+      "names": [
+        "仙台"
+      ],
+      "stationIds": [
+        "station-1123143",
+        "station-1122201"
+      ],
+      "center": [
+        38.25955,
+        140.8825
+      ],
+      "radiusKm": 0.55,
+      "region": "tohoku",
+      "source": "https://www.kotsu.city.sendai.jp/wp-content/uploads/2026/08/T07_sendaieki_26.pdf",
+      "type": "station"
+    },
+    {
+      "id": "ikebukuro-metro",
+      "names": [
+        "池袋"
+      ],
+      "stationIds": [
+        "station-003379",
+        "station-003390"
+      ],
+      "center": [
+        35.73152,
+        139.71167
+      ],
+      "radiusKm": 0.55,
+      "region": "kanto",
+      "source": "https://www.tokyometro.jp/station/ikebukuro/index.html",
+      "type": "station"
+    },
+    {
+      "id": "otemachi-tokyo-walk",
+      "names": [
+        "大手町",
+        "東京"
+      ],
+      "stationIds": [
+        "station-003719",
+        "station-1130101"
+      ],
+      "center": [
+        35.683,
+        139.766
+      ],
+      "radiusKm": 0.85,
+      "region": "kanto",
+      "type": "walk",
+      "source": "https://www.tokyometro.jp/station/otemachi/index.html"
     }
   ],
   "auditNote": "Expanded 2026-11-30: eight operator/agency-documented transfer or walking connections added from official station information. Proximity alone never authorizes a transfer."

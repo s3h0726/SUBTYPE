@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('js/app.js','utf8');
 const css=fs.readFileSync('css/platform-design.css','utf8')+fs.readFileSync('css/map-route-picker.css','utf8');
-const functions=['nativeLineName','nativeLineLanguage','hongKongCard','routeCard'];
+const functions=['routeTransportGroup','nativeLineName','nativeLineLanguage','hongKongCard','routeCard'];
 const functionText=(name)=>{
  const token='function '+name+'(';
  const start=app.indexOf(token);assert.ok(start>=0,'Missing '+name);

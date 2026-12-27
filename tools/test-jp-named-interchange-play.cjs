@@ -145,7 +145,7 @@ assert.equal(context.keyTest(jrCentral),context.keyTest(subwayCentral),
 assert.ok(jrSendai.stations.findIndex(x=>x.id===jrAoba.id)+1===jrSendai.stations.findIndex(x=>x.id===jrCentral.id),
   'Sendai JR segment order unexpectedly changed');
 assert.equal(subwayCentral.transferStationId,jrCentral.id);
-// Nationwide same-name, different-ID platforms join only within 250 m.
+// Proximity and spelling do not prove a transfer.
 const nearA={id:'jp-near-a',countryId:'jp',stations:[
  {id:'a1',stationMasterId:'unique-a1',ja:'県庁前',ko:'현청앞',latitude:34.0001,longitude:135.0001},
  {id:'a2',stationMasterId:'unique-a2',ja:'別駅',latitude:34.02,longitude:135.02}
@@ -157,15 +157,23 @@ const nearB={id:'jp-near-b',countryId:'jp',stations:[
 const nearDrive=new context.FreeDriveTest();
 nearDrive.renderMap=()=>{};nearDrive.render=()=>{};nearDrive.emit=()=>{};nearDrive.populateStartStations=()=>{};
 nearDrive.setNetwork([nearA,nearB]);
-assert.equal(context.keyTest(nearA.stations[0]),context.keyTest(nearB.stations[0]),
- 'nationwide nearby same-name platforms with different master IDs must join');
-assert.ok(context.keyTest(nearA.stations[0]).startsWith('jp-near-name:'));
+assert.notEqual(context.keyTest(nearA.stations[0]),context.keyTest(nearB.stations[0]));
 nearDrive.start(nearA,0);
-assert.ok(nearDrive.switchRouteAtCurrentStation(nearB.id));
+assert.equal(nearDrive.switchRouteAtCurrentStation(nearB.id),false);
 nearB.stations[0].latitude=34.03;
 nearDrive.setNetwork([nearA,nearB]);
 assert.notEqual(context.keyTest(nearA.stations[0]),context.keyTest(nearB.stations[0]),
  'stations kilometers apart must never auto-merge');
+const metro=fixture('line-28002'),east=fixture('line-11302'),tozai=fixture('line-28004');
+nearDrive.setNetwork([metro,east,tozai]);
+nearDrive.start(metro,metro.stations.findIndex(s=>s.ja==='大手町'));
+const otemachiKey=nearDrive.currentKey;
+assert.notEqual(otemachiKey,context.keyTest(find(metro,'東京')));
+assert(nearDrive.selectRoute(east.id));
+assert.equal(nearDrive.snapshot().station.ja,'東京');
+assert(nearDrive.selectRoute(tozai.id));
+assert.equal(nearDrive.snapshot().station.ja,'大手町');
+assert.equal(nearDrive.currentKey,otemachiKey);
 // A 200 m rounded coordinate cell is NOT sufficient evidence for a transfer.
 // Two same-name stops at opposite cell corners can be >250 m apart.
 const aliasA={id:'jp-separated-a',countryId:'jp',stations:[
@@ -218,7 +226,7 @@ vm.runInContext(helper+';globalThis.prefetch=hydrateJapaneseNamedTransferConnect
    'const networkStart=freeDrive?.routes?.find(line=>line.id===target.id)||target;',
    'station.canonicalStationNames||station.names',
    'const ambiguousByRoute=new Set',
-   'function assignJapanNearbySameNameTransfers(routes){',
+   'function linkJapanWalks(graph){',
    'const neighborIds=new Set(nationalNeighbors?.[route.id]||[])'
  ])assert.ok(bundle.includes(part),'published bundle missing '+part);
  const indexedRows=[

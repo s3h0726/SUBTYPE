@@ -51,10 +51,7 @@ const honanchoExtraStations=(honanchoBranch?.stations||[]).filter(station=>Strin
 const passengerStations=r=>r.id==='line-28002'?[...(r.stations||[]),...honanchoExtraStations]:(r.stations||[]);
 const categoryOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/japan-route-category-overrides.json'),'utf8')).categoryByRouteId;
 const routes=ws.routes.map(r=>({id:r.id,category:categoryOverrides[r.id]||r.category,mode:r.mode||'rail',countryId:r.countryId||'jp',operatorId:r.operatorId,operator:r.operator,line:r.line,code:r.code||'',lineColor:r.lineColor||r.color||'#777777',loop:!!r.loop,...(r.parentLineId?{parentLineId:r.parentLineId}:{}),...(r.visibility?{visibility:r.visibility}:{}),...(r.legacyRouteAliasFor?{legacyRouteAliasFor:r.legacyRouteAliasFor}:{}),stationCount:passengerStations(r).length,lazySource:r.id==='line-28002-honancho-branch'?generatedRouteSource(r.id):signedRouteSource(r.id),searchStations:passengerStations(r).flatMap(s=>[s.names?.ja||s.ja,s.names?.ko||s.ko].filter(Boolean)),...(typeof r.geometryReady==='boolean'?{geometryReady:r.geometryReady}:{}),...(r.playable===false?{playable:false}:(r.geometryReady===true?{playable:true}:{}))}));
-// Nationwide interchange graph: shared station identities are authoritative
-// across *all* 590+ passenger lines; identical names are joined only if their
-// independently measured rail positions are within a narrow walking threshold.
-// Differently named IDs still require a documented named-transfer group.
+// Require shared IDs or a documented transfer. Distance only bounds candidates.
 const transferGroups=JSON.parse(fs.readFileSync(path.join(root,'data/japan-named-transfer-groups.json'),'utf8')).groups;
 const validPoint=s=>Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))
   &&Math.abs(Number(s.latitude))<=90&&Math.abs(Number(s.longitude))<=180;
@@ -64,10 +61,9 @@ const transferEntries=ws.routes.filter(r=>r.visibility!=='internal'&&r.playable!
   .flatMap(route=>(route.stations||[]).filter(validPoint).map(station=>({routeId:route.id,
     stationId:String(station.transferStationId||station.stationMasterId||station.id||''),
     name:String(station.ja||''),latitude:Number(station.latitude),longitude:Number(station.longitude)})));
-const byIdentity=new Map,byName=new Map;
+const byIdentity=new Map;
 for(const entry of transferEntries){
   if(entry.stationId){if(!byIdentity.has(entry.stationId))byIdentity.set(entry.stationId,[]);byIdentity.get(entry.stationId).push(entry)}
-  if(entry.name){if(!byName.has(entry.name))byName.set(entry.name,[]);byName.get(entry.name).push(entry)}
 }
 const transferNeighbors=new Map(ws.routes.map(r=>[r.id,new Set]));
 const transferAudit={identityLinks:0,nearbySameNameLinks:0,namedGroupLinks:0,farApartSharedIds:0};
@@ -88,24 +84,15 @@ for(const stops of byIdentity.values()){
     else transferAudit.farApartSharedIds++;
   }
 }
-for(const stops of byName.values()){
-  if(stops.length>100)continue;
-  for(let i=0;i<stops.length;i++)for(let j=i+1;j<stops.length;j++){
-    const a=stops[i],b=stops[j];
-    // 250 m safety fence for independent IDs with exactly matching names.
-    if(a.stationId!==b.stationId&&distanceKm(a,b)<=0.25)
-      addTransfer(a,b,'nearbySameNameLinks');
-  }
-}
 for(const group of transferGroups){
   if(group.disabledNamedJoin)continue;
   const matching=transferEntries.filter(stop=>
-    group.names.includes(stop.name)&&distanceKm(stop,{latitude:group.center[0],longitude:group.center[1]})<=group.radiusKm);
+    group.names.includes(stop.name)&&(!group.stationIds||group.stationIds.includes(stop.stationId))&&distanceKm(stop,{latitude:group.center[0],longitude:group.center[1]})<=group.radiusKm);
   const perRoute=new Map;
   for(const stop of matching)perRoute.set(stop.routeId,(perRoute.get(stop.routeId)||0)+1);
   const unique=matching.filter(stop=>perRoute.get(stop.routeId)===1);
   for(let i=0;i<unique.length;i++)for(let j=i+1;j<unique.length;j++)
-    if(unique[i].name!==unique[j].name)addTransfer(unique[i],unique[j],'namedGroupLinks');
+    if(group.stationIds||unique[i].name!==unique[j].name)addTransfer(unique[i],unique[j],'namedGroupLinks');
 }
 const neighboringLines=Object.fromEntries([...transferNeighbors].filter(([,ids])=>ids.size)
   .map(([id,ids])=>[id,[...ids].sort()]));
@@ -171,8 +158,18 @@ const previewSimplify=points=>{
  return points.filter((_,i)=>i%stride===0||i===points.length-1).map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
 };
 const workspaceRouteById=new Map(ws.routes.map(r=>[r.id,r]));
+const serviceTracks={window:{}};
+require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'js/japan-service-tracks.js'),'utf8'),serviceTracks);
+const auxiliary=serviceTracks.window.TRT_JP_TRACKS;
 const previews={};
 for(const card of iyotetsuPublished){
+ if(card.id==='line-11327'){
+  previews[card.id]=['narita-main','narita-airport','narita-abiko'].map(key=>{
+   const r=auxiliary[key];
+   return previewSimplify(r.geometry.slice(key==='narita-airport'?r.stations[2].geometryIndex:0));
+  });
+  continue;
+ }
  if(card.playable===false)continue;
  let r=workspaceRouteById.get(card.id);
  if(!r){const file=path.join(root,'data/generated/routes',card.id+'.json');if(fs.existsSync(file))r=JSON.parse(fs.readFileSync(file,'utf8')).route;}

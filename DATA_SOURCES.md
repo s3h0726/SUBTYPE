@@ -1,5 +1,13 @@
 # Data sources and audit scope
 
+## 일본 철도 N02-25
+
+[国土数値情報 鉄道データ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html)（国土交通省、2025年12月31日時点）を加工して作成。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。Station 및 RailroadSection을 기존 철도망에 맞춰 발췌·정렬·분할하고 좌표와 명칭을 결합했습니다. 변경 내용과 교차 확인 자료는 [일본 철도 검증 기록](reports/jp-rebuild/README.md)에 수록했습니다.
+
+## 일본 철도 연결선
+
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [가공한 연결선 데이터베이스](data/japan-osm-connectors.json)는 ODbL 1.0으로 제공합니다. 선로별 way ID와 좌표를 포함합니다. tools/build-jp-osm-links.py가 Overpass out geom 자료에서 연결된 선로를 추출하고 tools/build-jp-service-tracks.py가 게임용 데이터로 변환합니다.
+
 ## 대만 철도 (2026-10-29 기준)
 
 대만 TDX/OSM 스냅샷·공식 운영사 자료의 출처, 해시, 38개 노선의 구현 범위와 검증 한계는 [대만 구현 보고서](docs/taiwan-railway.md)와 [데이터 이용 조건](data/tw/LICENSE.md)에 기록합니다. 출처가 있는 실제 선형과 최신 GIS 독립 검증은 구분합니다.

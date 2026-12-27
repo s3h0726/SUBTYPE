@@ -190,7 +190,7 @@ const aliased=repository.resolveRoute(route({id:'kr-bus-alias',countryId:'kr',mo
 assert.equal(aliased.line.ko,'서울 A1번','repository must preserve visible Latin route name');
 assert(aliased.line.aliases.includes('서울 에이1번'),'legacy Hangul route name must remain searchable after repository');
 const appSource=fs.readFileSync(path.join(root,'js/app.js'),'utf8');
-assert(appSource.includes("r.countryId==='kr'?krRouteLabel(r):r.line.ko"),'route picker must show Korean route title');
+assert(appSource.includes("const cardTitle=r.countryId==='kr'?krRouteLabel(r):"),'route picker must show Korean route title');
 assert(appSource.includes('...(r.line.aliases||[])'),'route search must include legacy Hangul aliases');
 
 // Missing original route numbers must not prevent bus line-name correction.

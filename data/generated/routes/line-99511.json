@@ -191,23 +191,23 @@
         "transfers": [],
         "serviceStops": null,
         "koSource": "MLIT N02-25 station name + original route-local record",
-        "koSourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
-        "koSearchReference": "site:namu.wiki 岡崎公園前駅 오카자키코우엔마에 역",
+        "koSourceUrl": "",
+        "koSearchReference": "",
         "sourceAccess": "blocked",
         "namuwikiStatus": "access-blocked",
         "koVerified": false,
         "koConfidence": "LOW",
-        "koReviewStatus": "N02_JA_MATCH_KO_REVIEW",
+        "koReviewStatus": "REVIEW_REQUIRED",
         "geometryIndex": 39,
-        "coordinateSource": "line-track-geometry",
+        "routeSpecificStationName": true,
         "canonicalStationNames": {
           "ja": "岡崎公園前",
-          "ko": "오카자키코엔마에",
           "kana": "おかざきこうえんまえ",
+          "ko": "오카자키코엔마에",
           "en": "OkazakikōEmmae"
         },
-        "routeSpecificStationName": true,
-        "stationNameSource": "MLIT N02-25 station name + original route-local record"
+        "stationNameSource": "MLIT N02-25 station name + original route-local record",
+        "coordinateSource": "line-track-geometry"
       },
       {
         "id": "station-9951104",
@@ -882,23 +882,24 @@
         "location": null,
         "transfers": [],
         "serviceStops": null,
-        "koSource": "route-specific station name (official Japanese identity)",
-        "koSourceUrl": "https://www.aikanrailway.co.jp/station/setoshi.html",
-        "koSearchReference": "瀬戸市駅 세토시역",
-        "sourceAccess": "official",
+        "koSource": "operator-official-route",
+        "koSourceUrl": "",
+        "koSearchReference": "",
+        "sourceAccess": "blocked",
         "namuwikiStatus": "access-blocked",
         "koVerified": false,
-        "koConfidence": "HIGH",
-        "koReviewStatus": "OFFICIAL_JA_KO_TRANSLITERATION",
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
         "geometryIndex": 383,
-        "coordinateSource": "line-track-geometry",
+        "routeSpecificStationName": true,
         "canonicalStationNames": {
           "ja": "新瀬戸",
+          "kana": "しんせと",
           "ko": "신세토",
-          "en": "Shinseto",
-          "kana": "しんせと"
+          "en": "Shinseto"
         },
-        "routeSpecificStationName": true
+        "stationNameSource": "operator-official-route",
+        "coordinateSource": "line-track-geometry"
       },
       {
         "id": "station-9951122",
