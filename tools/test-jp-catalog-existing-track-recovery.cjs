@@ -8,7 +8,7 @@ const catalog=parse('js/nationwide-service-catalog.js','TRT_NATIONWIDE_SERVICE_C
 const lite=parse('js/japan-lite-index.js','TRT_JAPAN_LITE_INDEX');
 const app=read('js/app.js'),resolver=read('js/service-route-resolver.js').replace(/\bexport\s+/g,'');
 const helper=app.slice(app.indexOf('const jpCatalogNameCache='),app.indexOf('// TrainLCD line IDs'));
-const choiceCode=app.slice(app.indexOf('function resolvedJrCatalogSegments('),app.indexOf('// A limited express'));
+const choiceCode=app.slice(app.indexOf('const catalogCorridors='),app.indexOf('// A limited express'));
 const routeCode=app.slice(app.indexOf('function catalogConnectedSegments('),app.indexOf('function resolveOperatingChoice('));
 for(const section of [helper,choiceCode,routeCode])assert.ok(section.length>500);
 const compile=builtin=>new Function('builtin','globalThis',resolver+'\n'+helper+'\n'+choiceCode+'\n'+routeCode+
