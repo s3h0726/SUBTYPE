@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "source": "canonical railway segment endpoint / shared station master fallback",
   "maxAcceptedTrackOffsetKm": 0.5,
-  "generated": "2026-12-27T05:29:09.564Z",
-  "stationTotal": 10708,
+  "generated": "2026-12-27T08:24:30.921Z",
+  "stationTotal": 10706,
   "totals": {
-    "lineTrack": 10662,
-    "fallback": 7,
-    "unverified": 39
+    "lineTrack": 10669,
+    "fallback": 5,
+    "unverified": 32
   },
   "routeCoverage": [
     {
@@ -437,10 +437,10 @@
       "id": "line-hanshin-kobe-kosoku",
       "lineKo": "고베 고속선",
       "stations": 7,
-      "lineTrack": 0,
+      "lineTrack": 7,
       "fallback": 0,
-      "unverified": 7,
-      "geometryReady": false
+      "unverified": 0,
+      "geometryReady": true
     },
     {
       "id": "line-35003",
@@ -571,9 +571,9 @@
     {
       "id": "line-99714",
       "lineKo": "히로시마 전철 제6계통",
-      "stations": 20,
+      "stations": 18,
       "lineTrack": 18,
-      "fallback": 2,
+      "fallback": 0,
       "unverified": 0,
       "geometryReady": true
     },
@@ -5475,22 +5475,6 @@
     }
   ],
   "exceptions": [
-    {
-      "routeId": "line-99714",
-      "stationId": "station-9971003",
-      "stationJa": "的場町",
-      "stationKo": "마토바마치",
-      "offsetKm": 2.64,
-      "coordinateSource": "station-master-fallback"
-    },
-    {
-      "routeId": "line-99714",
-      "stationId": "station-9971004",
-      "stationJa": "稲荷町",
-      "stationKo": "이나리마치",
-      "offsetKm": 2.34,
-      "coordinateSource": "station-master-fallback"
-    },
     {
       "routeId": "line-99634",
       "stationId": "station-9963309",

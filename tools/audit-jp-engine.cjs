@@ -5,7 +5,7 @@ const {chromium}=require(process.env.SUBTYPE_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..');
 const hook=`
 globalThis.qa={skipMap:()=>{renderGameMap=()=>Promise.resolve()},ready:()=>!dataLoading&&routes.length>0,game,go,chooseRoute,openSetup,
- actualOperatingChoices,operatingChoiceStatus,resolveOperatingChoice,freeDrive,
+ actualOperatingChoices,operatingChoiceStatus,resolveOperatingChoice,freeDrive,travelGeometry,jpNetworkPaths,
  getRoutes:()=>routes,async hydrate(){
    const list=builtin.filter(r=>r.lazy);
    for(let i=0;i<list.length;i+=8)await Promise.all(list.slice(i,i+8).map(async r=>{
@@ -49,6 +49,16 @@ async function simulate([start,end]){
        result=null;
        if(!g.start(x.route,{service:x.service?.id,direction:x.direction||c.direction||'forward',boardingStationId:x.boardingStationId??null,stationAdvance:'space',motion:false}))throw Error('start rejected');
        if(g.sequence.length<2)throw Error('short sequence');
+       if(r.id==='line-11327'||c.catalogPattern?.segments?.some(s=>String(s.lineCode)==='11327')){
+         const airport=c.catalogPattern?.segments?.some(s=>s.stations.some(([n])=>n.startsWith('成田空港')))||false;
+         const track=q.travelGeometry(g.mapRoute);
+         if(!track?.points?.length)throw Error('Narita geometry absent');
+         for(const [lat,lon] of [[35.77414,140.38676],[35.76452,140.38551]]){
+           const near=track.points.some(([y,x])=>Math.hypot((lat-y)*111,(lon-x)*91)<0.45);
+           if(near!==airport)throw Error('Narita airport detour or missed airport');
+         }
+         if(g.sequence.some(s=>s.ja.startsWith('成田空港'))!==airport)throw Error('Narita airport call mismatch');
+       }
        for(let i=0;i<g.sequence.length;i++){
          const s=g.targetStation();
          if(!s?.ko||s.id!==g.sequence[i].id)throw Error('target at '+i);

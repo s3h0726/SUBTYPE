@@ -283,6 +283,24 @@ const lineSurfaceOperatorLogo=(route,className)=>operatorLogoMarkup(route,classN
 function operatorKey(route){return route?.operatorId||route?.operator?.en}
 function operatorScopeRoutes(){return routes.filter(route=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(route)===transportGroup)&&(countryId!=='kr'||transportGroup!=='bus'||regionFilter==='all'||route.regionId===regionFilter)&&routeCategoryMatches(route))}
 function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
+// Each branch is an independent track in free drive and custom routing.
+function jpNetworkPaths(route){
+  const paths=globalThis.TRT_JP_TRACKS;
+  if(!paths||route.countryId!=='jp'||route.category==='custom')return [route];
+  if(route.id==='line-11327'){
+    const make=(key,suffix,ko,ja,skip=0)=>{
+      const path=paths[key],start=path.stations[skip].geometryIndex;
+      const stations=path.stations.slice(skip).map((s,i)=>({...route.stations.find(t=>t.id===s.id),...s,order:i+1,geometryIndex:s.geometryIndex-start}));
+      return {...route,...path,id:route.id+suffix,geometry:path.geometry.slice(start),stations,
+        line:{...path.line,ko,ja},directedSegments:undefined,missingSegments:[],lazy:false,
+        services:[{id:'local',nameKo:'각역정차',nameJa:'普通',stops:stations.map(s=>s.id)}]};
+    };
+    return [make('narita-main','','나리타선','成田線'),
+      make('narita-airport','-airport','나리타선 공항지선','成田線 空港支線',2),
+      make('narita-abiko','-abiko','나리타선 아비코지선','成田線 我孫子支線')];
+  }
+  return [route];
+}
 function freeDriveNetworkRoutes(){if(countryId==='fr')return [...franceFreeDriveRoutes(routes),...routes.filter(route=>route.category==='custom')];if(countryId==='uk')return ukFreeDriveRoutes(routes);
   if(countryId==='tw')return[...routes,...taiwanFreeDriveTracks()];
   return routes.filter(route=>!route.famousExpress&&!koreanRouteUnavailableReason(route)).map(route=>{
@@ -290,7 +308,7 @@ function freeDriveNetworkRoutes(){if(countryId==='fr')return [...franceFreeDrive
     const key=String(route.lazySource||'').replace(/^\.\//,''),embedded=globalThis.TRT_EMBEDDED_NATIONWIDE?.routes?.[key];
     if(!embedded)return route;
     try{return railDataRepository.resolveRoute(normalizeLine(embedded.route||embedded,{category:route.category}))}catch{return route}
-  }).filter(route=>Array.isArray(route.stations)&&route.stations.length>=2)
+  }).filter(route=>Array.isArray(route.stations)&&route.stations.length>=2).flatMap(jpNetworkPaths)
 }
 // The Japanese catalog is lazy-loaded; the named express trains need seven
 // verified physical-line chunks before they can be composed into playable routes.
@@ -665,6 +683,8 @@ function catalogStationIndex(route,name){
   return(route?.stations||[]).findIndex(station=>catalogStationNameAliases(station).includes(target));
 }
 function routeForCatalogLine(code,requiredStations=[]){
+  const auxiliary=globalThis.TRT_JP_TRACKS?.[code];
+  if(auxiliary?.geometryReady)return auxiliary;
   const catalog=globalThis.TRT_NATIONWIDE_SERVICE_CATALOG?.lines||{},meta=catalog[String(code)],
     required=requiredStations.map(v=>Array.isArray(v)?String(v[0]):String(v));
   const matches=builtin.filter(route=>route.id===`line-${code}`||route.legacyId===`line-${code}`||
@@ -732,6 +752,11 @@ function japaneseExistingPhysicalCandidates(source){
       :!!japaneseSharedStationIndices(source,candidate)));
 }
 function japaneseReusablePhysicalRoute(source){
+  const local=globalThis.TRT_JP_TRACKS?.[{'line-11327':'narita-main','line-11106':'takikawa-furano','line-hanshin-kobe-kosoku':'hanshin-kosoku'}[source?.id]];
+  if(local&&source.countryId==='jp'){
+    const service={id:'local',nameJa:'普通',nameKo:'각역정차',stops:local.stations.map(s=>s.id)};
+    return {...local,id:source.id,services:[service],missingSegments:[]};
+  }
   const matches=japaneseExistingPhysicalCandidates(source);
   if(matches.length!==1)return null;
   const physical=matches[0],original=source.stations||[];
@@ -785,6 +810,29 @@ const catalogCorridors=[
   ['11311','高尾','11312','11311',['東京','新宿','八王子']],
   ['11903','荒尾','11903','kagoshima-arao-yatsushiro',['博多','久留米','大牟田']]
 ];
+// Reviewed inactive calls. Preserve the source feed and reject unexpected
+// missing stops in the resolver. The list is scoped to a physical railway.
+const jpInactiveCalls={
+  11101:'東山 姫川 桂川 鷲ノ巣 北豊津 池田園 流山温泉 銚子口 石谷 本石倉 中ノ沢',
+  11102:'蕨岱',11103:'伊納',11106:'島ノ下 東滝川',
+  11107:'羽帯 稲士別 上厚内 直別 尺別 古瀬',11108:'初田牛 花咲 糸魚沢 東根室',
+  11109:'美々',11110:'東追分 十三里 滝ノ上',11111:'浜田浦',
+  11115:'南比布 北比布 東六線 北剣淵 下士別 北星 南美深 紋穂内 豊清水 安牛 上幌延 徳満 初野 恩根内 歌内 雄信内 南幌延 抜海',
+  11116:'北日ノ出 将軍山 東雲 上白滝 旧白滝 下白滝 生野 金華 愛山',
+  11117:'南斜里 南弟子屈 五十石',11206:'プレイピア白浜',11213:'大志田 浅岸 平津戸',
+  11216:'赤岩',11217:'西仙台ハイランド 八ツ森',11227:'田子倉 柿ノ木',
+  11409:'ヤナバスキー場前',11616:'きりはまビーチ',99632:'菊水山 新有馬',
+  99416:'中鶴来 加賀一の宮'
+};
+function jpReviewedCalls(s){
+  const removed=jpInactiveCalls[s.lineCode]?.split(' ');
+  if(!removed)return s;
+  const calls=s.stations.filter(([name])=>!removed.includes(name));
+  if(calls.length<2||calls.length===s.stations.length)return s;
+  if((calls[0]!==s.stations[0]||calls.at(-1)!==s.stations.at(-1))&&
+     !(String(s.lineCode)==='99416'&&calls.at(-1)[0]==='鶴来'))return s;
+  return {...s,stations:calls};
+}
 function resolvedJrCatalogSegments(pattern){
   // Rakuraku Harima uses the Kyoto–Osaka–Kobe main tracks. The legacy
   // TrainLCD 11641 Shin-Osaka–Osaka insert duplicates this section via a
@@ -793,7 +841,113 @@ function resolvedJrCatalogSegments(pattern){
     String(segment.lineCode)==='11602'&&segment.stations?.[0]?.[0]==='京都'&&segment.stations?.at(-1)?.[0]==='大阪');
   const segments=String(pattern?.id)==='995'&&mainLinePresent
     ?raw.filter(segment=>String(segment.lineCode)!=='11641'):raw;
-  return segments.flatMap(segment=>{
+  // Explicit railway paths, independent of the passenger-facing line ID.
+  // A call at the junction belongs to both clips. Never change its pass flag.
+  const paths=globalThis.TRT_JP_TRACKS;
+  const clip=(s,code,stations)=>({...s,lineCode:code,stations});
+  const chunks=segments.flatMap((s,i)=>{
+    if(!paths)return [s];
+    s=jpReviewedCalls(s);
+    const calls=s.stations||[],names=calls.map(x=>x[0]),code=String(s.lineCode);
+    const use=key=>[clip(s,key,calls)];
+    const cut=(a,b,via)=>{
+      const p=names.indexOf(via);
+      return p>0&&p<calls.length-1?[clip(s,a,calls.slice(0,p+1)),clip(s,b,calls.slice(p))]:[s];
+    };
+    const nextCalls=segments[i+1]?.stations;
+    if(code==='22002'&&String(segments[i+1]?.lineCode)==='99306'){
+      const connector=names.at(-1)==='横瀬'&&nextCalls[0][0]==='御花畑'?'yokoze':
+        names.at(-1)==='西武秩父'&&nextCalls[0][0]==='影森'?'kagemori':null;
+      if(connector)return [s,clip(s,connector,[calls.at(-1),nextCalls[0]])];
+    }
+    if(code==='25001'&&names.at(-1)==='新松田'&&calls.at(-1)[1]===1&&names.at(-2)==='渋沢'&&nextCalls?.[0]?.[0]==='松田')
+      return [clip(s,code,calls.slice(0,-1)),clip(s,'matsuda',[calls.at(-2),nextCalls[0]])];
+    if(code==='11305'&&names.at(-1)==='府中本町'&&nextCalls?.[0]?.[0]==='横浜'&&paths['musashino-south'])
+      return [s,clip(s,'musashino-south',[calls.at(-1),nextCalls[0]])];
+    if(code==='99413'&&names[0]==='南富山駅前'&&names.at(-1)==='富山駅')return use('toyama-south');
+    if(code==='99422'&&names[0]==='富山駅'&&names.at(-1)==='富山駅')return cut('toyama-west','toyama-ring','丸の内');
+    if(code==='11113'&&names.at(-1)==='石狩沼田')return use('rumoi-short');
+    if(code==='11102'&&names.includes('二股'))return cut('futamata',code,'黒松内');
+    if(code==='11101'&&names.includes('森')&&names.includes('大沼')&&names[0]==='函館'){
+      const a=names.indexOf('大沼'),b=names.indexOf('森');
+      if(a>0&&b>a&&b<calls.length-1)return [clip(s,code,calls.slice(0,a+1)),
+        clip(s,names.includes('鹿部')?'onuma-sawara':'onuma-main',calls.slice(a,b+1)),clip(s,code,calls.slice(b))];
+    }
+    if(code==='11115'&&names.includes('名寄高校')&&names.includes('風連')){
+      const a=names.indexOf('風連'),b=names.indexOf('名寄');
+      if(a>0&&b>a)return [clip(s,code,calls.slice(0,a+1)),clip(s,'nayoro',calls.slice(a,b+1)),
+        ...(b<calls.length-1?[clip(s,code,calls.slice(b))]:[])];
+    }
+    if(code==='1006'&&names.at(-1)==='ガーラ湯沢')return use('gala');
+    if(code==='11311'&&names[0]==='辰野'&&names.includes('みどり湖'))return use('tatsuno');
+    if(code==='99648'&&names.some(n=>n.startsWith('計算科学センター（')))
+      return [clip(s,code,calls.map(([n,f])=>[n.startsWith('計算科学センター（')?'計算科学センター':n,f]))];
+    if(code==='99648'&&names.includes('北埠頭')&&names.at(-1)==='三宮'){
+      const a=names.indexOf('市民広場'),b=names.lastIndexOf('中公園');
+      if(a>0&&b>a)return [clip(s,code,calls.slice(0,a+1)),clip(s,'port-loop',calls.slice(a,b+1)),clip(s,code,calls.slice(b))];
+    }
+    if(code==='99421'&&names.filter(n=>n==='福井城址大名町').length===2){
+      const a=names.indexOf('福井城址大名町'),b=names.lastIndexOf('福井城址大名町');
+      return [clip(s,code,calls.slice(0,a+1)),clip(s,'fukui-spur',calls.slice(a,a+2)),
+        clip(s,'fukui-spur',calls.slice(a+1,b+1)),clip(s,'fukui-north',calls.slice(b))];
+    }
+    if(code==='99428'){
+      if(names[0]==='牛ノ谷'&&names.at(-1)==='南今庄')
+        return [clip(s,'hapi',[['大聖寺',1],...calls,['敦賀',0]])];
+      return use('hapi');
+    }
+    if(code==='99426'&&names.includes('大聖寺')){
+      if(names[0]==='大聖寺')return use('ir-west');
+      const a=names.indexOf('金沢'),b=names.lastIndexOf('金沢');
+      if(a>0)return [clip(s,code,calls.slice(0,a+1)),clip(s,'ir-west',calls.slice(b))];
+    }
+    if(code==='11629'&&names[0]==='尼崎'&&segments[i-1]?.stations?.[0]?.[0]==='尼崎'&&
+      segments[0].stations[0][0]==='新大阪'&&segments.slice(0,i).every(p=>p.stations.length===1))
+      return [clip(s,'11602',[['新大阪',0],['大阪',0]]),clip(s,'11603',[['大阪',0],['塚本',1],['尼崎',0]]),s];
+    if(calls.length===1&&String(pattern.id)==='300'&&i<8)return [];
+    if(code==='11327'){
+      if(names.includes('我孫子'))return use('narita-abiko');
+      if(names.some(n=>n.startsWith('成田空港')||n.startsWith('空港第')))return use('narita-airport');
+      return use('narita-main');
+    }
+    if(code==='11106'&&names.at(-1)==='富良野')return use('takikawa-furano');
+    if(code==='11302'&&names.includes('有楽町')&&names.includes('東京')&&names[0]==='大崎')return use('yamanote-west');
+    if(code==='11623'&&names.includes('寺田町')&&names.includes('天王寺')&&names.at(-1)!=='寺田町'){
+      const loop=use('osaka-loop');
+      if(names.at(-1)==='新今宮'&&segments[i+1]?.stations?.[0]?.[0]==='天王寺')
+        loop.push(clip(s,'11607',[calls.at(-1),segments[i+1].stations[0]]));
+      return loop;
+    }
+    if(code==='11641'&&names[0]==='大阪')return cut('osaka-underground','11641','新大阪');
+    if(code==='11641'&&names[0]==='新大阪'&&names.at(-1)==='大阪'&&segments[i+1]?.stations?.[1]?.[0]==='福島')
+      return [clip(s,'osaka-underground',[...calls,segments[i+1].stations[1]])];
+    if(code==='11623'&&names[0]==='大阪'&&names[1]==='福島'&&String(segments[i-1]?.lineCode)==='11641')return [clip(s,code,calls.slice(1))];
+    if(code==='21012'&&names.includes('東小泉')&&names.includes('竜舞'))return use('koizumi');
+    if(code==='99630'&&names[0]==='元町')return use('hanshin-kosoku');
+    if(code==='99630'&&names[0]==='神戸三宮')return cut('hankyu-kobe-kosoku','hanshin-kosoku','新開地');
+    if(code==='11612'&&names[0]==='下関'&&names.at(-1)==='門司')return use('kanmon');
+    if(code==='28002'&&names.includes('方南町'))return cut(code,'honancho','中野坂上');
+    if(code==='99621'&&names[0]==='夢洲')return cut('yumes',code,'コスモスクエア');
+    if(code==='99614'&&names[0]==='箕面萱野')return cut('minoh',code,'千里中央');
+
+    if(code==='11231'&&names.at(-1)==='塩釜'&&segments[i+1]?.stations?.[0]?.[0]==='高城町')
+      return [s,clip(s,'senseki-link',[calls.at(-1),segments[i+1].stations[0]])];
+    if(code==='29003'&&names[0]==='海老名'&&names.at(-1)==='新宿'){
+      const pivots=['西谷','羽沢横浜国大','大崎'].map(n=>names.indexOf(n));
+      if(pivots.every((p,j)=>p>0&&(!j||p>pivots[j-1])))return ['29001','29003','sotetsu-jr','11321'].map((id,j)=>
+        clip(s,id,calls.slice(j?pivots[j-1]:0,j<3?pivots[j]+1:undefined)));
+    }
+    if(code==='99646')return [clip(s,'99645',calls)];
+    if(calls.length===1&&segments[i+1]?.stations?.length>1){
+      const next=segments[i+1];
+      if(calls[0][0]===next.stations[0][0]&&calls[0][1]===next.stations[0][1])return [];
+      if(code==='21002'&&names[0]==='館林'&&String(next.lineCode)==='21010')return [];
+    }
+    if(code==='21010'&&names[0]==='渡瀬'&&segments[i-1]?.stations?.[0]?.[0]==='館林')
+      return [clip(s,code,[segments[i-1].stations[0],...calls])];
+    return [s];
+  });
+  return chunks.flatMap(segment=>{
     // Adjacent duplicate calls in the import mark a service boundary.
     // Keep non-adjacent visits (loops) and any differing pass/stop flags.
     const rawStops=segment.stations||[];
@@ -920,7 +1074,7 @@ function buildCatalogResolved(choice){
     spec={id:`catalog-${pattern.id}`,nameJa:pattern.type?.ja||'直通',
       nameKo:pattern.type?.ko||'직통',nameEn:pattern.type?.en||'Through Service',routeSegments,boundarySnapToleranceKm:1.2,
       boundaryStationAliases:shinjuku?[['station-003700','station-1130208']]:[]},
-    through=buildThroughServiceRoute(spec,id=>builtin.find(route=>route.id===id));
+    through=buildThroughServiceRoute(spec,id=>globalThis.TRT_JP_TRACKS?.[id.slice(5)]||builtin.find(route=>route.id===id));
   return applyService(through);
 }
 function resolveOperatingChoice(choice,route,{preview=false}={}){
@@ -1018,7 +1172,8 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
       choice.patternId?.startsWith('jr-ueno-')&&choice.throughServiceId?.startsWith('jr-ueno-'))]
       .sort((a,b)=>(b.trainType?.priority||0)-(a.trainType?.priority||0)||
         journeyLabel(a.destinationNames).localeCompare(journeyLabel(b.destinationNames),'ko'));
-  for(const service of route?.services||[]){
+  const physicalLocal=route?.countryId==='jp'&&['line-11327','line-11106','line-hanshin-kobe-kosoku'].includes(route.id)?japaneseReusablePhysicalRoute(route):null;
+  for(const service of physicalLocal?.services||route?.services||[]){
     // Famous trains have dedicated cards: do not duplicate Skyliner inside the ordinary airport line.
     if(route?.id==='line-23006'&&service?.id==='skyliner')continue;
     if(!service?.id)continue;

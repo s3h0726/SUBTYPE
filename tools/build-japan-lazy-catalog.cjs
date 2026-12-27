@@ -158,8 +158,18 @@ const previewSimplify=points=>{
  return points.filter((_,i)=>i%stride===0||i===points.length-1).map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
 };
 const workspaceRouteById=new Map(ws.routes.map(r=>[r.id,r]));
+const serviceTracks={window:{}};
+require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'js/japan-service-tracks.js'),'utf8'),serviceTracks);
+const auxiliary=serviceTracks.window.TRT_JP_TRACKS;
 const previews={};
 for(const card of iyotetsuPublished){
+ if(card.id==='line-11327'){
+  previews[card.id]=['narita-main','narita-airport','narita-abiko'].map(key=>{
+   const r=auxiliary[key];
+   return previewSimplify(r.geometry.slice(key==='narita-airport'?r.stations[2].geometryIndex:0));
+  });
+  continue;
+ }
  if(card.playable===false)continue;
  let r=workspaceRouteById.get(card.id);
  if(!r){const file=path.join(root,'data/generated/routes',card.id+'.json');if(fs.existsSync(file))r=JSON.parse(fs.readFileSync(file,'utf8')).route;}

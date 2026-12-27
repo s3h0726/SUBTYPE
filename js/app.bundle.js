@@ -53,6 +53,12 @@ function customStationSelectionKey(station,countryId){
  return JSON.stringify([id,String(station.ja||station.names?.ja||''),String(station.ko||station.names?.ko||'')]);
 }
 
+function isRoadBus(route){
+  const mode=String(route.mode||'').toLowerCase();
+  return !['river_bus','water_bus','ferry'].includes(mode) &&
+    (mode==='brt'||/(^|_)bus$/.test(mode)||/^kr-bus-/.test(route.id));
+}
+
 
 // UK physical lines, operating patterns and shared railway geometry are distinct.
 const UK_CATEGORIES=[['all','전체'],['uk-underground','런던 지하철'],['uk-overground','런던 오버그라운드'],['uk-elizabeth','엘리자베스선'],['uk-dlr','DLR'],['rail','내셔널 레일'],['high_speed_rail','고속철도'],['international','국제철도'],['subway','지역 지하철'],['light_rail','메트로·경전철'],['tram','트램'],['custom','커스텀']];
@@ -2176,7 +2182,7 @@ function stationIcon(L,station,kind='other',color='#49c888',countryId='jp',route
 }
 function vehicleIcon(L,route){const badge=lineBadgeMeta(route),mode=route.mode||'rail',kind=['bus','village_bus','express_bus','brt'].includes(mode)?'bus':mode==='river_bus'?'boat':mode==='automated_people_mover'?'apm':mode==='high_speed_rail'?'high-speed':'train',label=kind==='bus'?'버스':kind==='boat'?'한강버스':kind==='apm'?'공항 무인열차':kind==='high-speed'?'고속열차':'열차';return L.divIcon({className:'osm-train-wrap',html:`<span class="osm-train vehicle-${kind}" style="--train-color:${route.lineColor}" aria-label="${label} 위치"><i aria-hidden="true"></i><b>${escapeHtml(kind==='apm'?'APM':badge.code)}</b></span>`,iconSize:[60,54],iconAnchor:[30,27]})}
 
-function updateDebug(){globalThis.__TRT_MAP_DEBUG__={mapObjects:gameRail?.map?1:0,tileLayers:gameRail?.tile?1:0,trainMarkers:gameRail?.train?1:0,stationMarkers:gameRail?.markers?.length||0,routeId:gameRail?.routeId||null,routeKey:gameRail?.routeKey||null,currentIndex:gameRail?.index??null,typingProgress:gameRail?.typingProgress??0};const target=$('#provider-basemap');if(target)Object.entries(globalThis.__TRT_MAP_DEBUG__).forEach(([key,value])=>target.dataset[key]=String(value))}
+function updateDebug(){globalThis.__TRT_MAP_DEBUG__={mapObjects:gameRail?.map?1:0,tileLayers:gameRail?.tile?1:0,trainMarkers:gameRail?.train?1:0,stationMarkers:gameRail?.markers?.length||0,routeId:gameRail?.routeId||null,routeKey:gameRail?.routeKey||null,currentIndex:gameRail?.index??null,typingProgress:gameRail?.typingProgress??0};const target=$('#provider-basemap');if(target)Object.entries(globalThis.__TRT_MAP_DEBUG__).forEach(([key,value])=>{if(target.dataset[key]!==String(value))target.dataset[key]=String(value)})}
 async function ensureGameMap(target){
   if(gameRail?.map)return gameRail;
   const L=await ensureLeaflet(),map=L.map(target,{zoomAnimation:false,zoomControl:true,attributionControl:true,keyboard:true,dragging:true,scrollWheelZoom:true,doubleClickZoom:true,boxZoom:true,touchZoom:true,minZoom:8,maxZoom:18});
@@ -2207,11 +2213,7 @@ function animateTrain(rail,from,to,motion,index){
   const frame=now=>{const p=duration?Math.min(1,(now-start)/duration):1,eased=1-Math.pow(1-p,3),point=pointAtTrackDistance(path,startDistance+(path.total-startDistance)*eased)||to;rail.train.setLatLng(point);if(p<1)rail.animation=requestAnimationFrame(frame);else rail.animation=null};frame(start)
 }
 function typingSegment(rail,from,to){const key=`${from}:${to}`;if(rail.segmentCache.has(key))return rail.segmentCache.get(key);const a=rail.stationOffsets[from],b=rail.stationOffsets[to],last=rail.stationOffsets.length-1,closing=rail.loopClosingGeometry,segment=closing&&from===last&&to===0?closing.map(p=>[...p]):closing&&from===0&&to===last?closing.map(p=>[...p]).reverse():a<=b?rail.points.slice(a,b+1):rail.points.slice(b,a+1).reverse(),lengths=new Float64Array(segment.length);for(let i=1;i<segment.length;i++){const p=segment[i-1],q=segment[i],dx=(q[1]-p[1])*Math.cos((p[0]+q[0])*Math.PI/360),dy=q[0]-p[0];lengths[i]=lengths[i-1]+Math.hypot(dx,dy)}const cached={segment,lengths,total:lengths.at(-1)||0};rail.segmentCache.set(key,cached);return cached}
-function isRoadBus(route){
-  const mode=String(route.mode||'').toLowerCase();
-  return !['river_bus','water_bus','ferry'].includes(mode) &&
-    (mode==='brt'||/(^|_)bus$/.test(mode)||/^kr-bus-/.test(route.id));
-}
+
 function clearRouteLayers(rail){
   rail.map.stop();stopAnimation(rail);rail.railLayer.clearLayers();rail.stationLayer.clearLayers();rail.trainLayer.clearLayers();rail.markers=[];rail.train=null;rail.routeId=null;rail.routeKey=null;rail.points=[];updateDebug()}
 function stationGapZoom(rail,index,nextIndex){
@@ -2224,7 +2226,7 @@ function stationGapZoom(rail,index,nextIndex){
 function centerArrivalCamera(rail,index,nextIndex,initial=false){
  const at=rail.stationPoints[index];if(!at)return;
  const zoom=stationGapZoom(rail,index,nextIndex);
- if(initial){rail.map.stop();rail.map.setView(at,zoom,{animate:false})}
+ if(initial||rail.instantCamera){rail.map.stop();rail.map.setView(at,zoom,{animate:false})}
  else {rail.map.stop();rail.map.setView(at,zoom,{animate:true,duration:.12})}
 }
 function createRouteLayers(rail,route,index,options={}){
@@ -2236,7 +2238,9 @@ function createRouteLayers(rail,route,index,options={}){
   const points=travel.points;
   const stationPoints=bus?travel.offsets.map(i=>points[i]):latLngs(route);
   rail.typingProgress=0;
-  rail.routeId=route.id;rail.routeKey=route.renderKey||route.id;rail.points=points;rail.stationPoints=stationPoints;rail.stationOffsets=travel.offsets;rail.segmentCache=new Map();rail.index=index;rail.nextIndex=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(index+1,route.stations.length-1);
+  // Retaining eight rings of raster tiles is excessive on a moving map.
+  if(rail.tile?.options)rail.tile.options.keepBuffer=route.countryId==='jp'||bus?2:8;
+  rail.instantCamera=route.countryId==='jp'||isRoadBus(route);rail.routeId=route.id;rail.routeKey=route.renderKey||route.id;rail.points=points;rail.stationPoints=stationPoints;rail.stationOffsets=travel.offsets;rail.segmentCache=new Map();rail.index=index;rail.nextIndex=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(index+1,route.stations.length-1);
   const virtualStops=route.category==='custom'&&route.stations.some(station=>station.airportIncomingTransfer);
   if(virtualStops){
     rail.base=L.layerGroup().addTo(rail.railLayer);
@@ -2255,7 +2259,14 @@ function createRouteLayers(rail,route,index,options={}){
 }
 function updateRouteProgress(rail,route,index,motion,options={}){
   const nextIndex=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(index+1,route.stations.length-1),currentPosition=rail.train?.getLatLng(),previous=currentPosition?[currentPosition.lat,currentPosition.lng]:rail.stationPoints[rail.index],next=rail.stationPoints[index];const virtualStops=route.category==='custom'&&route.stations.some(station=>station.airportIncomingTransfer);rail.remaining.setLatLngs(virtualStops?[]:rail.points.slice(rail.stationOffsets[index]));rail.completed.setLatLngs(virtualStops?[]:rail.points.slice(0,rail.stationOffsets[index]+1));
-  rail.markers.forEach((marker,i)=>{const kind=i===index?'current':i===nextIndex?'next':i===index-1?'previous':'other';marker.setIcon(stationIcon(rail.L,route.stations[i],kind,route.lineColor,route.countryId,route));marker.setZIndexOffset(i===index?500:0)});
+  // On Japanese rail and road bus journeys only the previous, current and next marker roles
+  // change. Recreating the other Leaflet icons costs a DOM subtree per stop.
+  const refresh=(marker,i)=>{const kind=i===index?'current':i===nextIndex?'next':i===index-1?'previous':'other';marker.setIcon(stationIcon(rail.L,route.stations[i],kind,route.lineColor,route.countryId,route));marker.setZIndexOffset(i===index?500:0)};
+  if((route.countryId==='jp'||isRoadBus(route))&&route.category!=='custom'){
+    const role=(i,at,ahead)=>i===at?'current':i===ahead?'next':i===at-1?'previous':'other';
+    for(const i of new Set([rail.index-1,rail.index,rail.nextIndex,index-1,index,nextIndex]))
+      if(rail.markers[i]&&role(i,index,nextIndex)!==role(i,rail.index,rail.nextIndex))refresh(rail.markers[i],i);
+  }else rail.markers.forEach(refresh);
   const active=route.stations[index]?.segment||route;rail.train.setIcon(vehicleIcon(rail.L,active));animateTrain(rail,previous,next,motion,index);rail.index=index;rail.nextIndex=nextIndex;rail.typingProgress=0;/* Follow the arrived station only; never pan on each keystroke. */centerArrivalCamera(rail,index,nextIndex);updateDebug()
 }
 async function renderOsm(route,index,options){
@@ -2280,7 +2291,12 @@ async function renderOsm(route,index,options){
   if((route.countryId==='kr'||route.countryId==='hk')&&route.category!=='custom'&&route.geometryReady!==true){if(gameRail?.map)clearRouteLayers(gameRail);showKoreanTrainFallback(route,index,target);if(status)status.textContent='실제 선로 미검증 · 직선 경로 표시 안 함';return}
   const rail=await ensureGameMap(target),safe=Math.max(0,Math.min(index,route.stations.length-1));
   const requestedNext=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(safe+1,route.stations.length-1);if(rail.routeKey!==(route.renderKey||route.id)){if(createRouteLayers(rail,route,safe,options)===false){if(status)status.textContent='실제 선로 선형 없음 · 직선 대체 차단';return}}else if(rail.index!==safe||rail.nextIndex!==requestedNext)updateRouteProgress(rail,route,safe,options.motion,options);else rail.nextIndex=requestedNext;
-  requestAnimationFrame(()=>rail.map.invalidateSize());if(status)status.textContent='OPENSTREETMAP · LIVE';
+  if(route.countryId!=='jp'||!rail.sizeObserver)requestAnimationFrame(()=>rail.map.invalidateSize());
+  if(route.countryId==='jp'&&!rail.sizeObserver&&typeof ResizeObserver!=='undefined'){
+    rail.sizeObserver=new ResizeObserver(()=>rail.map.invalidateSize({pan:false}));
+    rail.sizeObserver.observe(target);
+  }
+  if(status)status.textContent='OPENSTREETMAP · LIVE';
   const station=route.stations[safe],info=$('#map-station-info');if(info){info.hidden=false;const country=station?.countryId||route.countryId;if(route.category==='custom'){const labels=customStationNames(station,country);info.textContent='';const name=document.createElement('b'),secondary=document.createElement('span');name.textContent=labels.local;secondary.textContent=[labels.korean,station?.romaji||station?.names?.en||''].filter(Boolean).join(' · ');info.append(name,secondary);return}if(route.countryId==='th'){info.innerHTML=thailandNameMarkup(station);return;}if(route.countryId==='tw'){info.innerHTML=taiwanNameMarkup(station,{english:true});return;}const labels=customStationNames(station,route.countryId);info.innerHTML=route.category==='custom'?`<b>${escapeHtml(koreanStationDisplayName(labels.korean,labels.countryId,route))}</b><span>${escapeHtml(labels.local)} · ${escapeHtml(labels.countryId.toUpperCase())}</span>`:`<b>${escapeHtml(route.countryId==='kr'?koreanStationDisplayName((station.ko||station.ja||''),route.countryId,route):(station.ja||station.ko||''))}</b><span>${escapeHtml(koreanStationDisplayName(station.ko,route.countryId,route))} · ${escapeHtml(station.romaji)}</span>`}
 }
 function renderGameMap(route,index,options={}){renderQueue=renderQueue.then(()=>renderOsm(route,index,options)).catch(error=>{console.error('OSM game map:',error);const status=$('#basemap-status');if(status)status.textContent='OPENSTREETMAP · LOAD ERROR'});return renderQueue}
@@ -2711,7 +2727,13 @@ class Game{
     }
   }
   activeRoute(station){return station?.segment||this.route}
-  applyActiveBrand(station){const active=this.activeRoute(station),operator=railDataRepository.getOperator(active.operatorId),line=railDataRepository.getLine(active.id),sign=$('#station-sign'),operatorNames=operator?.names||active.operator,lineNames=line?.names||active.line,operatorKo=operatorNames.ko||'MISSING_KOREAN_NAME',lineKo=koreanRouteDisplayText(lineNames.ko,active)||'MISSING_KOREAN_NAME',template=resolveTransportStopTemplate(active,station);sign.dataset.signStyle=template.style;sign.dataset.templateFamily=template.family;sign.dataset.templateSource=template.referenceSource;sign.dataset.operatorId=active.operatorId||'';sign.dataset.routeId=active.id||'';sign.dataset.operatorVariant=String(operatorVariantIndex(active.operatorId));sign.style.setProperty('--route-color',active.lineColor);$('#station-operator-mark').innerHTML=operatorLogoMarkup(active,'station-operator-logo-wrap')||`<span>${escapeHtml(operatorKo)}</span>`;$('#station-line-label').innerHTML=`${lineBadgeMarkup(active,'station-line-symbol')}<b>${escapeHtml(lineKo)}</b>${lineNames.ja?`<small>${escapeHtml(koreanRouteDisplayText(lineNames.ja,active))}</small>`:''}`;$('#game-operator').textContent=operatorKo;$('#game-line-name').innerHTML=`${lineBadgeMarkup(active,'game-line-symbol')}<span>${escapeHtml(lineKo)}</span>`;$('#station-badge').style.setProperty('--route-color',active.lineColor)}
+  applyActiveBrand(station){const active=this.activeRoute(station),operator=railDataRepository.getOperator(active.operatorId),line=railDataRepository.getLine(active.id),sign=$('#station-sign'),operatorNames=operator?.names||active.operator,lineNames=line?.names||active.line,operatorKo=operatorNames.ko||'MISSING_KOREAN_NAME',lineKo=koreanRouteDisplayText(lineNames.ko,active)||'MISSING_KOREAN_NAME',template=resolveTransportStopTemplate(active,station);
+    const japanese=active.countryId==='jp'&&active.category!=='custom';
+    $('#screen-game').classList.toggle('jp-live-map',japanese);
+    const brand=japanese?JSON.stringify([this.sessionId,active.id,active.operatorId,active.lineColor,operatorKo,lineKo,lineNames.ja,template.style,template.family,template.referenceSource]):null;
+    if(brand&&this.lastBrand===brand&&sign.dataset.routeId===active.id)return;
+    this.lastBrand=brand;
+    sign.dataset.signStyle=template.style;sign.dataset.templateFamily=template.family;sign.dataset.templateSource=template.referenceSource;sign.dataset.operatorId=active.operatorId||'';sign.dataset.routeId=active.id||'';sign.dataset.operatorVariant=String(operatorVariantIndex(active.operatorId));sign.style.setProperty('--route-color',active.lineColor);$('#station-operator-mark').innerHTML=operatorLogoMarkup(active,'station-operator-logo-wrap')||`<span>${escapeHtml(operatorKo)}</span>`;$('#station-line-label').innerHTML=`${lineBadgeMarkup(active,'station-line-symbol')}<b>${escapeHtml(lineKo)}</b>${lineNames.ja?`<small>${escapeHtml(koreanRouteDisplayText(lineNames.ja,active))}</small>`:''}`;$('#game-operator').textContent=operatorKo;$('#game-line-name').innerHTML=`${lineBadgeMarkup(active,'game-line-symbol')}<span>${escapeHtml(lineKo)}</span>`;$('#station-badge').style.setProperty('--route-color',active.lineColor)}
   renderKoreanProgress(value='',state='empty'){const target=$('#ko-progress'),model=buildTypingModel(this.stationKoreanName(this.targetStation())),typed=Array.from(String(value).normalize('NFC')),letters=Array.from(model.inputText),mismatch=letters.findIndex((letter,index)=>typed[index]!==undefined&&typed[index]!==letter),done=mismatch<0?Math.min(typed.length,letters.length):mismatch;if(target.children.length!==model.cells.length){target.replaceChildren(...model.cells.map(item=>{const cell=document.createElement('span');cell.className=`input-cell ${item.type}`;cell.textContent=item.type==='fixed'?item.character:'';return cell}));this.fitProgressCells(model.cells.length)}let inputIndex=0;[...target.children].forEach((cell,index)=>{const item=model.cells[index];if(item.type==='fixed'){if(cell.textContent!==item.character)cell.textContent=item.character;cell.classList.add('done','fixed');cell.classList.remove('wrong');return}const text=typed[inputIndex]||'';if(cell.textContent!==text)cell.textContent=text;cell.classList.toggle('done',inputIndex<done);cell.classList.toggle('wrong',mismatch===inputIndex&&state==='wrong');inputIndex++})}
   fitProgressCells(count){const target=$('#ko-progress');cancelAnimationFrame(this.cellFitFrame);this.cellFitFrame=requestAnimationFrame(()=>{const width=Math.max(1,target.clientWidth),gap=count>=15?1:count>=10?3:count>=6?5:7,size=Math.max(11,Math.min(32,(width-gap*Math.max(0,count-1))/Math.max(1,count)));target.style.setProperty('--char-count',Math.max(1,count));target.style.setProperty('--cell-gap',`${gap}px`);target.style.setProperty('--cell-size',`${size}px`);target.dataset.lengthClass=count>=15?'compact':count>=10?'small':count>=6?'medium':'large'})}
   renderFranceGameSign(){
@@ -2727,7 +2749,24 @@ class Game{
       if(field.textContent==='ORIGIN'||field.textContent==='TERMINAL')field.textContent='';
     }
   }
-  fitPrompt(){if(this.route?.category!=='custom'){if(this.route?.countryId==='fr')this.renderFranceGameSign();if(this.route?.countryId==='th')renderThailandGameDisplay(this);if(this.route?.countryId==='tw')renderTaiwanGameDisplay(this);}for(const el of [$('#prompt-main'),$('#prompt-ko')]){el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>14){size-=2;el.style.fontSize=`${size}px`}}}
+  fitPrompt(){if(this.route?.category!=='custom'){if(this.route?.countryId==='fr')this.renderFranceGameSign();if(this.route?.countryId==='th')renderThailandGameDisplay(this);if(this.route?.countryId==='tw')renderTaiwanGameDisplay(this);}
+    if(this.route?.countryId==='jp'){
+      const labels=[$('#prompt-main'),$('#prompt-ko')];
+      for(const el of labels)el.style.fontSize='';
+      const sizes=labels.map(el=>parseFloat(getComputedStyle(el).fontSize));
+      // Read both widths before writing either style. Fall back to small
+      // corrections when font rounding or fixed spacing still causes overflow.
+      for(;;){
+        const changes=labels.map((el,i)=>{
+          const width=el.clientWidth,full=el.scrollWidth;
+          return width&&full>width&&sizes[i]>14?Math.max(14,Math.min(sizes[i]-1,Math.floor(sizes[i]*width/full))):0;
+        });
+        if(!changes.some(Boolean))break;
+        changes.forEach((v,i)=>{if(v){sizes[i]=v;labels[i].style.fontSize=v+'px'}});
+      }
+      return;
+    }
+    for(const el of [$('#prompt-main'),$('#prompt-ko')]){el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>14){size-=2;el.style.fontSize=`${size}px`}}}
   recordHongKongAdvance(terminal=false){
     const sample=this.hkTimedAdvance;if(!sample)return;this.hkTimedAdvance=null;
     const ms=performance.now()-sample.started;document.body.dataset.autoAdvanceMs=ms.toFixed(2);document.body.dataset.autoTransition=JSON.stringify({measurementVersion:'hk-target-v2',routeId:this.route.id,fromStationId:sample.stationId,fromVisitIndex:sample.visitIndex,terminal,targetReadyMs:ms});
@@ -2771,7 +2810,7 @@ class Game{
   advance(){
     if(this.phase==='ARRIVING'&&this.options?.stationAdvance!=='space'&&!this.arrivalSettled)return;
     if(!this.finished&&!this.paused&&this.phase==='CORRECT_WAITING'&&this.options.stationAdvance==='space'&&this.arrivalPromise?.then&&!this.arrivalSettled){if(!this.manualAdvanceRequested){this.manualAdvanceRequested=true;const arrival=this.arrivalPromise,session=this.sessionId;arrival.then(reached=>{if(this.sessionId!==session||this.arrivalPromise!==arrival)return;this.manualAdvanceRequested=false;if(reached===false)return;this.arrivalSettled=true;if(!this.paused)this.advance()})}return}
-    if(this.finished||this.paused||!['CORRECT_WAITING','ARRIVING'].includes(this.phase))return;this.phase='MOVING';$('#next-station-button').hidden=true;const arrived=this.targetStation();if(!arrived)return this.finish();if(this.boarding){this.boarding=false;const current=this.currentStation();this.mapReady=renderGameMap(this.mapRoute,this.routeIndex(current),this.mapOptions());this.updateHud();this.syncDebug();this.renderStation();return}this.advanceToNextStation(arrived);if((this.options.mode==='random'&&this.elapsed()>=60000)||this.index>=this.sequence.length-1||!this.targetStation())return this.finish();const current=this.currentStation();this.updateHud();this.syncDebug();this.renderStation()
+    if(this.finished||this.paused||!['CORRECT_WAITING','ARRIVING'].includes(this.phase))return;this.phase='MOVING';$('#next-station-button').hidden=true;const arrived=this.targetStation();if(!arrived)return this.finish();if(this.boarding){this.boarding=false;const current=this.currentStation();if(this.route?.countryId!=='jp')this.mapReady=renderGameMap(this.mapRoute,this.routeIndex(current),this.mapOptions());this.updateHud();this.syncDebug();this.renderStation();return}this.advanceToNextStation(arrived);if((this.options.mode==='random'&&this.elapsed()>=60000)||this.index>=this.sequence.length-1||!this.targetStation())return this.finish();const current=this.currentStation();this.updateHud();this.syncDebug();this.renderStation()
   }
   advanceToNextStation(arrived){if(this.phase!=='MOVING')throw new Error('Invalid station advance');const expected=this.targetStation();if(!expected||expected.id!==arrived?.id)throw new Error('Typed station and arrival station mismatch');this.index+=1;const current=this.currentStation();if(current?.id!==arrived.id)throw new Error('Station index advanced to an unexpected station');this.visitedStationIds.push(arrived.id)}
   toggleMapMode(){this.options.mapMode=this.options.mapMode==='geographic'?'schematic':'geographic';$('#map-view-toggle').textContent=this.options.mapMode==='geographic'?'SCHEMATIC':'GEOGRAPHIC';const station=this.sequence[this.index];if(station)this.mapReady=renderGameMap(this.mapRoute,this.routeIndex(station),this.mapOptions());return this.options.mapMode}
@@ -2785,7 +2824,15 @@ class Game{
   updateJourneyProgress(value,caption){
     globalThis.TRTTransit?.journeyProgress(value,caption);
   }
-  updateHud(){const metrics=this.metrics(),completed=this.typedStationIds.length,total=this.sequence.filter(s=>!s.loopArrivalOnly).length;$('#hud-time').textContent=formatTime(metrics.elapsed);$('#hud-progress').textContent=`${Math.min(completed,total)} / ${this.options.mode==='random'?'∞':total}`;$('#hud-cpm').textContent=Number.isFinite(metrics.cpm)?metrics.cpm:0;$('#hud-accuracy').textContent=`${metrics.accuracy.toFixed(1)}%`;$('#hud-combo').textContent=`×${this.combo}`;
+  updateHud(){
+    const metrics=this.metrics(),completed=this.typedStationIds.length,
+      total=this.route?.countryId==='jp'&&this.route.category!=='custom'?this.sequence.length:this.sequence.filter(s=>!s.loopArrivalOnly).length;
+    const text=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value};
+    text('#hud-time',formatTime(metrics.elapsed));
+    text('#hud-progress',Math.min(completed,total)+' / '+(this.options.mode==='random'?'∞':total));
+    text('#hud-cpm',String(Number.isFinite(metrics.cpm)?metrics.cpm:0));
+    text('#hud-accuracy',metrics.accuracy.toFixed(1)+'%');
+    text('#hud-combo','×'+this.combo);
     if(this.options.mode==='random')this.updateJourneyProgress(Math.min(1,metrics.elapsed/60000),`${Math.max(0,Math.ceil((60000-metrics.elapsed)/1000))}초 남음`);
     else if(this.options.mode==='endless')this.updateJourneyProgress(null,`${completed}개 역 완료 · 무한 운행`);
     else this.updateJourneyProgress(total?Math.min(1,completed/total):0,`${Math.max(0,total-completed)}개 정차역 남음`);
@@ -4181,11 +4228,18 @@ function renderStats(){
 let leafletPromise;
 function ensureLeaflet(){if(window.L)return Promise.resolve(window.L);if(leafletPromise)return leafletPromise;leafletPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.crossOrigin='anonymous';script.onload=()=>resolve(window.L);script.onerror=()=>reject(new Error('Leaflet unavailable'));document.head.append(script);setTimeout(()=>window.L?resolve(window.L):reject(new Error('Leaflet timeout')),8000)});return leafletPromise}
 const tokyoBounds=[[35.49,138.94],[35.92,140.12]];
-const routeGeometry=route=>{if(route?.countryId==='tw'||route?.countryId==='th'){if(!route.geometryReady)return[];return route.loop&&route.loopClosingGeometry?[...route.geometry,...route.loopClosingGeometry.slice(1)]:route.geometry}if(route?.countryId==='kr'||route?.countryId==='hk'){if(route.geometryReady!==true)return[];return(route.directedSegments||[]).filter(segment=>segment.geometryStatus==='ready').map(segment=>segment.geometry)}return route.stations.filter(s=>Number.isFinite(s.latitude)&&Number.isFinite(s.longitude)).map(s=>[s.latitude,s.longitude])};
+const routeGeometry=route=>{
+  if(route?.id==='line-11327'&&globalThis.TRT_JP_TRACKS){
+    const tracks=globalThis.TRT_JP_TRACKS;
+    return [tracks['narita-main'].geometry,tracks['narita-abiko'].geometry,
+      tracks['narita-airport'].geometry.slice(tracks['narita-airport'].stations[2].geometryIndex)];
+  }
+  if(route?.countryId==='jp'&&route.geometryReady&&route.geometry?.length>1)return route.geometry;
+  if(route?.countryId==='tw'||route?.countryId==='th'){if(!route.geometryReady)return[];return route.loop&&route.loopClosingGeometry?[...route.geometry,...route.loopClosingGeometry.slice(1)]:route.geometry}if(route?.countryId==='kr'||route?.countryId==='hk'){if(route.geometryReady!==true)return[];return(route.directedSegments||[]).filter(segment=>segment.geometryStatus==='ready').map(segment=>segment.geometry)}return route.stations.filter(s=>Number.isFinite(s.latitude)&&Number.isFinite(s.longitude)).map(s=>[s.latitude,s.longitude])};
 class NetworkMap{
  constructor(container,status,{onRoute,onPlay}){this.container=container;this.status=status;this.onRoute=onRoute;this.onPlay=onPlay;this.ready=false;this.filter='all'}
  async init(routes,stations){this.routes=routes;this.stations=stations;try{const L=await ensureLeaflet();this.L=L;this.map=L.map(this.container,{zoomControl:true,minZoom:8,preferCanvas:true}).fitBounds(tokyoBounds);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(this.map);this.lineLayer=L.layerGroup().addTo(this.map);this.stationLayer=L.layerGroup().addTo(this.map);this.drawLines();this.map.on('zoomend',()=>this.drawStations());this.drawStations();this.ready=true;this.status.hidden=true;setTimeout(()=>this.map.invalidateSize(),50)}catch{this.status.textContent='지도를 불러올 수 없습니다. 노선 목록으로 계속 플레이할 수 있습니다.';this.status.classList.add('error')}}
- drawLines(){if(!this.L)return;this.lineLayer.clearLayers();for(const route of this.routes){if(this.filter!=='all'&&route.category!==this.filter)continue;const points=routeGeometry(route);if(!points.length||route.countryId!=='kr'&&points.length<2)continue;const line=this.L.polyline(points,{color:route.lineColor,weight:route.id===this.activeRouteId?8:isRoadBus(route)?5:4,opacity:route.id===this.activeRouteId?1:.65,pane:'overlayPane'}).addTo(this.lineLayer);line.bindTooltip(route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko)+' · '+taiwanNameMarkup(route.line):`${route.operator.ja} · ${route.line.ja}`,{sticky:true});line.on('click',()=>this.selectRoute(route))}}
+ drawLines(){if(!this.L)return;this.lineLayer.clearLayers();this.lineLayers=new Map();for(const route of this.routes){if(this.filter!=='all'&&route.category!==this.filter)continue;const points=routeGeometry(route);if(!points.length||route.countryId!=='kr'&&points.length<2)continue;const line=this.L.polyline(points,{color:route.lineColor,weight:route.id===this.activeRouteId?8:isRoadBus(route)?5:4,opacity:route.id===this.activeRouteId?1:.65,pane:'overlayPane'}).addTo(this.lineLayer);this.lineLayers.set(route.id,{line,route});line.bindTooltip(route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko)+' · '+taiwanNameMarkup(route.line):`${route.operator.ja} · ${route.line.ja}`,{sticky:true});line.on('click',()=>this.selectRoute(route))}}
  drawStations(){
   if(!this.L)return;
   this.stationLayer.clearLayers();
@@ -4224,7 +4278,14 @@ class NetworkMap{
  }
  setFilter(filter){this.filter=filter;this.activeRouteId=null;this.drawLines();this.drawStations()}
  reset(){if(this.map)this.map.fitBounds(tokyoBounds);this.activeRouteId=null;this.drawLines();document.querySelector('#station-info').hidden=true}
- selectRoute(route){this.activeRouteId=route.id;this.drawLines();if(this.map){const pts=route.stations.map(s=>[s.latitude,s.longitude]);this.map.fitBounds(pts,{padding:[35,35]})}const panel=document.querySelector('#station-info');panel.hidden=false;panel.innerHTML=`<button class="station-info-close" aria-label="닫기">×</button><span class="map-kicker">${escapeHtml(route.operator.ja)}</span><h3>${escapeHtml(route.line.ja)}</h3><p>${escapeHtml(route.line.en)} · ${escapeHtml(route.line.ko)}</p><strong>${route.stations.length} STATIONS</strong><button class="btn primary" data-map-play>PLAY →</button>`;if(route.countryId==='th'){panel.querySelector('.map-kicker').textContent=route.operator.ko;panel.querySelector('h3').innerHTML=thailandNameMarkup(route.line);panel.querySelector('p').textContent=route.line.en;}if(route.countryId==='tw'){panel.querySelector('.map-kicker').textContent=getTaiwanDisplayNames(route.operator).ko;panel.querySelector('h3').innerHTML=taiwanNameMarkup(route.line,{english:true});}panel.querySelector('.station-info-close').onclick=()=>panel.hidden=true;panel.querySelector('[data-map-play]').onclick=()=>this.onPlay(route);this.onRoute?.(route)}
+ selectRoute(route){
+   const last=this.lineLayers?.get(this.activeRouteId),next=this.lineLayers?.get(route.id);
+   this.activeRouteId=route.id;
+   if(next){
+     if(last&&last!==next)last.line.setStyle({weight:isRoadBus(last.route)?5:4,opacity:.65});
+     next.line.setStyle({weight:8,opacity:1});
+   }else this.drawLines();
+   if(this.map){const pts=route.stations.map(s=>[s.latitude,s.longitude]);this.map.fitBounds(pts,{padding:[35,35]})}const panel=document.querySelector('#station-info');panel.hidden=false;panel.innerHTML=`<button class="station-info-close" aria-label="닫기">×</button><span class="map-kicker">${escapeHtml(route.operator.ja)}</span><h3>${escapeHtml(route.line.ja)}</h3><p>${escapeHtml(route.line.en)} · ${escapeHtml(route.line.ko)}</p><strong>${route.stations.length} STATIONS</strong><button class="btn primary" data-map-play>PLAY →</button>`;if(route.countryId==='th'){panel.querySelector('.map-kicker').textContent=route.operator.ko;panel.querySelector('h3').innerHTML=thailandNameMarkup(route.line);panel.querySelector('p').textContent=route.line.en;}if(route.countryId==='tw'){panel.querySelector('.map-kicker').textContent=getTaiwanDisplayNames(route.operator).ko;panel.querySelector('h3').innerHTML=taiwanNameMarkup(route.line,{english:true});}panel.querySelector('.station-info-close').onclick=()=>panel.hidden=true;panel.querySelector('[data-map-play]').onclick=()=>this.onPlay(route);this.onRoute?.(route)}
  showStation(station){if(station.twRouteId){const panel=document.querySelector('#station-info'),r=this.routes.find(r=>r.id===station.twRouteId);panel.hidden=false;panel.innerHTML='<button class="station-info-close">×</button>'+(r.countryId==='th'?thailandNameMarkup(station)+thailandNameMarkup(r.line)+thailandNameMarkup(r.operator):taiwanNameMarkup(station,{english:true})+taiwanNameMarkup(r.line)+taiwanNameMarkup(r.operator));panel.querySelector('button').onclick=()=>panel.hidden=true;return;}const panel=document.querySelector('#station-info');panel.hidden=false;const grouped=Object.entries(station.lines.reduce((a,x)=>{(a[x.operatorJa]??=[]).push(x);return a},{}));panel.innerHTML=`<button class="station-info-close" aria-label="닫기">×</button><span class="map-kicker">STATION</span><h3>${escapeHtml(this.routes?.[0]?.countryId==='kr'?koreanStationDisplayName(station.ko,'kr',this.routes[0]):station.ja)}</h3><p>${escapeHtml(station.romaji)} · ${escapeHtml(koreanStationDisplayName(station.ko,this.routes?.[0]?.countryId,this.routes?.[0]))}</p><div class="station-lines">${grouped.map(([op,ls])=>`<div><b>${escapeHtml(op)}</b>${ls.map(x=>`<button data-station-route="${x.routeId}"><i style="background:${this.routes.find(r=>r.id===x.routeId)?.lineColor||'#777'}"></i>${escapeHtml(x.lineJa)} ${escapeHtml(x.code||'')}</button>`).join('')}</div>`).join('')}</div>`;panel.querySelector('.station-info-close').onclick=()=>panel.hidden=true;panel.querySelectorAll('[data-station-route]').forEach(b=>b.onclick=()=>{const r=this.routes.find(x=>x.id===b.dataset.stationRoute);if(r)this.selectRoute(r)})}
  focusStation(station){if(!this.map)return;this.map.setView([station.latitude,station.longitude],15);this.drawStations();this.showStation(station)}
  search(query){const q=normalize(query);if(!q)return[];return this.stations.filter(s=>normalize([s.th,s.names?.th,s.zh,s.names?.zh,s.ja,s.kana,s.romaji,s.ko,...(s.koAliases||[])].join(' ')).includes(q)).slice(0,8)}
@@ -6157,6 +6218,24 @@ const lineSurfaceOperatorLogo=(route,className)=>operatorLogoMarkup(route,classN
 function operatorKey(route){return route?.operatorId||route?.operator?.en}
 function operatorScopeRoutes(){return routes.filter(route=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(route)===transportGroup)&&(countryId!=='kr'||transportGroup!=='bus'||regionFilter==='all'||route.regionId===regionFilter)&&routeCategoryMatches(route))}
 function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
+// Each branch is an independent track in free drive and custom routing.
+function jpNetworkPaths(route){
+  const paths=globalThis.TRT_JP_TRACKS;
+  if(!paths||route.countryId!=='jp'||route.category==='custom')return [route];
+  if(route.id==='line-11327'){
+    const make=(key,suffix,ko,ja,skip=0)=>{
+      const path=paths[key],start=path.stations[skip].geometryIndex;
+      const stations=path.stations.slice(skip).map((s,i)=>({...route.stations.find(t=>t.id===s.id),...s,order:i+1,geometryIndex:s.geometryIndex-start}));
+      return {...route,...path,id:route.id+suffix,geometry:path.geometry.slice(start),stations,
+        line:{...path.line,ko,ja},directedSegments:undefined,missingSegments:[],lazy:false,
+        services:[{id:'local',nameKo:'각역정차',nameJa:'普通',stops:stations.map(s=>s.id)}]};
+    };
+    return [make('narita-main','','나리타선','成田線'),
+      make('narita-airport','-airport','나리타선 공항지선','成田線 空港支線',2),
+      make('narita-abiko','-abiko','나리타선 아비코지선','成田線 我孫子支線')];
+  }
+  return [route];
+}
 function freeDriveNetworkRoutes(){if(countryId==='fr')return [...franceFreeDriveRoutes(routes),...routes.filter(route=>route.category==='custom')];if(countryId==='uk')return ukFreeDriveRoutes(routes);
   if(countryId==='tw')return[...routes,...taiwanFreeDriveTracks()];
   return routes.filter(route=>!route.famousExpress&&!koreanRouteUnavailableReason(route)).map(route=>{
@@ -6164,7 +6243,7 @@ function freeDriveNetworkRoutes(){if(countryId==='fr')return [...franceFreeDrive
     const key=String(route.lazySource||'').replace(/^\.\//,''),embedded=globalThis.TRT_EMBEDDED_NATIONWIDE?.routes?.[key];
     if(!embedded)return route;
     try{return railDataRepository.resolveRoute(normalizeLine(embedded.route||embedded,{category:route.category}))}catch{return route}
-  }).filter(route=>Array.isArray(route.stations)&&route.stations.length>=2)
+  }).filter(route=>Array.isArray(route.stations)&&route.stations.length>=2).flatMap(jpNetworkPaths)
 }
 // The Japanese catalog is lazy-loaded; the named express trains need seven
 // verified physical-line chunks before they can be composed into playable routes.
@@ -6539,6 +6618,8 @@ function catalogStationIndex(route,name){
   return(route?.stations||[]).findIndex(station=>catalogStationNameAliases(station).includes(target));
 }
 function routeForCatalogLine(code,requiredStations=[]){
+  const auxiliary=globalThis.TRT_JP_TRACKS?.[code];
+  if(auxiliary?.geometryReady)return auxiliary;
   const catalog=globalThis.TRT_NATIONWIDE_SERVICE_CATALOG?.lines||{},meta=catalog[String(code)],
     required=requiredStations.map(v=>Array.isArray(v)?String(v[0]):String(v));
   const matches=builtin.filter(route=>route.id===`line-${code}`||route.legacyId===`line-${code}`||
@@ -6606,6 +6687,11 @@ function japaneseExistingPhysicalCandidates(source){
       :!!japaneseSharedStationIndices(source,candidate)));
 }
 function japaneseReusablePhysicalRoute(source){
+  const local=globalThis.TRT_JP_TRACKS?.[{'line-11327':'narita-main','line-11106':'takikawa-furano','line-hanshin-kobe-kosoku':'hanshin-kosoku'}[source?.id]];
+  if(local&&source.countryId==='jp'){
+    const service={id:'local',nameJa:'普通',nameKo:'각역정차',stops:local.stations.map(s=>s.id)};
+    return {...local,id:source.id,services:[service],missingSegments:[]};
+  }
   const matches=japaneseExistingPhysicalCandidates(source);
   if(matches.length!==1)return null;
   const physical=matches[0],original=source.stations||[];
@@ -6659,6 +6745,29 @@ const catalogCorridors=[
   ['11311','高尾','11312','11311',['東京','新宿','八王子']],
   ['11903','荒尾','11903','kagoshima-arao-yatsushiro',['博多','久留米','大牟田']]
 ];
+// Reviewed inactive calls. Preserve the source feed and reject unexpected
+// missing stops in the resolver. The list is scoped to a physical railway.
+const jpInactiveCalls={
+  11101:'東山 姫川 桂川 鷲ノ巣 北豊津 池田園 流山温泉 銚子口 石谷 本石倉 中ノ沢',
+  11102:'蕨岱',11103:'伊納',11106:'島ノ下 東滝川',
+  11107:'羽帯 稲士別 上厚内 直別 尺別 古瀬',11108:'初田牛 花咲 糸魚沢 東根室',
+  11109:'美々',11110:'東追分 十三里 滝ノ上',11111:'浜田浦',
+  11115:'南比布 北比布 東六線 北剣淵 下士別 北星 南美深 紋穂内 豊清水 安牛 上幌延 徳満 初野 恩根内 歌内 雄信内 南幌延 抜海',
+  11116:'北日ノ出 将軍山 東雲 上白滝 旧白滝 下白滝 生野 金華 愛山',
+  11117:'南斜里 南弟子屈 五十石',11206:'プレイピア白浜',11213:'大志田 浅岸 平津戸',
+  11216:'赤岩',11217:'西仙台ハイランド 八ツ森',11227:'田子倉 柿ノ木',
+  11409:'ヤナバスキー場前',11616:'きりはまビーチ',99632:'菊水山 新有馬',
+  99416:'中鶴来 加賀一の宮'
+};
+function jpReviewedCalls(s){
+  const removed=jpInactiveCalls[s.lineCode]?.split(' ');
+  if(!removed)return s;
+  const calls=s.stations.filter(([name])=>!removed.includes(name));
+  if(calls.length<2||calls.length===s.stations.length)return s;
+  if((calls[0]!==s.stations[0]||calls.at(-1)!==s.stations.at(-1))&&
+     !(String(s.lineCode)==='99416'&&calls.at(-1)[0]==='鶴来'))return s;
+  return {...s,stations:calls};
+}
 function resolvedJrCatalogSegments(pattern){
   // Rakuraku Harima uses the Kyoto–Osaka–Kobe main tracks. The legacy
   // TrainLCD 11641 Shin-Osaka–Osaka insert duplicates this section via a
@@ -6667,7 +6776,113 @@ function resolvedJrCatalogSegments(pattern){
     String(segment.lineCode)==='11602'&&segment.stations?.[0]?.[0]==='京都'&&segment.stations?.at(-1)?.[0]==='大阪');
   const segments=String(pattern?.id)==='995'&&mainLinePresent
     ?raw.filter(segment=>String(segment.lineCode)!=='11641'):raw;
-  return segments.flatMap(segment=>{
+  // Explicit railway paths, independent of the passenger-facing line ID.
+  // A call at the junction belongs to both clips. Never change its pass flag.
+  const paths=globalThis.TRT_JP_TRACKS;
+  const clip=(s,code,stations)=>({...s,lineCode:code,stations});
+  const chunks=segments.flatMap((s,i)=>{
+    if(!paths)return [s];
+    s=jpReviewedCalls(s);
+    const calls=s.stations||[],names=calls.map(x=>x[0]),code=String(s.lineCode);
+    const use=key=>[clip(s,key,calls)];
+    const cut=(a,b,via)=>{
+      const p=names.indexOf(via);
+      return p>0&&p<calls.length-1?[clip(s,a,calls.slice(0,p+1)),clip(s,b,calls.slice(p))]:[s];
+    };
+    const nextCalls=segments[i+1]?.stations;
+    if(code==='22002'&&String(segments[i+1]?.lineCode)==='99306'){
+      const connector=names.at(-1)==='横瀬'&&nextCalls[0][0]==='御花畑'?'yokoze':
+        names.at(-1)==='西武秩父'&&nextCalls[0][0]==='影森'?'kagemori':null;
+      if(connector)return [s,clip(s,connector,[calls.at(-1),nextCalls[0]])];
+    }
+    if(code==='25001'&&names.at(-1)==='新松田'&&calls.at(-1)[1]===1&&names.at(-2)==='渋沢'&&nextCalls?.[0]?.[0]==='松田')
+      return [clip(s,code,calls.slice(0,-1)),clip(s,'matsuda',[calls.at(-2),nextCalls[0]])];
+    if(code==='11305'&&names.at(-1)==='府中本町'&&nextCalls?.[0]?.[0]==='横浜'&&paths['musashino-south'])
+      return [s,clip(s,'musashino-south',[calls.at(-1),nextCalls[0]])];
+    if(code==='99413'&&names[0]==='南富山駅前'&&names.at(-1)==='富山駅')return use('toyama-south');
+    if(code==='99422'&&names[0]==='富山駅'&&names.at(-1)==='富山駅')return cut('toyama-west','toyama-ring','丸の内');
+    if(code==='11113'&&names.at(-1)==='石狩沼田')return use('rumoi-short');
+    if(code==='11102'&&names.includes('二股'))return cut('futamata',code,'黒松内');
+    if(code==='11101'&&names.includes('森')&&names.includes('大沼')&&names[0]==='函館'){
+      const a=names.indexOf('大沼'),b=names.indexOf('森');
+      if(a>0&&b>a&&b<calls.length-1)return [clip(s,code,calls.slice(0,a+1)),
+        clip(s,names.includes('鹿部')?'onuma-sawara':'onuma-main',calls.slice(a,b+1)),clip(s,code,calls.slice(b))];
+    }
+    if(code==='11115'&&names.includes('名寄高校')&&names.includes('風連')){
+      const a=names.indexOf('風連'),b=names.indexOf('名寄');
+      if(a>0&&b>a)return [clip(s,code,calls.slice(0,a+1)),clip(s,'nayoro',calls.slice(a,b+1)),
+        ...(b<calls.length-1?[clip(s,code,calls.slice(b))]:[])];
+    }
+    if(code==='1006'&&names.at(-1)==='ガーラ湯沢')return use('gala');
+    if(code==='11311'&&names[0]==='辰野'&&names.includes('みどり湖'))return use('tatsuno');
+    if(code==='99648'&&names.some(n=>n.startsWith('計算科学センター（')))
+      return [clip(s,code,calls.map(([n,f])=>[n.startsWith('計算科学センター（')?'計算科学センター':n,f]))];
+    if(code==='99648'&&names.includes('北埠頭')&&names.at(-1)==='三宮'){
+      const a=names.indexOf('市民広場'),b=names.lastIndexOf('中公園');
+      if(a>0&&b>a)return [clip(s,code,calls.slice(0,a+1)),clip(s,'port-loop',calls.slice(a,b+1)),clip(s,code,calls.slice(b))];
+    }
+    if(code==='99421'&&names.filter(n=>n==='福井城址大名町').length===2){
+      const a=names.indexOf('福井城址大名町'),b=names.lastIndexOf('福井城址大名町');
+      return [clip(s,code,calls.slice(0,a+1)),clip(s,'fukui-spur',calls.slice(a,a+2)),
+        clip(s,'fukui-spur',calls.slice(a+1,b+1)),clip(s,'fukui-north',calls.slice(b))];
+    }
+    if(code==='99428'){
+      if(names[0]==='牛ノ谷'&&names.at(-1)==='南今庄')
+        return [clip(s,'hapi',[['大聖寺',1],...calls,['敦賀',0]])];
+      return use('hapi');
+    }
+    if(code==='99426'&&names.includes('大聖寺')){
+      if(names[0]==='大聖寺')return use('ir-west');
+      const a=names.indexOf('金沢'),b=names.lastIndexOf('金沢');
+      if(a>0)return [clip(s,code,calls.slice(0,a+1)),clip(s,'ir-west',calls.slice(b))];
+    }
+    if(code==='11629'&&names[0]==='尼崎'&&segments[i-1]?.stations?.[0]?.[0]==='尼崎'&&
+      segments[0].stations[0][0]==='新大阪'&&segments.slice(0,i).every(p=>p.stations.length===1))
+      return [clip(s,'11602',[['新大阪',0],['大阪',0]]),clip(s,'11603',[['大阪',0],['塚本',1],['尼崎',0]]),s];
+    if(calls.length===1&&String(pattern.id)==='300'&&i<8)return [];
+    if(code==='11327'){
+      if(names.includes('我孫子'))return use('narita-abiko');
+      if(names.some(n=>n.startsWith('成田空港')||n.startsWith('空港第')))return use('narita-airport');
+      return use('narita-main');
+    }
+    if(code==='11106'&&names.at(-1)==='富良野')return use('takikawa-furano');
+    if(code==='11302'&&names.includes('有楽町')&&names.includes('東京')&&names[0]==='大崎')return use('yamanote-west');
+    if(code==='11623'&&names.includes('寺田町')&&names.includes('天王寺')&&names.at(-1)!=='寺田町'){
+      const loop=use('osaka-loop');
+      if(names.at(-1)==='新今宮'&&segments[i+1]?.stations?.[0]?.[0]==='天王寺')
+        loop.push(clip(s,'11607',[calls.at(-1),segments[i+1].stations[0]]));
+      return loop;
+    }
+    if(code==='11641'&&names[0]==='大阪')return cut('osaka-underground','11641','新大阪');
+    if(code==='11641'&&names[0]==='新大阪'&&names.at(-1)==='大阪'&&segments[i+1]?.stations?.[1]?.[0]==='福島')
+      return [clip(s,'osaka-underground',[...calls,segments[i+1].stations[1]])];
+    if(code==='11623'&&names[0]==='大阪'&&names[1]==='福島'&&String(segments[i-1]?.lineCode)==='11641')return [clip(s,code,calls.slice(1))];
+    if(code==='21012'&&names.includes('東小泉')&&names.includes('竜舞'))return use('koizumi');
+    if(code==='99630'&&names[0]==='元町')return use('hanshin-kosoku');
+    if(code==='99630'&&names[0]==='神戸三宮')return cut('hankyu-kobe-kosoku','hanshin-kosoku','新開地');
+    if(code==='11612'&&names[0]==='下関'&&names.at(-1)==='門司')return use('kanmon');
+    if(code==='28002'&&names.includes('方南町'))return cut(code,'honancho','中野坂上');
+    if(code==='99621'&&names[0]==='夢洲')return cut('yumes',code,'コスモスクエア');
+    if(code==='99614'&&names[0]==='箕面萱野')return cut('minoh',code,'千里中央');
+
+    if(code==='11231'&&names.at(-1)==='塩釜'&&segments[i+1]?.stations?.[0]?.[0]==='高城町')
+      return [s,clip(s,'senseki-link',[calls.at(-1),segments[i+1].stations[0]])];
+    if(code==='29003'&&names[0]==='海老名'&&names.at(-1)==='新宿'){
+      const pivots=['西谷','羽沢横浜国大','大崎'].map(n=>names.indexOf(n));
+      if(pivots.every((p,j)=>p>0&&(!j||p>pivots[j-1])))return ['29001','29003','sotetsu-jr','11321'].map((id,j)=>
+        clip(s,id,calls.slice(j?pivots[j-1]:0,j<3?pivots[j]+1:undefined)));
+    }
+    if(code==='99646')return [clip(s,'99645',calls)];
+    if(calls.length===1&&segments[i+1]?.stations?.length>1){
+      const next=segments[i+1];
+      if(calls[0][0]===next.stations[0][0]&&calls[0][1]===next.stations[0][1])return [];
+      if(code==='21002'&&names[0]==='館林'&&String(next.lineCode)==='21010')return [];
+    }
+    if(code==='21010'&&names[0]==='渡瀬'&&segments[i-1]?.stations?.[0]?.[0]==='館林')
+      return [clip(s,code,[segments[i-1].stations[0],...calls])];
+    return [s];
+  });
+  return chunks.flatMap(segment=>{
     // Adjacent duplicate calls in the import mark a service boundary.
     // Keep non-adjacent visits (loops) and any differing pass/stop flags.
     const rawStops=segment.stations||[];
@@ -6794,7 +7009,7 @@ function buildCatalogResolved(choice){
     spec={id:`catalog-${pattern.id}`,nameJa:pattern.type?.ja||'直通',
       nameKo:pattern.type?.ko||'직통',nameEn:pattern.type?.en||'Through Service',routeSegments,boundarySnapToleranceKm:1.2,
       boundaryStationAliases:shinjuku?[['station-003700','station-1130208']]:[]},
-    through=buildThroughServiceRoute(spec,id=>builtin.find(route=>route.id===id));
+    through=buildThroughServiceRoute(spec,id=>globalThis.TRT_JP_TRACKS?.[id.slice(5)]||builtin.find(route=>route.id===id));
   return applyService(through);
 }
 function resolveOperatingChoice(choice,route,{preview=false}={}){
@@ -6892,7 +7107,8 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
       choice.patternId?.startsWith('jr-ueno-')&&choice.throughServiceId?.startsWith('jr-ueno-'))]
       .sort((a,b)=>(b.trainType?.priority||0)-(a.trainType?.priority||0)||
         journeyLabel(a.destinationNames).localeCompare(journeyLabel(b.destinationNames),'ko'));
-  for(const service of route?.services||[]){
+  const physicalLocal=route?.countryId==='jp'&&['line-11327','line-11106','line-hanshin-kobe-kosoku'].includes(route.id)?japaneseReusablePhysicalRoute(route):null;
+  for(const service of physicalLocal?.services||route?.services||[]){
     // Famous trains have dedicated cards: do not duplicate Skyliner inside the ordinary airport line.
     if(route?.id==='line-23006'&&service?.id==='skyliner')continue;
     if(!service?.id)continue;

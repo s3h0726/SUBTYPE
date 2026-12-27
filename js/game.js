@@ -384,7 +384,13 @@ class Game{
     }
   }
   activeRoute(station){return station?.segment||this.route}
-  applyActiveBrand(station){const active=this.activeRoute(station),operator=railDataRepository.getOperator(active.operatorId),line=railDataRepository.getLine(active.id),sign=$('#station-sign'),operatorNames=operator?.names||active.operator,lineNames=line?.names||active.line,operatorKo=operatorNames.ko||'MISSING_KOREAN_NAME',lineKo=koreanRouteDisplayText(lineNames.ko,active)||'MISSING_KOREAN_NAME',template=resolveTransportStopTemplate(active,station);sign.dataset.signStyle=template.style;sign.dataset.templateFamily=template.family;sign.dataset.templateSource=template.referenceSource;sign.dataset.operatorId=active.operatorId||'';sign.dataset.routeId=active.id||'';sign.dataset.operatorVariant=String(operatorVariantIndex(active.operatorId));sign.style.setProperty('--route-color',active.lineColor);$('#station-operator-mark').innerHTML=operatorLogoMarkup(active,'station-operator-logo-wrap')||`<span>${escapeHtml(operatorKo)}</span>`;$('#station-line-label').innerHTML=`${lineBadgeMarkup(active,'station-line-symbol')}<b>${escapeHtml(lineKo)}</b>${lineNames.ja?`<small>${escapeHtml(koreanRouteDisplayText(lineNames.ja,active))}</small>`:''}`;$('#game-operator').textContent=operatorKo;$('#game-line-name').innerHTML=`${lineBadgeMarkup(active,'game-line-symbol')}<span>${escapeHtml(lineKo)}</span>`;$('#station-badge').style.setProperty('--route-color',active.lineColor)}
+  applyActiveBrand(station){const active=this.activeRoute(station),operator=railDataRepository.getOperator(active.operatorId),line=railDataRepository.getLine(active.id),sign=$('#station-sign'),operatorNames=operator?.names||active.operator,lineNames=line?.names||active.line,operatorKo=operatorNames.ko||'MISSING_KOREAN_NAME',lineKo=koreanRouteDisplayText(lineNames.ko,active)||'MISSING_KOREAN_NAME',template=resolveTransportStopTemplate(active,station);
+    const japanese=active.countryId==='jp'&&active.category!=='custom';
+    $('#screen-game').classList.toggle('jp-live-map',japanese);
+    const brand=japanese?JSON.stringify([this.sessionId,active.id,active.operatorId,active.lineColor,operatorKo,lineKo,lineNames.ja,template.style,template.family,template.referenceSource]):null;
+    if(brand&&this.lastBrand===brand&&sign.dataset.routeId===active.id)return;
+    this.lastBrand=brand;
+    sign.dataset.signStyle=template.style;sign.dataset.templateFamily=template.family;sign.dataset.templateSource=template.referenceSource;sign.dataset.operatorId=active.operatorId||'';sign.dataset.routeId=active.id||'';sign.dataset.operatorVariant=String(operatorVariantIndex(active.operatorId));sign.style.setProperty('--route-color',active.lineColor);$('#station-operator-mark').innerHTML=operatorLogoMarkup(active,'station-operator-logo-wrap')||`<span>${escapeHtml(operatorKo)}</span>`;$('#station-line-label').innerHTML=`${lineBadgeMarkup(active,'station-line-symbol')}<b>${escapeHtml(lineKo)}</b>${lineNames.ja?`<small>${escapeHtml(koreanRouteDisplayText(lineNames.ja,active))}</small>`:''}`;$('#game-operator').textContent=operatorKo;$('#game-line-name').innerHTML=`${lineBadgeMarkup(active,'game-line-symbol')}<span>${escapeHtml(lineKo)}</span>`;$('#station-badge').style.setProperty('--route-color',active.lineColor)}
   renderKoreanProgress(value='',state='empty'){const target=$('#ko-progress'),model=buildTypingModel(this.stationKoreanName(this.targetStation())),typed=Array.from(String(value).normalize('NFC')),letters=Array.from(model.inputText),mismatch=letters.findIndex((letter,index)=>typed[index]!==undefined&&typed[index]!==letter),done=mismatch<0?Math.min(typed.length,letters.length):mismatch;if(target.children.length!==model.cells.length){target.replaceChildren(...model.cells.map(item=>{const cell=document.createElement('span');cell.className=`input-cell ${item.type}`;cell.textContent=item.type==='fixed'?item.character:'';return cell}));this.fitProgressCells(model.cells.length)}let inputIndex=0;[...target.children].forEach((cell,index)=>{const item=model.cells[index];if(item.type==='fixed'){if(cell.textContent!==item.character)cell.textContent=item.character;cell.classList.add('done','fixed');cell.classList.remove('wrong');return}const text=typed[inputIndex]||'';if(cell.textContent!==text)cell.textContent=text;cell.classList.toggle('done',inputIndex<done);cell.classList.toggle('wrong',mismatch===inputIndex&&state==='wrong');inputIndex++})}
   fitProgressCells(count){const target=$('#ko-progress');cancelAnimationFrame(this.cellFitFrame);this.cellFitFrame=requestAnimationFrame(()=>{const width=Math.max(1,target.clientWidth),gap=count>=15?1:count>=10?3:count>=6?5:7,size=Math.max(11,Math.min(32,(width-gap*Math.max(0,count-1))/Math.max(1,count)));target.style.setProperty('--char-count',Math.max(1,count));target.style.setProperty('--cell-gap',`${gap}px`);target.style.setProperty('--cell-size',`${size}px`);target.dataset.lengthClass=count>=15?'compact':count>=10?'small':count>=6?'medium':'large'})}
   renderFranceGameSign(){
@@ -400,7 +406,24 @@ class Game{
       if(field.textContent==='ORIGIN'||field.textContent==='TERMINAL')field.textContent='';
     }
   }
-  fitPrompt(){if(this.route?.category!=='custom'){if(this.route?.countryId==='fr')this.renderFranceGameSign();if(this.route?.countryId==='th')renderThailandGameDisplay(this);if(this.route?.countryId==='tw')renderTaiwanGameDisplay(this);}for(const el of [$('#prompt-main'),$('#prompt-ko')]){el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>14){size-=2;el.style.fontSize=`${size}px`}}}
+  fitPrompt(){if(this.route?.category!=='custom'){if(this.route?.countryId==='fr')this.renderFranceGameSign();if(this.route?.countryId==='th')renderThailandGameDisplay(this);if(this.route?.countryId==='tw')renderTaiwanGameDisplay(this);}
+    if(this.route?.countryId==='jp'){
+      const labels=[$('#prompt-main'),$('#prompt-ko')];
+      for(const el of labels)el.style.fontSize='';
+      const sizes=labels.map(el=>parseFloat(getComputedStyle(el).fontSize));
+      // Read both widths before writing either style. Fall back to small
+      // corrections when font rounding or fixed spacing still causes overflow.
+      for(;;){
+        const changes=labels.map((el,i)=>{
+          const width=el.clientWidth,full=el.scrollWidth;
+          return width&&full>width&&sizes[i]>14?Math.max(14,Math.min(sizes[i]-1,Math.floor(sizes[i]*width/full))):0;
+        });
+        if(!changes.some(Boolean))break;
+        changes.forEach((v,i)=>{if(v){sizes[i]=v;labels[i].style.fontSize=v+'px'}});
+      }
+      return;
+    }
+    for(const el of [$('#prompt-main'),$('#prompt-ko')]){el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&size>14){size-=2;el.style.fontSize=`${size}px`}}}
   recordHongKongAdvance(terminal=false){
     const sample=this.hkTimedAdvance;if(!sample)return;this.hkTimedAdvance=null;
     const ms=performance.now()-sample.started;document.body.dataset.autoAdvanceMs=ms.toFixed(2);document.body.dataset.autoTransition=JSON.stringify({measurementVersion:'hk-target-v2',routeId:this.route.id,fromStationId:sample.stationId,fromVisitIndex:sample.visitIndex,terminal,targetReadyMs:ms});
@@ -444,7 +467,7 @@ class Game{
   advance(){
     if(this.phase==='ARRIVING'&&this.options?.stationAdvance!=='space'&&!this.arrivalSettled)return;
     if(!this.finished&&!this.paused&&this.phase==='CORRECT_WAITING'&&this.options.stationAdvance==='space'&&this.arrivalPromise?.then&&!this.arrivalSettled){if(!this.manualAdvanceRequested){this.manualAdvanceRequested=true;const arrival=this.arrivalPromise,session=this.sessionId;arrival.then(reached=>{if(this.sessionId!==session||this.arrivalPromise!==arrival)return;this.manualAdvanceRequested=false;if(reached===false)return;this.arrivalSettled=true;if(!this.paused)this.advance()})}return}
-    if(this.finished||this.paused||!['CORRECT_WAITING','ARRIVING'].includes(this.phase))return;this.phase='MOVING';$('#next-station-button').hidden=true;const arrived=this.targetStation();if(!arrived)return this.finish();if(this.boarding){this.boarding=false;const current=this.currentStation();this.mapReady=renderGameMap(this.mapRoute,this.routeIndex(current),this.mapOptions());this.updateHud();this.syncDebug();this.renderStation();return}this.advanceToNextStation(arrived);if((this.options.mode==='random'&&this.elapsed()>=60000)||this.index>=this.sequence.length-1||!this.targetStation())return this.finish();const current=this.currentStation();this.updateHud();this.syncDebug();this.renderStation()
+    if(this.finished||this.paused||!['CORRECT_WAITING','ARRIVING'].includes(this.phase))return;this.phase='MOVING';$('#next-station-button').hidden=true;const arrived=this.targetStation();if(!arrived)return this.finish();if(this.boarding){this.boarding=false;const current=this.currentStation();if(this.route?.countryId!=='jp')this.mapReady=renderGameMap(this.mapRoute,this.routeIndex(current),this.mapOptions());this.updateHud();this.syncDebug();this.renderStation();return}this.advanceToNextStation(arrived);if((this.options.mode==='random'&&this.elapsed()>=60000)||this.index>=this.sequence.length-1||!this.targetStation())return this.finish();const current=this.currentStation();this.updateHud();this.syncDebug();this.renderStation()
   }
   advanceToNextStation(arrived){if(this.phase!=='MOVING')throw new Error('Invalid station advance');const expected=this.targetStation();if(!expected||expected.id!==arrived?.id)throw new Error('Typed station and arrival station mismatch');this.index+=1;const current=this.currentStation();if(current?.id!==arrived.id)throw new Error('Station index advanced to an unexpected station');this.visitedStationIds.push(arrived.id)}
   toggleMapMode(){this.options.mapMode=this.options.mapMode==='geographic'?'schematic':'geographic';$('#map-view-toggle').textContent=this.options.mapMode==='geographic'?'SCHEMATIC':'GEOGRAPHIC';const station=this.sequence[this.index];if(station)this.mapReady=renderGameMap(this.mapRoute,this.routeIndex(station),this.mapOptions());return this.options.mapMode}
@@ -458,7 +481,15 @@ class Game{
   updateJourneyProgress(value,caption){
     globalThis.TRTTransit?.journeyProgress(value,caption);
   }
-  updateHud(){const metrics=this.metrics(),completed=this.typedStationIds.length,total=this.sequence.filter(s=>!s.loopArrivalOnly).length;$('#hud-time').textContent=formatTime(metrics.elapsed);$('#hud-progress').textContent=`${Math.min(completed,total)} / ${this.options.mode==='random'?'∞':total}`;$('#hud-cpm').textContent=Number.isFinite(metrics.cpm)?metrics.cpm:0;$('#hud-accuracy').textContent=`${metrics.accuracy.toFixed(1)}%`;$('#hud-combo').textContent=`×${this.combo}`;
+  updateHud(){
+    const metrics=this.metrics(),completed=this.typedStationIds.length,
+      total=this.route?.countryId==='jp'&&this.route.category!=='custom'?this.sequence.length:this.sequence.filter(s=>!s.loopArrivalOnly).length;
+    const text=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value};
+    text('#hud-time',formatTime(metrics.elapsed));
+    text('#hud-progress',Math.min(completed,total)+' / '+(this.options.mode==='random'?'∞':total));
+    text('#hud-cpm',String(Number.isFinite(metrics.cpm)?metrics.cpm:0));
+    text('#hud-accuracy',metrics.accuracy.toFixed(1)+'%');
+    text('#hud-combo','×'+this.combo);
     if(this.options.mode==='random')this.updateJourneyProgress(Math.min(1,metrics.elapsed/60000),`${Math.max(0,Math.ceil((60000-metrics.elapsed)/1000))}초 남음`);
     else if(this.options.mode==='endless')this.updateJourneyProgress(null,`${completed}개 역 완료 · 무한 운행`);
     else this.updateJourneyProgress(total?Math.min(1,completed/total):0,`${Math.max(0,total-completed)}개 정차역 남음`);

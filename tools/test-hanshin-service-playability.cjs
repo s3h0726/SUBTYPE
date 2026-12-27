@@ -18,10 +18,15 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
     assert.equal(route.missingSegments.length,0,route.id+' track gap introduced');
   }
   const kobe=routes[3],original=kobe.stations.map(station=>station.id);
-  assert.equal(kobe.geometryReady,false,'unverified Kobe track must not be marked ready');
-  assert.ok(kobe.missingSegments.length>0,'Kobe has missing track data');
+  assert.equal(kobe.geometryReady,true,'N02 Kobe alignment must be available');
+  assert.equal(kobe.missingSegments.length,0);
+  assert.equal(kobe.directedSegments.length,6);
+  const incomplete={...kobe,geometryReady:false,geometry:[],directedSegments:[],missingSegments:['missing']};
   for(const direction of ['forward','reverse']){
-    const result=resolvePlayableRoute(kobe,{direction,service:{id:'local',stops:original}});
+    const ready=resolvePlayableRoute(kobe,{direction,service:{id:'local',stops:original}});
+    assert.ok(ready.geometry.length>=7);
+    assert.deepEqual(ready.stations.map(s=>s.id),direction==='forward'?original:original.slice().reverse());
+    const result=resolvePlayableRoute(incomplete,{direction,service:{id:'local',stops:original}});
     assert.equal(result.sequenceOnly,true,direction+' should allow station-order typing');
     assert.equal(result.unverifiedRailGeometry,true);
     assert.deepEqual(result.stations.map(station=>station.id),direction==='forward'?original:original.slice().reverse());
@@ -29,7 +34,7 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
     assert.deepEqual(result.segments,[],'must never fabricate a railway segment');
     assert.equal(result.stations.length,7,'preserve the already registered stations');
   }
-  assert.throws(()=>resolvePlayableRoute({...kobe,id:'not-hanshin',geometry:[],geometryStatus:'missing'},{service:{id:'local',stops:original}}),/직선 경로 플레이를 차단/, 'no blanket railway geometry bypass');
+  assert.throws(()=>resolvePlayableRoute({...incomplete,id:'not-hanshin',geometry:[],geometryStatus:'missing'},{service:{id:'local',stops:original}}),/직선 경로 플레이를 차단/, 'no blanket railway geometry bypass');
   const context={window:{}};
   vm.runInNewContext(read('js/japan-lite-index.js'),context,{timeout:4000});
   const indexed=context.window.TRT_JAPAN_LITE_INDEX.routes.filter(r=>r.operatorId==='hanshindentetsu');
@@ -39,7 +44,8 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
   const hydrated=Array.isArray(payload.routes)?payload.routes.find(route=>route.id===kobe.id):payload.route;
   assert.equal(hydrated?.id,kobe.id,'hydrate the actual existing route');
   assert.deepEqual(hydrated.stations.map(station=>station.id),original,'lazy route preserves the registered stops');
-  assert.equal(hydrated.geometryReady,false,'lazy payload cannot invent the missing Kobe track');
+  assert.equal(hydrated.geometryReady,true);
+  assert.deepEqual(hydrated.geometry,kobe.geometry);
   for(const file of ['js/app.js','js/app.bundle.js']){
     const content=read(file);
     assert.match(content,/line-hanshin-kobe-kosoku.*missingSegments/,'existing Kobe selection must be enabled');
