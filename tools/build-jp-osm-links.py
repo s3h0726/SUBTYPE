@@ -44,7 +44,9 @@ def link(key,files,fromCode,start,toCode,end):
     for f in files:
         for way in json.loads((src/(f+'.json')).read_text(encoding='utf8'))['elements']:
             tags=way.get('tags',{})
-            if tags.get('railway')!='rail' or tags.get('service') in ['yard','spur']:continue
+            if tags.get('railway')!='rail' or tags.get('service')=='spur':continue
+            if tags.get('service')=='yard' and (key!='imazu-connection' or way['id']!=380249758):continue
+            if key=='megurogawa' and tags.get('name') not in ('山手貨物線','東海道本線（品鶴線）'):continue
             if key=='musashino-south':
                 name=tags.get('name','')
                 if name and not ('武蔵野線' in name or name in ('高島線','東海道本線','東海道本線 (貨物線)','東海道貨物線','東海道本線（横須賀線）')):continue
@@ -68,6 +70,11 @@ def link(key,files,fromCode,start,toCode,end):
     print('gap',key,len(graph),first[:1],last[:1])
 
 results=[
+ link('utazu',['seto'],'11710','児島','11806','坂出'),
+ link('megurogawa',['osaki2'],'11333','大崎','11308','品川'),
+ link('nakagawa',['nakagawa'],'31005','川合高岡','31027','桃園'),
+ link('ninokuchi',['yagi2'],'31002','新ノ口','31005','大和八木'),
+ link('imazu-connection',['imazu'],'34001','武庫之荘','34004','門戸厄神'),
  link('musashino-south',['musa'+str(i) for i in range(8)]+['shin-tsurumi'],'11305','府中本町','11308','横浜'),
  link('yokoze',['chichibu','kage'],'22002','横瀬','99306','御花畑'),
  link('kagemori',['chichibu','kage'],'22002','西武秩父','99306','影森'),

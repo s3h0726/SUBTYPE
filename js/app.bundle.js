@@ -1286,7 +1286,16 @@ function journeyTrainTypesForRoute(routeId,originStationId,destinationStationId)
 function contextOf(route){return{id:route.id,operatorId:route.operatorId,line:route.line,operator:route.operator,operatorAsset:route.operatorAsset,symbolAsset:route.symbolAsset,code:route.code,lineColor:route.lineColor,lineTheme:route.lineTheme}}
 
 function prepareThroughPart(route,config={}){
-  let geometry=copyGeometry(route.geometry),stations=(route.stations||[]).map(station=>({...station}));
+  // Full-length surveyed replacements apply equally to catalog and fixed
+  // journeys. Keep the original station labels, IDs and service metadata.
+  const track=route.countryId==='jp'?globalThis.TRT_JP_TRACKS?.[route.id.slice(5)]:null;
+  const aligned=track?.sourceRouteId===route.id&&track.stations.length===route.stations.length&&
+    track.stations.every((s,i)=>s.id===route.stations[i].id);
+  let geometry=copyGeometry(aligned?track.geometry:route.geometry),stations=(route.stations||[]).map((station,i)=>{
+    if(!aligned)return {...station};
+    const {geometryIndex,latitude,longitude}=track.stations[i];
+    return {...station,geometryIndex,latitude,longitude};
+  });
   if(config.direction==='reverse'){
     geometry=geometry.slice().reverse();
     stations=stations.slice().reverse().map(station=>({...station,geometryIndex:Math.max(0,geometry.length-1-(station.geometryIndex??0))}))
@@ -2194,16 +2203,6 @@ async function ensureGameMap(target){
   tile.on('tileerror',()=>{const status=$('#basemap-status');if(status)status.textContent='OPENSTREETMAP · TILE RETRY'});
   if(!resizeBound){resizeBound=true;addEventListener('resize',()=>{if(!gameRail?.map)return;clearTimeout(gameRail.resizeTimer);gameRail.resizeTimer=setTimeout(()=>gameRail.map.invalidateSize(),120)})}
   updateDebug();return gameRail
-}
-function followTrainCamera(rail,point,force=false){
- const map=rail?.map;if(!map||!point||!map.getSize().x||!map.getSize().y)return;
- const now=performance.now();
- if(!force&&now-(rail.lastCameraFrame||0)<450)return;
- rail.lastCameraFrame=now;
- // Pan without zoom changes: track smoothly without repeated fitBounds jumps.
- const center=map.getCenter(),at=map.latLngToContainerPoint(point),middle=map.getSize().divideBy(2);
- if(!force&&at.distanceTo(middle)<Math.max(22,Math.min(map.getSize().x,map.getSize().y)*.085))return;
- // Avoid reloading tiles on every keystroke. Pan at most twice a second.\n map.panTo(point,{animate:true,duration:0.32,easeLinearity:0.7,noMoveStart:true});
 }
 function stopAnimation(rail){if(rail.animation){cancelAnimationFrame(rail.animation);rail.animation=null}stopTypingAnimation(rail);rail.typingDistance=0;rail.typingSegmentKey=null}
 function animateTrain(rail,from,to,motion,index){
@@ -6780,6 +6779,19 @@ function resolvedJrCatalogSegments(pattern){
   // A call at the junction belongs to both clips. Never change its pass flag.
   const paths=globalThis.TRT_JP_TRACKS;
   const clip=(s,code,stations)=>({...s,lineCode:code,stations});
+  // Only bypass a platform when both legs mark it as a pass and the
+  // surrounding calls match the endpoints of a surveyed through track.
+  const bypass=i=>{
+    const a=segments[i],b=segments[i+1];
+    if(!a||!b)return null;
+    const x=a.stations.at(-1),y=b.stations[0];
+    if(x?.[1]!==1||y?.[1]!==1||x[0]!==y[0])return null;
+    const key=({'34001/西宮北口/34004':'imazu-connection','31005/伊勢中川/31027':'nakagawa',
+      '11710/宇多津/11806':'utazu'})[
+      [a.lineCode,x[0],b.lineCode].join('/')];
+    const stops=paths?.[key]?.stations;
+    return stops&&a.stations.at(-2)?.[0]===stops[0].ja&&b.stations[1]?.[0]===stops.at(-1).ja?key:null;
+  };
   const chunks=segments.flatMap((s,i)=>{
     if(!paths)return [s];
     s=jpReviewedCalls(s);
@@ -6790,6 +6802,14 @@ function resolvedJrCatalogSegments(pattern){
       return p>0&&p<calls.length-1?[clip(s,a,calls.slice(0,p+1)),clip(s,b,calls.slice(p))]:[s];
     };
     const nextCalls=segments[i+1]?.stations;
+    const link=bypass(i);
+    if(link)return [clip(s,code,calls.slice(0,-1)),clip(s,link,[calls.at(-2),nextCalls[1]])];
+    if(bypass(i-1))return [clip(s,code,calls.slice(1))];
+    if(code==='31002'&&String(segments[i+1]?.lineCode)==='31005'&&names.at(-2)==='新ノ口'&&
+      names.at(-1)==='大和八木'&&nextCalls[0][0]==='大和八木'&&nextCalls[1]?.[0]==='耳成')
+      return [clip(s,code,calls.slice(0,-1)),clip(s,'ninokuchi',calls.slice(-2))];
+    if(code==='11333'&&String(segments[i+1]?.lineCode)==='11308'&&names.at(-1)==='大崎'&&nextCalls[0][0]==='品川')
+      return [s,clip(s,'megurogawa',[calls.at(-1),nextCalls[0]])];
     if(code==='22002'&&String(segments[i+1]?.lineCode)==='99306'){
       const connector=names.at(-1)==='横瀬'&&nextCalls[0][0]==='御花畑'?'yokoze':
         names.at(-1)==='西武秩父'&&nextCalls[0][0]==='影森'?'kagemori':null;

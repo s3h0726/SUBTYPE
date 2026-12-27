@@ -88,6 +88,11 @@ compile('narita-main','11327',n[:3]+n[5:19],'成田線 総武線',east)
 compile('narita-abiko','11327',n[19:]+[n[2]],'成田線',east)
 compile('narita-airport','11327',n[:5])
 compile('takikawa-furano','11106',[s for s in stops('11106')[:9] if s['ja']!='東滝川'],'根室線','北海道旅客鉄道')
+# Use matching N02 station endpoints on both sides of shared platforms.
+compile('hankyu-kobe-kosoku','hankyu-kobe-kosoku',stops('hankyu-kobe-kosoku'),'神戸高速線','阪急電鉄',
+        {'神戸三宮':(34.6927,135.19229)})
+compile('29003','29003',stops('29003'),'相鉄新横浜線','相模鉄道',
+        {'西谷':(35.4780177,139.56671043)})
 compile('hanshin-kosoku','hanshin-kobe-kosoku',stops('hanshin-kobe-kosoku'),'神戸高速線','阪神電気鉄道')
 compile('osaka-underground','11641',[stops('11641')[0],stops('11623')[9],stops('11623')[8]],'東海道線',west,
         {'新大阪':(34.73261186,135.50129151),'大阪':(34.70192377,135.49256544)})

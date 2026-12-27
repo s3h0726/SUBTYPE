@@ -845,6 +845,19 @@ function resolvedJrCatalogSegments(pattern){
   // A call at the junction belongs to both clips. Never change its pass flag.
   const paths=globalThis.TRT_JP_TRACKS;
   const clip=(s,code,stations)=>({...s,lineCode:code,stations});
+  // Only bypass a platform when both legs mark it as a pass and the
+  // surrounding calls match the endpoints of a surveyed through track.
+  const bypass=i=>{
+    const a=segments[i],b=segments[i+1];
+    if(!a||!b)return null;
+    const x=a.stations.at(-1),y=b.stations[0];
+    if(x?.[1]!==1||y?.[1]!==1||x[0]!==y[0])return null;
+    const key=({'34001/西宮北口/34004':'imazu-connection','31005/伊勢中川/31027':'nakagawa',
+      '11710/宇多津/11806':'utazu'})[
+      [a.lineCode,x[0],b.lineCode].join('/')];
+    const stops=paths?.[key]?.stations;
+    return stops&&a.stations.at(-2)?.[0]===stops[0].ja&&b.stations[1]?.[0]===stops.at(-1).ja?key:null;
+  };
   const chunks=segments.flatMap((s,i)=>{
     if(!paths)return [s];
     s=jpReviewedCalls(s);
@@ -855,6 +868,14 @@ function resolvedJrCatalogSegments(pattern){
       return p>0&&p<calls.length-1?[clip(s,a,calls.slice(0,p+1)),clip(s,b,calls.slice(p))]:[s];
     };
     const nextCalls=segments[i+1]?.stations;
+    const link=bypass(i);
+    if(link)return [clip(s,code,calls.slice(0,-1)),clip(s,link,[calls.at(-2),nextCalls[1]])];
+    if(bypass(i-1))return [clip(s,code,calls.slice(1))];
+    if(code==='31002'&&String(segments[i+1]?.lineCode)==='31005'&&names.at(-2)==='新ノ口'&&
+      names.at(-1)==='大和八木'&&nextCalls[0][0]==='大和八木'&&nextCalls[1]?.[0]==='耳成')
+      return [clip(s,code,calls.slice(0,-1)),clip(s,'ninokuchi',calls.slice(-2))];
+    if(code==='11333'&&String(segments[i+1]?.lineCode)==='11308'&&names.at(-1)==='大崎'&&nextCalls[0][0]==='品川')
+      return [s,clip(s,'megurogawa',[calls.at(-1),nextCalls[0]])];
     if(code==='22002'&&String(segments[i+1]?.lineCode)==='99306'){
       const connector=names.at(-1)==='横瀬'&&nextCalls[0][0]==='御花畑'?'yokoze':
         names.at(-1)==='西武秩父'&&nextCalls[0][0]==='影森'?'kagemori':null;

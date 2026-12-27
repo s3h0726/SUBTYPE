@@ -31,7 +31,16 @@ export function journeyTrainTypesForRoute(routeId,originStationId,destinationSta
 function contextOf(route){return{id:route.id,operatorId:route.operatorId,line:route.line,operator:route.operator,operatorAsset:route.operatorAsset,symbolAsset:route.symbolAsset,code:route.code,lineColor:route.lineColor,lineTheme:route.lineTheme}}
 
 function prepareThroughPart(route,config={}){
-  let geometry=copyGeometry(route.geometry),stations=(route.stations||[]).map(station=>({...station}));
+  // Full-length surveyed replacements apply equally to catalog and fixed
+  // journeys. Keep the original station labels, IDs and service metadata.
+  const track=route.countryId==='jp'?globalThis.TRT_JP_TRACKS?.[route.id.slice(5)]:null;
+  const aligned=track?.sourceRouteId===route.id&&track.stations.length===route.stations.length&&
+    track.stations.every((s,i)=>s.id===route.stations[i].id);
+  let geometry=copyGeometry(aligned?track.geometry:route.geometry),stations=(route.stations||[]).map((station,i)=>{
+    if(!aligned)return {...station};
+    const {geometryIndex,latitude,longitude}=track.stations[i];
+    return {...station,geometryIndex,latitude,longitude};
+  });
   if(config.direction==='reverse'){
     geometry=geometry.slice().reverse();
     stations=stations.slice().reverse().map(station=>({...station,geometryIndex:Math.max(0,geometry.length-1-(station.geometryIndex??0))}))

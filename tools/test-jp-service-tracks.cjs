@@ -49,3 +49,14 @@ for(const collection of [routes.map(r=>r.geometry),previews]){
  assert.deepEqual(Array.from(near),[false,true,false]);
 }
 console.log({tracks:Object.keys(tracks).length,uniqueStationIds:active.size,naritaNeighbors:[...neighbors]});
+
+const links=require('../data/japan-osm-connectors.json').links;
+for(const link of links){
+ const track=tracks[link.key];
+ assert.deepEqual(Array.from(track.ways),link.ways);
+ assert.equal(JSON.stringify(track.geometry),JSON.stringify(link.geometry));
+}
+for(const [key,way] of Object.entries({'imazu-connection':31153302,nakagawa:30431021,
+ ninokuchi:30432013,megurogawa:146060249,utazu:102203462})){
+ assert(tracks[key].ways.includes(way),key+' missing surveyed connection');
+}

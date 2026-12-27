@@ -31,7 +31,18 @@ const server=http.createServer((req,res)=>{
  res.end(bytes);
 });
 async function simulate([start,end]){
- const q=globalThis.qa,g=q.game,rows=[],failures=[],noChoices=[],endpoints=[];
+ function turn(g,i){
+  const [y,x]=g[i];
+  function heading(d){
+    for(let j=i+d;g[j];j+=d){
+      const a=(g[j][0]-y)*111195,b=(g[j][1]-x)*111195*Math.cos(y*Math.PI/180);
+      if(Math.hypot(a,b)>=50)return Math.atan2(a*d,b*d);
+    }
+  }
+  return Math.round(Math.acos(Math.cos(heading(-1)-heading(1)))*180/Math.PI);
+ }
+
+ const q=globalThis.qa,g=q.game,rows=[],failures=[],noChoices=[],endpoints=[],junctions=[];
  let result;
  // Skip presentation, sounds, persistence and arrival delays in exhaustive replay.
  Object.assign(g,{showDeparture(){},renderStation(){this.phase='TYPING'},playTone(){},syncDebug(){},updateHud(){},trainArrival(){},onFinish(r){result=r},renderKoreanProgress(){}});
@@ -49,6 +60,24 @@ async function simulate([start,end]){
        result=null;
        if(!g.start(x.route,{service:x.service?.id,direction:x.direction||c.direction||'forward',boardingStationId:x.boardingStationId??null,stationAdvance:'space',motion:false}))throw Error('start rejected');
        if(g.sequence.length<2)throw Error('short sequence');
+       // Measure deflection over 50 m on each side, independent of vertex density.
+       const route=x.route;
+       for(const [j,part] of (route.segments||[]).entries()){
+         if(!j)continue;
+         const st=route.stations[part.fromStation];
+         const angle=turn(route.geometry,st.geometryIndex);
+         junctions.push([...id,route.segments[j-1].id,part.id,st.ja,angle,g.sequence.some(s=>s.id===st.id)]);
+       }
+       const key=({202:'utazu',400:'utazu',379:'imazu-connection',335:'nakagawa',1020:'ninokuchi',1095:'megurogawa'})[c.catalogPattern?.id];
+       if(key){
+         const link=route.segments?.find(s=>s.id==='line-'+key);
+         if(!link)throw Error('missing connector '+key);
+         const a=route.stations[link.fromStation].geometryIndex,b=route.stations[link.toStation].geometryIndex;
+         for(let j=a;j<=b;j++){
+           const angle=turn(route.geometry,j);
+           if(!Number.isFinite(angle)||angle>=75)throw Error(key+' turn '+angle+' at '+(j-a));
+         }
+       }
        if(r.id==='line-11327'||c.catalogPattern?.segments?.some(s=>String(s.lineCode)==='11327')){
          const airport=c.catalogPattern?.segments?.some(s=>s.stations.some(([n])=>n.startsWith('成田空港')))||false;
          const track=q.travelGeometry(g.mapRoute);
@@ -71,7 +100,7 @@ async function simulate([start,end]){
      }catch(e){failures.push([...id,e.message])}
    }
  }
- return {rows,failures,noChoices,endpoints};
+ return {rows,failures,noChoices,endpoints,junctions};
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SUBTYPE_BROWSER,headless:true});
@@ -87,7 +116,7 @@ async function simulate([start,end]){
    const t=performance.now(),count=await qa.hydrate();
    return {count,hydrateMs:Math.round(performance.now()-t),heap:performance.memory?.usedJSHeapSize};
  });
- const summary={...metrics,chunks,rows:[],failures:[],noChoices:[],endpoints:[]};
+ const summary={...metrics,chunks,rows:[],failures:[],noChoices:[],endpoints:[],junctions:[]};
  console.log(metrics,chunks);
  await page.evaluate(()=>qa.skipMap());
  for(let i=0;i<metrics.count;i+=30){

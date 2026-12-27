@@ -10,7 +10,14 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>report.errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('trt-country','jp');localStorage.setItem('trt:settings',JSON.stringify({theme:'dark',motion:false,sound:false,stationAdvance:'auto'}))});
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>globalThis.__JP_NAME_QA__?.routes().some(r=>r.id==='line-99511'),{},{timeout:60000});
- const cases=process.env.JP_BRANCHES==='1'?[
+ const cases=process.env.JP_HANKYU==='1'?[
+  ['line-34001','forward','379'],['line-34001','reverse','379'],
+  ['line-31005','forward','335'],['line-31005','reverse','335'],
+  ['line-31002','forward','1020'],['line-31002','reverse','1020'],
+  ['line-11327','forward','1095'],['line-11327','reverse','1095'],
+  ['line-34001','forward','377'],['line-29003','forward','204'],
+  ['line-11710','forward','400'],['line-11710','reverse','202']
+ ]:process.env.JP_BRANCHES==='1'?[
   ['line-11327','forward','292'],['line-11327','reverse','292'],
   ['line-11327','forward','222'],['line-11327','reverse','293'],
   ['line-11305','forward','990'],['line-11106','forward','701'],

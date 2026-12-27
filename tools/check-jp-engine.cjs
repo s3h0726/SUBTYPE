@@ -14,6 +14,24 @@ assert(run.rows.length>0);
 const choices=new Set(run.rows.map(key));
 assert.equal(choices.size,run.rows.length,'duplicate choices');
 for(const row of run.failures)assert(row.length===4&&choices.has(key(row)),JSON.stringify(row));
+// A stopped train can change ends. Keep these for review separately from
+// passing trains that should take a connecting curve without reversing.
+assert(run.junctions?.length,'junction audit missing');
+const sharp=new Map();
+for(const [,choice,,from,to,station,angle,stops] of run.junctions){
+ assert(Number.isFinite(angle),choice+' invalid geometry at '+station);
+ if(angle<75)continue;
+ assert(stops,choice+' sharp turn at a passing point '+station);
+ const key=JSON.stringify([from,to,station]);
+ const previous=sharp.get(key);
+ if(!previous||angle>previous.angle)sharp.set(key,{from,to,station,angle,choice});
+}
+const review=path.join(dir,'junction-review.json');
+if(process.argv.includes('--record-junctions'))
+ fs.writeFileSync(review,JSON.stringify([...sharp.values()],null,2)+'\n');
+const accepted=new Map(read(review).map(x=>[JSON.stringify([x.from,x.to,x.station]),x.angle]));
+for(const [key,row] of sharp)assert(row.angle<=accepted.get(key),'new or sharper turn '+key);
+console.log('Junction visits:',run.junctions.length,'stopped turns for review:',sharp.size);
 const snapshot={
  routes:network.stats.routes,
  issues:network.issues,

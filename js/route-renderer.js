@@ -67,16 +67,6 @@ async function ensureGameMap(target){
   if(!resizeBound){resizeBound=true;addEventListener('resize',()=>{if(!gameRail?.map)return;clearTimeout(gameRail.resizeTimer);gameRail.resizeTimer=setTimeout(()=>gameRail.map.invalidateSize(),120)})}
   updateDebug();return gameRail
 }
-function followTrainCamera(rail,point,force=false){
- const map=rail?.map;if(!map||!point||!map.getSize().x||!map.getSize().y)return;
- const now=performance.now();
- if(!force&&now-(rail.lastCameraFrame||0)<450)return;
- rail.lastCameraFrame=now;
- // Pan without zoom changes: track smoothly without repeated fitBounds jumps.
- const center=map.getCenter(),at=map.latLngToContainerPoint(point),middle=map.getSize().divideBy(2);
- if(!force&&at.distanceTo(middle)<Math.max(22,Math.min(map.getSize().x,map.getSize().y)*.085))return;
- // Avoid reloading tiles on every keystroke. Pan at most twice a second.\n map.panTo(point,{animate:true,duration:0.32,easeLinearity:0.7,noMoveStart:true});
-}
 function stopAnimation(rail){if(rail.animation){cancelAnimationFrame(rail.animation);rail.animation=null}stopTypingAnimation(rail);rail.typingDistance=0;rail.typingSegmentKey=null}
 function animateTrain(rail,from,to,motion,index){
   const path=typingSegment(rail,rail.index,index),startDistance=rail.nextIndex===index?Math.min(path.total,rail.typingDistance||0):0;
