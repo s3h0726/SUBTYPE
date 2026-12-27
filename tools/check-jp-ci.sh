@@ -4,6 +4,7 @@ work="$(mktemp -d)"
 node --check js/app.bundle.js
 node tools/audit-jp-network.cjs "$work/network.json"
 node tools/bind-jp-through-ids.cjs
+node tools/test-jp-chunk-cache.cjs
 node tools/test-jp-national-transfer-neighbors.cjs
 node tools/test-jp-named-interchange-play.cjs
 node tools/test-jp-route-local-transfer-labels.cjs

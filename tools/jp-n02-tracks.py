@@ -127,5 +127,3 @@ if __name__=='__main__':
         platforms=json.loads(z.read('N02-25_GML/UTF-8/N02-25_Station.geojson'))['features']
     for code in specs:
         compile_track(code,features,platforms)
-
-
