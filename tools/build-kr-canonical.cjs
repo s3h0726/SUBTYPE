@@ -90,9 +90,19 @@ if(process.argv.includes('--publish')&&!rejected.length){
  const railModes=new Set(['subway','light_rail','rail','monorail','high_speed_rail','commuter_rail','airport_rail']);
  const overrides=require('../data/editor-overrides.json');
  const {patchRoute}=require('./lib/editor-route-overrides.cjs')(overrides);
+ // Bus and ferry colors in the published catalog can differ from editor
+ // previews. Keep only the explicit presentation fields from that release.
+ const publicLines=require('../data/kr/published-display.json').lines;
+ function applyDisplay(route){
+  if(railModes.has(route.mode))return patchRoute(route);
+  const display=publicLines[route.id];
+  if(!display)return;
+  if(display.ko)route.line.ko=display.ko;
+  if(display.color)route.lineColor=display.color;
+ }
  const searches=new Map(accepted.map(r=>[r.id,[...new Set(r.verifiedJourneys.flatMap(j=>j.stations.map(s=>s.ko)))]]));
  const unchangedPayloads=new Set;
- for(const route of accepted)if(railModes.has(route.mode))patchRoute(route);
+ for(const route of accepted)applyDisplay(route);
  const oldFile=path.join(root,'data/kr/generated/index.json');
  const previous=fs.existsSync(oldFile)?JSON.parse(fs.readFileSync(oldFile,'utf8')):{};
  const byId=new Map(accepted.map(r=>[r.id,r]));
@@ -105,7 +115,7 @@ if(process.argv.includes('--publish')&&!rejected.length){
  }
  const operators=[...new Map(accepted.map(r=>[r.operatorId,{id:r.operatorId,names:{...r.operator,ja:r.operator.ko,en:r.operator.ko}}])).values()];
  const routes=accepted.map(route=>{if(!unchangedPayloads.has(route.id))write('data/kr/generated/routes/'+route.id+'.json',JSON.stringify(encode(route))+'\n');const {stations,geometry,directedSegments,verifiedJourneys,services,...meta}=route;return{...meta,lazy:true,lazySource:'data/kr/generated/routes/'+route.id+'.json',stationCount:Math.max(...verifiedJourneys.map(j=>j.stations.length)),serviceCount:verifiedJourneys.length,serviceWindows:verifiedJourneys.map(j=>j.serviceDates||{}),searchStations:searches.get(route.id),stations:[],services:[]}});
- for(const route of routes)if(railModes.has(route.mode))patchRoute(route);
+ for(const route of routes)applyDisplay(route);
  // Keep the public card order across incremental TOPIS releases. New IDs
  // follow in batch order. Only reuse a record when every field is identical.
  function stableOrder(items,oldItems=[]){
