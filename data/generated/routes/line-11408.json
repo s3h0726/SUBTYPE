@@ -1283,6 +1283,38 @@
         "coordinateSource": "line-track-geometry"
       },
       {
+        "id": "station-010187",
+        "internalId": "station-010187",
+        "stationMasterId": "station-010187",
+        "sourceId": "station-010187",
+        "ja": "上所",
+        "kana": "かみところ",
+        "ko": "카미토코로",
+        "romaji": "Kamitokoro",
+        "koAliases": [],
+        "latitude": 37.90674,
+        "longitude": 139.04474,
+        "order": 32,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": null,
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "manual-review",
+        "koSourceUrl": "",
+        "koSearchReference": "",
+        "sourceAccess": "unknown",
+        "namuwikiStatus": "unknown",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 494,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
         "id": "station-1140442",
         "internalId": "station-1140442",
         "stationMasterId": "station-1140442",
@@ -1294,7 +1326,7 @@
         "koAliases": [],
         "latitude": 37.91215,
         "longitude": 139.06091,
-        "order": 32,
+        "order": 33,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -5606,7 +5638,7 @@
       },
       {
         "fromStationId": "station-1140831",
-        "toStationId": "station-1140442",
+        "toStationId": "station-010187",
         "geometry": [
           [
             37.91189,
@@ -5676,6 +5708,18 @@
             37.90625,
             139.04319
           ],
+          [
+            37.90674,
+            139.04474
+          ]
+        ],
+        "source": "MLIT-N02-2025",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-010187",
+        "toStationId": "station-1140442",
+        "geometry": [
           [
             37.90674,
             139.04474

@@ -13,7 +13,10 @@ const compiled=json('data/generated/japan-transfer-neighbors.json');
 // Every operator-specific station name must hydrate from its newest
 // generated route file. A fixed query string can silently restore old names.
 const crypto=require('node:crypto'),nameOverrides=json('data/japan-route-station-names.json').routes;
-for(const id of [...Object.keys(nameOverrides),'line-28002-honancho-branch'].filter(id=>id!=='line-99809')){
+// The former Kobe combined card was split. Its Sannomiya sign belongs to Hankyu.
+assert.equal(json('data/generated/routes/line-hankyu-kobe-kosoku.json').route.stations[0].ja,
+ nameOverrides['line-99630']['station-1160313'].ja);
+for(const id of [...Object.keys(nameOverrides),'line-28002-honancho-branch'].filter(id=>!['line-99809','line-99630'].includes(id))){
  const item=index.routes.find(r=>r.id===id);
  assert.ok(item,'missing signed route '+id);
  const file='data/generated/routes/'+id+'.json';
@@ -53,12 +56,12 @@ const runtime=read('js/app.bundle.js');
 assert.ok(runtime.includes('const nationalNeighbors=globalThis.TRT_JAPAN_LITE_INDEX?.transferNeighbors;')
  &&runtime.includes('const neighborIds=new Set(nationalNeighbors?.[route.id]||[])'),
  'free-drive start ignores the published national graph');
-assert.ok(runtime.includes('if(!nationalNeighbors||!Object.keys(nationalNeighbors).length)'),
+assert.ok(runtime.includes('if(!neighborIds.size&&!names.size)return;'),
  'pre-regeneration nationwide fallback missing');
 assert.ok(runtime.includes('if(s?.jpIsolatedStopKey)return s.jpIsolatedStopKey'),
  'unverified same-grid stations are still merged without evidence');
-assert.ok(runtime.includes('function assignJapanNearbySameNameTransfers(routes)'),
- 'same-named independently identified platforms cannot transfer');
+assert.ok(runtime.includes('function linkJapanWalks(graph)'),
+ 'documented walking links are not registered');
 console.log(JSON.stringify({status:'PASS',routeCount:index.routes.length,linkedRoutes:Object.keys(neighbor).length,
  bidirectionalEdges:edges/2,identityLinks:compiled.audit.identityLinks,
  nearbyLinks:compiled.audit.nearbySameNameLinks,officialGroupLinks:compiled.audit.namedGroupLinks}));

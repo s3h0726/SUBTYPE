@@ -94,8 +94,8 @@
         "ko": "고쿠라쿠바시",
         "romaji": "Gokurakubashi",
         "koAliases": [],
-        "latitude": 34.23435,
-        "longitude": 135.582078,
+        "latitude": 34.23381,
+        "longitude": 135.58204,
         "order": 1,
         "officialCode": "",
         "stationCode": "",
@@ -119,7 +119,8 @@
         "koVerified": true,
         "koConfidence": "HIGH",
         "koReviewStatus": "VERIFIED",
-        "geometryIndex": 0
+        "geometryIndex": 0,
+        "coordinateSource": "line-track-geometry"
       },
       {
         "id": "station-3200802",
@@ -131,8 +132,8 @@
         "ko": "고야산",
         "romaji": "KōYasan",
         "koAliases": [],
-        "latitude": 34.227789,
-        "longitude": 135.577619,
+        "latitude": 34.22789,
+        "longitude": 135.57777,
         "order": 2,
         "officialCode": "",
         "stationCode": "",
@@ -156,15 +157,128 @@
         "koVerified": true,
         "koConfidence": "HIGH",
         "koReviewStatus": "VERIFIED",
-        "geometryIndex": 0
+        "geometryIndex": 12,
+        "coordinateSource": "line-track-geometry"
       }
     ],
-    "geometry": [],
-    "directedSegments": [],
-    "geometryReady": false,
-    "missingSegments": [
-      "station-3200742::station-3200802"
+    "geometry": [
+      [
+        34.23381,
+        135.58204
+      ],
+      [
+        34.23343,
+        135.58173
+      ],
+      [
+        34.23251,
+        135.581
+      ],
+      [
+        34.23209,
+        135.58067
+      ],
+      [
+        34.23174,
+        135.58037
+      ],
+      [
+        34.23132,
+        135.58011
+      ],
+      [
+        34.2311,
+        135.57999
+      ],
+      [
+        34.23016,
+        135.57963
+      ],
+      [
+        34.22888,
+        135.57911
+      ],
+      [
+        34.22869,
+        135.57899
+      ],
+      [
+        34.22854,
+        135.57885
+      ],
+      [
+        34.22829,
+        135.57843
+      ],
+      [
+        34.22789,
+        135.57777
+      ]
     ],
+    "directedSegments": [
+      {
+        "fromStationId": "station-3200742",
+        "toStationId": "station-3200802",
+        "geometry": [
+          [
+            34.23381,
+            135.58204
+          ],
+          [
+            34.23343,
+            135.58173
+          ],
+          [
+            34.23251,
+            135.581
+          ],
+          [
+            34.23209,
+            135.58067
+          ],
+          [
+            34.23174,
+            135.58037
+          ],
+          [
+            34.23132,
+            135.58011
+          ],
+          [
+            34.2311,
+            135.57999
+          ],
+          [
+            34.23016,
+            135.57963
+          ],
+          [
+            34.22888,
+            135.57911
+          ],
+          [
+            34.22869,
+            135.57899
+          ],
+          [
+            34.22854,
+            135.57885
+          ],
+          [
+            34.22829,
+            135.57843
+          ],
+          [
+            34.22789,
+            135.57777
+          ]
+        ],
+        "source": "MLIT N02-25 RailroadSection (CC BY 4.0), clipped: 鋼索線",
+        "verified": true
+      }
+    ],
+    "geometryReady": true,
+    "missingSegments": [],
     "reusedSegments": [],
     "workspace": {
       "folder": "data/lines/nankaidentetsu/nankaikoyasankeburu",

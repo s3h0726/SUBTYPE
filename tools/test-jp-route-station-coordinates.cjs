@@ -24,9 +24,9 @@ const exactTrack=route=>route.stations.forEach((station,i)=>{
 });
 for(const route of [metro,yamanote,rapid,get('line-28001'),get('line-28004'),get('line-28002-honancho-branch')])
  exactTrack(route);
-assert.equal(tokyoRapid.coordinateSource,'station-master-fallback',
-  'legacy Chuo Rapid Tokyo segment is >1 km from Tokyo station: do not misplace station');
-assert.ok(tokyoRapid.trackEndpointOffsetKm>1);
+assert.equal(tokyoRapid.coordinateSource,'line-track-geometry');
+assert.ok(Math.hypot((tokyoRapid.latitude-35.681391)*111,(tokyoRapid.longitude-139.766103)*91)<0.2,
+  'Tokyo must be at Tokyo Station, not Kanda');
 const source=fs.readFileSync(path.join(__dirname,'../js/data-loader.js'),'utf8')
  .replace(/^import[^;]*;/gm,'').replace(/\bexport\s+/g,'');
 const ctx={console,TRT_KOREAN_OVERRIDES:{},TRT_LINE_THEMES:{}};
@@ -70,7 +70,7 @@ if(process.argv.includes('--published')){
   const audit=JSON.parse(fs.readFileSync(path.join(__dirname,'../reports/jr/route-station-coordinate-audit.json'),'utf8'));
   assert.ok(audit.totals.lineTrack>0,'canonical station-coordinate audit is empty');
   assert.equal(audit.stationTotal,audit.totals.lineTrack+audit.totals.fallback+audit.totals.unverified);
-  assert.ok(audit.exceptions.some(x=>x.routeId==='line-11312'&&x.offsetKm>1),
+  assert.ok(!audit.exceptions.some(x=>x.routeId==='line-11312'&&x.offsetKm>1),
     'wrong Chuo Rapid Tokyo geometry must be audited, not marked as a verified platform');
 }
-console.log(JSON.stringify({status:'PASS',routesTested:6,sharedTokyoIdentity:true,independentMetroAndJrPlatforms:true,rapidInvalidTrackFallback:true,browserSelfHeals:true}));
+console.log(JSON.stringify({status:'PASS',routesTested:6,sharedTokyoIdentity:true,independentMetroAndJrPlatforms:true,rapidTokyoVerified:true,browserSelfHeals:true}));

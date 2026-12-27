@@ -591,6 +591,26 @@ function franceGeometryFile(file){
   if(franceGeometryRequests.size>32)franceGeometryRequests.delete(franceGeometryRequests.keys().next().value);
   return pending;
 }
+// Only Japan's versioned, immutable multi-line chunks share payloads.
+// Never cache normalized routes: editor overlays and graph annotations are mutable.
+const jpChunkCache=new Map();
+async function fetchJapaneseChunk(url){
+  const key=url.href;
+  const hit=jpChunkCache.get(key);
+  if(hit){
+    jpChunkCache.delete(key);
+    jpChunkCache.set(key,hit);
+    return hit;
+  }
+  const pending=fetchJson(url);
+  jpChunkCache.set(key,pending);
+  if(jpChunkCache.size>6)jpChunkCache.delete(jpChunkCache.keys().next().value);
+  try{return await pending}
+  catch(error){
+    if(jpChunkCache.get(key)===pending)jpChunkCache.delete(key);
+    throw error;
+  }
+}
 export async function hydrateRailLine(route){if(!route?.lazy)return route;
  if(route.countryId==='fr'){
   if(!/^data\/fr\/generated\/routes\/[a-z0-9-]+\.json$/.test(route.lazySource))throw Error('프랑스 노선 자료 경로가 잘못되었습니다.');
@@ -615,7 +635,11 @@ export async function hydrateRailLine(route){if(!route?.lazy)return route;
  if(route.countryId==='th'){
   const response=await fetch(new URL(route.lazySource,document.baseURI));if(!response.ok)throw Error('태국 노선 파일 로딩 실패: '+response.status);
   const data=await decodeThailandPayload(await response.json());if(data.route.id!==route.id)throw Error('태국 상세 노선 불일치');return thailandPresentation(normalizeLine(data.route));
- }const key=String(route.lazySource).replace(/^\.\//,''),embedded=globalThis.TRT_EMBEDDED_NATIONWIDE?.routes?.[key];if(embedded)return normalizeLine(applySuseoTrack(embedded.route||embedded),{category:route.category});const url=new URL(key,document.baseURI),payload=await fetchJson(url);const sourceRoute=applySuseoTrack(Array.isArray(payload.routes)?payload.routes.find(item=>item?.id===route.id):(payload.route||payload));if(!sourceRoute)throw new Error('일본 노선 분할 파일에 해당 노선이 없습니다: '+route.id);if(route.countryId==='kr'&&/^kr-service-\d+$/.test(route.id)&&(!sourceRoute||sourceRoute.id!==route.id||sourceRoute.sourceServiceId!==route.sourceServiceId))throw Error('KOREAN_SERVICE_IDENTITY_MISMATCH');if(route.countryId==='hk'&&(sourceRoute.countryId!=='hk'||sourceRoute.id!==route.id))throw new Error('홍콩 노선 파일 식별자가 일치하지 않습니다.');if(route.id.startsWith('kr-bus-chuncheon-')){
+ }const key=String(route.lazySource).replace(/^\.\//,''),embedded=globalThis.TRT_EMBEDDED_NATIONWIDE?.routes?.[key];if(embedded)return normalizeLine(applySuseoTrack(embedded.route||embedded),{category:route.category});const url=new URL(key,document.baseURI),shared=route.countryId==='jp'&&/^data\/jp-canonical\/chunk-\d+\.json\?v=[a-f0-9]+$/.test(key);
+ const payload=await (shared?fetchJapaneseChunk(url):fetchJson(url));
+ const record=Array.isArray(payload.routes)?payload.routes.find(item=>item?.id===route.id):(payload.route||payload);
+ if(route.countryId==='jp'&&record?.id!==route.id)throw Error('일본 노선 파일 식별자가 일치하지 않습니다.');
+ const sourceRoute=applySuseoTrack(shared?structuredClone(record):record);if(!sourceRoute)throw new Error('일본 노선 분할 파일에 해당 노선이 없습니다: '+route.id);if(route.countryId==='kr'&&/^kr-service-\d+$/.test(route.id)&&(!sourceRoute||sourceRoute.id!==route.id||sourceRoute.sourceServiceId!==route.sourceServiceId))throw Error('KOREAN_SERVICE_IDENTITY_MISMATCH');if(route.countryId==='hk'&&(sourceRoute.countryId!=='hk'||sourceRoute.id!==route.id))throw new Error('홍콩 노선 파일 식별자가 일치하지 않습니다.');if(route.id.startsWith('kr-bus-chuncheon-')){
    if(sourceRoute.id!==route.id)throw Error('춘천 버스 노선 ID 불일치');
    Object.assign(sourceRoute,{category:route.category,normalizedCategory:route.normalizedCategory,
      regionalCategory:route.regionalCategory,regionId:route.regionId,regionKo:route.regionKo,

@@ -57,7 +57,7 @@ test('picker shows unavailable journeys with reason and disables launch only for
   const nodes=new Map(['#journey-picker','#journey-pattern','#journey-direction','#journey-origin','#journey-destination','#journey-summary','#service-direction','#setup-form button[type="submit"]','#setup-route .route-endpoints'].map(key=>[key,element()]));
   const make=(id,playable)=>({kind:'catalog',id,originId:'tokyo',destinationId:'hakata',originNames:{ko:'도쿄',ja:'東京'},destinationNames:{ko:'하카타',ja:'博多'},direction:'forward',patternName:{ko:'노조미'},trainType:{id:'nozomi',names:{ko:'노조미'}},catalogPattern:{id},playable});
   const list=[make('ok',true),make('blocked-one',false),make('blocked-two',false)];
-  const ctx={
+  const ctx={window:{},
     $:key=>nodes.get(key),selected:{countryId:'jp',id:'shinkansen-tokaido'},
     koreaFamilyChoices:null,actualOperatingChoices:()=>list,
     operatingChoiceStatus:choice=>choice.playable?{playable:true,reason:''}:{playable:false,reason:'검증되지 않은 분기 선형'},

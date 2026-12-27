@@ -1,0 +1,19 @@
+name: Japanese railway validation
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          node tools/build-line-workspaces.js
+          node tools/build-japan-lazy-catalog.cjs
+          node tools/build-app-bundle.js
+      - name: Verify Japanese network and replay all game choices
+        run: bash tools/check-jp-ci.sh
+      - run: node tools/stage-pages.cjs

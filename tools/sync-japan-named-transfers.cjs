@@ -12,7 +12,8 @@ const seen=new Set,regions=new Set;
 for(const group of groups){
  if(typeof group.id!=='string'||!group.id||seen.has(group.id))throw Error('DUPLICATE_TRANSFER_ID:'+group.id);
  seen.add(group.id);
- if(!Array.isArray(group.names)||new Set(group.names).size<2)throw Error('INVALID_TRANSFER_NAMES:'+group.id);
+ if(group.stationIds&&(!Array.isArray(group.stationIds)||new Set(group.stationIds).size<2))throw Error('INVALID_TRANSFER_IDS:'+group.id);
+ if(!Array.isArray(group.names)||new Set(group.names).size<(group.stationIds?1:2))throw Error('INVALID_TRANSFER_NAMES:'+group.id);
  if(!group.names.every(s=>typeof s==='string'&&s.trim()))throw Error('INVALID_NAME:'+group.id);
  if(!Array.isArray(group.center)||group.center.length!==2||!group.center.every(Number.isFinite))
    throw Error('INVALID_TRANSFER_POINT:'+group.id);

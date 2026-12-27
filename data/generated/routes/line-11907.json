@@ -2157,6 +2157,38 @@
         "coordinateSource": "line-track-geometry"
       },
       {
+        "id": "station-010191",
+        "internalId": "station-010191",
+        "stationMasterId": "station-010191",
+        "sourceId": "station-010191",
+        "ja": "仙巌園",
+        "kana": "せんがんえん",
+        "ko": "센간엔",
+        "romaji": "Sengan-en",
+        "koAliases": [],
+        "latitude": 31.616279,
+        "longitude": 130.576304,
+        "order": 55,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": null,
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "manual-review",
+        "koSourceUrl": "",
+        "koSearchReference": "",
+        "sourceAccess": "unknown",
+        "namuwikiStatus": "unknown",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 2155,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
         "id": "station-1190412",
         "internalId": "station-1190412",
         "stationMasterId": "station-1190412",
@@ -2168,7 +2200,7 @@
         "koAliases": [],
         "latitude": 31.60209,
         "longitude": 130.56413,
-        "order": 55,
+        "order": 56,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -2208,7 +2240,7 @@
         ],
         "latitude": 31.58288,
         "longitude": 130.54181,
-        "order": 56,
+        "order": 57,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -20160,7 +20192,7 @@
       },
       {
         "fromStationId": "station-1190754",
-        "toStationId": "station-1190412",
+        "toStationId": "station-010191",
         "geometry": [
           [
             31.6481,
@@ -20362,6 +20394,18 @@
             31.616867,
             130.576989
           ],
+          [
+            31.616279,
+            130.576304
+          ]
+        ],
+        "source": "MLIT-N02-2025",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-010191",
+        "toStationId": "station-1190412",
+        "geometry": [
           [
             31.616279,
             130.576304

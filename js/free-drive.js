@@ -55,8 +55,9 @@ const JP_NAMED_TRANSFER_GROUPS=[
       139.7664
     ],
     "radiusKm": 0.65,
-    "source": "https://www.tokyometro.jp/ticket/guide/transfertime/index.html",
-    "region": "kanto"
+    "source": "https://www.tokyometro.jp/station/shin-ochanomizu/index.html",
+    "region": "kanto",
+    "type": "outside-gates"
   },
   {
     "id": "hibiya-yurakucho",
@@ -213,8 +214,9 @@ const JP_NAMED_TRANSFER_GROUPS=[
       135.4976
     ],
     "radiusKm": 0.9,
-    "source": "https://subway.osakametro.co.jp/station_guide/index.php",
-    "region": "kansai"
+    "source": "https://subway.osakametro.co.jp/station_guide/M/m16/map.php",
+    "region": "kansai",
+    "type": "passage"
   },
   {
     "id": "osaka-namba",
@@ -288,7 +290,8 @@ const JP_NAMED_TRANSFER_GROUPS=[
       136.8837
     ],
     "radiusKm": 0.65,
-    "source": "https://www.kintetsu.co.jp/foreign/english/about/station/yard/nagoya.html"
+    "source": "https://www.meitetsu.co.jp/train/station_info/line01/station/1201.html",
+    "type": "passage"
   },
   {
     "id": "toyama-jr-dentetsu",
@@ -607,6 +610,115 @@ const JP_NAMED_TRANSFER_GROUPS=[
     "source": "https://www.tokyometro.jp/station/zoshigaya/index.html",
     "region": "kanto",
     "kind": "walking"
+  },
+  {
+    "id": "maibara",
+    "names": [
+      "米原"
+    ],
+    "stationIds": [
+      "station-005075",
+      "station-1141501"
+    ],
+    "center": [
+      35.31519,
+      136.28963
+    ],
+    "radiusKm": 0.55,
+    "region": "kansai",
+    "source": "https://jr-central.co.jp/000044880.pdf#page=16",
+    "type": "station"
+  },
+  {
+    "id": "sendai-kagoshima",
+    "names": [
+      "川内"
+    ],
+    "stationIds": [
+      "station-1190401",
+      "station-009984"
+    ],
+    "center": [
+      31.81451,
+      130.31193
+    ],
+    "radiusKm": 0.55,
+    "region": "kyushu",
+    "source": "https://www.jrkyushu.co.jp/railway/station/1191646_1601.html",
+    "type": "station"
+  },
+  {
+    "id": "hamanomachi",
+    "names": [
+      "浜町アーケード"
+    ],
+    "stationIds": [
+      "station-9991511",
+      "station-9991613"
+    ],
+    "center": [
+      32.74487,
+      129.8769
+    ],
+    "radiusKm": 0.55,
+    "region": "kyushu",
+    "source": "https://www.naga-den.com/relays/download/9/1789/140//?file=%2Ffiles%2Flibs%2F5984%2F%2F202503311606211340.pdf",
+    "type": "station"
+  },
+  {
+    "id": "sendai-jr-subway",
+    "names": [
+      "仙台"
+    ],
+    "stationIds": [
+      "station-1123143",
+      "station-1122201"
+    ],
+    "center": [
+      38.25955,
+      140.8825
+    ],
+    "radiusKm": 0.55,
+    "region": "tohoku",
+    "source": "https://www.kotsu.city.sendai.jp/wp-content/uploads/2026/08/T07_sendaieki_26.pdf",
+    "type": "station"
+  },
+  {
+    "id": "ikebukuro-metro",
+    "names": [
+      "池袋"
+    ],
+    "stationIds": [
+      "station-003379",
+      "station-003390"
+    ],
+    "center": [
+      35.73152,
+      139.71167
+    ],
+    "radiusKm": 0.55,
+    "region": "kanto",
+    "source": "https://www.tokyometro.jp/station/ikebukuro/index.html",
+    "type": "station"
+  },
+  {
+    "id": "otemachi-tokyo-walk",
+    "names": [
+      "大手町",
+      "東京"
+    ],
+    "stationIds": [
+      "station-003719",
+      "station-1130101"
+    ],
+    "center": [
+      35.683,
+      139.766
+    ],
+    "radiusKm": 0.85,
+    "region": "kanto",
+    "type": "walk",
+    "source": "https://www.tokyometro.jp/station/otemachi/index.html"
   }
 ];
 export function japaneseNamedTransferNamesForRoute(route){
@@ -629,63 +741,48 @@ function assignJapanNamedTransfers(routes){
   for(const spec of JP_NAMED_TRANSFER_GROUPS){
     // Some interchanges (JR Sendai ↔ Aoba-dori) also contain successive
     // stations on the same railway: never merge those into one game stop.
-    if(spec.disabledNamedJoin)continue;
+    if(spec.disabledNamedJoin||spec.type==='walk')continue;
     const accepted=[];
     for(const route of present)for(const stop of route.stations||[]){
       const point=coords(stop);
-      if(spec.names.includes(stop.ja)&&point&&jpTransferDistanceKm(point,spec.center)<=spec.radiusKm)
+      if(spec.names.includes(stop.ja)&&(!spec.stationIds||spec.stationIds.includes(stop.stationMasterId||stop.id))&&point&&jpTransferDistanceKm(point,spec.center)<=spec.radiusKm)
         accepted.push({route,stop});
     }
     // A genuine transfer must connect different route IDs and names.
     if(new Set(accepted.map(x=>x.route.id)).size<2||
-       new Set(accepted.map(x=>x.stop.ja)).size<2)continue;
+       (!spec.stationIds&&new Set(accepted.map(x=>x.stop.ja)).size<2))continue;
     // Duplicate master IDs can occur at different physical stops on one
     // service. Exclude that *route* from this group, not the entire interchange.
     const byRoute=new Map;
     for(const item of accepted)byRoute.set(item.route.id,(byRoute.get(item.route.id)||0)+1);
     const unambiguous=accepted.filter(item=>byRoute.get(item.route.id)===1);
     if(new Set(unambiguous.map(x=>x.route.id)).size<2||
-       new Set(unambiguous.map(x=>x.stop.ja)).size<2)continue;
+       (!spec.stationIds&&new Set(unambiguous.map(x=>x.stop.ja)).size<2))continue;
     for(const {stop} of unambiguous)stop.jpNamedTransferKey='jp-named-transfer:'+spec.id;
   }
 }
 
-// Across Japan, the same Japanese station name may have independent master
-// IDs for each operator. Connect only nearby platforms (<=250 m) and never
-// combine different stations of the same line. Keep every route coordinate.
-function assignJapanNearbySameNameTransfers(routes){
-  const names=new Map;
-  for(const route of routes||[])if(route.countryId==='jp')for(const stop of route.stations||[]){
-    delete stop.jpNearbySameNameKey;
-    const point=coords(stop),name=String(stop.ja||'');
-    if(!point||!name)continue;
-    if(!names.has(name))names.set(name,[]);
-    names.get(name).push({routeId:route.id,stop,point});
-  }
-  for(const [name,stops] of names){
-    if(stops.length<2||stops.length>100)continue;
-    // A complete-linkage cluster prevents a chain of close but separate
-    // nearby stations from accidentally becoming a single interchange.
-    for(const seed of stops){
-      if(seed.stop.jpNearbySameNameKey)continue;
-      const cluster=[seed];
-      for(const item of stops){
-        if(item===seed||item.stop.jpNearbySameNameKey||
-          cluster.some(member=>member.routeId===item.routeId))continue;
-        if(cluster.every(member=>jpTransferDistanceKm(member.point,item.point)<=0.25))
-          cluster.push(item);
+// A pedestrian connection must not collapse two consecutive stops of the
+// same railway. Store a transfer destination separately from train edges.
+function linkJapanWalks(graph){
+  for(const group of JP_NAMED_TRANSFER_GROUPS.filter(g=>g.type==='walk')){
+    const nodes=new Map();
+    for(const node of graph.values())for(const {station,route} of node.stationsByRoute.values()){
+      if(route.countryId!=='jp')continue;
+      const id=station.stationMasterId||station.id,point=coords(station);
+      if(group.stationIds.includes(id)&&group.names.includes(station.ja)&&point&&
+        jpTransferDistanceKm(point,group.center)<=group.radiusKm)nodes.set(id,node);
+    }
+    for(const from of nodes.values())for(const to of nodes.values()){
+      if(from===to)continue;
+      for(const id of to.routeIds){
+        if(from.routeIds.has(id))continue;
+        (from.walks??=new Map()).set(id,{key:to.key,station:to.stationsByRoute.get(id).station,source:group.source});
       }
-      if(new Set(cluster.map(item=>item.routeId)).size<2)continue;
-      const anchor=cluster[0].point;
-      const key='jp-near-name:'+name+':'+anchor.map(n=>n.toFixed(4)).join(':');
-      for(const item of cluster)item.stop.jpNearbySameNameKey=key;
     }
   }
 }
 
-// Normalize overlapping evidence. A JR station may share a canonical ID
-// with one subway but be within 250 m of another line with a different ID.
-// A single connected interchange graph avoids splitting those transfers.
 function assignJapanInterchangeComponents(routes){
   const records=[];
   for(const route of routes||[])if(route.countryId==='jp')
@@ -710,7 +807,7 @@ function assignJapanInterchangeComponents(routes){
   const evidence=new Map;
   records.forEach((r,i)=>{
     for(const key of [r.stop.jpNamedTransferKey,r.stop.jpSharedStationKey,
-      r.stop.jpNearbySameNameKey,r.stop.jpTransferKey]){
+      r.stop.jpTransferKey]){
       if(!key)continue;
       if(!evidence.has(key))evidence.set(key,[]);
       evidence.get(key).push(i);
@@ -724,7 +821,7 @@ function assignJapanInterchangeComponents(routes){
   for(let i=0;i<records.length;i++){
     if(parent[i]!==i||members[i].length<2)continue;
     const keys=members[i].flatMap(j=>[records[j].stop.jpNamedTransferKey,
-      records[j].stop.jpSharedStationKey,records[j].stop.jpNearbySameNameKey])
+      records[j].stop.jpSharedStationKey])
       .filter(Boolean);
     const chosen=keys.filter(k=>k.startsWith('jp-named-transfer:')).sort()[0]
       ||keys.filter(k=>k.startsWith('jp-station:')).sort()[0]
@@ -765,7 +862,6 @@ const freeDriveStationKey=s=>{
   if(s?.jpTransferKey)return s.jpTransferKey;
   if(s?.jpNamedTransferKey)return s.jpNamedTransferKey;
   if(s?.jpSharedStationKey)return s.jpSharedStationKey;
-  if(s?.jpNearbySameNameKey)return s.jpNearbySameNameKey;
   // An unverified stop is unique to its route. Never merge different
   // operators just because their Japanese names share a 200 m grid cell.
   if(s?.jpIsolatedStopKey)return s.jpIsolatedStopKey;
@@ -1026,7 +1122,6 @@ export class FreeDrive{
       });
     }
     assignJapanNamedTransfers(routes);
-    assignJapanNearbySameNameTransfers(routes);
     // Coordinates are route-specific, but the canonical station identity
     // still joins platforms into a transfer. Do not bucket the same master
     // station into different nodes when its line platforms are >200 m apart.
@@ -1103,6 +1198,7 @@ export class FreeDrive{
         if(an&&bn&&ak!==bk){an.edges.push({to:bk,routeId:route.id,route,index:0,direction:1,station:b});if(!route.oneWay&&!(route.countryId==='kr'&&route.schemaVersion===2))bn.edges.push({to:ak,routeId:route.id,route,index:route.stations.length-1,direction:-1,station:a})}
       }
     }
+    if(this.routes.some(r=>r.countryId==='jp'))linkJapanWalks(this.graph);
     this.renderMap();
   }
   start(route,index=0){
@@ -1131,7 +1227,13 @@ export class FreeDrive{
   coordsForRoute(key,routeId){if(key===this.currentKey&&this.ukVisit?.routeId===routeId)return coords(this.stationForRoute(key,routeId));return this.graph.get(key)?.coordsByRoute?.get(routeId)||null}
   selectRoute(routeId){
     const node=this.current();
-    if(!node?.stationsByRoute?.has(routeId)||!this.availableRouteIds().includes(routeId))return false;
+    if(!this.availableRouteIds().includes(routeId))return false;
+    const walk=node?.walks?.get(routeId);
+    if(walk){
+      if(!this.graph.get(walk.key)?.stationsByRoute.has(routeId))return false;
+      this.currentKey=walk.key;
+      this.history.push(walk.key);
+    }else if(!node?.stationsByRoute?.has(routeId))return false;
     if(this.currentRouteId===routeId)return true;
     this.currentRouteId=routeId;
     this.travelDirection=1; // Explicit line change resets the preferred travel direction.
@@ -1163,11 +1265,12 @@ export class FreeDrive{
   }
   switchRouteAtCurrentStation(routeId){
     const node=this.current(),route=this.routes.find(r=>r.id===routeId);
+    if(node?.walks?.has(routeId))return this.selectRoute(routeId);
     if(!node||!route||routeId===this.currentRouteId||!this.availableRouteIds().includes(routeId)||!route.stations.some(s=>freeDriveStationKey(s)===this.currentKey))return false;
     this.currentRouteId=routeId;this.travelDirection=1;this.ukVisit=['uk','fr'].includes(route.countryId)?{routeId,index:node.stationsByRoute.get(routeId).index}:null;this.render();this.emit();return true;
   }
   current(){return this.graph.get(this.currentKey)||null}
-  availableRouteIds(){const node=this.current(),from=this.routes.find(r=>r.id===this.currentRouteId);return[...(node?.routeIds||[])].filter(id=>(from?.countryId!=='hk'||id===this.currentRouteId||node.edges.some(e=>e.routeId===id))&&hongKongTransferAllowed(from,this.routes.find(r=>r.id===id),this.currentKey))}
+  availableRouteIds(){const node=this.current(),from=this.routes.find(r=>r.id===this.currentRouteId);return[...(node?.routeIds||[]),...(node?.walks?.keys()||[])].filter(id=>(from?.countryId!=='hk'||id===this.currentRouteId||node.edges.some(e=>e.routeId===id))&&hongKongTransferAllowed(from,this.routes.find(r=>r.id===id),this.currentKey))}
   snapshot(){
     const node=this.current(),route=this.routes.find(r=>r.id===this.currentRouteId)||this.startRoute;
     if(!node||!route)return null;
@@ -1189,7 +1292,7 @@ export class FreeDrive{
     $('#free-drive-station-ko').textContent=stationName(actual,route);
     $('#free-drive-station-ja').textContent=route?.countryId==='tw'?getTaiwanDisplayNames(actual).zh:route?.countryId==='kr'?stationName(actual,route):actual.ja||'';
     $('#free-drive-current-line').textContent=route.countryId==='tw'?taiwanNameText(route.line):routeName(route);
-    $('#free-drive-transfer-count').textContent=String(Math.max(0,(node.routeIds?.size||1)-1));
+    $('#free-drive-transfer-count').textContent=String(Math.max(0,this.availableRouteIds().length-1));
     $('#free-drive-visited-count').textContent=String(this.history.length);
     const edges=this.edges(),target=$('#free-drive-options');
     const groups=new Map;for(const edge of edges){if(!groups.has(edge.routeId))groups.set(edge.routeId,[]);groups.get(edge.routeId).push(edge)}

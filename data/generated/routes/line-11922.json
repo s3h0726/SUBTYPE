@@ -409,6 +409,38 @@
         "coordinateSource": "line-track-geometry"
       },
       {
+        "id": "station-010173",
+        "internalId": "station-010173",
+        "stationMasterId": "station-010173",
+        "sourceId": "station-010173",
+        "ja": "大村車両基地",
+        "kana": "おおむらしゃりょうきち",
+        "ko": "오무라샤료키치",
+        "romaji": "Omura Sharyo Kichi",
+        "koAliases": [],
+        "latitude": 32.955021,
+        "longitude": 129.944694,
+        "order": 9,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": null,
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "manual-review",
+        "koSourceUrl": "",
+        "koSearchReference": "",
+        "sourceAccess": "unknown",
+        "namuwikiStatus": "unknown",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 374,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
         "id": "station-1192209",
         "internalId": "station-1192209",
         "stationMasterId": "station-1192209",
@@ -420,7 +452,7 @@
         "koAliases": [],
         "latitude": 32.93942,
         "longitude": 129.95338,
-        "order": 9,
+        "order": 10,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -447,6 +479,38 @@
         "coordinateSource": "line-track-geometry"
       },
       {
+        "id": "station-009648",
+        "internalId": "station-009648",
+        "stationMasterId": "station-009648",
+        "sourceId": "station-009648",
+        "ja": "新大村",
+        "kana": "しんおおむら",
+        "ko": "신오무라",
+        "romaji": "Shin-omura",
+        "koAliases": [],
+        "latitude": 32.93304,
+        "longitude": 129.95691,
+        "order": 11,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": null,
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "namuwiki-route-table",
+        "koSourceUrl": "https://namu.wiki/w/%EB%8B%88%EC%8B%9C%ED%81%90%EC%8A%88%20%EC%8B%A0%EC%B9%B8%EC%84%BC",
+        "koSearchReference": "site:namu.wiki 新大村駅 신오무라 역",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "koVerified": false,
+        "koConfidence": "HIGH",
+        "koReviewStatus": "ARTICLE_REVIEW_REQUIRED",
+        "geometryIndex": 398,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
         "id": "station-1192210",
         "internalId": "station-1192210",
         "stationMasterId": "station-1192210",
@@ -458,7 +522,7 @@
         "koAliases": [],
         "latitude": 32.923534,
         "longitude": 129.960189,
-        "order": 10,
+        "order": 12,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -496,7 +560,7 @@
         "koAliases": [],
         "latitude": 32.91237,
         "longitude": 129.96212,
-        "order": 11,
+        "order": 13,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -534,7 +598,7 @@
         "koAliases": [],
         "latitude": 32.89073,
         "longitude": 129.98086,
-        "order": 12,
+        "order": 14,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -572,7 +636,7 @@
         "koAliases": [],
         "latitude": 32.85019,
         "longitude": 130.04181,
-        "order": 13,
+        "order": 15,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -4068,7 +4132,7 @@
       },
       {
         "fromStationId": "station-1192208",
-        "toStationId": "station-1192209",
+        "toStationId": "station-010173",
         "geometry": [
           [
             32.97678,
@@ -4181,6 +4245,18 @@
           [
             32.955021,
             129.944694
+          ]
+        ],
+        "source": "MLIT-N02-2025",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-010173",
+        "toStationId": "station-1192209",
+        "geometry": [
+          [
+            32.955021,
+            129.944694
           ],
           [
             32.953694,
@@ -4252,7 +4328,7 @@
       },
       {
         "fromStationId": "station-1192209",
-        "toStationId": "station-1192210",
+        "toStationId": "station-009648",
         "geometry": [
           [
             32.93942,
@@ -4286,6 +4362,18 @@
             32.93359,
             129.95661
           ],
+          [
+            32.93304,
+            129.95691
+          ]
+        ],
+        "source": "MLIT-N02-2025",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-009648",
+        "toStationId": "station-1192210",
+        "geometry": [
           [
             32.93304,
             129.95691

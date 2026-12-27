@@ -59,7 +59,7 @@
     "line": {
       "ja": "京葉線",
       "kana": "",
-      "ko": "게이요선",
+      "ko": "케이요선",
       "en": "Keiyo Line"
     },
     "koreanNameSource": {
@@ -77,7 +77,7 @@
       "canonicalPolicy": "namuwiki"
     },
     "code": "JE",
-    "lineColor": "#C9242F",
+    "lineColor": "#CF1225",
     "symbolAsset": {
       "asset": "./data/lines/jr-east/keiyo-line/symbol.svg",
       "source": "https://commons.wikimedia.org/wiki/File:JR_JE_line_symbol.svg",
@@ -618,6 +618,38 @@
         "coordinateSource": "line-track-geometry"
       },
       {
+        "id": "station-010168",
+        "internalId": "station-010168",
+        "stationMasterId": "station-010168",
+        "sourceId": "station-010168",
+        "ja": "幕張豊砂",
+        "kana": "まくはりとよすな",
+        "ko": "마쿠하리토요스나",
+        "romaji": "Makuhari-Toyosuna",
+        "koAliases": [],
+        "latitude": 35.658773,
+        "longitude": 140.02617,
+        "order": 14,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": null,
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "manual-review",
+        "koSourceUrl": "",
+        "koSearchReference": "",
+        "sourceAccess": "unknown",
+        "namuwikiStatus": "unknown",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 209,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
         "id": "station-003984",
         "internalId": "station-003984",
         "stationMasterId": "station-003984",
@@ -629,7 +661,7 @@
         "koAliases": [],
         "latitude": 35.64895,
         "longitude": 140.04108,
-        "order": 14,
+        "order": 15,
         "officialCode": "JE13",
         "stationCode": "JE13",
         "hasOfficialStationCode": true,
@@ -667,7 +699,7 @@
         "koAliases": [],
         "latitude": 35.63785,
         "longitude": 140.05815,
-        "order": 15,
+        "order": 16,
         "officialCode": "JE14",
         "stationCode": "JE14",
         "hasOfficialStationCode": true,
@@ -705,7 +737,7 @@
         "koAliases": [],
         "latitude": 35.62951,
         "longitude": 140.07396,
-        "order": 16,
+        "order": 17,
         "officialCode": "JE15",
         "stationCode": "JE15",
         "hasOfficialStationCode": true,
@@ -743,7 +775,7 @@
         "koAliases": [],
         "latitude": 35.60736,
         "longitude": 140.10213,
-        "order": 17,
+        "order": 18,
         "officialCode": "JE16",
         "stationCode": "JE16",
         "hasOfficialStationCode": true,
@@ -781,7 +813,7 @@
         "koAliases": [],
         "latitude": 35.58266,
         "longitude": 140.13049,
-        "order": 18,
+        "order": 19,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -2905,7 +2937,7 @@
       },
       {
         "fromStationId": "station-003863",
-        "toStationId": "station-003984",
+        "toStationId": "station-010168",
         "geometry": [
           [
             35.66795,
@@ -2935,6 +2967,18 @@
             35.65954,
             140.02503
           ],
+          [
+            35.658773,
+            140.02617
+          ]
+        ],
+        "source": "MLIT-N02-2025",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-010168",
+        "toStationId": "station-003984",
+        "geometry": [
           [
             35.658773,
             140.02617
