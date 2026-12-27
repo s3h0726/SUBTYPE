@@ -57,14 +57,26 @@ test('Haengsin-origin KTX detour and Daejeon-to-Dongdaegu are corrected ONLY in 
  assert.deepEqual(validateRoute(route),[],'canonical route and timetables remain untouched');
  console.log('KTX_HAENGSIN_SOUTH_MAP_CORRECTED '+JSON.stringify(good));
 });
-test('already-correct Haengsin source track is not changed; reverse trains unchanged',()=>{
+test('already-correct Haengsin source track is not changed; reverse display follows the same trunk without changing source data',()=>{
  const a=find('kr-continuity-pattern-ce3c807f4962c1fb');
  const out=mapOnlyKtxJourneySegments(a.route,a.j,record);
  const hi=a.j.stations.findIndex((s,i)=>s.ko==='행신'&&a.j.stations[i+1]?.ko==='서울역');
  assert.ok(out);
  assert.equal(JSON.stringify(out[hi].geometry),JSON.stringify(a.j.directedSegments[hi].geometry));
  const b=find('kr-continuity-pattern-59b7693515160112');
- assert.equal(mapOnlyKtxJourneySegments(b.route,b.j,record),null);
+ const original=JSON.stringify(b.j);
+ const back=mapOnlyKtxJourneySegments(b.route,b.j,record);
+ assert.equal(JSON.stringify(b.j),original);
+ const trunk=b.j.stations.findIndex((s,i)=>s.ko==='동대구'&&b.j.stations[i+1]?.ko==='대전');
+ assert.ok(trunk>=0&&back?.[trunk].gameMapVisualCorrection);
+ assert.equal(back.length,b.j.directedSegments.length);
+ for(const [i,segment] of back.entries()){
+  const source=b.j.directedSegments[i];
+  assert.equal(segment.fromStationId,source.fromStationId);
+  assert.equal(segment.toStationId,source.toStationId);
+  if(i!==trunk)assert.equal(JSON.stringify(segment.geometry),JSON.stringify(source.geometry));
+  else assert.equal(JSON.stringify(segment.geometry),JSON.stringify(record.tracks.daejeonToDongdaegu.geometry.slice().reverse()));
+ }
 });
 test('map-only overlay never changes via-station order or name and skips all non-KTX routes',()=>{
  const a=find('kr-network-pattern-3404bcd3714767b5');

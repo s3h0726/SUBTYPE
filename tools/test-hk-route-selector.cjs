@@ -57,10 +57,10 @@ console.log('PASS selector assets: '+hk.length+' HK route records');
 for(const file of ['js/app.js','js/app.bundle.js']){
  const app=read(file);
  assert(app.includes('class="line-card hk-line-card'),'Hong Kong Japanese-style cards missing in '+file);
- assert(app.includes('class="hk-line-native" lang="zh-Hant"'),'Hong Kong native Chinese line label missing in '+file);
- assert(app.includes('class="tw-card-native" lang="zh-Hant"'),'Taiwan native Chinese line label missing in '+file);
- assert(app.includes('class="hk-selected-native" lang="zh-Hant"'),'Hong Kong selected-line detail missing in '+file);
- assert(app.includes('class="tw-selected-native" lang="zh-Hant"'),'Taiwan selected-line detail missing in '+file);
+ assert(app.includes('class="route-card-native-name" lang="zh-Hant"'),'Hong Kong native Chinese line label missing in '+file);
+ assert(app.includes('class="tw-route-native-subtitle" lang="zh-Hant"'),'Taiwan native Chinese line label missing in '+file);
+ assert(app.includes('class="selected-line-native-name" lang="zh-Hant"'),'Hong Kong selected-line detail missing in '+file);
+ assert(app.includes('id="selected-line-heading" lang="zh-Hant">${escapeHtml(names.zh||names.en)}'),'Taiwan selected-line detail missing in '+file);
 }
 const hkStyle=read('css/hong-kong.css'),twStyle=read('css/taiwan.css');
 assert(hkStyle.includes('#prompt-main{grid-area:auto!important;order:2!important'),'Hong Kong native name must be above Korean');

@@ -21,7 +21,30 @@
     if(points.length&&route.loop&&clean(route.loopClosingGeometry).length)return [points,clean(route.loopClosingGeometry)];
     return points.length?[points]:[];
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={geometry};return;}
+  // Clip each source edge separately so an off-screen excursion never
+  // becomes a straight line between two unrelated viewport crossings.
+  function clipPathToBounds(points,{south,north,west,east}){
+    const paths=[];
+    let current=null;
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i];
+      if(!coord(a)||!coord(b)){current=null;continue;}
+      const dy=b[0]-a[0],dx=b[1]-a[1];
+      let lo=0,hi=1;
+      for(const [p,q] of [[-dy,a[0]-south],[dy,north-a[0]],[-dx,a[1]-west],[dx,east-a[1]]]){
+        if(p<0)lo=Math.max(lo,q/p);
+        else if(p>0)hi=Math.min(hi,q/p);
+        else if(q<0){hi=-1;break;}
+      }
+      if(lo>=hi){current=null;continue;}
+      const at=t=>[a[0]+dy*t,a[1]+dx*t];
+      if(!current||lo>0){current=[at(lo)];paths.push(current);}
+      current.push(at(hi));
+      if(hi<1)current=null;
+    }
+    return paths;
+  }
+  if(typeof module!=='undefined'&&module.exports){module.exports={geometry,clipPathToBounds};return;}
   const doc=root.document;if(!doc)return;
   const $=id=>doc.getElementById(id);
   let state=null,map=null,L=null,layer=null,stationLayer=null,initPromise=null;

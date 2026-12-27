@@ -61,7 +61,7 @@ test('Taiwan selector shares HK/JP/KR visual templates with selective Traditiona
  const app=fs.readFileSync(path.join(root,'js/app.js'),'utf8'),bundle=fs.readFileSync(path.join(root,'js/app.bundle.js'),'utf8');
  for(const source of [app,bundle]){
   assert(source.includes('renderTaiwanSetupHeader(selected,stops.length)'));
-  assert(source.includes('class="tw-selected-native" lang="zh-Hant"'));
+  assert(source.includes('id="selected-line-heading" lang="zh-Hant">${escapeHtml(names.zh||names.en)}'));
   assert(!source.includes('taiwanNameMarkup(route.operator)'));
   assert(!source.includes('taiwanNameMarkup(choice.patternName)'));
   assert(!source.includes('taiwanNameMarkup(s,{english:true})'));

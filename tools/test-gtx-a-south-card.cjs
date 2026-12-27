@@ -84,7 +84,12 @@ const km=(a,b)=>111.195*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos((a[0]+b[0])*Ma
   }
   const app=read('js/app.js'),bundle=read('js/app.bundle.js'),html=read('index.html'),renderer=read('js/route-renderer.js');
   for(const c of [app,bundle]){
-    assert(c.includes('[...koreanVerifiedChoices(route),...(globalThis.TRT_GTX_A_SOUTH?.choices(route)||[])]'),'preserve north and append south choices');
+    const start=c.indexOf('function actualOperatingChoices(');
+    assert(start>=0);
+    const select=vm.runInNewContext('('+c.slice(start,c.indexOf('\n}',start)+2)+')',{
+      chuncheonGameChoices:()=>[],koreanVerifiedChoices:r=>r.verifiedJourneys,TRT_GTX_A_SOUTH:addon
+    });
+    assert.deepEqual(Array.from(select(north),x=>x.id),[north.verifiedJourneys[0].id,...choices.map(x=>x.id)],'preserve north and append south choices');
     assert(c.includes("if(choice.kind==='gtxSouth')return globalThis.TRT_GTX_A_SOUTH.resolve(choice,route)"),'service selection must resolve to track');
   }
   assert(renderer.includes("route.gtxSouthStationOnly===true"),'preserve safety for any unverified legacy fallback');
