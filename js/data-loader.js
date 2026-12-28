@@ -20,10 +20,12 @@ const EDITOR_DRAFT_PREFIX='metrot-korean-edit-20261102-nationwide-revalidated-';
 const EDITOR_PENDING_KEY='subtype-editor-published-pending-v1';
 const EDITOR_PENDING_MAX_AGE=2*60*60*1000;
 const editableName=value=>typeof value==='string'?value.normalize('NFC').trim():'';
+const serviceEditorOverride=value=>typeof value==='string'?{ko:editableName(value)}:value&&typeof value==='object'?value:{};
 const nameOverrideSections=['operators','lines','stations','services'];
 function mergeEditorNameOverrides(base,update){
   const result=Object.fromEntries(nameOverrideSections.map(section=>[section,{...(base?.[section]||{})}]));
-  for(const section of ['operators','lines','services'])Object.assign(result[section],update?.[section]||{});
+  for(const section of ['operators','lines'])Object.assign(result[section],update?.[section]||{});
+  for(const [id,value] of Object.entries(update?.services||{}))result.services[id]={...serviceEditorOverride(result.services[id]),...serviceEditorOverride(value)};
   for(const [line,stations] of Object.entries(update?.stations||{}))
     result.stations[line]={...(result.stations[line]||{}),...stations};
   return result;
@@ -63,8 +65,8 @@ function localEditorNameOverrides(){
           }
           result.lines[id]=next;
         }else if(kind==='services'&&row.length>=5){
-          const id=editableName(row[0]),ko=editableName(row[4]);
-          if(id&&ko)result.services[id]=ko;
+          const id=editableName(row[0]),ko=editableName(row[4]),color=editableName(row[8]);
+          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(ko)next.ko=ko;if(/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();result.services[id]=next;}
         }else if(kind==='stations-by-line'&&row.length>=7){
           const id=editableName(row[2]),stationId=editableName(row[4]),ko=editableName(row[6]);
           if(id&&stationId&&ko){result.stations[id]||={};result.stations[id][stationId]=ko}
@@ -375,7 +377,20 @@ export function normalizeLine(raw={},defaults={}){
   const serviceSource=Array.isArray(raw.services)?raw.services:globalThis.TRT_SERVICE_CATALOG?.[id];
   const allStationIds=stations.map(station=>station.id),services=[];
   const serviceStationPool=raw.countryId==='kr'&&raw.schemaVersion===2?[...stations,...(raw.verifiedJourneys||[]).flatMap(j=>j.stations||[])]:stations;
-  if(Array.isArray(serviceSource))for(let index=0;index<serviceSource.length;index++){const service=serviceSource[index],stops=[];let invalid=false;if(Array.isArray(service.stops))for(const stop of service.stops){const station=serviceStationPool.find(item=>item.id===stop||item.sourceId===stop);if(!station){console.error(`${id}/${service.id||index}: service stop not found`,stop);invalid=true;break}stops.push(station.id)}if(!invalid&&stops.length>=2)services.push({id:text(service.id)||`service-${index+1}`,nameJa:text(service.nameJa,service.ja)||'各駅停車',nameKo:(isKoreanRailRoute(raw)?restoreKrRailTrainLabel(text(editorNameOverrides.services[service.id],editorNameOverrides.services['legacy:'+id+':'+service.id],service.nameKo,service.ko)):text(editorNameOverrides.services[service.id],editorNameOverrides.services['legacy:'+id+':'+service.id],service.nameKo,service.ko))||'각역정차',nameEn:text(service.nameEn,service.en)||'Local',...(raw.countryId==='tw'?{nameZh:service.nameZh||service.names?.zh||raw.line?.zh||''}:{}),stops})}
+  if(Array.isArray(serviceSource))for(let index=0;index<serviceSource.length;index++){
+    const service=serviceSource[index],stops=[];let invalid=false;
+    const directEdit=serviceEditorOverride(editorNameOverrides.services[service.id]),legacyEdit=serviceEditorOverride(editorNameOverrides.services['legacy:'+id+':'+service.id]);
+    const nameOverride=directEdit.ko||legacyEdit.ko;
+    const colorValue=[directEdit.color,legacyEdit.color,service.color].find(value=>/^#[0-9a-f]{6}$/i.test(value||''));
+    if(Array.isArray(service.stops))for(const stop of service.stops){
+      const station=serviceStationPool.find(item=>item.id===stop||item.sourceId===stop);
+      if(!station){console.error(`${id}/${service.id||index}: service stop not found`,stop);invalid=true;break}
+      stops.push(station.id);
+    }
+    const sourceName=text(nameOverride,service.nameKo,service.ko);
+    const nameKo=(isKoreanRailRoute(raw)?restoreKrRailTrainLabel(sourceName):sourceName)||'각역정차';
+    if(!invalid&&stops.length>=2)services.push({id:text(service.id)||`service-${index+1}`,nameJa:text(service.nameJa,service.ja)||'各駅停車',nameKo,nameEn:text(service.nameEn,service.en)||'Local',...(colorValue?{color:colorValue.toUpperCase()}:{}),...(raw.countryId==='tw'?{nameZh:service.nameZh||service.names?.zh||raw.line?.zh||''}:{}),stops});
+  }
   const allStationsService=services.find(service=>service.stops.length===allStationIds.length&&service.stops.every((stationId,index)=>stationId===allStationIds[index]));if(allStationsService){services.splice(services.indexOf(allStationsService),1);services.unshift(allStationsService)}else if((raw.countryId!=='tw'||raw.category==='custom')&&raw.countryId!=='hk'&&raw.countryId!=='th'&&(raw.countryId!=='fr'||raw.category==='custom')&&!(raw.countryId==='kr'&&raw.schemaVersion===2))services.unshift({id:'local',nameJa:raw.countryId==='tw'?'각역정차':'各駅停車',nameKo:'각역정차',nameEn:'Local',...(raw.countryId==='tw'?{nameZh:raw.line?.zh||'自訂路線'}:{}),stops:allStationIds});
   // 한국 이름 편집은 대표 경로뿐 아니라 분기·급행·반대 방향의 모든 정차지에 적용한다.
   const verifiedJourneys=Array.isArray(raw.verifiedJourneys)?raw.verifiedJourneys.map(journey=>{
@@ -383,10 +398,11 @@ export function normalizeLine(raw={},defaults={}){
     if(raw.countryId==='kr'&&calls?.length){const old=journey.stations,oldPair=old[0].ko+' → '+old.at(-1).ko,newPair=calls[0].ko+' → '+calls.at(-1).ko;
       const fix=value=>typeof value==='string'?value.replace(oldPair,newPair):value;
       journey={...journey,stations:calls,patternName:{...journey.patternName,ko:fix(journey.patternName?.ko)},service:journey.service?{...journey.service,nameKo:fix(journey.service.nameKo)}:journey.service};}
-    const override=editorNameOverrides.services[journey.service?.id]||editorNameOverrides.services[journey.id];
-    if(typeof override!=='string'||!override.trim())return journey;
-    const displayName=isKoreanRailRoute(raw)?restoreKrRailTrainLabel(override.trim()):override.trim();
-    return {...journey,patternName:{...(journey.patternName||{}),ko:displayName},service:journey.service?{...journey.service,nameKo:displayName}:journey.service};
+    const override=serviceEditorOverride(editorNameOverrides.services[journey.service?.id]||editorNameOverrides.services[journey.id]);
+    const displayName=typeof override.ko==='string'&&override.ko.trim()?(isKoreanRailRoute(raw)?restoreKrRailTrainLabel(override.ko.trim()):override.ko.trim()):'';
+    const color=/^#[0-9a-f]{6}$/i.test(override.color||'')?override.color.toUpperCase():'';
+    if(!displayName&&!color)return journey;
+    return {...journey,...(displayName?{patternName:{...(journey.patternName||{}),ko:displayName}}:{}),service:journey.service?{...journey.service,...(displayName?{nameKo:displayName}:{}),...(color?{color}:{})}:journey.service};
   }):raw.verifiedJourneys;
   const lineTheme=verifiedTheme||{code:resolvedCode,color:text(raw.lineColor,raw.color)||'#777777',style:category==='jr'?'jr':category==='subway'?'metro':'private',operatorMark:text(operatorRaw.en,operatorRaw.ja)||'RAILWAY',colorVerified:false,colorSource:raw.colorSource||'Imported source data'};
   const editorLine=editorNameOverrides.lines[id]||editorNameOverrides.lines[raw.canonicalLineId]||{};
