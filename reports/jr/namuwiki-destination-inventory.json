@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T09:36:13.767Z",
+  "generatedAt": "2026-12-28T02:24:46.268Z",
   "scope": "all six JR passenger companies",
   "sourcePolicy": "Namu wiki pages verified only where explicitly linked. Other cards are validated against physical station IDs and catalog; no invented verification.",
   "caveats": "Route section != train service destination. Actual departure terminus may differ from section boundary; not all TrainLCD patterns are current. No fabricated tracks, no unlocking broken services.",
@@ -8,8 +8,8 @@
     "cards": 225,
     "sourceBacked": 9,
     "sourceMismatch": 0,
-    "titleRangeMismatch": 24,
-    "cardsNeedingReview": 30,
+    "titleRangeMismatch": 23,
+    "cardsNeedingReview": 25,
     "catalogPatternEndpointIssues": 1
   },
   "byCompany": {
@@ -21,7 +21,7 @@
       "sourceMismatch": 0,
       "catalogPatterns": 377,
       "uniqueDestinations": 373,
-      "routeBlocked": 1
+      "routeBlocked": 0
     },
     "jr-central": {
       "totalCards": 17,
@@ -31,7 +31,7 @@
       "sourceMismatch": 0,
       "catalogPatterns": 69,
       "uniqueDestinations": 84,
-      "routeBlocked": 2
+      "routeBlocked": 1
     },
     "jr-west": {
       "totalCards": 64,
@@ -41,7 +41,7 @@
       "sourceMismatch": 0,
       "catalogPatterns": 271,
       "uniqueDestinations": 302,
-      "routeBlocked": 2
+      "routeBlocked": 0
     },
     "jr-hokkaido": {
       "totalCards": 19,
@@ -51,7 +51,7 @@
       "sourceMismatch": 0,
       "catalogPatterns": 67,
       "uniqueDestinations": 69,
-      "routeBlocked": 3
+      "routeBlocked": 2
     },
     "jr-shikoku": {
       "totalCards": 8,
@@ -66,7 +66,7 @@
     "jr-kyushu": {
       "totalCards": 31,
       "titleRangeChecked": 13,
-      "titleRangeMismatch": 9,
+      "titleRangeMismatch": 8,
       "sourceBacked": 0,
       "sourceMismatch": 0,
       "catalogPatterns": 93,
@@ -414,17 +414,15 @@
         "ko": "도야마"
       },
       "stationCount": 45,
-      "geometryReady": false,
+      "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
       "titleKoEndpoints": null,
       "titleJaMatchesStops": null,
       "titleKoMatchesStops": null,
       "wiki": null,
-      "editorTitleOverride": "타카야마 본선",
-      "issues": [
-        "ROUTE_BLOCKED"
-      ]
+      "editorTitleOverride": "다카야마 본선",
+      "issues": []
     },
     {
       "id": "line-11506",
@@ -449,7 +447,7 @@
       "titleJaMatchesStops": null,
       "titleKoMatchesStops": null,
       "wiki": null,
-      "editorTitleOverride": "타케토요선",
+      "editorTitleOverride": "다케토요선",
       "issues": []
     },
     {
@@ -828,7 +826,7 @@
         "ja": "新潟",
         "ko": "니가타"
       },
-      "stationCount": 32,
+      "stationCount": 33,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
@@ -888,7 +886,7 @@
       "titleJaMatchesStops": null,
       "titleKoMatchesStops": null,
       "wiki": null,
-      "editorTitleOverride": "카마이시선",
+      "editorTitleOverride": "가마이시선",
       "issues": []
     },
     {
@@ -1433,14 +1431,14 @@
       "titleJaMatchesStops": null,
       "titleKoMatchesStops": null,
       "wiki": null,
-      "editorTitleOverride": "카와고에선",
+      "editorTitleOverride": "가와고에선",
       "issues": []
     },
     {
       "id": "line-11332",
       "operatorId": "jr-east",
       "ja": "京浜東北線",
-      "ko": "게이힌도호쿠선",
+      "ko": "케이힌토호쿠선",
       "first": {
         "id": "station-1131906",
         "ja": "大宮",
@@ -1466,7 +1464,7 @@
       "id": "line-11326",
       "operatorId": "jr-east",
       "ja": "京葉線",
-      "ko": "게이요선",
+      "ko": "케이요선",
       "first": {
         "id": "station-1130101",
         "ja": "東京",
@@ -1477,7 +1475,7 @@
         "ja": "蘇我",
         "ko": "소가"
       },
-      "stationCount": 18,
+      "stationCount": 19,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
@@ -1530,7 +1528,7 @@
         "ko": "이토이가와"
       },
       "stationCount": 41,
-      "geometryReady": false,
+      "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
       "titleKoEndpoints": null,
@@ -1538,9 +1536,7 @@
       "titleKoMatchesStops": null,
       "wiki": null,
       "editorTitleOverride": null,
-      "issues": [
-        "ROUTE_BLOCKED"
-      ]
+      "issues": []
     },
     {
       "id": "line-11330",
@@ -2372,7 +2368,7 @@
         "ja": "大曲",
         "ko": "오마가리"
       },
-      "stationCount": 17,
+      "stationCount": 18,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
@@ -3110,7 +3106,7 @@
         "ko": "무카와"
       },
       "stationCount": 4,
-      "geometryReady": false,
+      "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
       "titleKoEndpoints": null,
@@ -3118,9 +3114,7 @@
       "titleKoMatchesStops": null,
       "wiki": null,
       "editorTitleOverride": null,
-      "issues": [
-        "ROUTE_BLOCKED"
-      ]
+      "issues": []
     },
     {
       "id": "shinkansen-hokkaido",
@@ -3354,7 +3348,7 @@
         "ja": "北海道医療大学",
         "ko": "홋카이도이료다이가쿠"
       },
-      "stationCount": 14,
+      "stationCount": 15,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
@@ -3757,7 +3751,7 @@
       "id": "line-kagoshima-arao-yatsushiro",
       "operatorId": "jr-kyushu",
       "ja": "鹿児島本線(荒尾～八代)",
-      "ko": "가고시마 본선(아라오~야스시로)",
+      "ko": "가고시마 본선(아라오~야츠시로)",
       "first": {
         "id": "station-1190329",
         "ja": "荒尾",
@@ -3777,15 +3771,13 @@
       ],
       "titleKoEndpoints": [
         "아라오",
-        "야스시로"
+        "야츠시로"
       ],
       "titleJaMatchesStops": true,
-      "titleKoMatchesStops": false,
+      "titleKoMatchesStops": true,
       "wiki": null,
       "editorTitleOverride": "가고시마 본선(아라오~야츠시로)",
-      "issues": [
-        "KOREAN_TITLE_ENDPOINT_MISMATCH"
-      ]
+      "issues": []
     },
     {
       "id": "line-11903",
@@ -3855,7 +3847,7 @@
       "id": "line-11902",
       "operatorId": "jr-kyushu",
       "ja": "鹿児島本線(下関・門司港～博多)",
-      "ko": "가고시마 본선(시모노세키·모지코~하카타)",
+      "ko": "가고시마 본선(모지코~하카타)",
       "first": {
         "id": "station-1190202",
         "ja": "門司港",
@@ -3874,7 +3866,7 @@
         "博多"
       ],
       "titleKoEndpoints": [
-        "시모노세키·모지코",
+        "모지코",
         "하카타"
       ],
       "titleJaMatchesStops": true,
@@ -4170,7 +4162,7 @@
         "ja": "鹿児島中央",
         "ko": "가고시마츄오"
       },
-      "stationCount": 56,
+      "stationCount": 57,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
@@ -4230,7 +4222,7 @@
         "ja": "諫早",
         "ko": "이사하야"
       },
-      "stationCount": 13,
+      "stationCount": 15,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
@@ -4274,7 +4266,7 @@
       "ko": "사세보선",
       "first": {
         "id": "station-1190512",
-        "ja": "肥前山口",
+        "ja": "江北",
         "ko": "히젠야마구치"
       },
       "last": {
@@ -4947,7 +4939,7 @@
         "ko": "카나자와"
       },
       "stationCount": 43,
-      "geometryReady": false,
+      "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
         "米原",
@@ -4962,8 +4954,7 @@
       "wiki": null,
       "editorTitleOverride": null,
       "issues": [
-        "KOREAN_TITLE_ENDPOINT_MISMATCH",
-        "ROUTE_BLOCKED"
+        "KOREAN_TITLE_ENDPOINT_MISMATCH"
       ]
     },
     {
@@ -5945,7 +5936,7 @@
       "id": "line-11609",
       "operatorId": "jr-west",
       "ja": "山陽本線(姫路～岡山)",
-      "ko": "산요 본선(히메지~오카야마)",
+      "ko": "산요 본선 (히메지~오카야마)",
       "first": {
         "id": "station-1160821",
         "ja": "姫路",
@@ -6143,7 +6134,7 @@
         "ko": "우타즈"
       },
       "stationCount": 6,
-      "geometryReady": false,
+      "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": null,
       "titleKoEndpoints": null,
@@ -6151,9 +6142,7 @@
       "titleKoMatchesStops": null,
       "wiki": null,
       "editorTitleOverride": null,
-      "issues": [
-        "ROUTE_BLOCKED"
-      ]
+      "issues": []
     },
     {
       "id": "line-11629",
@@ -6411,15 +6400,6 @@
     },
     {
       "kind": "ROUTE_BLOCKED",
-      "id": "line-11416",
-      "operatorId": "jr-central",
-      "title": "다카야마 본선",
-      "start": "岐阜",
-      "end": "富山",
-      "expected": null
-    },
-    {
-      "kind": "ROUTE_BLOCKED",
       "id": "line-11503",
       "operatorId": "jr-central",
       "title": "도카이도 본선(기후~마이바라)",
@@ -6458,15 +6438,6 @@
       "expected": null
     },
     {
-      "kind": "ROUTE_BLOCKED",
-      "id": "line-11409",
-      "operatorId": "jr-east",
-      "title": "오이토선",
-      "start": "松本",
-      "end": "糸魚川",
-      "expected": null
-    },
-    {
       "kind": "KOREAN_TITLE_ENDPOINT_MISMATCH",
       "id": "line-11226",
       "operatorId": "jr-east",
@@ -6485,15 +6456,6 @@
       "title": "도호쿠 본선(구로이소~리후·모리오카)",
       "start": "黒磯",
       "end": "盛岡",
-      "expected": null
-    },
-    {
-      "kind": "ROUTE_BLOCKED",
-      "id": "line-11111",
-      "operatorId": "jr-hokkaido",
-      "title": "히다카 본선",
-      "start": "苫小牧",
-      "end": "鵡川",
       "expected": null
     },
     {
@@ -6579,15 +6541,6 @@
     },
     {
       "kind": "KOREAN_TITLE_ENDPOINT_MISMATCH",
-      "id": "line-kagoshima-arao-yatsushiro",
-      "operatorId": "jr-kyushu",
-      "title": "가고시마 본선(아라오~야스시로)",
-      "start": "荒尾",
-      "end": "八代",
-      "expected": null
-    },
-    {
-      "kind": "KOREAN_TITLE_ENDPOINT_MISMATCH",
       "id": "line-11917",
       "operatorId": "jr-kyushu",
       "title": "가시선(가시이~우미)",
@@ -6650,15 +6603,6 @@
       "expected": null
     },
     {
-      "kind": "ROUTE_BLOCKED",
-      "id": "line-11415",
-      "operatorId": "jr-west",
-      "title": "호쿠리쿠 본선(마이바라~가나자와)",
-      "start": "米原",
-      "end": "金沢",
-      "expected": null
-    },
-    {
       "kind": "KOREAN_TITLE_ENDPOINT_MISMATCH",
       "id": "line-11615",
       "operatorId": "jr-west",
@@ -6674,15 +6618,6 @@
       "title": "산인 본선(도요오카~요나고)",
       "start": "豊岡",
       "end": "米子",
-      "expected": null
-    },
-    {
-      "kind": "ROUTE_BLOCKED",
-      "id": "line-11710",
-      "operatorId": "jr-west",
-      "title": "세토대교선",
-      "start": "茶屋町",
-      "end": "宇多津",
       "expected": null
     }
   ],
