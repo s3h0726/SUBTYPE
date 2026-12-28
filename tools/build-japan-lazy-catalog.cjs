@@ -42,7 +42,7 @@ fs.writeFileSync(runtimeNamePatch,previousRuntimeNames.replace(nameAssignment,()
 const generatedRouteSource=id=>{
   const file=path.join(root,'data/generated/routes',id+'.json');
   if(!fs.existsSync(file))throw Error('Missing canonical signed route: '+id);
-  const digest=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
+  const digest=crypto.createHash('sha256').update(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')).digest('hex').slice(0,12);
   return './data/generated/routes/'+id+'.json?v='+digest;
 };
 const signedRouteSource=id=>stationSignOverrides[id]||['line-99814','line-99815'].includes(id)?generatedRouteSource(id):files.get(id);
