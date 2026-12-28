@@ -52,6 +52,13 @@ const NEX_EXAMPLES=[
   }
 ];
 const pointDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function nexEditorEdit(id){
+ const raw=globalThis.TRT_EDITOR_OVERRIDES?.services?.['nex:'+id];
+ return typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{};
+}
+export function nexEditorRows(){
+ return NEX_EXAMPLES.map(item=>({id:'nex:'+item.id,routeId:'line-11328',nameJa:item.trainName,nameKo:item.nameKo,nameEn:'Narita Express',color:''}));
+}
 export function nexOperatingChoices(baseRoute){
   if(baseRoute?.id!=='line-11328')return [];
   const data=globalThis.TRT_NEX_BRANCH_CANDIDATES;
@@ -59,15 +66,19 @@ export function nexOperatingChoices(baseRoute){
   const stations=new Map((baseRoute.stations||[]).map(st=>[String(st.id),st]));
   return NEX_EXAMPLES.filter(item=>
     data.variants.some(v=>v.id===item.variantId&&v.geometry?.length>=2&&item.stops.every(id=>v.stopIds.includes(id)))
-  ).map(item=>({
+  ).map(item=>{
+    const edit=nexEditorEdit(item.id),name=typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():item.nameKo,
+      color=/^#[0-9a-f]{6}$/i.test(edit.color||'')?edit.color.toUpperCase():'';
+    return{
     kind:'nex',id:item.id,nexVariantId:item.variantId,nexExampleId:item.id,
     originId:item.stops[0],destinationId:item.stops.at(-1),
     originNames:stations.get(item.stops[0])||{ko:item.stops[0]},
     destinationNames:stations.get(item.stops.at(-1))||{ko:item.stops.at(-1)},
-    patternName:{ko:item.nameKo,ja:item.trainName,en:"Narita Express"},
+    patternName:{ko:name,ja:item.trainName,en:"Narita Express"},
+    serviceColor:color,
     trainType:{id:'nex-limited-express',priority:90,names:{ko:'특급',ja:'特急',en:'Limited Express'}},
     direction:item.direction,sourceRouteId:baseRoute.id
-  }));
+  }});
 }
 export function resolveNexOperatingChoice(baseRoute,choice){
   if(baseRoute?.id!=='line-11328'||choice?.kind!=='nex')throw new Error('Invalid Narita Express operating choice');
@@ -97,10 +108,12 @@ export function resolveNexOperatingChoice(baseRoute,choice){
     if(!point||!Number.isFinite(point[0])||!Number.isFinite(point[1]))
       throw new Error('Missing NEX station track point: '+s.id);
   }
-  const service={id:item.id,nameJa:item.trainName,nameKo:item.nameKo,nameEn:'Narita Express',
-    stops:item.stops,trainTypeId:'nex-limited-express',destinationStationId:item.stops.at(-1)};
+  const edit=nexEditorEdit(item.id),name=typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():item.nameKo,
+    color=/^#[0-9a-f]{6}$/i.test(edit.color||'')?edit.color.toUpperCase():'';
+  const service={id:item.id,nameJa:item.trainName,nameKo:name,nameEn:'Narita Express',
+    stops:item.stops,trainTypeId:'nex-limited-express',destinationStationId:item.stops.at(-1),...(color?{color}:{})};
   const directedSegments=stations.slice(0,-1).map((st,i)=>({fromStationId:st.id,toStationId:stations[i+1].id,geometry:geometry.slice(st.geometryIndex,stations[i+1].geometryIndex+1).map(p=>p.slice()),source:'MLIT-N02-2025 combined railway centerline',verified:false}));
-  const route={...baseRoute,stations,geometry,directedSegments,missingSegments:[],reusedSegments:[],services:[service],selectedDirectionId:item.direction,
+  const route={...baseRoute,...(color?{lineColor:color,lineTheme:baseRoute.lineTheme?{...baseRoute.lineTheme,color}:baseRoute.lineTheme}:{}),stations,geometry,directedSegments,missingSegments:[],reusedSegments:[],services:[service],selectedDirectionId:item.direction,
     dataKind:'trainService',geometryReady:true,nexRepresentativeTimetable:true,
     nexTimetableUrl:item.source,nexBranchGeometryStatus:'MLIT_TRACK_CANDIDATE_NOT_RELEASE_APPROVED',
     line:{...baseRoute.line},coverage:'2026 JR East train-level examples; branch geometry sourced from MLIT-N02-2025'};
