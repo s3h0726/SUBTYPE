@@ -28,6 +28,8 @@ jobs:
         run: node tools/test-kr-hangang-other-bus.cjs
       - name: Check bulk RGB editing in the Korean name editor
         run: node tools/test-korean-name-bulk-rgb.cjs
+      - name: Check three-way merge of temporary and remote Korean bus groups
+        run: node tools/test-korean-name-group-merge.cjs
       - name: Verify KORAIL nameboard is installed for real KORAIL journeys
         run: node tools/test-korail-nameplate.cjs
       - name: Verify Enoden EN01-EN15 and photo-style sign
