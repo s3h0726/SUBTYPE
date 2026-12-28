@@ -5,6 +5,10 @@ node --check js/app.bundle.js
 node tools/build-jp-reviewed-services.cjs
 node tools/test-tosakuroshio-split.cjs
 node tools/test-ueno-tokyo-line.cjs
+node tools/test-japan-multiple-operators.cjs
+node tools/test-jr-sanyo-destinations.cjs
+node tools/audit-jr-namuwiki-destinations.cjs
+node tools/test-jr-namuwiki-destinations.cjs
 node tools/test-service-route-resolver.js
 node tools/audit-jp-network.cjs "$work/network.json"
 node tools/bind-jp-through-ids.cjs

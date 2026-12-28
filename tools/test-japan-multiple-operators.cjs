@@ -53,5 +53,5 @@ for(const [i,raw] of routes.entries()){
 assert.equal(changed,Object.keys(boundaries).length);
 context.query='';
 context.operatorFilter='hapi-line-fukui';
-assert.equal(context.filteredRoutes().length,2);
+assert.deepEqual(Array.from(context.filteredRoutes(),r=>r.id).sort(),['line-11415','line-11421','line-hapi']);
 console.log('PASS',routes.length,'Japanese routes,',changed,'multi-operator cards, filters, search and detail payloads');

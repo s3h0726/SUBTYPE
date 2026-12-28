@@ -9,7 +9,42 @@
     "n1470": "https://timetables.jreast.co.jp/2612/train/085/089231.html",
     "kodama924": "https://timetables.jreast.co.jp/2701/train/175/177071.html",
     "nozomi148": "https://timetables.jreast.co.jp/2701/train/060/062971.html",
-    "hayabusa53": "https://timetables.jreast.co.jp/2701/train/110/110851.html"
+    "hayabusa53": "https://timetables.jreast.co.jp/2701/train/110/110851.html",
+    "kounotori1": "https://timetable.jr-odekake.net/train-timetable/90921?date=20261018",
+    "kounotori2": "https://timetable.jr-odekake.net/train-timetable/91101?date=20261024",
+    "kounotori3": "https://timetable.jr-odekake.net/train-timetable/90931?date=20261003",
+    "kounotori4": "https://timetable.jr-odekake.net/train-timetable/114191?date=20261228",
+    "kounotori5": "https://timetable.jr-odekake.net/train-timetable/90941?date=20261007",
+    "kounotori6": "https://timetable.jr-odekake.net/train-timetable/199851?date=20261225",
+    "kounotori7": "https://timetable.jr-odekake.net/train-timetable/199821?date=20261226",
+    "kounotori8": "https://timetable.jr-odekake.net/train-timetable/91081?date=20261227",
+    "kounotori9": "https://timetable.jr-odekake.net/train-timetable/91031?date=20261223",
+    "kounotori10": "https://timetable.jr-odekake.net/train-timetable/91111?date=20261226",
+    "kounotori11": "https://timetable.jr-odekake.net/train-timetable/91041?date=20261229",
+    "kounotori12": "https://timetable.jr-odekake.net/train-timetable/91041?date=20261009",
+    "kounotori13": "https://timetable.jr-odekake.net/train-timetable/199831?date=20261229",
+    "kounotori14": "https://timetable.jr-odekake.net/train-timetable/91131?date=20261223",
+    "kounotori15": "https://timetable.jr-odekake.net/train-timetable/183581?date=20261226",
+    "kounotori16": "https://timetable.jr-odekake.net/train-timetable/199861?date=20261227",
+    "kounotori17": "https://timetable.jr-odekake.net/train-timetable/165101?date=20261226",
+    "kounotori18": "https://timetable.jr-odekake.net/train-timetable/91141?date=20261224",
+    "kounotori19": "https://timetable.jr-odekake.net/train-timetable/176181?date=20260301",
+    "kounotori20": "https://timetable.jr-odekake.net/train-timetable/183592?date=20261225",
+    "kounotori21": "https://timetable.jr-odekake.net/train-timetable/91061?date=20261226",
+    "kounotori22": "https://timetable.jr-odekake.net/train-timetable/144981?date=20261221",
+    "kounotori23": "https://timetable.jr-odekake.net/train-timetable/91001?date=20261204",
+    "kounotori24": "https://timetable.jr-odekake.net/train-timetable/144991?date=20261222",
+    "kounotori25": "https://timetable.jr-odekake.net/train-timetable/199841?date=20261226",
+    "kounotori26": "https://timetable.jr-odekake.net/train-timetable/200311?date=20261121",
+    "kounotori27": "https://timetable.jr-odekake.net/train-timetable/91071?date=20261222",
+    "kounotori28": "https://timetable.jr-odekake.net/train-timetable/145001?date=20261228",
+    "toyama2a": "https://www.chitetsu.co.jp/wp-content/uploads/2026/02/2398199bf8bd2d69b65457b87e4cc62d.pdf",
+    "toyama2b": "https://www.chitetsu.co.jp/wp-content/uploads/2026/02/5d4d23deafce90a9966b668d8b952833.pdf",
+    "toyama3": "https://www.chitetsu.co.jp/wp-content/uploads/2026/02/7a042e5a17a51de1989f2c493cbb1589.pdf",
+    "ogaki": "https://railway.jr-central.co.jp/time-schedule/srch/_pdf/data/202603/tokaido_Ogaki_A_h_d.pdf",
+    "mino": "https://railway.jr-central.co.jp/time-schedule/srch/_pdf/data/202603/tokaido_Mino-akasaka_B_wh_u.pdf",
+    "hapi": "https://www.hapi-line.co.jp/files/uploads/%E6%99%82%E5%88%BB%E8%A1%A8%EF%BC%882026%E5%B9%B4%E6%98%A5%E3%83%80%E3%82%A4%E3%83%A4%E6%94%B9%E6%AD%A3.pdf",
+    "lightline": "https://www.miyarail.co.jp/cms/wp-content/uploads/2026/02/%E7%B3%BB%E7%B5%B1%E5%88%A5%E6%99%82%E5%88%BB%E8%A1%A8-%E5%B9%B3%E6%97%A5%E3%83%80%E3%82%A4%E3%83%A4%E6%94%B9%E6%AD%A3-26%E5%B9%B44%E6%9C%881%E6%97%A5.pdf"
   },
   "patterns": [
     {
@@ -366,9 +401,1107 @@
         "en": "Limited Express Shimanto"
       },
       "color": "#ED1C24"
+    },
+    {
+      "id": "kounotori-1",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ],
+        [
+          "11615",
+          "福知山",
+          "豊岡"
+        ],
+        [
+          "11616",
+          "豊岡",
+          "城崎温泉"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 篠山口 谷川 柏原 福知山 和田山 八鹿 江原 豊岡 城崎温泉",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "forward": [
+          "kounotori1"
+        ],
+        "reverse": [
+          "kounotori18"
+        ]
+      },
+      "forward": "kounotori1",
+      "reverse": "kounotori18"
+    },
+    {
+      "id": "kounotori-19",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 川西池田 中山寺 宝塚 西宮名塩 三田 新三田 相野 篠山口 谷川 柏原 黒井 福知山",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "forward": [
+          "kounotori19",
+          "kounotori21",
+          "kounotori23"
+        ],
+        "reverse": [
+          "kounotori2",
+          "kounotori4"
+        ]
+      },
+      "forward": "kounotori19",
+      "reverse": "kounotori2"
+    },
+    {
+      "id": "300",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ],
+        [
+          "11615",
+          "福知山",
+          "豊岡"
+        ],
+        [
+          "11616",
+          "豊岡",
+          "城崎温泉"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 篠山口 柏原 福知山 和田山 八鹿 江原 豊岡 城崎温泉",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "forward": [
+          "kounotori3",
+          "kounotori5",
+          "kounotori9",
+          "kounotori13"
+        ],
+        "reverse": [
+          "kounotori12",
+          "kounotori14",
+          "kounotori22",
+          "kounotori26",
+          "kounotori28"
+        ]
+      },
+      "forward": "kounotori3",
+      "reverse": "kounotori12"
+    },
+    {
+      "id": "kounotori-6",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 西宮名塩 三田 新三田 相野 篠山口 谷川 柏原 黒井 福知山",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "reverse": [
+          "kounotori6"
+        ]
+      },
+      "reverse": "kounotori6"
+    },
+    {
+      "id": "kounotori-7",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 篠山口 柏原 福知山",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "forward": [
+          "kounotori7",
+          "kounotori11",
+          "kounotori15"
+        ],
+        "reverse": [
+          "kounotori10",
+          "kounotori16",
+          "kounotori24"
+        ]
+      },
+      "forward": "kounotori7",
+      "reverse": "kounotori10"
+    },
+    {
+      "id": "kounotori-8",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 篠山口 谷川 柏原 黒井 福知山",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "reverse": [
+          "kounotori8"
+        ]
+      },
+      "reverse": "kounotori8"
+    },
+    {
+      "id": "kounotori-17",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ],
+        [
+          "11615",
+          "福知山",
+          "豊岡"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 篠山口 柏原 福知山 和田山 八鹿 江原 豊岡",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "forward": [
+          "kounotori17"
+        ]
+      },
+      "forward": "kounotori17"
+    },
+    {
+      "id": "kounotori-20",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ],
+        [
+          "99608",
+          "福知山",
+          "宮津"
+        ],
+        [
+          "99609",
+          "宮津",
+          "天橋立"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 篠山口 柏原 福知山 大江 宮津 天橋立",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "reverse": [
+          "kounotori20"
+        ]
+      },
+      "reverse": "kounotori20"
+    },
+    {
+      "id": "kounotori-25",
+      "template": "300",
+      "trackSource": "workspace",
+      "legs": [
+        [
+          "11602",
+          "新大阪",
+          "大阪"
+        ],
+        [
+          "11603",
+          "大阪",
+          "尼崎"
+        ],
+        [
+          "11629",
+          "尼崎",
+          "篠山口"
+        ],
+        [
+          "11630",
+          "篠山口",
+          "福知山"
+        ]
+      ],
+      "stops": "新大阪 大阪 尼崎 宝塚 三田 新三田 相野 篠山口 谷川 柏原 黒井 福知山",
+      "type": {
+        "ko": "특급 고노토리",
+        "en": "Limited Express Kounotori"
+      },
+      "trains": {
+        "forward": [
+          "kounotori25",
+          "kounotori27"
+        ]
+      },
+      "forward": "kounotori25"
+    },
+    {
+      "id": "1144",
+      "template": "1144",
+      "legs": [
+        [
+          "99413",
+          "南富山駅前",
+          "富山大学前"
+        ]
+      ],
+      "stops": [
+        "南富山駅前",
+        "大町",
+        "堀川小泉",
+        "小泉町",
+        "西中野",
+        "広貫堂前",
+        "上本町",
+        "西町",
+        "中町（西町北）",
+        "荒町",
+        "桜橋",
+        "電気ビル前",
+        "地鉄ビル前",
+        "電鉄富山駅・エスタ前",
+        "富山駅",
+        "新富町",
+        "県庁前",
+        "丸の内",
+        "諏訪川原",
+        "安野屋",
+        "トヨタモビリティ富山 Gスクエア五福前",
+        "富山大学前"
+      ],
+      "forward": "toyama2a",
+      "reverse": null,
+      "type": {
+        "ko": "2계통",
+        "en": "Route 2"
+      }
+    },
+    {
+      "id": "toyama-2-inbound",
+      "template": "1144",
+      "legs": [
+        [
+          "99413",
+          "南富山駅前",
+          "富山大学前"
+        ]
+      ],
+      "stops": [
+        "南富山駅前",
+        "大町",
+        "堀川小泉",
+        "小泉町",
+        "西中野",
+        "広貫堂前",
+        "上本町",
+        "西町",
+        "荒町",
+        "桜橋",
+        "電気ビル前",
+        "地鉄ビル前",
+        "電鉄富山駅・エスタ前",
+        "富山駅",
+        "新富町",
+        "県庁前",
+        "丸の内",
+        "諏訪川原",
+        "安野屋",
+        "トヨタモビリティ富山 Gスクエア五福前",
+        "富山大学前"
+      ],
+      "forward": null,
+      "reverse": "toyama2b",
+      "type": {
+        "ko": "2계통",
+        "en": "Route 2"
+      }
+    },
+    {
+      "id": "1145",
+      "template": "1145",
+      "legs": [
+        [
+          "99422",
+          "富山駅",
+          "富山駅"
+        ]
+      ],
+      "stops": [
+        "富山駅",
+        "新富町",
+        "県庁前",
+        "丸の内",
+        "国際会議場前",
+        "大手モール",
+        "グランドプラザ前",
+        "中町（西町北）",
+        "荒町",
+        "桜橋",
+        "電気ビル前",
+        "地鉄ビル前",
+        "電鉄富山駅・エスタ前",
+        "富山駅"
+      ],
+      "forward": "toyama3",
+      "reverse": null,
+      "type": {
+        "ko": "3계통 순환선",
+        "en": "Route 3 Loop"
+      }
+    },
+    {
+      "id": "151",
+      "template": "151",
+      "legs": [
+        [
+          "11503",
+          "大垣",
+          "美濃赤坂"
+        ]
+      ],
+      "stops": [
+        "大垣",
+        "荒尾",
+        "美濃赤坂"
+      ],
+      "forward": "ogaki",
+      "reverse": "mino",
+      "type": {
+        "ko": "보통(미노아카사카 지선)",
+        "en": "Local (Mino-Akasaka Line)"
+      }
+    },
+    {
+      "id": "964",
+      "template": "964",
+      "legs": [
+        [
+          "99428",
+          "敦賀",
+          "福井"
+        ]
+      ],
+      "stops": "敦賀 今庄 武生 鯖江 福井",
+      "trains": {
+        "forward": [
+          "hapi:1021M"
+        ]
+      },
+      "forward": "hapi:1021M"
+    },
+    {
+      "id": "hapi-1022",
+      "template": "964",
+      "legs": [
+        [
+          "99428",
+          "敦賀",
+          "福井"
+        ]
+      ],
+      "stops": "敦賀 南条 しきぶ 武生 鯖江 福井",
+      "trains": {
+        "reverse": [
+          "hapi:1022M"
+        ]
+      },
+      "reverse": "hapi:1022M"
+    },
+    {
+      "id": "hapi-1023",
+      "template": "964",
+      "legs": [
+        [
+          "99428",
+          "敦賀",
+          "福井"
+        ]
+      ],
+      "stops": "敦賀 南条 武生 鯖江 福井",
+      "trains": {
+        "forward": [
+          "hapi:1023M"
+        ]
+      },
+      "forward": "hapi:1023M"
+    },
+    {
+      "id": "1171",
+      "template": "1171",
+      "legs": [
+        [
+          "99428",
+          "敦賀",
+          "福井"
+        ]
+      ],
+      "stops": "敦賀 今庄 南条 しきぶ 武生 鯖江 北鯖江 大土呂 越前花堂 福井",
+      "trains": {
+        "forward": [
+          "hapi:1035M",
+          "hapi:1037M"
+        ],
+        "reverse": [
+          "hapi:1034M",
+          "hapi:1036M"
+        ]
+      },
+      "forward": "hapi:1035M",
+      "reverse": "hapi:1034M"
+    },
+    {
+      "id": "hapi-local",
+      "template": "501",
+      "legs": [
+        [
+          "99428",
+          "敦賀",
+          "福井"
+        ]
+      ],
+      "stops": "敦賀 南今庄 今庄 湯尾 南条 王子保 しきぶ 武生 鯖江 北鯖江 大土呂 越前花堂 福井",
+      "trains": {
+        "forward": [
+          "hapi:1221M"
+        ],
+        "reverse": [
+          "hapi:1220M"
+        ]
+      },
+      "forward": "hapi:1221M",
+      "reverse": "hapi:1220M"
+    },
+    {
+      "id": "978",
+      "template": "978",
+      "legs": [
+        [
+          "99345",
+          "宇都宮駅東口",
+          "芳賀・高根沢工業団地"
+        ]
+      ],
+      "stops": [
+        "宇都宮駅東口",
+        "東宿郷",
+        "駅東公園前",
+        "峰",
+        "陽東3丁目",
+        "宇都宮大学陽東キャンパス",
+        "平石",
+        "平石中央小学校前",
+        "飛山城跡",
+        "清陵高校前",
+        "清原地区市民センター前",
+        "グリーンスタジアム前",
+        "ゆいの杜西",
+        "ゆいの杜中央",
+        "ゆいの杜東",
+        "芳賀台",
+        "芳賀町工業団地管理センター前",
+        "かしの森公園前",
+        "芳賀・高根沢工業団地"
+      ],
+      "forward": "lightline:05:50",
+      "reverse": "lightline:05:26"
+    },
+    {
+      "id": "576",
+      "template": "576",
+      "legs": [
+        [
+          "99345",
+          "宇都宮駅東口",
+          "芳賀・高根沢工業団地"
+        ]
+      ],
+      "stops": [
+        "宇都宮駅東口",
+        "宇都宮大学陽東キャンパス",
+        "平石",
+        "清陵高校前",
+        "清原地区市民センター前",
+        "グリーンスタジアム前",
+        "ゆいの杜西",
+        "ゆいの杜中央",
+        "ゆいの杜東",
+        "芳賀台",
+        "芳賀町工業団地管理センター前",
+        "かしの森公園前",
+        "芳賀・高根沢工業団地"
+      ],
+      "forward": "lightline:07:00",
+      "reverse": null
+    },
+    {
+      "id": "lrt-hiraishi-east",
+      "template": "978",
+      "legs": [
+        [
+          "99345",
+          "平石",
+          "芳賀・高根沢工業団地"
+        ]
+      ],
+      "stops": [
+        "平石",
+        "平石中央小学校前",
+        "飛山城跡",
+        "清陵高校前",
+        "清原地区市民センター前",
+        "グリーンスタジアム前",
+        "ゆいの杜西",
+        "ゆいの杜中央",
+        "ゆいの杜東",
+        "芳賀台",
+        "芳賀町工業団地管理センター前",
+        "かしの森公園前",
+        "芳賀・高根沢工業団地"
+      ],
+      "forward": "lightline:04:50",
+      "reverse": null
+    },
+    {
+      "id": "lrt-stadium",
+      "template": "978",
+      "legs": [
+        [
+          "99345",
+          "宇都宮駅東口",
+          "グリーンスタジアム前"
+        ]
+      ],
+      "stops": [
+        "宇都宮駅東口",
+        "東宿郷",
+        "駅東公園前",
+        "峰",
+        "陽東3丁目",
+        "宇都宮大学陽東キャンパス",
+        "平石",
+        "平石中央小学校前",
+        "飛山城跡",
+        "清陵高校前",
+        "清原地区市民センター前",
+        "グリーンスタジアム前"
+      ],
+      "forward": "lightline:06:51",
+      "reverse": "lightline:07:24"
+    },
+    {
+      "id": "lrt-hiraishi-west",
+      "template": "978",
+      "legs": [
+        [
+          "99345",
+          "宇都宮駅東口",
+          "平石"
+        ]
+      ],
+      "stops": [
+        "宇都宮駅東口",
+        "東宿郷",
+        "駅東公園前",
+        "峰",
+        "陽東3丁目",
+        "宇都宮大学陽東キャンパス",
+        "平石"
+      ],
+      "forward": null,
+      "reverse": "lightline:05:30"
     }
   ],
   "previous": {
+    "151": {
+      "id": "151",
+      "type": {
+        "ja": "普通(美濃赤坂線)",
+        "ko": "보통(미노아카사카 지선)",
+        "en": "Local(Mino-Akasaka Line)",
+        "kind": 1,
+        "priority": 0,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "11503",
+          "stations": [
+            [
+              "大垣",
+              0
+            ],
+            [
+              "荒尾",
+              0
+            ],
+            [
+              "美濃赤坂",
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "300": {
+      "id": "300",
+      "type": {
+        "ja": "こうのとり",
+        "ko": "고노토리",
+        "en": "Kounotori",
+        "kind": 4,
+        "priority": 0,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "11602",
+          "stations": [
+            [
+              "新大阪",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11629",
+          "stations": [
+            [
+              "新大阪",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11602",
+          "stations": [
+            [
+              "大阪",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11603",
+          "stations": [
+            [
+              "大阪",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11629",
+          "stations": [
+            [
+              "大阪",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11603",
+          "stations": [
+            [
+              "塚本",
+              1
+            ]
+          ]
+        },
+        {
+          "lineCode": "11629",
+          "stations": [
+            [
+              "塚本",
+              1
+            ]
+          ]
+        },
+        {
+          "lineCode": "11603",
+          "stations": [
+            [
+              "尼崎",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11629",
+          "stations": [
+            [
+              "尼崎",
+              0
+            ],
+            [
+              "塚口",
+              1
+            ],
+            [
+              "猪名寺",
+              1
+            ],
+            [
+              "伊丹",
+              1
+            ],
+            [
+              "北伊丹",
+              1
+            ],
+            [
+              "川西池田",
+              2
+            ],
+            [
+              "中山寺",
+              2
+            ],
+            [
+              "宝塚",
+              0
+            ],
+            [
+              "生瀬",
+              1
+            ],
+            [
+              "西宮名塩",
+              2
+            ],
+            [
+              "武田尾",
+              1
+            ],
+            [
+              "道場",
+              1
+            ],
+            [
+              "三田",
+              0
+            ],
+            [
+              "新三田",
+              2
+            ],
+            [
+              "広野",
+              1
+            ],
+            [
+              "相野",
+              2
+            ],
+            [
+              "藍本",
+              1
+            ],
+            [
+              "草野",
+              1
+            ],
+            [
+              "古市",
+              1
+            ],
+            [
+              "南矢代",
+              1
+            ],
+            [
+              "篠山口",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11630",
+          "stations": [
+            [
+              "篠山口",
+              0
+            ],
+            [
+              "丹波大山",
+              1
+            ],
+            [
+              "下滝",
+              1
+            ],
+            [
+              "谷川",
+              2
+            ],
+            [
+              "柏原",
+              0
+            ],
+            [
+              "石生",
+              1
+            ],
+            [
+              "黒井",
+              2
+            ],
+            [
+              "市島",
+              1
+            ],
+            [
+              "丹波竹田",
+              1
+            ],
+            [
+              "福知山",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11615",
+          "stations": [
+            [
+              "福知山",
+              0
+            ],
+            [
+              "上川口",
+              1
+            ],
+            [
+              "下夜久野",
+              1
+            ],
+            [
+              "上夜久野",
+              1
+            ],
+            [
+              "梁瀬",
+              1
+            ],
+            [
+              "和田山",
+              0
+            ],
+            [
+              "養父",
+              1
+            ],
+            [
+              "八鹿",
+              0
+            ],
+            [
+              "江原",
+              0
+            ],
+            [
+              "国府",
+              1
+            ],
+            [
+              "豊岡",
+              0
+            ]
+          ]
+        },
+        {
+          "lineCode": "11616",
+          "stations": [
+            [
+              "豊岡",
+              0
+            ],
+            [
+              "玄武洞",
+              1
+            ],
+            [
+              "城崎温泉",
+              0
+            ]
+          ]
+        }
+      ]
+    },
     "366": {
       "id": "366",
       "type": {
@@ -685,6 +1818,100 @@
             ],
             [
               "長崎",
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "576": {
+      "id": "576",
+      "type": {
+        "ja": "快速",
+        "ko": "쾌속",
+        "en": "Rapid",
+        "kind": 2,
+        "priority": 0,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "99345",
+          "stations": [
+            [
+              "宇都宮駅東口",
+              0
+            ],
+            [
+              "東宿郷",
+              1
+            ],
+            [
+              "駅東公園前",
+              1
+            ],
+            [
+              "峰",
+              1
+            ],
+            [
+              "陽東3丁目",
+              1
+            ],
+            [
+              "宇都宮大学陽東キャンパス",
+              0
+            ],
+            [
+              "平石",
+              0
+            ],
+            [
+              "平石中央小学校前",
+              1
+            ],
+            [
+              "飛山城跡",
+              1
+            ],
+            [
+              "清陵高校前",
+              0
+            ],
+            [
+              "清原地区市民センター前",
+              0
+            ],
+            [
+              "グリーンスタジアム前",
+              0
+            ],
+            [
+              "ゆいの杜西",
+              0
+            ],
+            [
+              "ゆいの杜中央",
+              0
+            ],
+            [
+              "ゆいの杜東",
+              0
+            ],
+            [
+              "芳賀台",
+              0
+            ],
+            [
+              "芳賀町工業団地管理センター前",
+              0
+            ],
+            [
+              "かしの森公園前",
+              0
+            ],
+            [
+              "芳賀・高根沢工業団地",
               0
             ]
           ]
@@ -1458,6 +2685,474 @@
           ]
         }
       ]
+    },
+    "964": {
+      "id": "964",
+      "type": {
+        "ja": "快速",
+        "ko": "쾌속",
+        "en": "Rapid",
+        "kind": 2,
+        "priority": 0,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "99428",
+          "stations": [
+            [
+              "敦賀",
+              0
+            ],
+            [
+              "南今庄",
+              1
+            ],
+            [
+              "今庄",
+              2
+            ],
+            [
+              "湯尾",
+              1
+            ],
+            [
+              "南条",
+              0
+            ],
+            [
+              "王子保",
+              1
+            ],
+            [
+              "しきぶ",
+              2
+            ],
+            [
+              "武生",
+              0
+            ],
+            [
+              "鯖江",
+              0
+            ],
+            [
+              "北鯖江",
+              1
+            ],
+            [
+              "大土呂",
+              1
+            ],
+            [
+              "越前花堂",
+              1
+            ],
+            [
+              "福井",
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "978": {
+      "id": "978",
+      "type": {
+        "ja": "各駅停車",
+        "ko": "각역정차",
+        "en": "Local",
+        "kind": 0,
+        "priority": 2,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "99345",
+          "stations": [
+            [
+              "宇都宮駅東口",
+              0
+            ],
+            [
+              "東宿郷",
+              0
+            ],
+            [
+              "駅東公園前",
+              0
+            ],
+            [
+              "峰",
+              0
+            ],
+            [
+              "陽東3丁目",
+              0
+            ],
+            [
+              "宇都宮大学陽東キャンパス",
+              0
+            ],
+            [
+              "平石",
+              0
+            ],
+            [
+              "平石中央小学校前",
+              0
+            ],
+            [
+              "飛山城跡",
+              0
+            ],
+            [
+              "清陵高校前",
+              0
+            ],
+            [
+              "清原地区市民センター前",
+              0
+            ],
+            [
+              "グリーンスタジアム前",
+              0
+            ],
+            [
+              "ゆいの杜西",
+              0
+            ],
+            [
+              "ゆいの杜中央",
+              0
+            ],
+            [
+              "ゆいの杜東",
+              0
+            ],
+            [
+              "芳賀台",
+              0
+            ],
+            [
+              "芳賀町工業団地管理センター前",
+              0
+            ],
+            [
+              "かしの森公園前",
+              0
+            ],
+            [
+              "芳賀・高根沢工業団地",
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "1144": {
+      "id": "1144",
+      "type": {
+        "ja": "普通",
+        "ko": "보통",
+        "en": "Local",
+        "kind": 0,
+        "priority": 2,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "99413",
+          "stations": [
+            [
+              "南富山駅前",
+              0
+            ],
+            [
+              "大町",
+              0
+            ],
+            [
+              "堀川小泉",
+              0
+            ],
+            [
+              "小泉町",
+              0
+            ],
+            [
+              "西中野",
+              0
+            ],
+            [
+              "広貫堂前",
+              0
+            ],
+            [
+              "上本町",
+              0
+            ],
+            [
+              "西町",
+              0
+            ],
+            [
+              "中町（西町北）",
+              0
+            ],
+            [
+              "荒町",
+              0
+            ],
+            [
+              "桜橋",
+              0
+            ],
+            [
+              "電気ビル前",
+              0
+            ],
+            [
+              "地鉄ビル前",
+              0
+            ],
+            [
+              "電鉄富山駅・エスタ前",
+              0
+            ],
+            [
+              "富山駅",
+              0
+            ],
+            [
+              "新富町",
+              0
+            ],
+            [
+              "県庁前",
+              0
+            ],
+            [
+              "丸の内",
+              0
+            ],
+            [
+              "諏訪川原",
+              0
+            ],
+            [
+              "安野屋",
+              0
+            ],
+            [
+              "トヨタモビリティ富山 Gスクエア五福前",
+              0
+            ],
+            [
+              "富山大学前",
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "1145": {
+      "id": "1145",
+      "type": {
+        "ja": "普通",
+        "ko": "보통",
+        "en": "Local",
+        "kind": 0,
+        "priority": 2,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "99422",
+          "stations": [
+            [
+              "富山駅",
+              0
+            ],
+            [
+              "新富町",
+              0
+            ],
+            [
+              "県庁前",
+              0
+            ],
+            [
+              "丸の内",
+              0
+            ],
+            [
+              "国際会議場前",
+              0
+            ],
+            [
+              "大手モール",
+              0
+            ],
+            [
+              "グランドプラザ前",
+              0
+            ],
+            [
+              "中町（西町北）",
+              0
+            ],
+            [
+              "荒町",
+              0
+            ],
+            [
+              "桜橋",
+              0
+            ],
+            [
+              "電気ビル前",
+              0
+            ],
+            [
+              "地鉄ビル前",
+              0
+            ],
+            [
+              "電鉄富山駅・エスタ前",
+              0
+            ],
+            [
+              "富山駅",
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "1171": {
+      "id": "1171",
+      "type": {
+        "ja": "区間快速",
+        "ko": "구간쾌속",
+        "en": "Regional Rapid",
+        "kind": 2,
+        "priority": 0,
+        "direction": 0
+      },
+      "segments": [
+        {
+          "lineCode": "99428",
+          "stations": [
+            [
+              "敦賀",
+              0
+            ],
+            [
+              "南今庄",
+              1
+            ],
+            [
+              "今庄",
+              0
+            ],
+            [
+              "湯尾",
+              1
+            ],
+            [
+              "南条",
+              0
+            ],
+            [
+              "王子保",
+              1
+            ],
+            [
+              "しきぶ",
+              0
+            ],
+            [
+              "武生",
+              0
+            ],
+            [
+              "鯖江",
+              0
+            ],
+            [
+              "北鯖江",
+              0
+            ],
+            [
+              "大土呂",
+              0
+            ],
+            [
+              "越前花堂",
+              0
+            ],
+            [
+              "福井",
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "cards": {
+    "line-jr-central-minoakasaka": {
+      "code": "11503",
+      "ids": [
+        "151"
+      ],
+      "replaceService": "minoakasaka-local"
+    },
+    "line-toyama-city-2": {
+      "code": "99413",
+      "ids": [
+        "1144",
+        "toyama-2-inbound"
+      ],
+      "replaceService": "local"
+    },
+    "line-toyama-city-3": {
+      "code": "99422",
+      "ids": [
+        "1145"
+      ],
+      "replaceService": "local"
+    },
+    "line-hapi": {
+      "code": "99428",
+      "ids": [
+        "501",
+        "hapi-local",
+        "964",
+        "hapi-1022",
+        "hapi-1023",
+        "1171"
+      ],
+      "replaceService": "local"
+    },
+    "line-99345": {
+      "code": "99345",
+      "ids": [
+        "978",
+        "576",
+        "lrt-hiraishi-east",
+        "lrt-stadium",
+        "lrt-hiraishi-west"
+      ],
+      "replaceService": "local"
+    }
+  },
+  "retired": {
+    "681": {
+      "lastService": "2022-03-11",
+      "source": "https://www.pref.okayama.jp/uploaded/life/994541_9582713_misc.pdf#page=4",
+      "report": "https://railf.jp/news/2022/03/12/201000.html"
     }
   }
 }

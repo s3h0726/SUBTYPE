@@ -50,14 +50,50 @@ const honanchoBranch=ws.routes.find(r=>r.id==='line-28002-honancho-branch');
 const honanchoExtraStations=(honanchoBranch?.stations||[]).filter(station=>String(station.id)!=='station-003643');
 const passengerStations=r=>r.id==='line-28002'?[...(r.stations||[]),...honanchoExtraStations]:(r.stations||[]);
 const categoryOverrides=JSON.parse(fs.readFileSync(path.join(root,'data/japan-route-category-overrides.json'),'utf8')).categoryByRouteId;
-const routes=ws.routes.map(r=>({id:r.id,category:categoryOverrides[r.id]||r.category,mode:r.mode||'rail',countryId:r.countryId||'jp',operatorId:r.operatorId,operator:r.operator,line:r.line,code:r.code||'',lineColor:r.lineColor||r.color||'#777777',loop:!!r.loop,...(r.parentLineId?{parentLineId:r.parentLineId}:{}),...(r.visibility?{visibility:r.visibility}:{}),...(r.legacyRouteAliasFor?{legacyRouteAliasFor:r.legacyRouteAliasFor}:{}),stationCount:passengerStations(r).length,lazySource:r.id==='line-28002-honancho-branch'?generatedRouteSource(r.id):signedRouteSource(r.id),searchStations:passengerStations(r).flatMap(s=>[s.names?.ja||s.ja,s.names?.ko||s.ko].filter(Boolean)),...(typeof r.geometryReady==='boolean'?{geometryReady:r.geometryReady}:{}),...(r.playable===false?{playable:false}:(r.geometryReady===true?{playable:true}:{}))}));
+const serviceTracks={window:{}};
+require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'js/japan-service-tracks.js'),'utf8'),serviceTracks);
+const auxiliary=serviceTracks.window.TRT_JP_TRACKS;
+// Publish passenger cards sourced from existing N02 auxiliary tracks without
+// cloning their geometry into the workspace chunks or inventing station IDs.
+const publishedTracks=[...ws.routes];
+const defaultLineColor='#777777';
+function publishTrack(track){
+ if(!track?.geometryReady||publishedTracks.some(r=>r.id===track.id))throw Error('Missing or duplicate passenger track');
+ const directedSegments=track.stations.slice(1).map((to,i)=>{
+  const from=track.stations[i];
+  const geometry=track.geometry.slice(from.geometryIndex,to.geometryIndex+1);
+  if(geometry.length<2)throw Error('Incomplete track to '+to.ja);
+  return {fromStationId:from.id,toStationId:to.id,geometry,source:track.source};
+ });
+ const route={...track,directedSegments,missingSegments:[]};
+ publishedTracks.push(route);
+ if(!ws.index.operators.some(op=>op.id===route.operatorId))ws.index.operators.push({id:route.operatorId,names:route.operator});
+ fs.writeFileSync(path.join(root,'data/generated/routes',route.id+'.json'),JSON.stringify({route})+'\n');
+ files.set(route.id,generatedRouteSource(route.id));
+}
+const hapi=auxiliary.hapi;
+publishTrack({...hapi,operator:{...hapi.operator,ko:'하피라인 후쿠이'},category:'third-sector',
+ line:{...hapi.line,ko:'하피라인 후쿠이선',en:'Hapi-Line Fukui Line'}});
+const lightline=require('../data/jp-utsunomiya-track.json');
+const labels=require('../data/jp-utsunomiya-names.json');
+const stations=lightline.stations.map((station,i)=>{
+ const names=labels.stations[i],code=String(i+1).padStart(2,'0');
+ if(names.ja!==station.ja)throw Error('Lightline stop order '+station.ja);
+ const [latitude,longitude]=lightline.geometry[station.geometryIndex];
+ return {...station,...names,stationMasterId:station.id,order:i+1,latitude,longitude,
+   stationCode:code,officialCode:code,hasOfficialStationCode:true};
+});
+publishTrack({id:'line-99345',operator:labels.operator,operatorId:labels.operatorId,line:labels.line,
+ category:'tram',countryId:'jp',mode:'rail',stations,geometry:lightline.geometry,source:lightline.source,
+ credit:lightline.credit,playable:true,geometryReady:true,loop:false,lineColor:defaultLineColor});
+const routes=publishedTracks.map(r=>({id:r.id,category:categoryOverrides[r.id]||r.category,mode:r.mode||'rail',countryId:r.countryId||'jp',operatorId:r.operatorId,operator:r.operator,line:r.line,code:r.code||'',lineColor:r.lineColor||r.color||defaultLineColor,loop:!!r.loop,...(r.parentLineId?{parentLineId:r.parentLineId}:{}),...(r.visibility?{visibility:r.visibility}:{}),...(r.legacyRouteAliasFor?{legacyRouteAliasFor:r.legacyRouteAliasFor}:{}),stationCount:passengerStations(r).length,lazySource:r.id==='line-28002-honancho-branch'?generatedRouteSource(r.id):signedRouteSource(r.id),searchStations:passengerStations(r).flatMap(s=>[s.names?.ja||s.ja,s.names?.ko||s.ko].filter(Boolean)),...(typeof r.geometryReady==='boolean'?{geometryReady:r.geometryReady}:{}),...(r.playable===false?{playable:false}:(r.geometryReady===true?{playable:true}:{}))}));
 // Require shared IDs or a documented transfer. Distance only bounds candidates.
 const transferGroups=JSON.parse(fs.readFileSync(path.join(root,'data/japan-named-transfer-groups.json'),'utf8')).groups;
 const validPoint=s=>Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))
   &&Math.abs(Number(s.latitude))<=90&&Math.abs(Number(s.longitude))<=180;
 const distanceKm=(a,b)=>Math.hypot((Number(a.latitude)-Number(b.latitude))*111.195,
   (Number(a.longitude)-Number(b.longitude))*111.195*Math.cos(Number(b.latitude)*Math.PI/180));
-const transferEntries=ws.routes.filter(r=>r.visibility!=='internal'&&r.playable!==false)
+const transferEntries=publishedTracks.filter(r=>r.visibility!=='internal'&&r.playable!==false)
   .flatMap(route=>(route.stations||[]).filter(validPoint).map(station=>({routeId:route.id,
     stationId:String(station.transferStationId||station.stationMasterId||station.id||''),
     name:String(station.ja||''),latitude:Number(station.latitude),longitude:Number(station.longitude)})));
@@ -65,7 +101,7 @@ const byIdentity=new Map;
 for(const entry of transferEntries){
   if(entry.stationId){if(!byIdentity.has(entry.stationId))byIdentity.set(entry.stationId,[]);byIdentity.get(entry.stationId).push(entry)}
 }
-const transferNeighbors=new Map(ws.routes.map(r=>[r.id,new Set]));
+const transferNeighbors=new Map(publishedTracks.map(r=>[r.id,new Set]));
 const transferAudit={identityLinks:0,nearbySameNameLinks:0,namedGroupLinks:0,farApartSharedIds:0};
 const connectedPairs=new Set;
 function addTransfer(a,b,kind){
@@ -96,7 +132,7 @@ for(const group of transferGroups){
 }
 const neighboringLines=Object.fromEntries([...transferNeighbors].filter(([,ids])=>ids.size)
   .map(([id,ids])=>[id,[...ids].sort()]));
-const neighborAudit={schemaVersion:1,generated:ws.generated,routeCount:ws.routes.length,
+const neighborAudit={schemaVersion:1,generated:ws.generated,routeCount:publishedTracks.length,
   neighborRouteCount:Object.keys(neighboringLines).length,groupCount:transferGroups.length,
   ...transferAudit};
 fs.writeFileSync(path.join(root,'data/generated/japan-transfer-neighbors.json'),
@@ -158,9 +194,6 @@ const previewSimplify=points=>{
  return points.filter((_,i)=>i%stride===0||i===points.length-1).map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
 };
 const workspaceRouteById=new Map(ws.routes.map(r=>[r.id,r]));
-const serviceTracks={window:{}};
-require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'js/japan-service-tracks.js'),'utf8'),serviceTracks);
-const auxiliary=serviceTracks.window.TRT_JP_TRACKS;
 const previews={};
 for(const card of iyotetsuPublished){
  if(card.id==='line-11327'){

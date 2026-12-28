@@ -10,7 +10,14 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>report.errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('trt-country','jp');localStorage.setItem('trt:settings',JSON.stringify({theme:'dark',motion:false,sound:false,stationAdvance:'auto'}))});
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>globalThis.__JP_NAME_QA__?.routes().some(r=>r.id==='line-99511'),{},{timeout:60000});
- const cases=process.env.JP_REVIEWED==='1'?[
+ const cases=process.env.JP_FOLLOWUP==='1'?[
+  ['line-99345','forward','576'],['line-99345','reverse','lrt-stadium'],
+  ['line-hapi','forward','964'],['line-hapi','reverse','hapi-1022'],['line-hapi','reverse','1171'],
+  ['line-11629','forward','300'],['line-11603','forward','kounotori-1'],
+  ['line-11630','reverse','kounotori-6'],['line-99609','reverse','kounotori-20'],
+  ['line-jr-central-minoakasaka','forward','151'],['line-toyama-city-2','forward','1144'],
+  ['line-toyama-city-2','reverse','toyama-2-inbound'],['line-toyama-city-3','forward','1145']
+ ]:process.env.JP_REVIEWED==='1'?[
   ['line-99814','forward','813'],['line-99815','reverse','ashizuri-6'],
   ['line-11903','forward','366'],['shinkansen-nishi-kyushu','reverse','kamome'],
   ['line-11327','forward','narita-chiba']

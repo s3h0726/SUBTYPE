@@ -34,7 +34,7 @@ for(const r of routes){
  }
  if(history[r.id])assert.equal(history[r.id][1],r.line.en,r.id);
  effective(r.id,r.lineColor);
- assert(r.line.en&&!/sen\b/i.test(r.line.en.replace(/Shinkansen/gi,'')),r.id+' '+r.line.en);
+ assert(r.line.en&&!/sen\b/i.test(r.line.en.split(' (')[0].replace(/Shinkansen/gi,'')),r.id+' '+r.line.en);
 }
 assert.deepEqual(summary.indirectEditorRows.sort(),['line-11103','line-30005','line-99601']);
 for(const [sample,,, ...codes] of [...colors.central,...colors.west,...colors.shikoku,...colors.north])for(const code of codes){
@@ -79,7 +79,7 @@ for(const s of run.services){
  const rule=reviewed.get(id);
  if(!rule)continue;
  assert(rule[s.direction]&&sources[rule[s.direction].split(':')[0]],key);
- const stops=rule.stops.split(' ');
+ const stops=Array.isArray(rule.stops)?rule.stops.slice():rule.stops.split(' ');
  if(s.direction==='reverse')stops.reverse();
  assert.deepEqual(s.stops,stops,key);
 }
@@ -87,7 +87,17 @@ for(const p of patterns)for(const [code] of p.legs)for(const direction of ['forw
  if(p[direction])assert(run.services.some(s=>s.choice==='catalog:'+code+':'+p.id+':'+direction),p.id+' '+code+' '+direction);
 }
 summary.catalog=catalog.size;summary.offered=offered.size;
-summary.unexposed=[...catalog.keys()].filter(id=>!offered.has(id));
+summary.retired=[];
+summary.unexposed=[];
+const retired=require('../data/jp-verified-services.json').retired;
+for(const [id,p] of catalog){
+ if(p.lastService){
+  assert(!offered.has(id)&&retired[id]?.lastService===p.lastService&&retired[id].source,id);
+  summary.retired.push(id);
+ }else if(!offered.has(id))summary.unexposed.push(id);
+}
+assert.deepEqual(summary.retired.sort(),Object.keys(retired).sort());
+summary.active=summary.catalog-summary.retired.length;
 summary.duplicateCandidates=[...new Set(summary.duplicateCandidates.map(pair=>pair.sort().join('/')))];
 summary.reviewed=patterns.length;
 assert.deepEqual(summary.englishReview,[],'missing or untranslated game service names');
