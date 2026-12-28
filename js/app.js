@@ -1001,7 +1001,7 @@ function resolvedJrCatalogSegments(pattern){
   });
 }
 
-function catalogPatternChoice(route,pattern,reverse=false){
+function catalogPatternChoice(route,pattern,reverse=false,catalogLineCode=''){
   const allSegments=resolvedJrCatalogSegments(pattern),base=allSegments.filter(s=>s.stations?.length>=2),
     segments=reverse?base.slice().reverse().map(s=>({...s,stations:s.stations.slice().reverse()})):base;
   const first=segments[0]?.stations?.[0]?.[0]||route.stations?.[0]?.ja||'',
@@ -1019,8 +1019,14 @@ function catalogPatternChoice(route,pattern,reverse=false){
   const unmatchedReason=missingTrack?.segment.lineCode==='11612'&&missingTrack.missing.includes('門司')
     ?'시모노세키~모지(JR 큐슈) 실제 선로가 미등록되어 이 직통계통을 플레이할 수 없습니다.'
     :missingTrack?'실제 노선에 없는 정차역: '+missingTrack.missing.slice(0,4).join(', '):null;
-  const type={id:`catalog-type-${pattern.id}`,names:{ja:pattern.type?.ja||'',ko:pattern.type?.ko||'',en:pattern.type?.en||''},priority:Number(pattern.type?.priority||0),kind:Number(pattern.type?.kind||0)};
-  return{kind:'catalog',id:`catalog:${pattern.id}:${reverse?'reverse':'forward'}`,originId:`catalog:${pattern.id}:${reverse?'reverse':'forward'}:origin`,destinationId:`catalog:${pattern.id}:${reverse?'reverse':'forward'}:destination`,originNames:origin,destinationNames:destination,trainType:type,patternName:type.names,throughServiceId:segments.length>1?`catalog-${pattern.id}`:null,direction:reverse?'reverse':'forward',catalogPattern:pattern,catalogReverse:reverse,catalogUnavailableReason:!base.length?'원본 정차 구간 데이터가 없습니다.':base.length!==allSegments.length?'일부 구간의 정차역 자료가 누락되었습니다.':base.some(s=>!routeForCatalogLine(s.lineCode,catalogRequiredStationNames(s)))?'일부 연결 노선이 등록되어 있지 않습니다.':unmatchedReason};
+  const catalogCode=String(catalogLineCode||pattern.segments?.[0]?.lineCode||base[0]?.lineCode||'');
+  const catalogServiceKey=`catalog:${catalogCode}:${pattern.id}`;
+  const rawServiceEdit=globalThis.TRT_EDITOR_OVERRIDES?.services?.[catalogServiceKey];
+  const serviceEdit=typeof rawServiceEdit==='string'?{ko:rawServiceEdit}:rawServiceEdit&&typeof rawServiceEdit==='object'?rawServiceEdit:{};
+  const serviceNameKo=typeof serviceEdit.ko==='string'&&serviceEdit.ko.trim()?serviceEdit.ko.trim():(pattern.type?.ko||'');
+  const serviceColor=/^#[0-9a-f]{6}$/i.test(serviceEdit.color||'')?serviceEdit.color.toUpperCase():'';
+  const type={id:`catalog-type-${catalogCode}-${pattern.id}`,names:{ja:pattern.type?.ja||'',ko:serviceNameKo,en:pattern.type?.en||''},priority:Number(pattern.type?.priority||0),kind:Number(pattern.type?.kind||0),...(serviceColor?{color:serviceColor}:{})};
+  return{kind:'catalog',id:`catalog:${catalogCode}:${pattern.id}:${reverse?'reverse':'forward'}`,catalogServiceKey,catalogServiceColor:serviceColor,originId:`catalog:${catalogCode}:${pattern.id}:${reverse?'reverse':'forward'}:origin`,destinationId:`catalog:${catalogCode}:${pattern.id}:${reverse?'reverse':'forward'}:destination`,originNames:origin,destinationNames:destination,trainType:type,patternName:type.names,throughServiceId:segments.length>1?`catalog-${catalogCode}-${pattern.id}`:null,direction:reverse?'reverse':'forward',catalogPattern:pattern,catalogReverse:reverse,catalogUnavailableReason:!base.length?'원본 정차 구간 데이터가 없습니다.':base.length!==allSegments.length?'일부 구간의 정차역 자료가 누락되었습니다.':base.some(s=>!routeForCatalogLine(s.lineCode,catalogRequiredStationNames(s)))?'일부 연결 노선이 등록되어 있지 않습니다.':unmatchedReason};
 }
 // A limited express may skip the interchange at which the underlying rail
 // infrastructure changes (e.g. Hayabusa skips Shin-Aomori in one catalog
@@ -1071,14 +1077,19 @@ function buildCatalogResolved(choice){
   const platformNames=['新宿','新線新宿'];
   if(shinjuku&&platformNames.some(name=>wanted.includes(name)))
     platformNames.forEach(name=>allowed.add(japaneseCatalogStationKey(name)));
+  const serviceEditValue=globalThis.TRT_EDITOR_OVERRIDES?.services?.[choice.catalogServiceKey];
+  const serviceEdit=typeof serviceEditValue==='string'?{ko:serviceEditValue}:serviceEditValue&&typeof serviceEditValue==='object'?serviceEditValue:{};
+  const serviceNameKo=typeof serviceEdit.ko==='string'&&serviceEdit.ko.trim()?serviceEdit.ko.trim():(pattern.type?.ko||'운행계통');
+  const serviceColor=/^#[0-9a-f]{6}$/i.test(serviceEdit.color||'')?serviceEdit.color.toUpperCase():'';
   const applyService=route=>{
     const missing=wanted.filter(name=>!catalogRouteContainsStationName(route,name)&&
         !(shinjuku&&platformNames.includes(name)&&platformNames.some(alias=>catalogRouteContainsStationName(route,alias)))),
       stops=route.stations.filter(s=>catalogStationNameAliases(s).some(key=>allowed.has(key))).map(s=>s.id);
     if(missing.length||stops.length<2)throw new Error('실제 선로에 연결되지 않은 정차역: '+missing.slice(0,4).join(', '));
     const service={id:`catalog-${pattern.id}`,nameJa:pattern.type?.ja||'運行系統',
-      nameKo:pattern.type?.ko||'운행계통',nameEn:pattern.type?.en||'Service',stops};
-    return{route:{...route,services:[service]},service,direction:'forward',pattern:null,
+      nameKo:serviceNameKo,nameEn:pattern.type?.en||'Service',stops,...(serviceColor?{color:serviceColor}:{})};
+    const themed=serviceColor?withServiceColor(route,serviceColor):route;
+    return{route:{...themed,services:[service]},service,direction:'forward',pattern:null,
       trainType:choice.trainType,destinationStationId:route.stations.at(-1)?.id||null,trainTypeContexts:[]};
   };
   if(segments.length===1){
@@ -1095,7 +1106,7 @@ function buildCatalogResolved(choice){
   }
   const routeSegments=catalogConnectedSegments(segments),
     spec={id:`catalog-${pattern.id}`,nameJa:pattern.type?.ja||'直通',
-      nameKo:pattern.type?.ko||'직통',nameEn:pattern.type?.en||'Through Service',routeSegments,boundarySnapToleranceKm:1.2,
+      nameKo:serviceNameKo||'직통',nameEn:pattern.type?.en||'Through Service',...(serviceColor?{color:serviceColor}:{}),routeSegments,boundarySnapToleranceKm:1.2,
       boundaryStationAliases:shinjuku?[['station-003700','station-1130208']]:[]},
     through=buildThroughServiceRoute(spec,id=>globalThis.TRT_JP_TRACKS?.[id.slice(5)]||builtin.find(route=>route.id===id));
   return applyService(through);
@@ -1121,8 +1132,10 @@ function resolveOperatingChoice(choice,route,{preview=false}={}){
     const branchStations=(route.stations||[]).filter(station=>stopNames.has(String(station.ja))||stopNames.has(String(station.ko)));
     const stops=branchStations.length>=2?branchStations.map(station=>station.id):(route.stations||[]).map(station=>station.id);
     if(stops.length<2)throw new Error('운행 가능한 정차역이 부족합니다.');
-    const service={id:choice.trainServiceBranchId||choice.trainServiceId||'train-service',nameJa:choice.patternName?.ja||'',nameKo:choice.patternName?.ko||'열차 서비스',nameEn:choice.patternName?.en||'',stops};
-    const resolvedRoute={...route,services:[service]};
+    const service={id:choice.trainServiceBranchId||choice.trainServiceId||'train-service',nameJa:choice.patternName?.ja||'',nameKo:choice.patternName?.ko||'열차 서비스',nameEn:choice.patternName?.en||'',stops,...(/^#[0-9a-f]{6}$/i.test(choice.serviceColor||'')?{color:choice.serviceColor.toUpperCase()}:{})};
+    const color=choice.serviceColor||service.color||'';
+    const themed=color?withServiceColor(route,color):route;
+    const resolvedRoute={...themed,services:[service]};
     return{route:resolvedRoute,service,direction:'forward',pattern:null,trainType:null,destinationStationId:choice.destinationId,trainTypeContexts:[]};
   }
   if(choice.kind==='through'){
@@ -1219,11 +1232,12 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
     if(service.routeId!==route?.id)continue;
     for(const branch of service.branches||[]){
       const firstName=branch.stops?.[0]||route.stations?.[0]?.ja||'',lastName=branch.destinationJa||branch.stops?.at(-1)||route.stations?.at(-1)?.ja||'';
-      add({kind:'trainService',id:`train-service:${service.id}:${branch.id}`,originId:`train-service:${service.id}:${branch.id}:origin`,destinationId:`train-service:${service.id}:${branch.id}:destination`,originNames:{ja:firstName,ko:firstName},destinationNames:{ja:lastName,ko:branch.destinationKo||lastName},trainType:null,journeyId:null,patternId:null,patternName:{ja:service.nameJa,ko:service.nameKo,en:service.nameEn},throughServiceId:null,trainServiceId:service.id,trainServiceBranchId:branch.id,branchStops:branch.stops||[],direction:'forward'})
+      const branchNames=branch.names||{};
+      add({kind:'trainService',id:`train-service:${service.id}:${branch.id}`,originId:`train-service:${service.id}:${branch.id}:origin`,destinationId:`train-service:${service.id}:${branch.id}:destination`,originNames:{ja:firstName,ko:firstName},destinationNames:{ja:lastName,ko:branch.destinationKo||lastName},trainType:null,journeyId:null,patternId:null,patternName:{ja:branchNames.ja||branch.nameJa||service.nameJa,ko:branchNames.ko||branch.nameKo||service.nameKo,en:branchNames.en||branch.nameEn||service.nameEn},serviceColor:branch.color||service.color||'',throughServiceId:null,trainServiceId:service.id,trainServiceBranchId:branch.id,branchStops:branch.stops||[],direction:'forward'})
     }
   }
   const catalogLine=nationwideCatalogLine(route);if(catalogLine)for(const pattern of catalogLine.data.patterns||[]){if(catalogLine.code==='11610'&&String(pattern.id)==='681')continue; // San Liner ended 2022-03-11; keep historical source but do not advertise active destinations.
-    const variants=Number(pattern.type?.direction||0)===0?[false,true]:[false];for(const reverse of variants){const choice=catalogPatternChoice(route,pattern,reverse);if(!choice)continue;add(choice)}}
+    const variants=Number(pattern.type?.direction||0)===0?[false,true]:[false];for(const reverse of variants){const choice=catalogPatternChoice(route,pattern,reverse,catalogLine.code);if(!choice)continue;add(choice)}}
   if(route.countryId==='kr')choices.splice(0,choices.length,...choices.filter(choice=>(route.category==='custom'||route.directions?.some(d=>d.id===choice.direction))&&operatingChoicePlayable(choice,route)));
   if(choices.length)return choices.sort((a,b)=>(b.trainType?.priority||0)-(a.trainType?.priority||0)||journeyLabel(a.destinationNames).localeCompare(journeyLabel(b.destinationNames),'ko'));
   const stations=route?.stations||[];if(stations.length<2)return[];
@@ -2092,6 +2106,12 @@ async function reloadRailData(){const summary=$('#data-summary');dataLoading=tru
     // Korean labels and RGB colors for nationwide through services use stable spec IDs.
     for(const spec of globalThis.TRT_RAIL_SYSTEM?.throughServices||[])
       applyServiceEdit(spec,serviceNames['through:'+spec.id]);
+    // Train-level service branches are independent choices and keep their own IDs.
+    for(const service of globalThis.TRT_RAIL_SYSTEM?.trainServices||[]){
+      applyServiceEdit(service,serviceNames['trainService:'+service.id]);
+      for(const branch of service.branches||[])
+        applyServiceEdit(branch,serviceNames['trainService:'+service.id+':'+branch.id]);
+    }
     const loaded=await loadTransportData(countryId,koreaPlayMode);railDataRepository.configure({operators:loaded.operators,lines:loaded.lines,stations:loaded.stations,assets:loaded.assets});builtin=loaded.lines.map(route=>railDataRepository.resolveRoute(route)).filter(route=>route.id!=='line-11301--tokaidohonsen-tokyo-atami'); // Canonical JR East Tokyo–Atami is line-11301; exclude stale bundled duplicate.
     if(countryId==='jp')builtin.push(...buildFamousLimitedExpressRoutes(builtin));stations=[...railDataRepository.stations.values()].map(station=>({id:station.id,stationMasterId:station.id,sourceStationId:station.id,ja:station.names.ja,kana:station.names.kana,ko:station.names.ko,romaji:station.names.en,latitude:station.coordinates.lat,longitude:station.coordinates.lng}));stations=stations.filter(station=>FEATURE_FLAGS.visibleJapanRegion!=='tokyo-area'||!globalThis.TRT_TOKYO_AREA||countryId==='kr'||globalThis.TRT_TOKYO_AREA.stationIds.includes(station.id));if(countryId==='th')stations=builtin.flatMap(r=>r.stations.map(s=>({...s,countryId:'th'})));if(countryId==='tw')stations=builtin.flatMap(r=>r.stations.map(s=>({...s,countryId:'tw'})));
     // Non-lazy countries (Taiwan/Macau and preloaded Japan) must provide a
