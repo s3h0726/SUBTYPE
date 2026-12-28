@@ -29,6 +29,14 @@ export function journeyDestinationsForRoute(routeId,originStationId){return[...n
 export function journeyTrainTypesForRoute(routeId,originStationId,destinationStationId){return[...new Map(serviceJourneysForRoute(routeId).filter(item=>item.originStationId===originStationId&&item.destinationStationId===destinationStationId).map(item=>[item.trainTypeId,trainTypeFor(item.trainTypeId)])).values()].filter(Boolean)}
 
 function contextOf(route){return{id:route.id,operatorId:route.operatorId,line:route.line,operator:route.operator,operatorAsset:route.operatorAsset,symbolAsset:route.symbolAsset,code:route.code,lineColor:route.lineColor,lineTheme:route.lineTheme}}
+const isServiceColor=value=>/^#[0-9a-f]{6}$/i.test(value||'');
+function withServiceColor(route,color){
+  if(!isServiceColor(color))return route;
+  const value=color.toUpperCase(),lineTheme=route.lineTheme?{...route.lineTheme,color:value}:route.lineTheme;
+  const segments=Array.isArray(route.segments)?route.segments.map(segment=>({...segment,lineColor:value,lineTheme:segment.lineTheme?{...segment.lineTheme,color:value}:segment.lineTheme})):route.segments;
+  const stations=Array.isArray(route.stations)?route.stations.map(station=>station.segment?{...station,segment:{...station.segment,lineColor:value,lineTheme:station.segment.lineTheme?{...station.segment.lineTheme,color:value}:station.segment.lineTheme}}:station):route.stations;
+  return{...route,lineColor:value,lineTheme,segments,stations};
+}
 
 function prepareThroughPart(route,config={}){
   // Full-length surveyed replacements apply equally to catalog and fixed
@@ -94,7 +102,12 @@ export function buildThroughServiceRoute(spec,getRoute,directionId='forward'){
     contexts.push({...context,fromStation:start,toStation:stations.length-1})
   }
   if(stations.length<2||geometry.length<2)throw new Error(`${spec.id}: incomplete through-service route`);
-  return{...parts[0],id:`through-${spec.id}`,dataKind:'throughService',selectedDirectionId:directionId,line:{ja:spec.nameJa,ko:spec.nameKo,en:spec.nameEn},stations,geometry,segments:contexts,throughService:spec,loop:false,coverage:'verified-through-service'}
+  const color=isServiceColor(spec.color)?spec.color.toUpperCase():'';
+  if(color){
+    for(const context of contexts){context.lineColor=color;if(context.lineTheme)context.lineTheme={...context.lineTheme,color};}
+    for(const station of stations)if(station.segment){station.segment={...station.segment,lineColor:color,lineTheme:station.segment.lineTheme?{...station.segment.lineTheme,color}:station.segment.lineTheme};}
+  }
+  return{...parts[0],...(color?{lineColor:color,lineTheme:parts[0].lineTheme?{...parts[0].lineTheme,color}:parts[0].lineTheme}:{}),id:`through-${spec.id}`,dataKind:'throughService',selectedDirectionId:directionId,line:{ja:spec.nameJa,ko:spec.nameKo,en:spec.nameEn},stations,geometry,segments:contexts,throughService:spec,loop:false,coverage:'verified-through-service'}
 }
 
 const koreanFamilyServices={
@@ -281,7 +294,7 @@ function buildBranchServiceRoute(pattern,baseRoute,getRoute){
 
 export function resolveServiceSelection({baseRoute,servicePatternId,directionId='forward',legacyServiceId='local',getRoute}){
   const pattern=servicePatternFor(servicePatternId);
-  if(!pattern){const service=baseRoute.services?.find(item=>item.id===legacyServiceId)||baseRoute.services?.[0];return{route:baseRoute,service,direction:directionId,pattern:null,trainType:null,destinationStationId:null}}
+  if(!pattern){const service=baseRoute.services?.find(item=>item.id===legacyServiceId)||baseRoute.services?.[0],route=withServiceColor(baseRoute,service?.color);return{route,service,direction:directionId,pattern:null,trainType:null,destinationStationId:null}}
   if(pattern.baseRouteId!==baseRoute.id)throw new Error(`${pattern.id}: pattern does not belong to ${baseRoute.id}`);
   if(pattern.status&&pattern.status!=='active')throw new Error(`${pattern.id}: ${pattern.status}`);
   let route=baseRoute;
@@ -291,11 +304,14 @@ export function resolveServiceSelection({baseRoute,servicePatternId,directionId=
   const routeIdsSet=new Set(route.stations.map(stationKey)),stops=(pattern.stopStationIds?.length?pattern.stopStationIds:route.stations.map(stationKey)).map(String);
   for(const id of stops)if(!routeIdsSet.has(id))throw new Error(`${pattern.id}: stop ${id} is outside the resolved route`);
   if(pattern.requireExactCalls&&JSON.stringify(stops)!==JSON.stringify(route.stations.map(stationKey)))throw new Error(`${pattern.id}: exact timetable calls do not match the clipped track`);
-  const service={id:pattern.id,nameJa:pattern.names.ja,nameKo:pattern.names.ko,nameEn:pattern.names.en,stops,trainTypeId:pattern.trainTypeId,destinationStationId:pattern.destinationStationId,throughServiceId:pattern.throughServiceId||null};
+  const trainType=trainTypeFor(pattern.trainTypeId),branch=pattern.branchId?branchFor(pattern.branchId):null;
+  const color=[pattern.color,branch?.color,trainType?.color,route.lineColor].find(isServiceColor)||'';
+  route=withServiceColor(route,color);
+  const service={id:pattern.id,nameJa:pattern.names.ja,nameKo:pattern.names.ko,nameEn:pattern.names.en,stops,trainTypeId:pattern.trainTypeId,destinationStationId:pattern.destinationStationId,throughServiceId:pattern.throughServiceId||null,...(color?{color:color.toUpperCase()}:{})};
   // A directional through route is already assembled in travel order. Passing
   // "reverse" to the game would reverse it a second time.
   const resolvedDirection='forward';
-  return{route:{...route,services:[service]},service,direction:resolvedDirection,travelDirectionId:pattern.directionId||directionId,pattern,trainType:trainTypeFor(pattern.trainTypeId),destinationStationId:pattern.destinationStationId}
+  return{route:{...route,services:[service]},service,direction:resolvedDirection,travelDirectionId:pattern.directionId||directionId,pattern,trainType,destinationStationId:pattern.destinationStationId}
 }
 
 export function resolveServiceJourney({baseRoute,journeyId,originStationId,destinationStationId,trainTypeId,getRoute}){
