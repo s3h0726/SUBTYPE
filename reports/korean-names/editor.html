@@ -265,12 +265,19 @@ async function serviceRows(){
  // Nationwide JR TrainLCD catalog. This is the large source that was absent
  // from the previous editor list (2,500+ separately selectable patterns).
  const nationwide=window.TRT_NATIONWIDE_SERVICE_CATALOG?.lines||{};
- const lineByJapaneseName=new Map(lineData.filter(r=>r[4]).map(r=>[String(r[4]),r]));
+ const cards=window.TRT_NATIONWIDE_SERVICE_CATALOG?.cards||{};
+ const cardByPattern=new Map();
+ for(const [id,card] of Object.entries(cards))for(const pattern of card.ids)
+  cardByPattern.set(card.code+':'+pattern,id);
+ const lineById=new Map(lineData.map(r=>[r[2],r]));
+ const lineByJapaneseName=new Map();
+ for(const row of lineData)if(row[4])lineByJapaneseName.set(row[4],lineByJapaneseName.has(row[4])?null:row);
  for(const [code,line] of Object.entries(nationwide)){
-  const lineRow=lineByJapaneseName.get(String(line.ja||''));
-  const routeId=lineRow?.[2]||('jr-catalog:'+code);
-  const info=lineRow?describe(routeId):{operator:'JR (전국 카탈로그)',line:line.ko||line.ja||code,color:'#60736A'};
   for(const pattern of line.patterns||[]){
+   const cardId=cardByPattern.get(code+':'+pattern.id);
+   const lineRow=lineById.get(cardId)||lineById.get('line-'+code)||lineByJapaneseName.get(String(line.ja||''));
+   const routeId=lineRow?.[2]||('jr-catalog:'+code);
+   const info=lineRow?describe(routeId):{operator:'JR (전국 카탈로그)',line:line.ko||line.ja||code,color:'#60736A'};
    if(code==='11610'&&String(pattern.id)==='681')continue; // Historical San Liner; no longer advertised by the game.
    const type=pattern.type||{};
    add(['catalog:'+code+':'+pattern.id,'JR 전국 운행계통',routeId,type.ja||'',type.ko||'',type.en||'',info.operator,info.line,colorOf(pattern.color,type.lineColors?.[code],info.color)]);

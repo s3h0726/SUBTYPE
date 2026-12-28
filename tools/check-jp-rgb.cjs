@@ -1,0 +1,63 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const audit=require('../data/jp-rgb-20261228.json');
+const edits=require('../data/editor-overrides.json');
+const run=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const lines=new Map(run.editor.lines),services=new Map(run.editor.services);
+const parents=new Map(run.editor.services.map(([id,,parent])=>[id,parent]));
+const equal=(value,expected,id)=>{
+ assert.match(value||'',/^#[0-9A-F]{6}$/i,id);
+ assert.equal(value.toUpperCase(),expected.toUpperCase(),id);
+};
+assert.equal(Object.keys(audit.lines).length,226);
+assert.equal(Object.keys(audit.services).length,3030);
+assert.equal(Object.keys(audit.mismatches).length,572);
+for(const [id,[rgb,previous,,file]] of Object.entries(audit.lines)){
+ const target=edits.lines[id]?.color||rgb||previous;
+ equal(lines.get(id),target,id);
+ if(rgb){
+   const raw=JSON.parse(fs.readFileSync(file,'utf8'));
+   equal(raw.route?.lineColor||raw.color,rgb,id);
+   if(process.argv.includes('--snapshot'))equal(target,rgb,id);
+ }
+}
+for(const [id,[rgb]] of Object.entries(audit.services)){
+ const target=edits.services[id]?.color;
+ equal(services.get(id),target,id);
+ if(process.argv.includes('--snapshot'))equal(target,rgb,id);
+}
+const actual=new Map();
+let checks=0;
+for(const s of run.services){
+ const id=s.choice.replace(/:(forward|reverse)$/,'');
+ const key=s.kind==='catalog'||s.kind==='journey'||s.kind==='through'?id:
+ s.kind==='pattern'?id.replace(/^pattern:/,'servicePatterns:'):
+ s.kind==='legacy'?'legacy:'+s.route+':'+id.replace(/^service:/,''):
+ s.kind==='famousExpress'?'famous:'+s.route.replace(/^famous-express-/,'')+':'+id:null;
+ if(s.pattern)actual.set(id,s.route);
+ equal(s.cardPaint.color,s.paint.color,s.choice);
+ if(key&&services.has(key)){
+   equal(s.paint.color,services.get(key),key);
+   equal(s.serviceColor,s.paint.color,key);
+   equal(s.gameColor,s.paint.color,key);
+   checks++;
+ }
+}
+// Prefer the actual selected passenger card over a numeric code for branches.
+// For non-selectable physical sections verify station order against the track.
+global.window={};
+require('../js/nationwide-service-catalog.js');
+for(const [id,candidate] of Object.entries(audit.mismatches)){
+ const parent=parents.get(id);
+ assert.equal(parent,actual.get(id)||candidate,id);
+ if(actual.has(id))continue;
+ const [,code,pid]=id.split(':');
+ const pattern=window.TRT_NATIONWIDE_SERVICE_CATALOG.lines[code].patterns.find(p=>p.id===pid);
+ const track=require('../data/generated/routes/'+candidate+'.json').route.stations.map(s=>s.ja);
+ const segment=pattern.segments.find(s=>s.lineCode===code);
+ assert(segment?.stations.length>=2,id);
+ const names=segment.stations.map(([name])=>name);
+ const fits=path=>path.some((name,i)=>name===names[0]&&names.every((n,j)=>n===path[i+j]));
+ assert(fits(track)||fits(track.reverse()),id);
+}
+console.log({editorLines:lines.size,editorServices:services.size,matchedChoices:checks,totalChoices:run.services.length});

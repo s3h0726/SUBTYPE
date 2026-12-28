@@ -26,3 +26,4 @@ node tools/audit-jp-engine.cjs "$work/run.json"
 node tools/check-jp-engine.cjs "$work/network.json" "$work/run.json"
 
 node tools/check-jp-profiles.cjs "$work/run.json"
+node tools/check-jp-rgb.cjs "$work/run.json"

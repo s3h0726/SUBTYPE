@@ -64,7 +64,7 @@ async function simulate([start,end]){
        const names=g.sequence.map(s=>s.ja);
        services.push({route:r.id,operator:r.operatorId,choice:c.id,kind:c.kind,pattern:c.catalogPattern?.id,
          direction:c.direction,type:c.patternName?.ja||x.service?.nameJa,english:c.patternName?.en||x.service?.nameEn,
-         lineColor:r.lineColor,paint,serviceColor:x.service?.color,stops:names,ids:g.sequence.map(s=>s.id),
+         lineColor:r.lineColor,paint,gameColor:g.service?.color,cardPaint:q.jpChoicePaint(r,c),serviceColor:x.service?.color,stops:names,ids:g.sequence.map(s=>s.id),
          path:(x.route.segments||[]).map(s=>s.id)});
        // Measure deflection over 50 m on each side, independent of vertex density.
        const route=x.route;
@@ -130,7 +130,14 @@ async function simulate([start,end]){
    for(const key in batch)summary[key].push(...batch[key]);
    if(!i)console.log(batch.rows.length,batch.failures.slice(0,2));
  }
+ await page.goto('http://127.0.0.1:'+server.address().port+'/reports/korean-names/editor.html');
+ summary.editor=await page.evaluate(async()=>{
+   await load('lines');
+   const lines=rows.map(r=>[r[2],r[6]]);
+   await load('services');
+   return {lines,services:rows.map(r=>[r[0],r[8],r[2]])};
+ });
  fs.writeFileSync(process.argv[2]||'jp-engine.json',JSON.stringify(summary,null,2));
- console.log(Object.fromEntries(Object.entries(summary).map(([k,v])=>[k,Array.isArray(v)?v.length:v])));
+ console.log(Object.fromEntries(Object.entries(summary).filter(([k])=>k!=='editor').map(([k,v])=>[k,Array.isArray(v)?v.length:v])));
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

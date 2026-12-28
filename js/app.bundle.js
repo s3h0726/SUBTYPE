@@ -1860,7 +1860,7 @@ function resolveFamousLimitedExpressChoice(route,choice){
  const service={id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameEn,stops:required,
    destinationStationId:required.at(-1),trainTypeId:'famous-limited-express',...(p.color?{color:p.color}:{})};
  const color=p.color||route.lineColor||'';
- const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,lineColor:color.toUpperCase(),lineTheme:route.lineTheme?{...route.lineTheme,color:color.toUpperCase()}:route.lineTheme}:route;
+ const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,serviceColor:color.toUpperCase()}:route;
  const result={...themed,stations:selected,geometry,services:[service],selectedDirectionId:choice.direction,
    directedSegments:selected.slice(0,-1).map((s,i)=>({fromStationId:s.id,toStationId:selected[i+1].id,
      geometry:geometry.slice(s.geometryIndex,selected[i+1].geometryIndex+1),verified:false,source:'Physical source lines'}))};
@@ -7194,7 +7194,16 @@ function buildCatalogResolved(choice){
     through=buildThroughServiceRoute(spec,id=>globalThis.TRT_JP_TRACKS?.[id.slice(5)]||builtin.find(route=>route.id===id));
   return applyService(through);
 }
-function resolveOperatingChoice(choice,route,{preview=false}={}){
+function resolveOperatingChoice(choice,route,options){
+  const result=resolveOperatingChoiceBase(choice,route,options);
+  if(route?.countryId!=='jp'||!result?.service)return result;
+  const paint=jpChoicePaint(route,choice,result.service);
+  if(paint.source!=='editor'||result.service.color===paint.color&&result.route.serviceColor===paint.color)return result;
+  const service={...result.service,color:paint.color};
+  const services=result.route.services?.map(s=>s.id===service.id?service:s);
+  return {...result,service,route:{...result.route,serviceColor:paint.color,...(services?{services}:{})}};
+}
+function resolveOperatingChoiceBase(choice,route,{preview=false}={}){
   if(!choice||!route)throw new Error('운행계통 선택 정보가 없습니다.');
   // All Japanese railway categories share this conservative physical fallback.
   if(route.countryId==='jp'&&japaneseChoiceCanReuseTrack(choice))
@@ -7619,7 +7628,12 @@ function renderHongKongSetupRoute(route,choice){
 // Color provenance is local to the selected route and service. A fallback
 // never writes a passenger-line color into a train-type definition.
 function jpChoicePaint(route,choice,service){
-  const key=choice.catalogServiceKey||choice.journeyId||choice.throughSpecId||choice.patternId||(choice.legacyServiceId?'legacy:'+route.id+':'+choice.legacyServiceId:'');
+  const key=choice.catalogServiceKey||
+    (choice.kind==='famousExpress'?'famous:'+route.id.replace(/^famous-express-/,'')+':'+choice.legacyServiceId:
+     choice.journeyId?'journey:'+choice.journeyId:
+     choice.patternId?'servicePatterns:'+choice.patternId:
+     choice.throughSpecId?'through:'+choice.throughSpecId:
+     choice.legacyServiceId?'legacy:'+route.id+':'+choice.legacyServiceId:'');
   const edits=globalThis.TRT_EDITOR_OVERRIDES?.services;
   const sources=[
     ['editor',key&&edits?.[key]?.color],
