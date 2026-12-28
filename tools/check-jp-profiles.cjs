@@ -19,11 +19,25 @@ const effective=(id,color)=>{
  const override=edits.lines[id]?.color;
  if(override)assert.equal(color.toUpperCase(),override.toUpperCase(),id);
 };
+const csv=new Map(fs.readFileSync('reports/korean-names/lines.csv','utf8').split(/\r?\n/).map(line=>{
+ const row=line.split('","');return [row[2],row];
+}));
+const history=require('../reports/jp-rebuild/english-lines.json');
+summary.indirectEditorRows=[];
 for(const r of routes){
+ const row=csv.get(r.id);
+ if(!row)summary.indirectEditorRows.push(r.id);
+ else {
+   rgb(row[6],r.id);
+   assert.equal((edits.lines[r.id]?.color||row[6]).toUpperCase(),r.lineColor.toUpperCase(),r.id);
+   if(history[r.id])assert.equal(row[5],r.line.en,r.id);
+ }
+ if(history[r.id])assert.equal(history[r.id][1],r.line.en,r.id);
  effective(r.id,r.lineColor);
  assert(r.line.en&&!/sen\b/i.test(r.line.en.replace(/Shinkansen/gi,'')),r.id+' '+r.line.en);
 }
-for(const [sample,,, ...codes] of colors.central)for(const code of codes){
+assert.deepEqual(summary.indirectEditorRows.sort(),['line-11103','line-30005','line-99601']);
+for(const [sample,,, ...codes] of [...colors.central,...colors.west,...colors.shikoku,...colors.north])for(const code of codes){
  const id='line-'+code,current=routes.find(r=>r.id===id).lineColor;
  if(edits.lines[id]?.color&&current!==sample)summary.centralConflicts.push({id,current,sample});
  else assert.equal(current,sample,id);
