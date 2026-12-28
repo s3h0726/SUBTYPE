@@ -7,8 +7,8 @@ const html=fs.readFileSync('reports/korean-names/editor.html','utf8');
 for(const id of ['bulk-rgb-bar','bulk-rgb-picker','bulk-rgb-text','bulk-rgb-page','bulk-rgb-results']){
   assert(html.includes('id="'+id+'"'),'Missing bulk RGB control: '+id);
 }
-assert(html.includes("bulkRgbBar.hidden=!(file==='lines'&&rgb>=0)"),
-  'Bulk RGB controls must be limited to the line table');
+assert(html.includes("bulkRgbBar.hidden=!(['lines','services'].includes(file)&&rgb>=0)"),
+  'Bulk RGB controls must be available for route and service tables');
 assert(html.includes("visible.slice(page*size,(page+1)*size)"),
   'Current-page bulk application must use only the current filtered page');
 assert(html.includes("scope==='page'?visible.slice(page*size,(page+1)*size):visible.slice()"),
