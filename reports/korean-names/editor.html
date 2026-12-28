@@ -905,7 +905,12 @@ async function saveToGame(){
   const url='https://api.github.com/repos/s3h0726/SUBTYPE/contents/data/editor-overrides.json';
   const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   const res=await fetch(url+'?ref='+encodeURIComponent(EDIT_BRANCH),{headers,cache:'no-store'});
-  if(!res.ok)throw Error('GitHub 읽기 실패: '+res.status+' (토큰 권한 확인)');
+  if(!res.ok){
+   if(res.status===401)throw Error('GitHub 인증 실패(401): 입력한 토큰이 유효하지 않거나 만료·폐기되었습니다. 새 토큰을 발급해 입력하세요. 토큰 문자열 앞뒤 공백 없이 전체를 붙여넣고, 절대 채팅에 공유하지 마세요.');
+   if(res.status===403)throw Error('GitHub 접근 거부(403): 토큰에 s3h0726/SUBTYPE 저장소의 Contents 읽기 및 쓰기 권한이 있는지 확인하세요. Fine-grained 토큰은 Repository access를 Only select repositories로 설정했다면 SUBTYPE를 선택해야 합니다.');
+   if(res.status===404)throw Error('GitHub 파일을 찾지 못했습니다. 저장소 또는 대상 브랜치 설정을 확인하세요.');
+   throw Error('GitHub 읽기 실패: HTTP '+res.status);
+  }
   const current=await res.json();
   if(typeof current.content!=='string'||!current.sha)throw Error('GitHub 응답에 파일 내용이 없습니다. 접근 권한을 확인하세요.');
   const rawBytes=Uint8Array.from(atob(current.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
