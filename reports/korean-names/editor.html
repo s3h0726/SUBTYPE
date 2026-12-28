@@ -278,10 +278,21 @@ async function serviceRows(){
  }
 
  // National through-service graph and train-level service branches.
- for(const item of rail.throughServices||[]){
+ const throughById=new Map((rail.throughServices||[]).map(item=>[item.id,item]));
+ try{
+  const response=await fetch('../../data/through-services.json?'+FRESH_DATA_QUERY,{cache:'no-store'});
+  if(response.ok)for(const item of (await response.json()).services||[])if(!throughById.has(item.id))throughById.set(item.id,item);
+ }catch(error){console.warn('Additional through-service definitions unavailable',error)}
+ for(const item of throughById.values()){
   const parent=item.participatingLineIds?.[0]||item.routeSegments?.[0]?.routeId||item.directionVariants?.forward?.[0]?.routeId||'';
   const info=describe(parent),names={ja:item.nameJa,ko:item.nameKo,en:item.nameEn};
   add(['through:'+item.id,'전국 직통 운행계통',parent,names.ja||'',names.ko||'',names.en||'',info.operator,info.line,colorOf(item.color,info.color)]);
+ }
+ // Preserve the separately published Ohmi nickname segments as editable local services.
+ for(const route of await ohmiNicknameRoutes())for(const service of route.services||[]){
+  add([service.id,'오미 철도 애칭 운행계통',route.id,service.nameJa||'普通',
+   service.nameKo||'각역정차',service.nameEn||'Local',route.operator?.ko||'오미 철도',
+   route.line?.ko||'',colorOf(service.color,route.lineColor)]);
  }
  for(const service of rail.trainServices||[])for(const branch of service.branches||[]){
   const parent=service.routeId||'',info=describe(parent);
