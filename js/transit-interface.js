@@ -135,10 +135,11 @@
       stopRows($('selected-route-stops'), terminalRows(stops), `${stops.length}개 정차역`, route?.lineColor);
       $('selected-route-plan').hidden = stops.length < 2;
     },
-    servicePattern(route, stops) {
+    servicePattern(route, stops, serviceColor) {
       const actual = (stops || []).filter(station => !station.loopArrivalOnly);
       const rows = patternRows(route?.stations || [], actual);
-      stopRows($('service-stop-pattern'), rows, `정차 ${actual.length} · 통과 ${rows.filter(row => row.kind === 'pass').length}`, route?.lineColor);
+      const color = route?.countryId === 'jp' && /^#[0-9a-f]{6}$/i.test(serviceColor || '') ? serviceColor.toUpperCase() : route?.lineColor;
+      stopRows($('service-stop-pattern'), rows, `정차 ${actual.length} · 통과 ${rows.filter(row => row.kind === 'pass').length}`, color);
     },
     journeyProgress(value,caption) {
       const meter=$('journey-progress-meter'),label=$('journey-progress-caption');

@@ -1,0 +1,24 @@
+/* Service palette is deliberately separate from the physical line palette.
+   Platform-design's important border shorthand previously masked inline swatches. */
+html[data-country="jp"] body #screen-setup .setup-form :is(.operating-pattern-cards,.operating-direction-cards,.operating-journey-grid) button[data-jp-service-color],
+html[data-country="jp"] body #screen-setup .setup-form :is(.operating-pattern-cards,.operating-direction-cards,.operating-journey-grid) button[data-jp-service-color]:is(.active,.is-active,.selected,[aria-pressed="true"],[aria-selected="true"]) {
+  border-inline-start: 6px solid var(--jp-service-color) !important;
+  border-inline-start-color: var(--jp-service-color) !important;
+  box-shadow: inset 6px 0 0 var(--jp-service-color) !important;
+  transition-property: transform !important;
+}
+html[data-country="jp"] body #screen-setup #operating-selected[data-jp-service-color] {
+  border-inline-start: 6px solid var(--jp-service-color) !important;
+  box-shadow: inset 6px 0 0 var(--jp-service-color) !important;
+}
+html[data-country="jp"] body :is(#game-service-name,#station-service-footer,#departure-service)[data-jp-service-color] {
+  background-color: var(--jp-service-color) !important;
+  color: var(--jp-service-ink) !important;
+  border-inline-start: 5px solid var(--jp-service-color) !important;
+  padding: 3px 9px !important;
+  border-radius: 4px !important;
+  display: inline-block !important;
+  max-width: 100%;
+  width: fit-content;
+  box-decoration-break: clone;
+}

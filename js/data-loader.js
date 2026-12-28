@@ -30,14 +30,43 @@ function mergeEditorNameOverrides(base,update){
     result.stations[line]={...(result.stations[line]||{}),...stations};
   return result;
 }
+// Pending is a deployment bridge, not a second authoritative published catalog.
+// Apply only fields actually published by this browser while Pages still serves the base field.
+export function pendingServiceOverrides(published={},pending){
+  const services={};
+  const target=pending?.overrides?.services||{};
+  if(pending?.serviceChanges&&typeof pending.serviceChanges==='object'){
+    for(const [id,change] of Object.entries(pending.serviceChanges)){
+      const remote=serviceEditorOverride(published[id]),next=serviceEditorOverride(target[id]),patch={};
+      for(const field of ['ko','color']){
+        if(!Object.prototype.hasOwnProperty.call(change,field))continue;
+        const base=change[field];
+        const equal=(a,b)=>field==='color'?String(a||'').toUpperCase()===String(b||'').toUpperCase():(a??null)===(b??null);
+        if(equal(remote[field],base)&&next[field]!=null&&!equal(remote[field],next[field]))patch[field]=next[field];
+      }
+      if(Object.keys(patch).length)services[id]=patch;
+    }
+  }else{
+    // Older clients saved a full snapshot without a change-set. A deployed RGB
+    // must win over that snapshot; a missing color can still use the pending value.
+    for(const [id,value] of Object.entries(target)){
+      const next={...serviceEditorOverride(value)};
+      if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||''))delete next.color;
+      if(Object.keys(next).length)services[id]=next;
+    }
+  }
+  return services;
+}
 // Treat each unsaved unified-editor table row as a gameplay name edit for this browser.
-function localEditorNameOverrides(){
+function localEditorNameOverrides(published={}){
+
   let result={operators:{},lines:{},stations:{},services:{}};
   try{
     const pending=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');
     if(pending?.branch==='main'&&Number.isFinite(pending.savedAt)&&
        Date.now()-pending.savedAt>=0&&Date.now()-pending.savedAt<EDITOR_PENDING_MAX_AGE)
-      result=mergeEditorNameOverrides(result,pending.overrides);
+      result=mergeEditorNameOverrides(result,{...pending.overrides,services:pendingServiceOverrides(published.services,pending)});
+
     const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))
       .filter(key=>key?.startsWith(EDITOR_DRAFT_PREFIX)).sort();
     for(const key of keys){
@@ -66,7 +95,8 @@ function localEditorNameOverrides(){
           result.lines[id]=next;
         }else if(kind==='services'&&row.length>=5){
           const id=editableName(row[0]),ko=editableName(row[4]),color=editableName(row[8]);
-          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(ko)next.ko=ko;if(/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();result.services[id]=next;}
+          const fields=Array.isArray(draft.__serviceFields?.[id])?draft.__serviceFields[id]:['ko','color'];
+          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(fields.includes('ko')&&ko)next.ko=ko;if(fields.includes('color')&&/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();result.services[id]=next;}
         }else if(kind==='stations-by-line'&&row.length>=7){
           const id=editableName(row[2]),stationId=editableName(row[4]),ko=editableName(row[6]);
           if(id&&stationId&&ko){result.stations[id]||={};result.stations[id][stationId]=ko}
@@ -83,7 +113,7 @@ export async function loadEditorNameOverrides(){
     if(!response.ok)throw Error('HTTP '+response.status);
     published=await response.json();
   }catch(error){console.warn('Published editor names unavailable; using built names and local drafts',error)}
-  editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides());
+  editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides(published));
   let busGroups=published.busGroups;
   try{
     const saved=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');

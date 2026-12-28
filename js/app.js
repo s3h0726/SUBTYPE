@@ -1117,12 +1117,19 @@ function buildCatalogResolved(choice){
 }
 function resolveOperatingChoice(choice,route,options){
   const result=resolveOperatingChoiceBase(choice,route,options);
-  if(route?.countryId!=='jp'||!result?.service)return result;
+  return applyJapanServicePaint(result,route,choice);
+}
+// Apply presentation color to the exact selected service, not to the physical
+// track catalog. A game re-selects its service by ID from route.services.
+function applyJapanServicePaint(result,route,choice){
+  if(route?.countryId!=='jp'||!result?.route||!result.service)return result;
   const paint=jpChoicePaint(route,choice,result.service);
-  if(paint.source!=='editor'||result.service.color===paint.color&&result.route.serviceColor===paint.color)return result;
+  if(!paint.color)return result;
   const service={...result.service,color:paint.color};
-  const services=result.route.services?.map(s=>s.id===service.id?service:s);
-  return {...result,service,route:{...result.route,serviceColor:paint.color,...(services?{services}:{})}};
+  const existing=Array.isArray(result.route.services)?result.route.services:[];
+  const services=existing.some(s=>s.id===service.id)
+    ?existing.map(s=>s.id===service.id?service:s):[...existing,service];
+  return {...result,service,route:{...result.route,serviceColor:paint.color,services}};
 }
 function resolveOperatingChoiceBase(choice,route,{preview=false}={}){
   if(!choice||!route)throw new Error('운행계통 선택 정보가 없습니다.');
@@ -1147,7 +1154,9 @@ function resolveOperatingChoiceBase(choice,route,{preview=false}={}){
     if(stops.length<2)throw new Error('운행 가능한 정차역이 부족합니다.');
     const service={id:choice.trainServiceBranchId||choice.trainServiceId||'train-service',nameJa:choice.patternName?.ja||'',nameKo:choice.patternName?.ko||'열차 서비스',nameEn:choice.patternName?.en||'',stops,...(/^#[0-9a-f]{6}$/i.test(choice.serviceColor||'')?{color:choice.serviceColor.toUpperCase()}:{})};
     const color=choice.serviceColor||service.color||'';
-    const themed=color?withServiceColor(route,color):route;
+    // withServiceColor is private to service-route-resolver.js. This branch
+    // must not call an undefined helper when a color is supplied.
+    const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,serviceColor:color.toUpperCase()}:route;
     const resolvedRoute={...themed,services:[service]};
     return{route:resolvedRoute,service,direction:'forward',pattern:null,trainType:null,destinationStationId:choice.destinationId,trainTypeContexts:[]};
   }
@@ -1231,8 +1240,8 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
     const stopIds=(service.stops||service.stopStationIds||[]).map(String),serviceStations=stopIds.map(id=>stationMap.get(id)).filter(Boolean);
     const first=serviceStations[0]||route.stations?.[0],last=serviceStations.at(-1)||route.stations?.at(-1);if(!first||!last||String(first.id)===String(last.id))continue;
     const serviceName={ko:service.nameKo||service.names?.ko||'각역정차',ja:service.nameJa||service.names?.ja||'',en:service.nameEn||service.names?.en||''};
-    add({kind:'legacy',id:`service:${service.id}:forward`,originId:String(first.id),destinationId:String(last.id),originNames:first,destinationNames:last,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,direction:'forward'});
-    if(route.countryId!=='kr'||route.directions?.some(d=>d.id==='reverse'))if(!route.oneWay)add({kind:'legacy',id:`service:${service.id}:reverse`,originId:String(last.id),destinationId:String(first.id),originNames:last,destinationNames:first,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,direction:'reverse'})
+    add({kind:'legacy',id:`service:${service.id}:forward`,originId:String(first.id),destinationId:String(last.id),originNames:first,destinationNames:last,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,serviceColor:service.color,direction:'forward'});
+    if(route.countryId!=='kr'||route.directions?.some(d=>d.id==='reverse'))if(!route.oneWay)add({kind:'legacy',id:`service:${service.id}:reverse`,originId:String(last.id),destinationId:String(first.id),originNames:last,destinationNames:first,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,serviceColor:service.color,direction:'reverse'})
   }
   const throughSpecs=(globalThis.TRT_RAIL_SYSTEM?.throughServices||[]).filter(spec=>(spec.participatingLineIds||throughRouteIds(spec)).includes(route?.id));
   for(const spec of throughSpecs)for(const direction of ['forward','reverse']){
@@ -1333,13 +1342,29 @@ function configureJourneyPicker(){
   const japan=selected?.countryId==='jp';
   const koreanSurface=selected?.countryId==='kr'&&['bus','village_bus','express_bus','brt','river_bus'].includes(selected.mode);
   const serviceSwatches=new Map();
-  function serviceSwatch(choice){
-    if(!japan)return '';
+  function serviceSwatchColor(choice){
+    if(!japan||!choice)return '';
     if(!serviceSwatches.has(choice)){
-      const color=jpChoicePaint(selected,choice).color;
-      serviceSwatches.set(choice,color?' style="border-inline-start:5px solid '+color+'"':'');
+      const source=choice.sourceRouteId?(builtin.find(r=>r.id===choice.sourceRouteId)||routes.find(r=>r.id===choice.sourceRouteId)||selected):selected;
+      const color=jpChoicePaint(source,choice).color;
+      serviceSwatches.set(choice,/^#[a-f0-9]{6}$/i.test(color||'')?color:'');
     }
     return serviceSwatches.get(choice);
+  }
+  function serviceSwatch(choice){
+    const color=serviceSwatchColor(choice);
+    return color?' data-jp-service-color="'+color+'" style="--jp-service-color:'+color+'"':'';
+  }
+  function updateSelectedServiceSwatch(choice){
+    if(!selectedCard)return;
+    const color=serviceSwatchColor(choice);
+    if(color){
+      selectedCard.setAttribute('data-jp-service-color',color);
+      selectedCard.style.setProperty('--jp-service-color',color);
+    }else{
+      selectedCard.removeAttribute('data-jp-service-color');
+      selectedCard.style.removeProperty('--jp-service-color');
+    }
   }
   const statusById=new Map(japan?choices.map(choice=>[choice.id,operatingChoiceStatus(choice,selected)]):[]);
   const statusOf=choice=>statusById.get(choice?.id)||{playable:true,reason:''};
@@ -1361,6 +1386,7 @@ function configureJourneyPicker(){
     if(directionCards)directionCards.replaceChildren();
     if(journeyGrid)journeyGrid.replaceChildren();
     destination.replaceChildren();if(submit)submit.disabled=true;
+    updateSelectedServiceSwatch(null);
     return;
   }
   if(count){const ready=choices.filter(choice=>statusOf(choice).playable).length;count.textContent='등록 '+choices.length+'개 · 운행 가능 '+ready+'개';}
@@ -1376,7 +1402,8 @@ function configureJourneyPicker(){
       const available=list.filter(item=>statusOf(item).playable).length;
       const active=pattern.value===key;
       const type=journeyLabel(choice.trainType)||'';
-      return '<button type="button" class="operating-pattern-card'+(active?' is-active':'')+'" data-operating-pattern="'+escapeHtml(key)+'" aria-pressed="'+active+'" style="--pattern-index:'+i+(japan?';border-inline-start:5px solid '+jpChoicePaint(selected,choice).color:'')+'"><span class="operating-pattern-card-top"><span class="operating-pattern-index">'+String(i+1).padStart(2,'0')+'</span><span class="operating-pattern-state '+(available?'is-ready':'is-unavailable')+'">'+(available?'운행 가능':'선로 미검증')+'</span></span><strong>'+escapeHtml(operatingPatternLabel(choice))+'</strong><span class="operating-pattern-meta">'+escapeHtml(type)+(type?' · ':'')+list.length+'개 운행 구간</span></button>';
+      const swatchColor=serviceSwatchColor(active?(list.find(item=>item.id===destination.value)||choice):choice),swatchAttr=swatchColor?' data-jp-service-color="'+swatchColor+'"':'';
+      return '<button type="button" class="operating-pattern-card'+(active?' is-active':'')+'" data-operating-pattern="'+escapeHtml(key)+'" aria-pressed="'+active+'"'+swatchAttr+' style="--pattern-index:'+i+(swatchColor?';--jp-service-color:'+swatchColor:'')+'"><span class="operating-pattern-card-top"><span class="operating-pattern-index">'+String(i+1).padStart(2,'0')+'</span><span class="operating-pattern-state '+(available?'is-ready':'is-unavailable')+'">'+(available?'운행 가능':'선로 미검증')+'</span></span><strong>'+escapeHtml(operatingPatternLabel(choice))+'</strong><span class="operating-pattern-meta">'+escapeHtml(type)+(type?' · ':'')+list.length+'개 운행 구간</span></button>';
     }).join('')||'<p class="operating-empty">해당 검색어에 맞는 운행계통이 없습니다.</p>';
   };
   const renderDirectionButtons=()=>{
@@ -1412,7 +1439,7 @@ function configureJourneyPicker(){
       const resolved=resolveOperatingChoice(actualChoice,source,{preview:true});
       const applied=resolvePlayableRoute(resolved.route,{direction:resolved.direction||choice.direction||'forward',service:resolved.service||null,boardingStationId:resolved.boardingStationId??null});
       const stops=applied.stations.filter(station=>!station.loopArrivalOnly);
-      globalThis.TRTTransit?.servicePattern(source,stops);
+      globalThis.TRTTransit?.servicePattern(source,stops,resolved.route.serviceColor);
       window.TRTMapPicker?.showService(resolved.route,applied);
       if(stops.length<2)throw new Error('계통 정차역이 부족합니다.');
       list.innerHTML=stops.map(station=>'<li><b>'+escapeHtml(station.ja||station.ko||'')+'</b><span>'+escapeHtml([station.romaji||station.en||'',station.ko||''].filter(Boolean).join(' · '))+'</span></li>').join('');
@@ -1426,6 +1453,7 @@ function configureJourneyPicker(){
   const selectChoice=choice=>{
     window.TRTMapPicker?.showService(null,null);
     globalThis.TRTTransit?.servicePattern(null,[]);
+    updateSelectedServiceSwatch(choice);
     if(!choice){if(submit)submit.disabled=true;if(selectedCard)selectedCard.innerHTML='<p>운행 구간을 선택하세요.</p>';renderJourneys();return;}
     destination.value=choice.id;destination.dataset.stationId=choice.destinationId||'';
     direction.value=choice.direction||'forward';
@@ -1470,6 +1498,7 @@ function configureJourneyPicker(){
       }catch{globalThis.TRTTransit?.servicePattern(null,[])}
     }
     renderJourneys();
+    if(japan)renderPatterns();
   };
   const renderDestinations=()=>{
     const available=patternChoices().filter(choice=>directionKey(choice)===directionPicker.value&&journeyStationKey(choice.originNames,choice.originId)===origin.value);
@@ -1549,18 +1578,50 @@ function renderHongKongSetupRoute(route,choice){
 // Color provenance is local to the selected route and service. A fallback
 // never writes a passenger-line color into a train-type definition.
 function jpChoicePaint(route,choice,service){
-  const key=choice.catalogServiceKey||
-    (choice.kind==='famousExpress'?'famous:'+route.id.replace(/^famous-express-/,'')+':'+choice.legacyServiceId:
-     choice.journeyId?'journey:'+choice.journeyId:
-     choice.patternId?'servicePatterns:'+choice.patternId:
-     choice.throughSpecId?'through:'+choice.throughSpecId:
-     choice.legacyServiceId?'legacy:'+route.id+':'+choice.legacyServiceId:'');
-  const edits=globalThis.TRT_EDITOR_OVERRIDES?.services;
+  route=route||{};
+  choice=choice?.sourceChoice||choice||{};
+  const catalog=globalThis.TRT_TOKYO_SERVICE_PATTERNS||{};
+  const railSystem=globalThis.TRT_RAIL_SYSTEM||{};
+  const pattern=choice.patternId?(catalog.servicePatterns||[]).find(item=>item.id===choice.patternId):null;
+  const branchId=choice.branchId||pattern?.branchId;
+  const branch=branchId?(catalog.branches||[]).find(item=>item.id===branchId):null;
+  const throughId=choice.throughSpecId||choice.throughServiceId||pattern?.throughServiceId;
+  const through=throughId?(railSystem.throughServices||[]).find(item=>item.id===throughId):null;
+  const trainTypeId=choice.trainType?.id||pattern?.trainTypeId;
+  const trainType=choice.trainType||(trainTypeId?(catalog.trainTypes||[]).find(item=>item.id===trainTypeId):null);
+  const catalogKey=choice.catalogServiceKey||(choice.kind==='catalog'?String(choice.id||'').replace(/:(forward|reverse)$/,''):'');
+  // Keys mirror the unified editor's exact row IDs. A specific journey or
+  // train branch wins over its parent pattern, service, or generic train type.
+  const keys=[];
+  if(catalogKey)keys.push(catalogKey);
+  if(choice.kind==='nex'&&(choice.nexExampleId||choice.id))keys.push('nex:'+(choice.nexExampleId||choice.id));
+  if(choice.kind==='famousExpress'&&choice.legacyServiceId)keys.push('famous:'+String(route.id||'').replace(/^famous-express-/,'')+':'+choice.legacyServiceId);
+  if(choice.trainServiceId){
+    if(choice.trainServiceBranchId)keys.push('trainService:'+choice.trainServiceId+':'+choice.trainServiceBranchId);
+    keys.push('trainService:'+choice.trainServiceId);
+  }
+  if(choice.journeyId)keys.push('journey:'+choice.journeyId);
+  if(choice.patternId)keys.push('servicePatterns:'+choice.patternId);
+  if(branchId)keys.push('branches:'+branchId);
+  if(choice.legacyServiceId&&choice.kind!=='famousExpress'){
+    if(route.id)keys.push('legacy:'+route.id+':'+choice.legacyServiceId);
+    // Some editor rows (e.g. the Ohmi nickname services) use raw service IDs.
+    keys.push(choice.legacyServiceId);
+  }
+  if(throughId)keys.push('through:'+throughId);
+  if(trainTypeId)keys.push('trainTypes:'+trainTypeId);
+  const edits=globalThis.TRT_EDITOR_OVERRIDES?.services||{};
   const sources=[
-    ['editor',key&&edits?.[key]?.color],
-    ['service',choice.catalogPattern?.color||choice.serviceColor],
-    ['line-type',choice.catalogPattern?.type?.lineColors?.[key?.split(':')[1]]],
-    ['resolved',service?.color||choice.trainType?.color||route.services?.find(s=>s.id===choice.legacyServiceId)?.color],
+    ...keys.map(key=>['editor',edits[key]?.color]),
+    ['service',choice.catalogPattern?.color],
+    ['service',choice.serviceColor],
+    ['service',pattern?.color],
+    ['service',branch?.color],
+    ['service',through?.color],
+    ['line-type',choice.catalogPattern?.type?.lineColors?.[catalogKey.split(':')[1]]],
+    ['resolved',service?.color],
+    ['resolved',route.services?.find(s=>s.id===choice.legacyServiceId)?.color],
+    ['resolved',trainType?.color],
     ['passenger-line',route.lineColor]
   ];
   const [source,color]=sources.find(([,v])=>/^#[a-f0-9]{6}$/i.test(v||''))||['missing',''];
