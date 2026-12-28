@@ -891,6 +891,34 @@ function pendingEditorRows(){
  }
  return{pending,keys};
 }
+function mergeBusGroups(base,local,remote){
+ const stable=value=>JSON.stringify(value??null);
+ const baseMap=new Map(base.map(item=>[item.id,item]));
+ const localMap=new Map(local.map(item=>[item.id,item]));
+ const remoteMap=new Map(remote.map(item=>[item.id,item]));
+ const merged=[];
+ for(const id of new Set([...baseMap.keys(),...localMap.keys(),...remoteMap.keys()])){
+  const b=baseMap.get(id),l=localMap.get(id),r=remoteMap.get(id);
+  if(!b){const added=l||r;if(added)merged.push(added);continue}
+  // Preserve a remote edit if it conflicts with a local deletion.
+  if(!l){if(r&&stable(r)!==stable(b))merged.push(r);continue}
+  // Respect a remote deletion unless the local copy was intentionally edited.
+  if(!r){if(stable(l)!==stable(b))merged.push(l);continue}
+  const item={...r};
+  for(const key of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){
+   if(key==='routes')continue;
+   if(stable(l[key])!==stable(b[key]))item[key]=l[key];
+  }
+  const baseRoutes=new Set(Array.isArray(b.routes)?b.routes:[]);
+  const localRoutes=new Set(Array.isArray(l.routes)?l.routes:[]);
+  const remoteRoutes=new Set(Array.isArray(r.routes)?r.routes:[]);
+  for(const routeId of localRoutes)if(!baseRoutes.has(routeId))remoteRoutes.add(routeId);
+  for(const routeId of baseRoutes)if(!localRoutes.has(routeId))remoteRoutes.delete(routeId);
+  item.routes=[...remoteRoutes];
+  merged.push(item);
+ }
+ return merged;
+}
 async function saveToGame(){
  const token=document.querySelector('#githubToken').value.trim();
  if(!token){alert('GitHub Contents 읽기·쓰기 권한 토큰을 입력하세요.');return}
@@ -925,29 +953,7 @@ async function saveToGame(){
    const base=Array.isArray(groupDraft.base)?groupDraft.base:[];
    const local=Array.isArray(groupDraft.groups)?groupDraft.groups:[];
    const remote=Array.isArray(json.busGroups)?json.busGroups:[];
-   const stable=value=>JSON.stringify(value??null);
-   const baseMap=new Map(base.map(item=>[item.id,item]));
-   const localMap=new Map(local.map(item=>[item.id,item]));
-   const remoteMap=new Map(remote.map(item=>[item.id,item]));
-   const merged=[];
-   for(const id of new Set([...baseMap.keys(),...localMap.keys(),...remoteMap.keys()])){
-    const b=baseMap.get(id),l=localMap.get(id),r=remoteMap.get(id);
-    if(!b){merged.push(l||r);continue}
-    if(!l){if(r)merged.push(r);continue}
-    if(!r){merged.push(l);continue}
-    const item={...r};
-    for(const key of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){
-     if(key==='routes')continue;
-     if(stable(l[key])!==stable(b[key]))item[key]=l[key];
-    }
-    const baseRoutes=new Set(Array.isArray(b.routes)?b.routes:[]);
-    const localRoutes=new Set(Array.isArray(l.routes)?l.routes:[]);
-    const remoteRoutes=new Set(Array.isArray(r.routes)?r.routes:[]);
-    for(const routeId of localRoutes)if(!baseRoutes.has(routeId))remoteRoutes.add(routeId);
-    for(const routeId of baseRoutes)if(!localRoutes.has(routeId))remoteRoutes.delete(routeId);
-    item.routes=[...remoteRoutes];
-    merged.push(item);
-   }
+   const merged=mergeBusGroups(base,local,remote);
    groupDraft.base=remote;
    groupDraft.groups=merged;
    json.busGroups=merged;
