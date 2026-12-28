@@ -1552,8 +1552,8 @@ function resolveServiceSelection({baseRoute,servicePatternId,directionId='forwar
   if(!pattern){const service=baseRoute.services?.find(item=>item.id===legacyServiceId)||baseRoute.services?.[0],route=withServiceColor(baseRoute,service?.color);return{route,service,direction:directionId,pattern:null,trainType:null,destinationStationId:null}}
   if(pattern.baseRouteId!==baseRoute.id)throw new Error(`${pattern.id}: pattern does not belong to ${baseRoute.id}`);
   if(pattern.status&&pattern.status!=='active')throw new Error(`${pattern.id}: ${pattern.status}`);
-  let route=baseRoute;
-  if(pattern.throughServiceId){const spec=(globalThis.TRT_RAIL_SYSTEM?.throughServices||[]).find(item=>item.id===pattern.throughServiceId);route=buildThroughServiceRoute(spec,getRoute,pattern.directionId||directionId)}
+  let route=baseRoute,throughSpec=null;
+  if(pattern.throughServiceId){throughSpec=(globalThis.TRT_RAIL_SYSTEM?.throughServices||[]).find(item=>item.id===pattern.throughServiceId);route=buildThroughServiceRoute(throughSpec,getRoute,pattern.directionId||directionId)}
   else if(pattern.branchId)route=buildBranchServiceRoute(pattern,baseRoute,getRoute);
   else route=prepareThroughPart(route,{direction:pattern.directionId||directionId,startStationId:pattern.originStationId,endStationId:pattern.destinationStationId,trimRepeatedOrigin:pattern.trimRepeatedOrigin===true});
   const routeIdsSet=new Set(route.stations.map(stationKey)),stops=(pattern.stopStationIds?.length?pattern.stopStationIds:route.stations.map(stationKey)).map(String);
@@ -1562,7 +1562,8 @@ function resolveServiceSelection({baseRoute,servicePatternId,directionId='forwar
   const trainType=trainTypeFor(pattern.trainTypeId),branch=pattern.branchId?branchFor(pattern.branchId):null;
   const color=[pattern.color,branch?.color,trainType?.color,route.lineColor].find(isServiceColor)||'';
   route=withServiceColor(route,color);
-  const service={id:pattern.id,nameJa:pattern.names.ja,nameKo:pattern.names.ko,nameEn:pattern.names.en,stops,trainTypeId:pattern.trainTypeId,destinationStationId:pattern.destinationStationId,throughServiceId:pattern.throughServiceId||null,...(color?{color:color.toUpperCase()}:{})};
+  const names=throughSpec?{ja:throughSpec.nameJa,ko:throughSpec.nameKo,en:throughSpec.nameEn}:pattern.names;
+  const service={id:pattern.id,nameJa:names.ja||pattern.names.ja,nameKo:names.ko||pattern.names.ko,nameEn:names.en||pattern.names.en,stops,trainTypeId:pattern.trainTypeId,destinationStationId:pattern.destinationStationId,throughServiceId:pattern.throughServiceId||null,...(color?{color:color.toUpperCase()}:{})};
   // A directional through route is already assembled in travel order. Passing
   // "reverse" to the game would reverse it a second time.
   const resolvedDirection='forward';
