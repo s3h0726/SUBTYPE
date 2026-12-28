@@ -22,7 +22,13 @@ const endpointNames=id=>endpointFor(id)?.names||{ja:String(id||''),ko:String(id|
 
 export function serviceJourneysForRoute(routeId){
   const canonical=(serviceCatalog().serviceJourneys||[]).filter(item=>item.baseRouteId===routeId&&(!item.status||item.status==='active'));
-  return canonical.map(item=>{const pattern=servicePatternFor(item.servicePatternId);return{...item,originNames:endpointNames(item.originStationId),destinationNames:endpointNames(item.destinationStationId),names:pattern?.names||item.names}})
+  return canonical.map(item=>{
+    const pattern=servicePatternFor(item.servicePatternId),raw=globalThis.TRT_EDITOR_OVERRIDES?.services?.['journey:'+item.id],
+      edit=typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{},source=pattern?.names||item.names||{};
+    const names={...source,...(typeof edit.ko==='string'&&edit.ko.trim()?{ko:edit.ko.trim()}:{})};
+    return{...item,originNames:endpointNames(item.originStationId),destinationNames:endpointNames(item.destinationStationId),names,
+      ...(isServiceColor?.(edit.color)?{color:edit.color.toUpperCase()}:{})};
+  })
 }
 export function journeyOriginsForRoute(routeId){return[...new Map(serviceJourneysForRoute(routeId).map(item=>[item.originStationId,{stationId:item.originStationId,names:item.originNames}])).values()]}
 export function journeyDestinationsForRoute(routeId,originStationId){return[...new Map(serviceJourneysForRoute(routeId).filter(item=>item.originStationId===originStationId).map(item=>[item.destinationStationId,{stationId:item.destinationStationId,names:item.destinationNames}])).values()]}
@@ -324,6 +330,13 @@ export function resolveServiceJourney({baseRoute,journeyId,originStationId,desti
     routeId:segment.id,fromStation:segment.fromStation??0,toStation:segment.toStation??resolved.route.stations.length-1,trainTypeId:segmentTypeMap.get(segment.id)||journey.trainTypeId,
     trainType:trainTypeFor(segmentTypeMap.get(segment.id)||journey.trainTypeId)
   }));
-  const route={...resolved.route,serviceJourney:{...journey},trainTypeContexts};
-  return{...resolved,route,journey:{...journey},journeyId:journey.id,trainTypeContexts};
+  const raw=globalThis.TRT_EDITOR_OVERRIDES?.services?.['journey:'+journey.id],
+    edit=typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{};
+  const name=typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():'';
+  const color=isServiceColor(edit.color)?edit.color.toUpperCase():'';
+  const service={...resolved.service,...(name?{nameKo:name}:{}),...(color?{color}:{})};
+  const pattern=resolved.pattern&&name?{...resolved.pattern,names:{...(resolved.pattern.names||{}),ko:name}}:resolved.pattern;
+  const themed=color?withServiceColor({...resolved.route,services:[service]},color):{...resolved.route,services:[service]};
+  const route={...themed,serviceJourney:{...journey},trainTypeContexts};
+  return{...resolved,route,service,pattern,journey:{...journey,...(name?{names:{...(journey.names||{}),ko:name}}:{}),...(color?{color}:{})},journeyId:journey.id,trainTypeContexts};
 }
