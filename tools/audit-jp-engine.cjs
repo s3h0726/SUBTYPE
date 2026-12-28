@@ -4,7 +4,7 @@ const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require(process.env.SUBTYPE_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..');
 const hook=`
-globalThis.qa={skipMap:()=>{renderGameMap=()=>Promise.resolve()},ready:()=>!dataLoading&&routes.length>0,game,go,chooseRoute,openSetup,
+globalThis.qa={jpChoicePaint,skipMap:()=>{renderGameMap=()=>Promise.resolve()},ready:()=>!dataLoading&&routes.length>0,game,go,chooseRoute,openSetup,
  actualOperatingChoices,operatingChoiceStatus,resolveOperatingChoice,freeDrive,travelGeometry,jpNetworkPaths,
  getRoutes:()=>routes,async hydrate(){
    const list=builtin.filter(r=>r.lazy);
@@ -42,7 +42,7 @@ async function simulate([start,end]){
   return Math.round(Math.acos(Math.cos(heading(-1)-heading(1)))*180/Math.PI);
  }
 
- const q=globalThis.qa,g=q.game,rows=[],failures=[],noChoices=[],endpoints=[],junctions=[];
+ const q=globalThis.qa,g=q.game,rows=[],failures=[],noChoices=[],endpoints=[],services=[],junctions=[];
  let result;
  // Skip presentation, sounds, persistence and arrival delays in exhaustive replay.
  Object.assign(g,{showDeparture(){},renderStation(){this.phase='TYPING'},playTone(){},syncDebug(){},updateHud(){},trainArrival(){},onFinish(r){result=r},renderKoreanProgress(){}});
@@ -60,6 +60,12 @@ async function simulate([start,end]){
        result=null;
        if(!g.start(x.route,{service:x.service?.id,direction:x.direction||c.direction||'forward',boardingStationId:x.boardingStationId??null,stationAdvance:'space',motion:false}))throw Error('start rejected');
        if(g.sequence.length<2)throw Error('short sequence');
+       const paint=q.jpChoicePaint(r,c,x.service);
+       const names=g.sequence.map(s=>s.ja);
+       services.push({route:r.id,operator:r.operatorId,choice:c.id,kind:c.kind,pattern:c.catalogPattern?.id,
+         direction:c.direction,type:c.patternName?.ja||x.service?.nameJa,english:c.patternName?.en||x.service?.nameEn,
+         lineColor:r.lineColor,paint,serviceColor:x.service?.color,stops:names,ids:g.sequence.map(s=>s.id),
+         path:(x.route.segments||[]).map(s=>s.id)});
        // Measure deflection over 50 m on each side, independent of vertex density.
        const route=x.route;
        for(const [j,part] of (route.segments||[]).entries()){
@@ -100,7 +106,7 @@ async function simulate([start,end]){
      }catch(e){failures.push([...id,e.message])}
    }
  }
- return {rows,failures,noChoices,endpoints,junctions};
+ return {rows,failures,noChoices,endpoints,junctions,services};
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SUBTYPE_BROWSER,headless:true});
@@ -116,7 +122,7 @@ async function simulate([start,end]){
    const t=performance.now(),count=await qa.hydrate();
    return {count,hydrateMs:Math.round(performance.now()-t),heap:performance.memory?.usedJSHeapSize};
  });
- const summary={...metrics,chunks,rows:[],failures:[],noChoices:[],endpoints:[],junctions:[]};
+ const summary={...metrics,chunks,rows:[],failures:[],noChoices:[],endpoints:[],junctions:[],services:[]};
  console.log(metrics,chunks);
  await page.evaluate(()=>qa.skipMap());
  for(let i=0;i<metrics.count;i+=30){

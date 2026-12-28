@@ -8,7 +8,7 @@
     "ja": "宿毛線",
     "kana": "すくもせん",
     "ko": "스쿠모선",
-    "en": "Sukumosen"
+    "en": "Sukumo Line"
   },
   "code": "",
   "color": "#BE2D70",
@@ -30,7 +30,27 @@
   },
   "loop": false,
   "stationSignTemplate": "tosakuroshiotetsudo",
-  "services": [],
+  "services": [
+    {
+      "id": "local",
+      "names": {
+        "ja": "普通",
+        "ko": "각역정차",
+        "en": "Local"
+      },
+      "color": "#231F20",
+      "stopPattern": [
+        "station-9981415",
+        "station-9981502",
+        "station-9981503",
+        "station-9981504",
+        "station-9981505",
+        "station-9981506",
+        "station-9981507",
+        "station-9981508"
+      ]
+    }
+  ],
   "throughServiceIds": [],
   "sources": {
     "official": "",

@@ -38,6 +38,7 @@ function contextOf(route){return{id:route.id,operatorId:route.operatorId,line:ro
 const isServiceColor=value=>/^#[0-9a-f]{6}$/i.test(value||'');
 function withServiceColor(route,color){
   if(!isServiceColor(color))return route;
+  if(route.countryId==='jp')return {...route,serviceColor:color.toUpperCase()};
   const value=color.toUpperCase(),lineTheme=route.lineTheme?{...route.lineTheme,color:value}:route.lineTheme;
   const segments=Array.isArray(route.segments)?route.segments.map(segment=>({...segment,lineColor:value,lineTheme:segment.lineTheme?{...segment.lineTheme,color:value}:segment.lineTheme})):route.segments;
   const stations=Array.isArray(route.stations)?route.stations.map(station=>station.segment?{...station,segment:{...station.segment,lineColor:value,lineTheme:station.segment.lineTheme?{...station.segment.lineTheme,color:value}:station.segment.lineTheme}}:station):route.stations;
@@ -109,11 +110,12 @@ export function buildThroughServiceRoute(spec,getRoute,directionId='forward'){
   }
   if(stations.length<2||geometry.length<2)throw new Error(`${spec.id}: incomplete through-service route`);
   const color=isServiceColor(spec.color)?spec.color.toUpperCase():'';
-  if(color){
+  const japan=parts[0].countryId==='jp';
+  if(color&&!japan){
     for(const context of contexts){context.lineColor=color;if(context.lineTheme)context.lineTheme={...context.lineTheme,color};}
     for(const station of stations)if(station.segment){station.segment={...station.segment,lineColor:color,lineTheme:station.segment.lineTheme?{...station.segment.lineTheme,color}:station.segment.lineTheme};}
   }
-  return{...parts[0],...(color?{lineColor:color,lineTheme:parts[0].lineTheme?{...parts[0].lineTheme,color}:parts[0].lineTheme}:{}),id:`through-${spec.id}`,dataKind:'throughService',selectedDirectionId:directionId,line:{ja:spec.nameJa,ko:spec.nameKo,en:spec.nameEn},stations,geometry,segments:contexts,throughService:spec,loop:false,coverage:'verified-through-service'}
+  return{...parts[0],...(color&&japan?{serviceColor:color}:color?{lineColor:color,lineTheme:parts[0].lineTheme?{...parts[0].lineTheme,color}:parts[0].lineTheme}:{}),id:`through-${spec.id}`,dataKind:'throughService',selectedDirectionId:directionId,line:{ja:spec.nameJa,ko:spec.nameKo,en:spec.nameEn},stations,geometry,segments:contexts,throughService:spec,loop:false,coverage:'verified-through-service'}
 }
 
 const koreanFamilyServices={

@@ -45,7 +45,7 @@ const generatedRouteSource=id=>{
   const digest=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
   return './data/generated/routes/'+id+'.json?v='+digest;
 };
-const signedRouteSource=id=>stationSignOverrides[id]?generatedRouteSource(id):files.get(id);
+const signedRouteSource=id=>stationSignOverrides[id]||['line-99814','line-99815'].includes(id)?generatedRouteSource(id):files.get(id);
 const honanchoBranch=ws.routes.find(r=>r.id==='line-28002-honancho-branch');
 const honanchoExtraStations=(honanchoBranch?.stations||[]).filter(station=>String(station.id)!=='station-003643');
 const passengerStations=r=>r.id==='line-28002'?[...(r.stations||[]),...honanchoExtraStations]:(r.stations||[]);

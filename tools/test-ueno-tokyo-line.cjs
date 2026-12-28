@@ -29,7 +29,7 @@ assert(choices.every(x=>!/(나리타|히타치|토키와)/.test(sb.operatingPatt
 assert(app.includes("['line-11333','line-11343'].includes(route?.id)?null:nationwideCatalogLine(route)"));
 assert(read('js/app.bundle.js').includes("choice.patternId?.startsWith('jr-ueno-')&&choice.throughServiceId?.startsWith('jr-ueno-')"));
 assert(T.services.filter(s=>s.id.startsWith('jr-ueno-')).every(s=>!/[\u3040-\u30ff\u4e00-\u9fff]/.test(s.nameKo)),'Japanese station names leaked into Korean through-service labels');
-const routes=new Map(['line-11343','line-11319','line-11323','line-11301','line-11320','line-11332','line-11229--jobansen-totte-iwaki'].map(id=>[id,json('data/generated/routes/'+id+'.json').route]));
+const routes=new Map(['line-11343','line-11319','line-11323','line-11301','line-11320','line-11332','line-11229'].map(id=>[id,json('data/generated/routes/'+id+'.json').route]));
 const rt=read('js/service-route-resolver.js').replace(/\bexport\s+/g,'');
 const context={console};context.globalThis=context;context.TRT_TOKYO_SERVICE_PATTERNS=C;context.TRT_RAIL_SYSTEM={throughServices:T.services};
 vm.createContext(context);vm.runInContext(rt,context);
@@ -47,5 +47,7 @@ for(const journey of C.serviceJourneys.filter(x=>x.baseRouteId==='line-11343')){
 const joban=json('data/generated/routes/line-11320.json').route;
 const u=base.geometry[base.stations.find(s=>s.ja==='上野').geometryIndex];
 const j=joban.geometry[joban.stations.find(s=>s.ja==='上野').geometryIndex];
-assert(Math.hypot(u[0]-j[0],u[1]-j[1])>.01,'Joban defect gate must be revisited if source geometry changes');
+assert.equal(base.stations.find(s=>s.ja==='上野').id,joban.stations.find(s=>s.ja==='上野').id);
+const gapMeters=Math.hypot((u[0]-j[0])*111320,(u[1]-j[1])*111320*Math.cos(u[0]*Math.PI/180));
+assert(gapMeters<150,'Ueno platforms no longer connect within the station complex');
 console.log('PASS: Ueno–Tokyo 12 timetable-supported directions, 7 Korean groups; Joban corridor provisional');

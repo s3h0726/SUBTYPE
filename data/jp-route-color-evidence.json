@@ -1,0 +1,348 @@
+{
+  "sources": {
+    "central": {
+      "url": "https://railway.jr-central.co.jp/route-map/_pdf/numbering.pdf",
+      "edition": "2025-10",
+      "method": "Poppler pdftoppm -scale-to 780, page 1. Modal sRGB in 16px box centered on route badge. Not a corporate specification. Existing editor colors win."
+    },
+    "tokaido": {
+      "url": "https://recommend.jr-central.co.jp/sdshinkansen/img/timetable.pdf?v=261027",
+      "method": "Poppler page 1 -scale-to 2640, foreground at (46..248,262..298) and (46..248,470..506). Hikari 636 and Kodama 815. Only used on Tokaido Shinkansen as train type guidance."
+    },
+    "tosa": {
+      "url": "https://www.tosakuro.com/_files/ugd/06d37b_6733d76093254921ac99a9da4091b9a0.pdf",
+      "method": "March 2026. Page 2 -scale-to 890. Poppler sRGB local #231F20, limited express #ED1C24. Applies to reviewed Tosa through services and two section locals."
+    },
+    "north": {
+      "url": "https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf",
+      "method": "Page 1, Poppler pdftoppm -scale-to 3120. Dominant saturated fill near (4x,4y) with radius 51 pixels. Passenger guidance only, limited to routes represented on map."
+    },
+    "west": {
+      "url": "https://www.jr-odekake.net/eki/pdf/ubn.pdf",
+      "method": "Page 1, Poppler pdftoppm -scale-to 3120. Dominant saturated fill near (4x,4y) with radius 18 pixels. Passenger guidance only, limited to routes represented on map."
+    },
+    "shikoku": {
+      "url": "https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf",
+      "method": "Page 1, Poppler pdftoppm -scale-to 3360. Dominant saturated fill near (4x,4y) with radius 34 pixels. Passenger guidance only, limited to routes represented on map."
+    }
+  },
+  "central": [
+    [
+      "#F6861F",
+      450,
+      453,
+      "11501",
+      "11502",
+      "11503"
+    ],
+    [
+      "#327198",
+      450,
+      128,
+      "11411"
+    ],
+    [
+      "#773C97",
+      646,
+      317,
+      "11402"
+    ],
+    [
+      "#6FA3D7",
+      450,
+      247,
+      "11413",
+      "11414"
+    ],
+    [
+      "#477543",
+      616,
+      390,
+      "11505"
+    ],
+    [
+      "#8C5A38",
+      198,
+      189,
+      "11506"
+    ],
+    [
+      "#16B68F",
+      198,
+      155,
+      "11508"
+    ],
+    [
+      "#9E1813",
+      450,
+      33,
+      "11416"
+    ],
+    [
+      "#C8BA45",
+      422,
+      95,
+      "11507"
+    ]
+  ],
+  "typeColors": {
+    "1002": {
+      "ひかり": "#BD3831",
+      "こだま": "#368ED6"
+    }
+  },
+  "shikoku": [
+    [
+      "#E23985",
+      546,
+      137,
+      "11801"
+    ],
+    [
+      "#7DCB29",
+      681,
+      121,
+      "11802"
+    ],
+    [
+      "#42BFB1",
+      695,
+      319,
+      "11804"
+    ],
+    [
+      "#86235E",
+      770,
+      136,
+      "11805"
+    ],
+    [
+      "#149257",
+      187,
+      430,
+      "11808"
+    ],
+    [
+      "#F9A70D",
+      313,
+      178,
+      "11806",
+      "11807"
+    ],
+    [
+      "#346085",
+      627,
+      184,
+      "11803"
+    ]
+  ],
+  "west": [
+    [
+      "#1678C7",
+      46,
+      77,
+      "11601",
+      "11602",
+      "11603",
+      "11608"
+    ],
+    [
+      "#1AB5E8",
+      46,
+      154,
+      "11605"
+    ],
+    [
+      "#5CB53D",
+      46,
+      167,
+      "11511"
+    ],
+    [
+      "#B57322",
+      46,
+      181,
+      "11618"
+    ],
+    [
+      "#767FC8",
+      46,
+      193,
+      "11615"
+    ],
+    [
+      "#477397",
+      46,
+      216,
+      "11641"
+    ],
+    [
+      "#FABC09",
+      46,
+      229,
+      "11629",
+      "11630"
+    ],
+    [
+      "#EE1C8C",
+      46,
+      253,
+      "11625",
+      "11617"
+    ],
+    [
+      "#24B48A",
+      46,
+      286,
+      "11632"
+    ],
+    [
+      "#AD1D54",
+      46,
+      299,
+      "11635"
+    ],
+    [
+      "#EF3828",
+      46,
+      311,
+      "11633"
+    ],
+    [
+      "#F79210",
+      46,
+      324,
+      "11622"
+    ],
+    [
+      "#EE244A",
+      46,
+      349,
+      "11623"
+    ],
+    [
+      "#2A3D99",
+      46,
+      362,
+      "11624"
+    ],
+    [
+      "#F79210",
+      46,
+      396,
+      "11626"
+    ],
+    [
+      "#1678C7",
+      46,
+      409,
+      "11628"
+    ],
+    [
+      "#D01E31",
+      46,
+      434,
+      "11637"
+    ]
+  ],
+  "north": [
+    [
+      "#8F412E",
+      451,
+      122,
+      "11115"
+    ],
+    [
+      "#F68712",
+      506,
+      269,
+      "11116"
+    ],
+    [
+      "#F24DAE",
+      611,
+      357,
+      "11117"
+    ],
+    [
+      "#2BA543",
+      659,
+      430,
+      "11108"
+    ],
+    [
+      "#80CC28",
+      530,
+      420,
+      "11107"
+    ],
+    [
+      "#80CC28",
+      390,
+      356,
+      "11110"
+    ],
+    [
+      "#176FC0",
+      295,
+      337,
+      "11109"
+    ],
+    [
+      "#176FC0",
+      260,
+      384,
+      "11104",
+      "11105"
+    ],
+    [
+      "#6A53AE",
+      405,
+      301,
+      "11114"
+    ]
+  ],
+  "previous": {
+    "line-11507": "#BE972D",
+    "line-11801": "#BE902D",
+    "line-11802": "#BE922D",
+    "line-11804": "#BE972D",
+    "line-11805": "#BE9A2D",
+    "line-11808": "#BEA12D",
+    "line-11806": "#BE9C2D",
+    "line-11807": "#BE9F2D",
+    "line-11803": "#BE952D",
+    "line-11601": "#8B2DBE",
+    "line-11602": "#8E2DBE",
+    "line-11603": "#902DBE",
+    "line-11608": "#9C2DBE",
+    "line-11605": "#952DBE",
+    "line-11511": "#A8BE2D",
+    "line-11618": "#BE2D95",
+    "line-11615": "#BE2D9C",
+    "line-11641": "#BE952D",
+    "line-11629": "#BE2D47",
+    "line-11630": "#BE472D",
+    "line-11625": "#BE2D51",
+    "line-11617": "#BE2D97",
+    "line-11632": "#BE4C2D",
+    "line-11635": "#BE532D",
+    "line-11633": "#BE4F2D",
+    "line-11622": "#BE2D58",
+    "line-11623": "#BE2D56",
+    "line-11624": "#BE2D53",
+    "line-11626": "#BE2D4F",
+    "line-11628": "#BE2D4A",
+    "line-11637": "#BE582D",
+    "line-11115": "#2DA8BE",
+    "line-11116": "#2DA6BE",
+    "line-11117": "#2DA3BE",
+    "line-11108": "#2DBE90",
+    "line-11107": "#2DBE8E",
+    "line-11110": "#2DB4BE",
+    "line-11109": "#2DBE92",
+    "line-11104": "#2DBE86",
+    "line-11105": "#2DBE89",
+    "line-11114": "#2DABBE"
+  }
+}

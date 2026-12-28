@@ -10,24 +10,24 @@ const FAMOUS_EXPRESS_SPECS=[
   parts:[{id:'line-32001',from:'難波',to:'泉佐野'},{id:'line-32002',from:'泉佐野',to:'関西空港'}],color:'#174a9f',
   official:'https://www.adnankai.co.jp/media/2026/NANKAI_MEDIA_GUIDE.pdf',
   patterns:[
-   {id:'rapit-alpha',ja:'ラピートα',ko:'라피트 α',stops:['難波','新今宮','天下茶屋','泉佐野','りんくうタウン','関西空港']},
-   {id:'rapit-beta',ja:'ラピートβ',ko:'라피트 β',stops:['難波','新今宮','天下茶屋','堺','岸和田','泉佐野','りんくうタウン','関西空港']}
+   {id:'rapit-alpha',ja:'ラピートα',ko:'라피트 α',en:'Rapi:t α',stops:['難波','新今宮','天下茶屋','泉佐野','りんくうタウン','関西空港']},
+   {id:'rapit-beta',ja:'ラピートβ',ko:'라피트 β',en:'Rapi:t β',stops:['難波','新今宮','天下茶屋','堺','岸和田','泉佐野','りんくうタウン','関西空港']}
   ]},
  {id:'laview',name:{ko:'특급 라뷰',ja:'特急ラビュー',en:'Limited Express Laview'},
   parts:[{id:'line-22001',from:'池袋',to:'飯能'},{id:'line-22002',from:'飯能',to:'西武秩父'}],color:'#eb9200',
   official:'https://www.seiburailway.jp/railway/reservedtrain/laview/',
   patterns:[
-   {id:'laview-chichibu',ja:'ちちぶ',ko:'치치부호',stops:['池袋','所沢','入間市','飯能','横瀬','西武秩父']},
-   {id:'laview-musashi',ja:'むさし',ko:'무사시호',stops:['池袋','所沢','入間市','飯能']}
+   {id:'laview-chichibu',ja:'ちちぶ',ko:'치치부호',en:'Chichibu',stops:['池袋','所沢','入間市','飯能','横瀬','西武秩父']},
+   {id:'laview-musashi',ja:'むさし',ko:'무사시호',en:'Musashi',stops:['池袋','所沢','入間市','飯能']}
   ]},
  {id:'redarrow',name:{ko:'특급 레드애로',ja:'特急レッドアロー',en:'Limited Express Red Arrow'},
   parts:[{id:'line-22007',from:'西武新宿',to:'本川越'}],color:'#d12337',
   official:'https://www.seiburailway.jp/railway/reservedtrain/redarrow/',
-  patterns:[{id:'redarrow-koedo',ja:'小江戸',ko:'코에도호',stops:['西武新宿','高田馬場','東村山','所沢','狭山市','本川越']}]},
+  patterns:[{id:'redarrow-koedo',ja:'小江戸',ko:'코에도호',en:'Koedo',stops:['西武新宿','高田馬場','東村山','所沢','狭山市','本川越']}]},
  {id:'romancecar',name:{ko:'오다큐 로망스카',ja:'小田急ロマンスカー',en:'Odakyu Romancecar'},
   parts:[{id:'line-25001',from:'新宿',to:'小田原'}],color:'#d72a36',
   official:'https://www.odakyu.jp/romancecar/homeway/',
-  patterns:[{id:'romancecar-homeway-1',ja:'ホームウェイ1号',ko:'홈웨이 1호',directions:['forward'],stops:['新宿','町田','海老名','本厚木','秦野','小田原']}]}
+  patterns:[{id:'romancecar-homeway-1',ja:'ホームウェイ1号',ko:'홈웨이 1호',en:'Home Way 1',directions:['forward'],stops:['新宿','町田','海老名','本厚木','秦野','小田原']}]}
 ];
 const cloneRailPoint=p=>[Number(p[0]),Number(p[1])];
 function sourceSegment(route,fromJa,toJa){
@@ -75,7 +75,7 @@ function composePhysicalService(spec,baseRoutes){
   if(position.some((v,i)=>i>0&&v<=position[i-1]))throw Error('Unordered express stops '+spec.id+'/'+pattern.id);
   const key='famous:'+spec.id+':'+pattern.id,raw=globalThis.TRT_EDITOR_OVERRIDES?.services?.[key],
     edit=typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{};
-  return{id:pattern.id,nameJa:pattern.ja,nameKo:typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():pattern.ko,
+  return{id:pattern.id,nameJa:pattern.ja,nameEn:pattern.en||spec.name.en,nameKo:typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():pattern.ko,
     color:/^#[0-9a-f]{6}$/i.test(edit.color||'')?edit.color.toUpperCase():spec.color,
     directions:pattern.directions||['forward','reverse'],stopIds:stops,sourceUrl:spec.official}
  });
@@ -84,7 +84,7 @@ function composePhysicalService(spec,baseRoutes){
    line:{...first.line,...spec.name},lineColor:spec.color,stationCount:stations.length,
    dataKind:'trainService',famousExpress:true,geometryReady:true,
    trackSourceRouteIds:sources,officialTimetableUrl:spec.official,
-   services:variants.map(p=>({id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameKo,color:p.color,stops:p.stopIds})),
+   services:variants.map(p=>({id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameEn,color:p.color,stops:p.stopIds})),
    famousVariants:variants,stations,geometry,loop:false,
    directedSegments:stations.slice(0,-1).map((st,i)=>({fromStationId:st.id,toStationId:stations[i+1].id,geometry:geometry.slice(st.geometryIndex,stations[i+1].geometryIndex+1),verified:false,source:'Existing physical rail line geometry'})),
    missingSegments:[],reusedSegments:[],nexRepresentativeTimetable:false,
@@ -93,7 +93,7 @@ function composePhysicalService(spec,baseRoutes){
 export function famousLimitedExpressEditorRows(){
  return FAMOUS_EXPRESS_SPECS.flatMap(spec=>spec.patterns.map(pattern=>({
   id:'famous:'+spec.id+':'+pattern.id,routeId:spec.parts[0]?.id||'',
-  nameJa:pattern.ja,nameKo:pattern.ko,nameEn:pattern.ko,color:spec.color
+  nameJa:pattern.ja,nameKo:pattern.ko,nameEn:pattern.en||spec.name.en,color:spec.color
  })));
 }
 export function famousLimitedExpressSourceIds(){return [...new Set(FAMOUS_EXPRESS_SPECS.flatMap(spec=>spec.parts.map(part=>part.id)))]}
@@ -112,7 +112,7 @@ export function famousLimitedExpressChoices(route){
   const first=direction==='reverse'?p.stopIds.at(-1):p.stopIds[0],last=direction==='reverse'?p.stopIds[0]:p.stopIds.at(-1);
   return{kind:'famousExpress',id:p.id+':'+direction,originId:first,destinationId:last,
    originNames:stationMap.get(String(first)),destinationNames:stationMap.get(String(last)),
-   legacyServiceId:p.id,direction,patternName:{ko:p.nameKo,ja:p.nameJa},
+   legacyServiceId:p.id,direction,patternName:{ko:p.nameKo,ja:p.nameJa,en:p.nameEn},
    trainType:{id:'famous-limited-express',priority:85,names:{ko:'특급',ja:'特急',en:'Limited Express'}}}
  }))
 }
@@ -132,7 +132,7 @@ export function resolveFamousLimitedExpressChoice(route,choice){
  const selected=stations.slice(first,last+1).map(st=>({...st,geometryIndex:st.geometryIndex-begin}));
  const geometry=points.slice(begin,finish+1);
  if(selected.at(-1).geometryIndex!==geometry.length-1)throw Error('Incorrect train geometry boundary');
- const service={id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameKo,stops:required,
+ const service={id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameEn,stops:required,
    destinationStationId:required.at(-1),trainTypeId:'famous-limited-express',...(p.color?{color:p.color}:{})};
  const color=p.color||route.lineColor||'';
  const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,lineColor:color.toUpperCase(),lineTheme:route.lineTheme?{...route.lineTheme,color:color.toUpperCase()}:route.lineTheme}:route;

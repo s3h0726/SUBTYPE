@@ -7,8 +7,8 @@
   "names": {
     "ja": "中村線",
     "kana": "なかむらせん",
-    "ko": "나카무라·스쿠모선",
-    "en": "Nakamurasen"
+    "ko": "나카무라선",
+    "en": "Nakamura Line"
   },
   "code": "",
   "color": "#BE2D73",
@@ -30,7 +30,34 @@
   },
   "loop": false,
   "stationSignTemplate": "tosakuroshiotetsudo",
-  "services": [],
+  "services": [
+    {
+      "id": "local",
+      "names": {
+        "ja": "普通",
+        "ko": "각역정차",
+        "en": "Local"
+      },
+      "color": "#231F20",
+      "stopPattern": [
+        "station-1180160",
+        "station-1180802",
+        "station-9981403",
+        "station-9981404",
+        "station-9981405",
+        "station-9981406",
+        "station-9981407",
+        "station-9981408",
+        "station-9981409",
+        "station-9981410",
+        "station-9981411",
+        "station-9981412",
+        "station-9981413",
+        "station-9981414",
+        "station-9981415"
+      ]
+    }
+  ],
   "throughServiceIds": [],
   "sources": {
     "official": "",
