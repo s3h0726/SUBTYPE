@@ -2079,17 +2079,19 @@ async function reloadRailData(){const summary=$('#data-summary');dataLoading=tru
     // The published file and the user's local unified-editor drafts now share one name source.
     // Apply editable Korean service names to source catalogs before routes are normalized.
     const serviceNames=edits.services||{},legacy=globalThis.TRT_SERVICE_CATALOG||{},patterns=globalThis.TRT_TOKYO_SERVICE_PATTERNS||{};
-    for(const [lineId,items] of Object.entries(legacy))for(const service of items||[]){
-      const name=serviceNames['legacy:'+lineId+':'+service.id];if(typeof name==='string'&&name.trim())service.nameKo=name.trim();
-    }
-    for(const kind of ['trainTypes','servicePatterns','branches'])for(const item of patterns[kind]||[]){
-      const name=serviceNames[kind+':'+item.id];if(typeof name==='string'&&name.trim())item.names={...(item.names||{}),ko:name.trim()};
-    }
-    // Korean labels for nationwide through services are edited by their stable spec ID.
-    for(const spec of globalThis.TRT_RAIL_SYSTEM?.throughServices||[]){
-      const name=serviceNames['through:'+spec.id];
-      if(typeof name==='string'&&name.trim())spec.nameKo=name.trim();
-    }
+    const serviceEdit=value=>typeof value==='string'?{ko:value}:value&&typeof value==='object'?value:{};
+    const applyServiceEdit=(target,value)=>{
+      const edit=serviceEdit(value),name=typeof edit.ko==='string'?edit.ko.trim():'';
+      if(name){target.nameKo=name;target.names={...(target.names||{}),ko:name};}
+      if(/^#[0-9a-f]{6}$/i.test(edit.color||''))target.color=edit.color.toUpperCase();
+    };
+    for(const [lineId,items] of Object.entries(legacy))for(const service of items||[])
+      applyServiceEdit(service,serviceNames['legacy:'+lineId+':'+service.id]??serviceNames[service.id]);
+    for(const kind of ['trainTypes','servicePatterns','branches'])for(const item of patterns[kind]||[])
+      applyServiceEdit(item,serviceNames[kind+':'+item.id]);
+    // Korean labels and RGB colors for nationwide through services use stable spec IDs.
+    for(const spec of globalThis.TRT_RAIL_SYSTEM?.throughServices||[])
+      applyServiceEdit(spec,serviceNames['through:'+spec.id]);
     const loaded=await loadTransportData(countryId,koreaPlayMode);railDataRepository.configure({operators:loaded.operators,lines:loaded.lines,stations:loaded.stations,assets:loaded.assets});builtin=loaded.lines.map(route=>railDataRepository.resolveRoute(route)).filter(route=>route.id!=='line-11301--tokaidohonsen-tokyo-atami'); // Canonical JR East Tokyo–Atami is line-11301; exclude stale bundled duplicate.
     if(countryId==='jp')builtin.push(...buildFamousLimitedExpressRoutes(builtin));stations=[...railDataRepository.stations.values()].map(station=>({id:station.id,stationMasterId:station.id,sourceStationId:station.id,ja:station.names.ja,kana:station.names.kana,ko:station.names.ko,romaji:station.names.en,latitude:station.coordinates.lat,longitude:station.coordinates.lng}));stations=stations.filter(station=>FEATURE_FLAGS.visibleJapanRegion!=='tokyo-area'||!globalThis.TRT_TOKYO_AREA||countryId==='kr'||globalThis.TRT_TOKYO_AREA.stationIds.includes(station.id));if(countryId==='th')stations=builtin.flatMap(r=>r.stations.map(s=>({...s,countryId:'th'})));if(countryId==='tw')stations=builtin.flatMap(r=>r.stations.map(s=>({...s,countryId:'tw'})));
     // Non-lazy countries (Taiwan/Macau and preloaded Japan) must provide a
