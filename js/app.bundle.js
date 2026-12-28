@@ -1714,7 +1714,7 @@ function resolveNexOperatingChoice(baseRoute,choice){
   const service={id:item.id,nameJa:item.trainName,nameKo:name,nameEn:'Narita Express',
     stops:item.stops,trainTypeId:'nex-limited-express',destinationStationId:item.stops.at(-1),...(color?{color}:{})};
   const directedSegments=stations.slice(0,-1).map((st,i)=>({fromStationId:st.id,toStationId:stations[i+1].id,geometry:geometry.slice(st.geometryIndex,stations[i+1].geometryIndex+1).map(p=>p.slice()),source:'MLIT-N02-2025 combined railway centerline',verified:false}));
-  const route={...baseRoute,...(color?{lineColor:color,lineTheme:baseRoute.lineTheme?{...baseRoute.lineTheme,color}:baseRoute.lineTheme}:{}),stations,geometry,directedSegments,missingSegments:[],reusedSegments:[],services:[service],selectedDirectionId:item.direction,
+  const route={...baseRoute,...(color?{serviceColor:color}:{}),stations,geometry,directedSegments,missingSegments:[],reusedSegments:[],services:[service],selectedDirectionId:item.direction,
     dataKind:'trainService',geometryReady:true,nexRepresentativeTimetable:true,
     nexTimetableUrl:item.source,nexBranchGeometryStatus:'MLIT_TRACK_CANDIDATE_NOT_RELEASE_APPROVED',
     line:{...baseRoute.line},coverage:'2026 JR East train-level examples; branch geometry sourced from MLIT-N02-2025'};
@@ -2242,13 +2242,18 @@ function travelGeometry(route){
   return points.length>1?{points,offsets}:null;
 }
 const validCoordinates=route=>route.stations.every(station=>Number.isFinite(station.latitude)&&Number.isFinite(station.longitude));
+// A selected Japanese train service is a separate presentation layer. Preserve
+// canonical physical route colors for operator identity, transfer signs and free drive.
+function jpDisplayServiceColor(route){return route?.countryId==='jp'&&/^#[0-9a-f]{6}$/i.test(route.serviceColor||'')?route.serviceColor.toUpperCase():''}
+function routeDisplayPaint(route,physicalRoute=route){return jpDisplayServiceColor(route)||physicalRoute?.lineColor||'#777777'}
+
 function stationIcon(L,station,kind='other',color='#49c888',countryId='jp',route=null){
   const current=kind==='current',visible=kind!=='other',size=current?18:11,labels=customStationNames(station,countryId),isCustom=route?.category==='custom';
   return L.divIcon({className:'osm-station-icon-wrap',html:`<span class="osm-station-dot ${kind}" style="--marker-color:${color};width:${size}px;height:${size}px"></span>${visible?`<span class="osm-station-label ${kind}">${isCustom?`<b>${escapeHtml(koreanStationDisplayName(labels.korean,labels.countryId,route))}</b><small>${escapeHtml(labels.local)}</small>`:countryId==='th'?thailandNameMarkup(station):countryId==='tw'?taiwanNameMarkup(station):`<b>${escapeHtml(koreanStationDisplayName(station.ja,countryId,route))}</b><small>${escapeHtml(koreanStationDisplayName(station.ko,countryId,route))}</small>`}</span>`:''}`,iconSize:[20,20],iconAnchor:[10,10]})
 }
-function vehicleIcon(L,route){const badge=lineBadgeMeta(route),mode=route.mode||'rail',kind=['bus','village_bus','express_bus','brt'].includes(mode)?'bus':mode==='river_bus'?'boat':mode==='automated_people_mover'?'apm':mode==='high_speed_rail'?'high-speed':'train',label=kind==='bus'?'버스':kind==='boat'?'한강버스':kind==='apm'?'공항 무인열차':kind==='high-speed'?'고속열차':'열차';return L.divIcon({className:'osm-train-wrap',html:`<span class="osm-train vehicle-${kind}" style="--train-color:${route.lineColor}" aria-label="${label} 위치"><i aria-hidden="true"></i><b>${escapeHtml(kind==='apm'?'APM':badge.code)}</b></span>`,iconSize:[60,54],iconAnchor:[30,27]})}
+function vehicleIcon(L,route,serviceRoute=route){const badge=lineBadgeMeta(route),mode=route.mode||'rail',kind=['bus','village_bus','express_bus','brt'].includes(mode)?'bus':mode==='river_bus'?'boat':mode==='automated_people_mover'?'apm':mode==='high_speed_rail'?'high-speed':'train',label=kind==='bus'?'버스':kind==='boat'?'한강버스':kind==='apm'?'공항 무인열차':kind==='high-speed'?'고속열차':'열차';return L.divIcon({className:'osm-train-wrap',html:`<span class="osm-train vehicle-${kind}" style="--train-color:${routeDisplayPaint(serviceRoute,route)}" aria-label="${label} 위치"><i aria-hidden="true"></i><b>${escapeHtml(kind==='apm'?'APM':badge.code)}</b></span>`,iconSize:[60,54],iconAnchor:[30,27]})}
 
-function updateDebug(){globalThis.__TRT_MAP_DEBUG__={mapObjects:gameRail?.map?1:0,tileLayers:gameRail?.tile?1:0,trainMarkers:gameRail?.train?1:0,stationMarkers:gameRail?.markers?.length||0,routeId:gameRail?.routeId||null,routeKey:gameRail?.routeKey||null,currentIndex:gameRail?.index??null,typingProgress:gameRail?.typingProgress??0};const target=$('#provider-basemap');if(target)Object.entries(globalThis.__TRT_MAP_DEBUG__).forEach(([key,value])=>{if(target.dataset[key]!==String(value))target.dataset[key]=String(value)})}
+function updateDebug(){globalThis.__TRT_MAP_DEBUG__={mapObjects:gameRail?.map?1:0,tileLayers:gameRail?.tile?1:0,trainMarkers:gameRail?.train?1:0,stationMarkers:gameRail?.markers?.length||0,routeId:gameRail?.routeId||null,routeKey:gameRail?.routeKey||null,currentIndex:gameRail?.index??null,typingProgress:gameRail?.typingProgress??0,servicePaint:gameRail?.remaining?.options?.color||null};const target=$('#provider-basemap');if(target)Object.entries(globalThis.__TRT_MAP_DEBUG__).forEach(([key,value])=>{if(target.dataset[key]!==String(value))target.dataset[key]=String(value)})}
 async function ensureGameMap(target){
   if(gameRail?.map)return gameRail;
   const L=await ensureLeaflet(),map=L.map(target,{zoomAnimation:false,zoomControl:true,attributionControl:true,keyboard:true,dragging:true,scrollWheelZoom:true,doubleClickZoom:true,boxZoom:true,touchZoom:true,minZoom:8,maxZoom:18});
@@ -2291,7 +2296,7 @@ function createRouteLayers(rail,route,index,options={}){
   const {L,map}=rail,travel=travelGeometry(route);
   if(!travel)return false;
   const bus=isRoadBus(route)&&!route.stations.some(s=>s.airportIncomingTransfer);
-  const points=travel.points;
+  const points=travel.points,paint=routeDisplayPaint(route),selectedService=jpDisplayServiceColor(route);
   const stationPoints=bus?travel.offsets.map(i=>points[i]):latLngs(route);
   rail.typingProgress=0;
   // Retaining eight rings of raster tiles is excessive on a moving map.
@@ -2304,12 +2309,12 @@ function createRouteLayers(rail,route,index,options={}){
       const a=travel.offsets[i-1],b=travel.offsets[i],arrival=route.stations[i],air=arrival.airportIncomingTransfer;
       const part=points.slice(Math.min(a,b),Math.max(a,b)+1);
       if(part.length<2)part.push([arrival.latitude,arrival.longitude]);
-      L.polyline(part,{color:air?'#ffbd64':route.lineColor,weight:air?5:7,opacity:air?0.9:0.8,dashArray:air?'12 12':undefined}).addTo(rail.railLayer);
+      L.polyline(part,{color:air?'#ffbd64':paint,weight:air?5:7,opacity:air?0.9:0.8,dashArray:air?'12 12':undefined}).addTo(rail.railLayer);
     }
-  }else rail.base=L.polyline(points,{color:'#182923',weight:bus?13:11,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);if(Array.isArray(route.segments))for(const segment of route.segments){const from=travel.offsets[segment.fromStation],to=travel.offsets[segment.toStation];L.polyline(points.slice(Math.min(from,to),Math.max(from,to)+1),{color:segment.lineColor,weight:bus?9:7,opacity:.72,lineCap:'round'}).addTo(rail.railLayer);}
-  rail.remaining=L.polyline(virtualStops?[]:points.slice(travel.offsets[index]),{color:route.lineColor,weight:bus?9:7,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);
-  rail.completed=L.polyline(virtualStops?[]:points.slice(0,travel.offsets[index]+1),{color:route.lineColor,weight:bus?10:8,opacity:1,lineCap:'round'}).addTo(rail.railLayer);
-  rail.markers=route.stations.map((station,i)=>L.marker(stationPoints[i],{interactive:false,keyboard:false,zIndexOffset:i===index?500:0,icon:stationIcon(L,station,i===index?'current':i===rail.nextIndex?'next':i===index-1?'previous':'other',route.lineColor,route.countryId,route)}).addTo(rail.stationLayer));
+  }else rail.base=L.polyline(points,{color:'#182923',weight:bus?13:11,opacity:.55,lineCap:'round'}).addTo(rail.railLayer);if(!selectedService&&Array.isArray(route.segments))for(const segment of route.segments){const from=travel.offsets[segment.fromStation],to=travel.offsets[segment.toStation];L.polyline(points.slice(Math.min(from,to),Math.max(from,to)+1),{color:segment.lineColor,weight:bus?9:7,opacity:.72,lineCap:'round'}).addTo(rail.railLayer);}
+  rail.remaining=L.polyline(virtualStops?[]:points.slice(travel.offsets[index]),{color:paint,weight:bus?9:7,opacity:selectedService ? .92 : .55,lineCap:'round'}).addTo(rail.railLayer);
+  rail.completed=L.polyline(virtualStops?[]:points.slice(0,travel.offsets[index]+1),{color:paint,weight:bus?10:8,opacity:1,lineCap:'round'}).addTo(rail.railLayer);
+  rail.markers=route.stations.map((station,i)=>L.marker(stationPoints[i],{interactive:false,keyboard:false,zIndexOffset:i===index?500:0,icon:stationIcon(L,station,i===index?'current':i===rail.nextIndex?'next':i===index-1?'previous':'other',paint,route.countryId,route)}).addTo(rail.stationLayer));
   rail.train=L.marker(stationPoints[index],{interactive:false,keyboard:false,zIndexOffset:1000,icon:vehicleIcon(L,route)}).addTo(rail.trainLayer);
   const cameraRouteKey=rail.routeKey;requestAnimationFrame(()=>{if(rail.routeKey!==cameraRouteKey||rail.index!==index)return;map.invalidateSize({pan:false});centerArrivalCamera(rail,index,rail.nextIndex,true)});updateDebug()
 }
@@ -2317,13 +2322,13 @@ function updateRouteProgress(rail,route,index,motion,options={}){
   const nextIndex=Number.isInteger(options.nextRouteIndex)?options.nextRouteIndex:Math.min(index+1,route.stations.length-1),currentPosition=rail.train?.getLatLng(),previous=currentPosition?[currentPosition.lat,currentPosition.lng]:rail.stationPoints[rail.index],next=rail.stationPoints[index];const virtualStops=route.category==='custom'&&route.stations.some(station=>station.airportIncomingTransfer);rail.remaining.setLatLngs(virtualStops?[]:rail.points.slice(rail.stationOffsets[index]));rail.completed.setLatLngs(virtualStops?[]:rail.points.slice(0,rail.stationOffsets[index]+1));
   // On Japanese rail and road bus journeys only the previous, current and next marker roles
   // change. Recreating the other Leaflet icons costs a DOM subtree per stop.
-  const refresh=(marker,i)=>{const kind=i===index?'current':i===nextIndex?'next':i===index-1?'previous':'other';marker.setIcon(stationIcon(rail.L,route.stations[i],kind,route.lineColor,route.countryId,route));marker.setZIndexOffset(i===index?500:0)};
+  const refresh=(marker,i)=>{const kind=i===index?'current':i===nextIndex?'next':i===index-1?'previous':'other';marker.setIcon(stationIcon(rail.L,route.stations[i],kind,routeDisplayPaint(route),route.countryId,route));marker.setZIndexOffset(i===index?500:0)};
   if((route.countryId==='jp'||isRoadBus(route))&&route.category!=='custom'){
     const role=(i,at,ahead)=>i===at?'current':i===ahead?'next':i===at-1?'previous':'other';
     for(const i of new Set([rail.index-1,rail.index,rail.nextIndex,index-1,index,nextIndex]))
       if(rail.markers[i]&&role(i,index,nextIndex)!==role(i,rail.index,rail.nextIndex))refresh(rail.markers[i],i);
   }else rail.markers.forEach(refresh);
-  const active=route.stations[index]?.segment||route;rail.train.setIcon(vehicleIcon(rail.L,active));animateTrain(rail,previous,next,motion,index);rail.index=index;rail.nextIndex=nextIndex;rail.typingProgress=0;/* Follow the arrived station only; never pan on each keystroke. */centerArrivalCamera(rail,index,nextIndex);updateDebug()
+  const active=route.stations[index]?.segment||route;rail.train.setIcon(vehicleIcon(rail.L,active,route));animateTrain(rail,previous,next,motion,index);rail.index=index;rail.nextIndex=nextIndex;rail.typingProgress=0;/* Follow the arrived station only; never pan on each keystroke. */centerArrivalCamera(rail,index,nextIndex);updateDebug()
 }
 async function renderOsm(route,index,options){
   const target=$('#provider-basemap'),status=$('#basemap-status');if(!target)return;
@@ -2394,7 +2399,7 @@ function gameMapDebug(){updateDebug();return globalThis.__TRT_MAP_DEBUG__}
 
 function renderSvg(container,route,{editable=false,onMove}={}){const stations=route.stations||[],w=Math.max(620,stations.length*110),h=340;const points=stations.map((s,i)=>{const auto={x:60+i*(w-120)/Math.max(1,stations.length-1),y:h/2};return editable&&s.map?{x:s.map.x,y:s.map.y}:auto});const flightIndexes=new Set(stations.flatMap((station,i)=>station.airportIncomingTransfer?[i]:[]));
  const path=points.map((p,i)=>`${i&& !flightIndexes.has(i)?'L':'M'} ${p.x} ${p.y}`).join(' ')+(route.loop&&points.length>2&&!flightIndexes.size?' Z':'');
- const flightPaths=points.slice(1).map((p,i)=>flightIndexes.has(i+1)?`<path d="M ${points[i].x} ${points[i].y} L ${p.x} ${p.y}" fill="none" stroke="#ffc478" stroke-width="7" stroke-dasharray="10 12"/><text x="${(points[i].x+p.x)/2}" y="${p.y-18}" font-size="19" text-anchor="middle">✈</text>`:'').join('');container.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHtml(route.line?.ko||'커스텀 노선')} 노선도"><path d="${path}" fill="none" stroke="${route.lineColor}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>${flightPaths}${points.map((p,i)=>`<g class="svg-station" data-index="${i}" transform="translate(${p.x} ${p.y})" tabindex="${editable?0:-1}"><circle r="13" fill="#fff" stroke="${route.lineColor}" stroke-width="6"/><text y="32" text-anchor="middle" font-size="13" font-weight="700">${escapeHtml(route.category==='custom'?customStationNames(stations[i],route.countryId).korean:route.category==='custom'?customStationNames(stations[i],route.countryId).local:route.countryId==='tw'?stations[i].ko:stations[i].ja||stations[i].ko||`역 ${i+1}`)}</text>${route.category==='custom'?`<text y="54" text-anchor="middle" font-size="12">${escapeHtml(customStationNames(stations[i],route.countryId).local)}</text>`:route.category==='custom'?`<text y="54" text-anchor="middle" font-size="12" lang="ko">${escapeHtml(customStationNames(stations[i],route.countryId).korean)}</text>`:route.countryId==='tw'?`<text y="54" text-anchor="middle" font-size="14" lang="zh-Hant">${escapeHtml(stations[i].zh||stations[i].names?.zh||'')}</text>`:''}</g>`).join('')}</svg>`;if(!editable)return;const svg=container.querySelector('svg');let active=null;svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.svg-station');if(!g)return;active=+g.dataset.index;g.setPointerCapture(e.pointerId)});svg.addEventListener('pointermove',e=>{if(active===null)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());onMove(active,{x:Math.round(p.x),y:Math.round(p.y)})});svg.addEventListener('pointerup',()=>active=null);svg.addEventListener('pointercancel',()=>active=null)}
+ const flightPaths=points.slice(1).map((p,i)=>flightIndexes.has(i+1)?`<path d="M ${points[i].x} ${points[i].y} L ${p.x} ${p.y}" fill="none" stroke="#ffc478" stroke-width="7" stroke-dasharray="10 12"/><text x="${(points[i].x+p.x)/2}" y="${p.y-18}" font-size="19" text-anchor="middle">✈</text>`:'').join('');container.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHtml(route.line?.ko||'커스텀 노선')} 노선도"><path d="${path}" fill="none" stroke="${routeDisplayPaint(route)}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>${flightPaths}${points.map((p,i)=>`<g class="svg-station" data-index="${i}" transform="translate(${p.x} ${p.y})" tabindex="${editable?0:-1}"><circle r="13" fill="#fff" stroke="${routeDisplayPaint(route)}" stroke-width="6"/><text y="32" text-anchor="middle" font-size="13" font-weight="700">${escapeHtml(route.category==='custom'?customStationNames(stations[i],route.countryId).korean:route.category==='custom'?customStationNames(stations[i],route.countryId).local:route.countryId==='tw'?stations[i].ko:stations[i].ja||stations[i].ko||`역 ${i+1}`)}</text>${route.category==='custom'?`<text y="54" text-anchor="middle" font-size="12">${escapeHtml(customStationNames(stations[i],route.countryId).local)}</text>`:route.category==='custom'?`<text y="54" text-anchor="middle" font-size="12" lang="ko">${escapeHtml(customStationNames(stations[i],route.countryId).korean)}</text>`:route.countryId==='tw'?`<text y="54" text-anchor="middle" font-size="14" lang="zh-Hant">${escapeHtml(stations[i].zh||stations[i].names?.zh||'')}</text>`:''}</g>`).join('')}</svg>`;if(!editable)return;const svg=container.querySelector('svg');let active=null;svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.svg-station');if(!g)return;active=+g.dataset.index;g.setPointerCapture(e.pointerId)});svg.addEventListener('pointermove',e=>{if(active===null)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());onMove(active,{x:Math.round(p.x),y:Math.round(p.y)})});svg.addEventListener('pointerup',()=>active=null);svg.addEventListener('pointercancel',()=>active=null)}
 
 
 
@@ -2413,6 +2418,23 @@ function renderSvg(container,route,{editable=false,onMove}={}){const stations=ro
 
 
 
+// These dedicated service badges show the selected service without altering the
+// physical line stripe, symbol, or station nameplate brand.
+function selectedJpServiceColor(route,service){
+ if(route?.countryId!=='jp')return '';
+ return [service?.color,route.serviceColor].find(value=>/^#[0-9a-f]{6}$/i.test(value||''))?.toUpperCase()||'';
+}
+function setJpGameServicePaint(route,service){
+ const color=selectedJpServiceColor(route,service);
+ for(const id of ['#game-service-name','#station-service-footer','#departure-service']){
+   const el=$(id);if(!el)continue;
+   el.style.borderInlineStart='';
+   if(!color){if(el.dataset)delete el.dataset.jpServiceColor;el.style.removeProperty?.('--jp-service-color');el.style.removeProperty?.('--jp-service-ink');continue}
+   const parts=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255),linear=parts.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+   el.dataset.jpServiceColor=color;el.style.setProperty('--jp-service-color',color);el.style.setProperty('--jp-service-ink',luminance>.179?'#111111':'#FFFFFF');
+ }
+ return color;
+}
 const transportStopNoun=route=>route?.mode==='river_bus'?'선착장':['bus','village_bus','express_bus','brt'].includes(route?.mode)?'정류장':'역';
 const operatorVariantIndex=value=>{let hash=2166136261;for(const ch of String(value||'')){hash^=ch.codePointAt(0);hash=Math.imul(hash,16777619)}return Math.abs(hash>>>0)%6};
 class Game{
@@ -2429,9 +2451,14 @@ class Game{
     route=restoreKrBusLatinRoute(railDataRepository.resolveRoute(route));if(koreanRouteBlockReason(route)){toast('공개 여객 운행으로 검증되지 않은 자료입니다.');return false}
     if(!route||!Array.isArray(route.stations)||route.stations.length<2){console.error('Cannot start invalid line:',route?.id||route);toast('플레이하려면 역이 2개 이상인 노선이 필요합니다.');return false}
     this.route=route;this.options={mode:'complete',difficulty:'normal',display:'ja',input:'ko',direction:'forward',stationAdvance:'auto',mapMode:'geographic',stationLabel:'ja',mapLabels:'normal',motion:true,...options};this.service=route.services?.find(service=>service.id===this.options.service)||route.services?.find(service=>service.id==='local')||route.services?.[0]||{id:'local',nameJa:'各駅停車',nameKo:'각역정차',nameEn:'Local',stops:route.stations.map(station=>station.id)};this.servicePattern=this.options.servicePattern||null;this.serviceJourney=this.options.serviceJourney||route.serviceJourney||null;this.trainType=this.options.trainType||null;this.trainTypeContexts=this.options.trainTypeContexts||route.trainTypeContexts||[];this.destinationStationId=this.options.destinationStationId||this.service.destinationStationId||null;
+    if(route.countryId==='jp'){
+      const selectedColor=selectedJpServiceColor(route,this.service);
+      if(selectedColor){this.service={...this.service,color:selectedColor};route={...route,serviceColor:selectedColor};this.route=route}
+    }
+
     try{this.resolvedRoute=resolvePlayableRoute(route,{direction:this.options.direction,service:this.service,boardingStationId:this.options.boardingStationId??null});if(route.dataKind==='trainService'&&this.resolvedRoute.fallbackGeometry)throw new Error('특급열차에는 실제 철도 선형이 필요합니다.')}catch(error){console.error('Route integrity blocked game start:',error);toast(`노선 무결성 오류: ${error.message}`);return false}
     this.sessionId=(this.sessionId||0)+1;this.serviceStations=this.resolvedRoute.stations;this.serviceStops=new Set(this.serviceStations.map(station=>station.id));this.mapRoute={...route,stations:this.resolvedRoute.stations.map(s=>route.countryId==='hk'&&route.category!=='custom'&&this.options.inputMode==='memory'?{...s,ko:''}:s),geometry:this.resolvedRoute.geometry,directedSegments:this.resolvedRoute.segments,sequenceOnly:this.resolvedRoute.sequenceOnly===true,renderKey:`${this.resolvedRoute.renderKey}::session-${this.sessionId}`};this.sequence=this.makeSequence();this.index=0;this.boarding=true;this.typedStationIds=[];this.visitedStationIds=[];this.errors=0;this.combo=0;this.maxCombo=0;this.comboPrefixUnits=0;this.started=performance.now();this.stats.reset(this.started);this.pausedTotal=0;this.pausedAt=0;this.finished=false;this.paused=false;this.phase='TYPING';
-    const sign=$('#station-sign'),template=resolveTransportStopTemplate(route);sign.dataset.signStyle=template.style;sign.dataset.templateFamily=template.family;sign.dataset.templateSource=template.referenceSource;const stopNoun=transportStopNoun(route),serviceLabel=this.serviceLabel();$('#typing-stop-label').textContent=`한국어 ${stopNoun} 이름 입력`;$('#typing-input').placeholder=`한국어 ${stopNoun} 이름을 입력하세요`;$('#previous-stop-label').textContent=`이전 ${stopNoun}`;$('#following-stop-label').textContent=`다음 ${stopNoun}`;$('#target-stop-label').textContent=`목표 ${stopNoun}`;this.applyActiveBrand(this.sequence[0]);$('#station-service-footer').textContent=`${serviceLabel} 운행`;$('#game-service-name').style.borderInlineStart=this.route.countryId==='jp'&&/^#[0-9a-f]{6}$/i.test(this.service.color||'')?'5px solid '+this.service.color:'';
+    const sign=$('#station-sign'),template=resolveTransportStopTemplate(route);sign.dataset.signStyle=template.style;sign.dataset.templateFamily=template.family;sign.dataset.templateSource=template.referenceSource;const stopNoun=transportStopNoun(route),serviceLabel=this.serviceLabel();$('#typing-stop-label').textContent=`한국어 ${stopNoun} 이름 입력`;$('#typing-input').placeholder=`한국어 ${stopNoun} 이름을 입력하세요`;$('#previous-stop-label').textContent=`이전 ${stopNoun}`;$('#following-stop-label').textContent=`다음 ${stopNoun}`;$('#target-stop-label').textContent=`목표 ${stopNoun}`;this.applyActiveBrand(this.sequence[0]);$('#station-service-footer').textContent=`${serviceLabel} 운행`;setJpGameServicePaint(this.route,this.service);
     $('#game-service-name').textContent=`${serviceLabel}${this.service.nameJa&&this.route.countryId!=='fr'?` · ${koreanRouteDisplayText(this.service.nameJa,this.route)}`:''}`;const origin=this.sequence[0],destination=this.sequence.at(-1);$('#service-origin-ja').textContent=this.route.category==='custom'?this.stationNativeName(origin):['kr','fr'].includes(this.route.countryId)?this.stationKoDisplay(origin.ko):origin.ja;$('#service-origin-ko').textContent=this.stationKoreanName(origin);$('#service-destination-ja').textContent=this.route.category==='custom'?this.stationNativeName(destination):['kr','fr'].includes(this.route.countryId)?this.stationKoDisplay(destination.ko):destination.ja;$('#service-destination-ko').textContent=this.stationKoreanName(destination);$('#service-stop-count').textContent=`${this.sequence.filter(s=>!s.loopArrivalOnly).length}개 ${transportStopNoun(route)}`;$('#service-route-summary').textContent=`${koreanRouteDisplayText(route.line.ko,route)} · ${serviceLabel}`;$('#service-direction-summary').textContent=`${this.stationKoreanName(origin)} → ${this.stationKoreanName(destination)}`;this.showDeparture();this.renderStation();this.updateHud();this.timer=setInterval(()=>this.tick(),50);this.typing.focus();return true
   }
   startFreeDrive(state){
@@ -2520,7 +2547,7 @@ class Game{
     if(route.countryId==='hk'&&previousState?.node?.key&&previousState.node.key===state.node?.key&&previousState.routeId!==state.routeId)this.freeDriveAwaitingStart=true;
     this.route=route;this.freeDriveState=state;this.options={mode:'free-drive',mapMode:'geographic',mapLabels:'normal',motion:true,reducedMotion:false};this.service={id:'free-drive',nameJa:'自由走行',nameKo:'자유주행',nameEn:'Free Drive',stops:route.stations.map(item=>item.id)};
     try{this.resolvedRoute=resolvePlayableRoute(route,{direction:'forward',service:this.service})}catch{this.resolvedRoute={stations:route.stations,geometry:route.geometry||[],segments:route.directedSegments||[]}}
-    this.serviceStations=this.resolvedRoute.stations||route.stations;this.serviceStops=new Set(this.serviceStations.map(item=>item.id));this.mapRoute={...route,stations:this.serviceStations,geometry:this.resolvedRoute.geometry||route.geometry||[],directedSegments:this.resolvedRoute.segments||route.directedSegments||[],renderKey:`${route.id}::free-drive`};this.sequence=this.serviceStations;this.index=Math.max(0,Math.min(index,this.sequence.length-1));this.boarding=false;
+    this.serviceStations=this.resolvedRoute.stations||route.stations;this.serviceStops=new Set(this.serviceStations.map(item=>item.id));this.mapRoute={...route,stations:this.serviceStations,geometry:this.resolvedRoute.geometry||route.geometry||[],directedSegments:this.resolvedRoute.segments||route.directedSegments||[],serviceColor:undefined,renderKey:`${route.id}::free-drive`};this.sequence=this.serviceStations;this.index=Math.max(0,Math.min(index,this.sequence.length-1));this.boarding=false;
     const sameRoute=(state.edges||[]).filter(edge=>edge.routeId===route.id),prevEdge=sameRoute.find(edge=>edge.direction<0),nextEdge=sameRoute.find(edge=>edge.direction>0),prev=prevEdge?this.sequence[prevEdge.index]:this.sequence[this.index-1],next=nextEdge?this.sequence[nextEdge.index]:this.sequence[this.index+1];
     this.applyActiveBrand(station);const sign=$('#station-sign');sign.classList.remove('sign-enter');void sign.offsetWidth;sign.classList.add('sign-enter');
     $('#prompt-main').textContent=route?.countryId==='kr'?(this.stationKoDisplay(station.ko)||station.ja||''):(station.ja||'');$('#prompt-ko').textContent=this.stationKoDisplay(station.ko)||'';$('#prompt-ko').classList.remove('memory-hidden');$('#prompt-kana').textContent=this.stationKoDisplay(station.kana)||'';$('#prompt-sub').textContent=this.stationKoDisplay(station.romaji)||'';$('#station-context').textContent='현재역 · 자유주행';
@@ -2531,7 +2558,7 @@ class Game{
     $('#next-station-name').textContent=this.stationKoDisplay(next?.ko)||'—';$('#next-station-ko').textContent=this.stationKoDisplay(next?.ko)||'';$('#next-station-romaji').textContent=next?`${route.countryId==='kr'?this.stationKoDisplay(next.ko):next.ja||''} · ${next.romaji||''}`:'';
     this.applyKorailNameplateNames(station,station,next);this.applyEnodenNameplate(station,station,next);this.applyTokyoMetroNameplate(station,station,next,{freeDrive:true});this.applyFourOperatorPhotoSign(station,prev,next,{freeDrive:true});
     $('#next-station').textContent='이동할 역 선택';$('#station-service-footer').textContent='자유주행';
-    $('#game-service-name').style.borderInlineStart='';$('#game-service-name').textContent=route.countryId==='fr'?'자유주행':'FREE DRIVE · 自由走行';$('#service-origin-ja').textContent=['kr','fr'].includes(route.countryId)?this.stationKoDisplay(station.ko):station.ja||'';$('#service-origin-ko').textContent=this.stationKoDisplay(station.ko)||'';$('#service-destination-ja').textContent=route.countryId==='fr'?'자유주행':'自由';$('#service-destination-ko').textContent='자유주행';$('#service-stop-count').textContent=`${state.historyLength||1}개 역 이동`;$('#service-route-summary').textContent=`${route.line?.ko||route.line?.ja||''} · 자유주행`;$('#service-direction-summary').textContent='앞·뒤 역을 선택해 자유롭게 이동';
+    setJpGameServicePaint(null,null);$('#game-service-name').textContent=route.countryId==='fr'?'자유주행':'FREE DRIVE · 自由走行';$('#service-origin-ja').textContent=['kr','fr'].includes(route.countryId)?this.stationKoDisplay(station.ko):station.ja||'';$('#service-origin-ko').textContent=this.stationKoDisplay(station.ko)||'';$('#service-destination-ja').textContent=route.countryId==='fr'?'자유주행':'自由';$('#service-destination-ko').textContent='자유주행';$('#service-stop-count').textContent=`${state.historyLength||1}개 역 이동`;$('#service-route-summary').textContent=`${route.line?.ko||route.line?.ja||''} · 자유주행`;$('#service-direction-summary').textContent='앞·뒤 역을 선택해 자유롭게 이동';
     $('#hud-progress').textContent=`${state.historyLength||1} VISITED`;$('#hud-cpm').textContent='—';$('#hud-accuracy').textContent='—';$('#hud-combo').textContent=`환승 ${state.transferCount||0}`;
     this.updateJourneyProgress(null,`${state.historyLength||1}개 역 방문 · 자유주행`);
     const defaultEdge=sameRoute.find(edge=>edge.direction===(state.travelDirection===-1?-1:1))||sameRoute.find(edge=>edge.direction>0)||sameRoute.find(edge=>edge.direction<0);
@@ -4550,14 +4577,43 @@ function mergeEditorNameOverrides(base,update){
     result.stations[line]={...(result.stations[line]||{}),...stations};
   return result;
 }
+// Pending is a deployment bridge, not a second authoritative published catalog.
+// Apply only fields actually published by this browser while Pages still serves the base field.
+function pendingServiceOverrides(published={},pending){
+  const services={};
+  const target=pending?.overrides?.services||{};
+  if(pending?.serviceChanges&&typeof pending.serviceChanges==='object'){
+    for(const [id,change] of Object.entries(pending.serviceChanges)){
+      const remote=serviceEditorOverride(published[id]),next=serviceEditorOverride(target[id]),patch={};
+      for(const field of ['ko','color']){
+        if(!Object.prototype.hasOwnProperty.call(change,field))continue;
+        const base=change[field];
+        const equal=(a,b)=>field==='color'?String(a||'').toUpperCase()===String(b||'').toUpperCase():(a??null)===(b??null);
+        if(equal(remote[field],base)&&next[field]!=null&&!equal(remote[field],next[field]))patch[field]=next[field];
+      }
+      if(Object.keys(patch).length)services[id]=patch;
+    }
+  }else{
+    // Older clients saved a full snapshot without a change-set. A deployed RGB
+    // must win over that snapshot; a missing color can still use the pending value.
+    for(const [id,value] of Object.entries(target)){
+      const next={...serviceEditorOverride(value)};
+      if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||''))delete next.color;
+      if(Object.keys(next).length)services[id]=next;
+    }
+  }
+  return services;
+}
 // Treat each unsaved unified-editor table row as a gameplay name edit for this browser.
-function localEditorNameOverrides(){
+function localEditorNameOverrides(published={}){
+
   let result={operators:{},lines:{},stations:{},services:{}};
   try{
     const pending=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');
     if(pending?.branch==='main'&&Number.isFinite(pending.savedAt)&&
        Date.now()-pending.savedAt>=0&&Date.now()-pending.savedAt<EDITOR_PENDING_MAX_AGE)
-      result=mergeEditorNameOverrides(result,pending.overrides);
+      result=mergeEditorNameOverrides(result,{...pending.overrides,services:pendingServiceOverrides(published.services,pending)});
+
     const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))
       .filter(key=>key?.startsWith(EDITOR_DRAFT_PREFIX)).sort();
     for(const key of keys){
@@ -4586,7 +4642,8 @@ function localEditorNameOverrides(){
           result.lines[id]=next;
         }else if(kind==='services'&&row.length>=5){
           const id=editableName(row[0]),ko=editableName(row[4]),color=editableName(row[8]);
-          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(ko)next.ko=ko;if(/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();result.services[id]=next;}
+          const fields=Array.isArray(draft.__serviceFields?.[id])?draft.__serviceFields[id]:['ko','color'];
+          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(fields.includes('ko')&&ko)next.ko=ko;if(fields.includes('color')&&/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();result.services[id]=next;}
         }else if(kind==='stations-by-line'&&row.length>=7){
           const id=editableName(row[2]),stationId=editableName(row[4]),ko=editableName(row[6]);
           if(id&&stationId&&ko){result.stations[id]||={};result.stations[id][stationId]=ko}
@@ -4603,7 +4660,7 @@ async function loadEditorNameOverrides(){
     if(!response.ok)throw Error('HTTP '+response.status);
     published=await response.json();
   }catch(error){console.warn('Published editor names unavailable; using built names and local drafts',error)}
-  editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides());
+  editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides(published));
   let busGroups=published.busGroups;
   try{
     const saved=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');
@@ -7196,12 +7253,19 @@ function buildCatalogResolved(choice){
 }
 function resolveOperatingChoice(choice,route,options){
   const result=resolveOperatingChoiceBase(choice,route,options);
-  if(route?.countryId!=='jp'||!result?.service)return result;
+  return applyJapanServicePaint(result,route,choice);
+}
+// Apply presentation color to the exact selected service, not to the physical
+// track catalog. A game re-selects its service by ID from route.services.
+function applyJapanServicePaint(result,route,choice){
+  if(route?.countryId!=='jp'||!result?.route||!result.service)return result;
   const paint=jpChoicePaint(route,choice,result.service);
-  if(paint.source!=='editor'||result.service.color===paint.color&&result.route.serviceColor===paint.color)return result;
+  if(!paint.color)return result;
   const service={...result.service,color:paint.color};
-  const services=result.route.services?.map(s=>s.id===service.id?service:s);
-  return {...result,service,route:{...result.route,serviceColor:paint.color,...(services?{services}:{})}};
+  const existing=Array.isArray(result.route.services)?result.route.services:[];
+  const services=existing.some(s=>s.id===service.id)
+    ?existing.map(s=>s.id===service.id?service:s):[...existing,service];
+  return {...result,service,route:{...result.route,serviceColor:paint.color,services}};
 }
 function resolveOperatingChoiceBase(choice,route,{preview=false}={}){
   if(!choice||!route)throw new Error('운행계통 선택 정보가 없습니다.');
@@ -7226,7 +7290,9 @@ function resolveOperatingChoiceBase(choice,route,{preview=false}={}){
     if(stops.length<2)throw new Error('운행 가능한 정차역이 부족합니다.');
     const service={id:choice.trainServiceBranchId||choice.trainServiceId||'train-service',nameJa:choice.patternName?.ja||'',nameKo:choice.patternName?.ko||'열차 서비스',nameEn:choice.patternName?.en||'',stops,...(/^#[0-9a-f]{6}$/i.test(choice.serviceColor||'')?{color:choice.serviceColor.toUpperCase()}:{})};
     const color=choice.serviceColor||service.color||'';
-    const themed=color?withServiceColor(route,color):route;
+    // withServiceColor is private to service-route-resolver.js. This branch
+    // must not call an undefined helper when a color is supplied.
+    const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,serviceColor:color.toUpperCase()}:route;
     const resolvedRoute={...themed,services:[service]};
     return{route:resolvedRoute,service,direction:'forward',pattern:null,trainType:null,destinationStationId:choice.destinationId,trainTypeContexts:[]};
   }
@@ -7310,8 +7376,8 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
     const stopIds=(service.stops||service.stopStationIds||[]).map(String),serviceStations=stopIds.map(id=>stationMap.get(id)).filter(Boolean);
     const first=serviceStations[0]||route.stations?.[0],last=serviceStations.at(-1)||route.stations?.at(-1);if(!first||!last||String(first.id)===String(last.id))continue;
     const serviceName={ko:service.nameKo||service.names?.ko||'각역정차',ja:service.nameJa||service.names?.ja||'',en:service.nameEn||service.names?.en||''};
-    add({kind:'legacy',id:`service:${service.id}:forward`,originId:String(first.id),destinationId:String(last.id),originNames:first,destinationNames:last,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,direction:'forward'});
-    if(route.countryId!=='kr'||route.directions?.some(d=>d.id==='reverse'))if(!route.oneWay)add({kind:'legacy',id:`service:${service.id}:reverse`,originId:String(last.id),destinationId:String(first.id),originNames:last,destinationNames:first,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,direction:'reverse'})
+    add({kind:'legacy',id:`service:${service.id}:forward`,originId:String(first.id),destinationId:String(last.id),originNames:first,destinationNames:last,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,serviceColor:service.color,direction:'forward'});
+    if(route.countryId!=='kr'||route.directions?.some(d=>d.id==='reverse'))if(!route.oneWay)add({kind:'legacy',id:`service:${service.id}:reverse`,originId:String(last.id),destinationId:String(first.id),originNames:last,destinationNames:first,trainType:null,journeyId:null,patternId:null,patternName:serviceName,throughServiceId:service.throughServiceId||null,legacyServiceId:service.id,serviceColor:service.color,direction:'reverse'})
   }
   const throughSpecs=(globalThis.TRT_RAIL_SYSTEM?.throughServices||[]).filter(spec=>(spec.participatingLineIds||throughRouteIds(spec)).includes(route?.id));
   for(const spec of throughSpecs)for(const direction of ['forward','reverse']){
@@ -7412,13 +7478,29 @@ function configureJourneyPicker(){
   const japan=selected?.countryId==='jp';
   const koreanSurface=selected?.countryId==='kr'&&['bus','village_bus','express_bus','brt','river_bus'].includes(selected.mode);
   const serviceSwatches=new Map();
-  function serviceSwatch(choice){
-    if(!japan)return '';
+  function serviceSwatchColor(choice){
+    if(!japan||!choice)return '';
     if(!serviceSwatches.has(choice)){
-      const color=jpChoicePaint(selected,choice).color;
-      serviceSwatches.set(choice,color?' style="border-inline-start:5px solid '+color+'"':'');
+      const source=choice.sourceRouteId?(builtin.find(r=>r.id===choice.sourceRouteId)||routes.find(r=>r.id===choice.sourceRouteId)||selected):selected;
+      const color=jpChoicePaint(source,choice).color;
+      serviceSwatches.set(choice,/^#[a-f0-9]{6}$/i.test(color||'')?color:'');
     }
     return serviceSwatches.get(choice);
+  }
+  function serviceSwatch(choice){
+    const color=serviceSwatchColor(choice);
+    return color?' data-jp-service-color="'+color+'" style="--jp-service-color:'+color+'"':'';
+  }
+  function updateSelectedServiceSwatch(choice){
+    if(!selectedCard)return;
+    const color=serviceSwatchColor(choice);
+    if(color){
+      selectedCard.setAttribute('data-jp-service-color',color);
+      selectedCard.style.setProperty('--jp-service-color',color);
+    }else{
+      selectedCard.removeAttribute('data-jp-service-color');
+      selectedCard.style.removeProperty('--jp-service-color');
+    }
   }
   const statusById=new Map(japan?choices.map(choice=>[choice.id,operatingChoiceStatus(choice,selected)]):[]);
   const statusOf=choice=>statusById.get(choice?.id)||{playable:true,reason:''};
@@ -7440,6 +7522,7 @@ function configureJourneyPicker(){
     if(directionCards)directionCards.replaceChildren();
     if(journeyGrid)journeyGrid.replaceChildren();
     destination.replaceChildren();if(submit)submit.disabled=true;
+    updateSelectedServiceSwatch(null);
     return;
   }
   if(count){const ready=choices.filter(choice=>statusOf(choice).playable).length;count.textContent='등록 '+choices.length+'개 · 운행 가능 '+ready+'개';}
@@ -7455,7 +7538,8 @@ function configureJourneyPicker(){
       const available=list.filter(item=>statusOf(item).playable).length;
       const active=pattern.value===key;
       const type=journeyLabel(choice.trainType)||'';
-      return '<button type="button" class="operating-pattern-card'+(active?' is-active':'')+'" data-operating-pattern="'+escapeHtml(key)+'" aria-pressed="'+active+'" style="--pattern-index:'+i+(japan?';border-inline-start:5px solid '+jpChoicePaint(selected,choice).color:'')+'"><span class="operating-pattern-card-top"><span class="operating-pattern-index">'+String(i+1).padStart(2,'0')+'</span><span class="operating-pattern-state '+(available?'is-ready':'is-unavailable')+'">'+(available?'운행 가능':'선로 미검증')+'</span></span><strong>'+escapeHtml(operatingPatternLabel(choice))+'</strong><span class="operating-pattern-meta">'+escapeHtml(type)+(type?' · ':'')+list.length+'개 운행 구간</span></button>';
+      const swatchColor=serviceSwatchColor(active?(list.find(item=>item.id===destination.value)||choice):choice),swatchAttr=swatchColor?' data-jp-service-color="'+swatchColor+'"':'';
+      return '<button type="button" class="operating-pattern-card'+(active?' is-active':'')+'" data-operating-pattern="'+escapeHtml(key)+'" aria-pressed="'+active+'"'+swatchAttr+' style="--pattern-index:'+i+(swatchColor?';--jp-service-color:'+swatchColor:'')+'"><span class="operating-pattern-card-top"><span class="operating-pattern-index">'+String(i+1).padStart(2,'0')+'</span><span class="operating-pattern-state '+(available?'is-ready':'is-unavailable')+'">'+(available?'운행 가능':'선로 미검증')+'</span></span><strong>'+escapeHtml(operatingPatternLabel(choice))+'</strong><span class="operating-pattern-meta">'+escapeHtml(type)+(type?' · ':'')+list.length+'개 운행 구간</span></button>';
     }).join('')||'<p class="operating-empty">해당 검색어에 맞는 운행계통이 없습니다.</p>';
   };
   const renderDirectionButtons=()=>{
@@ -7491,7 +7575,7 @@ function configureJourneyPicker(){
       const resolved=resolveOperatingChoice(actualChoice,source,{preview:true});
       const applied=resolvePlayableRoute(resolved.route,{direction:resolved.direction||choice.direction||'forward',service:resolved.service||null,boardingStationId:resolved.boardingStationId??null});
       const stops=applied.stations.filter(station=>!station.loopArrivalOnly);
-      globalThis.TRTTransit?.servicePattern(source,stops);
+      globalThis.TRTTransit?.servicePattern(source,stops,resolved.route.serviceColor);
       window.TRTMapPicker?.showService(resolved.route,applied);
       if(stops.length<2)throw new Error('계통 정차역이 부족합니다.');
       list.innerHTML=stops.map(station=>'<li><b>'+escapeHtml(station.ja||station.ko||'')+'</b><span>'+escapeHtml([station.romaji||station.en||'',station.ko||''].filter(Boolean).join(' · '))+'</span></li>').join('');
@@ -7505,6 +7589,7 @@ function configureJourneyPicker(){
   const selectChoice=choice=>{
     window.TRTMapPicker?.showService(null,null);
     globalThis.TRTTransit?.servicePattern(null,[]);
+    updateSelectedServiceSwatch(choice);
     if(!choice){if(submit)submit.disabled=true;if(selectedCard)selectedCard.innerHTML='<p>운행 구간을 선택하세요.</p>';renderJourneys();return;}
     destination.value=choice.id;destination.dataset.stationId=choice.destinationId||'';
     direction.value=choice.direction||'forward';
@@ -7549,6 +7634,7 @@ function configureJourneyPicker(){
       }catch{globalThis.TRTTransit?.servicePattern(null,[])}
     }
     renderJourneys();
+    if(japan)renderPatterns();
   };
   const renderDestinations=()=>{
     const available=patternChoices().filter(choice=>directionKey(choice)===directionPicker.value&&journeyStationKey(choice.originNames,choice.originId)===origin.value);
@@ -7628,18 +7714,50 @@ function renderHongKongSetupRoute(route,choice){
 // Color provenance is local to the selected route and service. A fallback
 // never writes a passenger-line color into a train-type definition.
 function jpChoicePaint(route,choice,service){
-  const key=choice.catalogServiceKey||
-    (choice.kind==='famousExpress'?'famous:'+route.id.replace(/^famous-express-/,'')+':'+choice.legacyServiceId:
-     choice.journeyId?'journey:'+choice.journeyId:
-     choice.patternId?'servicePatterns:'+choice.patternId:
-     choice.throughSpecId?'through:'+choice.throughSpecId:
-     choice.legacyServiceId?'legacy:'+route.id+':'+choice.legacyServiceId:'');
-  const edits=globalThis.TRT_EDITOR_OVERRIDES?.services;
+  route=route||{};
+  choice=choice?.sourceChoice||choice||{};
+  const catalog=globalThis.TRT_TOKYO_SERVICE_PATTERNS||{};
+  const railSystem=globalThis.TRT_RAIL_SYSTEM||{};
+  const pattern=choice.patternId?(catalog.servicePatterns||[]).find(item=>item.id===choice.patternId):null;
+  const branchId=choice.branchId||pattern?.branchId;
+  const branch=branchId?(catalog.branches||[]).find(item=>item.id===branchId):null;
+  const throughId=choice.throughSpecId||choice.throughServiceId||pattern?.throughServiceId;
+  const through=throughId?(railSystem.throughServices||[]).find(item=>item.id===throughId):null;
+  const trainTypeId=choice.trainType?.id||pattern?.trainTypeId;
+  const trainType=choice.trainType||(trainTypeId?(catalog.trainTypes||[]).find(item=>item.id===trainTypeId):null);
+  const catalogKey=choice.catalogServiceKey||(choice.kind==='catalog'?String(choice.id||'').replace(/:(forward|reverse)$/,''):'');
+  // Keys mirror the unified editor's exact row IDs. A specific journey or
+  // train branch wins over its parent pattern, service, or generic train type.
+  const keys=[];
+  if(catalogKey)keys.push(catalogKey);
+  if(choice.kind==='nex'&&(choice.nexExampleId||choice.id))keys.push('nex:'+(choice.nexExampleId||choice.id));
+  if(choice.kind==='famousExpress'&&choice.legacyServiceId)keys.push('famous:'+String(route.id||'').replace(/^famous-express-/,'')+':'+choice.legacyServiceId);
+  if(choice.trainServiceId){
+    if(choice.trainServiceBranchId)keys.push('trainService:'+choice.trainServiceId+':'+choice.trainServiceBranchId);
+    keys.push('trainService:'+choice.trainServiceId);
+  }
+  if(choice.journeyId)keys.push('journey:'+choice.journeyId);
+  if(choice.patternId)keys.push('servicePatterns:'+choice.patternId);
+  if(branchId)keys.push('branches:'+branchId);
+  if(choice.legacyServiceId&&choice.kind!=='famousExpress'){
+    if(route.id)keys.push('legacy:'+route.id+':'+choice.legacyServiceId);
+    // Some editor rows (e.g. the Ohmi nickname services) use raw service IDs.
+    keys.push(choice.legacyServiceId);
+  }
+  if(throughId)keys.push('through:'+throughId);
+  if(trainTypeId)keys.push('trainTypes:'+trainTypeId);
+  const edits=globalThis.TRT_EDITOR_OVERRIDES?.services||{};
   const sources=[
-    ['editor',key&&edits?.[key]?.color],
-    ['service',choice.catalogPattern?.color||choice.serviceColor],
-    ['line-type',choice.catalogPattern?.type?.lineColors?.[key?.split(':')[1]]],
-    ['resolved',service?.color||choice.trainType?.color||route.services?.find(s=>s.id===choice.legacyServiceId)?.color],
+    ...keys.map(key=>['editor',edits[key]?.color]),
+    ['service',choice.catalogPattern?.color],
+    ['service',choice.serviceColor],
+    ['service',pattern?.color],
+    ['service',branch?.color],
+    ['service',through?.color],
+    ['line-type',choice.catalogPattern?.type?.lineColors?.[catalogKey.split(':')[1]]],
+    ['resolved',service?.color],
+    ['resolved',route.services?.find(s=>s.id===choice.legacyServiceId)?.color],
+    ['resolved',trainType?.color],
     ['passenger-line',route.lineColor]
   ];
   const [source,color]=sources.find(([,v])=>/^#[a-f0-9]{6}$/i.test(v||''))||['missing',''];

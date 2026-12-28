@@ -21,7 +21,7 @@ const map={fitBounds:b=>fits.push(b),invalidateSize(){},on(){},getZoom:()=>12,ge
 const L={map:()=>map,tileLayer:()=>({addTo(){}}),layerGroup:()=>{const group={items:[],addTo(){return this},clearLayers(){this.items=[]}};groups.push(group);return group;},
  latLngBounds:coords=>({coords,isValid:()=>coords.length>0}),
  polyline:(segments,options)=>({addTo(group){group.items.push({segments,options});return this}}),
- circleMarker:point=>({addTo(group){group.items.push(point);return this},bindTooltip(){}})};
+ circleMarker:(point,options)=>({addTo(group){group.items.push({point,options});return this},bindTooltip(){}})};
 const document={getElementById:id=>els[id],createElement:()=>({}),addEventListener(){}};
 const events={};const window={document,L,addEventListener(name,fn){events[name]=fn}};
 vm.runInNewContext(fs.readFileSync('js/map-route-picker.js','utf8'),{window,setTimeout,clearTimeout});
@@ -67,6 +67,21 @@ const wait=()=>new Promise(resolve=>setTimeout(resolve,120));
  assert(setup.includes('id="route-picker-map"'),'Map belongs to operating setup');
  window.TRTMapPicker.showService(b,{geometry:b.geometry,segments:[{geometry:b.geometry}],stations:b.stations});await wait();
  assert.equal(JSON.stringify(groups[0].items[0].segments),JSON.stringify([b.geometry]));
+ const jpService={...b,countryId:'jp',serviceColor:'#ab12cd'};
+ const applied={geometry:b.geometry,segments:[{geometry:b.geometry}],stations:b.stations};
+ update(jpService);await wait();
+ assert.equal(groups[0].items[0].options.color,b.lineColor,'Physical line selection remains physical even if it carries service metadata');
+ window.TRTMapPicker.showService(jpService,applied);await wait();
+ assert.equal(groups[0].items[0].options.color,'#AB12CD','JP selected service path uses validated service RGB');
+ assert.equal(groups[1].items[0].options.color,'#AB12CD','JP selected service markers follow the same color');
+ window.TRTMapPicker.showService({...jpService,serviceColor:'red'},applied);await wait();
+ assert.equal(groups[0].items[0].options.color,b.lineColor,'Invalid service RGB falls back to physical line');
+ window.TRTMapPicker.showService({...jpService,countryId:'kr'},applied);await wait();
+ assert.equal(groups[0].items[0].options.color,b.lineColor,'Non-JP selected service rendering is unchanged');
+ window.TRTMapPicker.showService({...jpService,serviceColor:undefined},applied);await wait();
+ assert.equal(groups[0].items[0].options.color,b.lineColor,'Missing service color falls back to physical line');
+ update(jpService);await wait();
+ assert.equal(groups[0].items[0].options.color,b.lineColor,'No selected-service color leaks into physical route after reset');
  window.TRTMapPicker.showService(b,{fallbackGeometry:true,segments:[{geometry:b.geometry}]});await wait();assert.equal(groups[0].items.length,0,'Never draw invented fallback geometry');
  assert(!html.includes('id="route-map-more"'),'No nationwide route-loading control');
  assert(html.indexOf('js/map-route-picker.js')<html.indexOf('js/app.bundle.js'),'Picker script must precede app bridge');

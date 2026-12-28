@@ -1,5 +1,5 @@
 import {koreanStationDisplayName} from './utils.js?v=20261024-kr-labels';
-import {travelGeometry,vehicleIcon} from './route-renderer.js';
+import {travelGeometry,vehicleIcon,jpDisplayServiceColor} from './route-renderer.js';
 import {formatJourneyDistanceAnalogy} from './distance-analogies.js?v=korean-only-20261017';
 /* Shared completion map for every playable transport line. */
 let completedMap;
@@ -58,7 +58,7 @@ async function showCompletedJourneyOnMap(result){
  if(document.getElementById('result-journey')?.hidden)return;
  journeyMap=L.map(box,{zoomControl:true,scrollWheelZoom:false,minZoom:5,maxZoom:18,attributionControl:true});
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:8,updateWhenIdle:true,attribution:'&copy; OpenStreetMap contributors'}).addTo(journeyMap);
- const color=/^#[0-9a-f]{3,8}$/i.test(route.lineColor||'')?route.lineColor:'#18a77c';
+ const color=jpDisplayServiceColor(route)||(/^#[0-9a-f]{3,8}$/i.test(route.lineColor||'')?route.lineColor:'#18a77c');
  const linePoints=[];
  for(const part of parts){
   L.polyline(part.points,{color:part.verified?color:'#9aa6a2',weight:part.verified?7:4,opacity:0.95,dashArray:part.verified?null:'6 8',lineCap:'round'}).addTo(journeyMap);

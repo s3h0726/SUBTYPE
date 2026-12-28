@@ -20,6 +20,7 @@ function compile(file,routes){
   const clip=range(resolver,'function prepareThroughPart(','export function buildThroughServiceRoute(');
   const choice=range(source,'function resolveOperatingChoice(','function operatingChoiceStatus(');
   const status=range(source,'function operatingChoiceStatus(','function operatingChoicePlayable(');
+  const paint=range(source,'function jpChoicePaint(','function openSetup(');
   const ctx={
     builtin:routes,copyGeometry:geometry=>geometry.map(p=>p.slice()),
     stationKey:station=>String(station.id),globalThis:{TRT_NATIONWIDE_SERVICE_CATALOG:{lines:{}}},
@@ -29,7 +30,7 @@ function compile(file,routes){
     })
   };
   vm.createContext(ctx);
-  vm.runInContext(clip+helper+choice+status+
+  vm.runInContext(clip+helper+choice+status+paint+
     ';globalThis.api={japaneseExistingPhysicalCandidates,japaneseReusablePhysicalRoute,japaneseChoiceCanReuseTrack,operatingChoiceStatus,resolveOperatingChoice};',ctx);
   return ctx.globalThis.api;
 }

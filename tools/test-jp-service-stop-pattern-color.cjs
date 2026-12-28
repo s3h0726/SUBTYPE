@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+function element(){
+ const styles=new Map();
+ return {dataset:{},children:[],style:{setProperty:(key,value)=>styles.set(key,value),getPropertyValue:key=>styles.get(key)},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},querySelector:()=>element(),querySelectorAll:()=>[],addEventListener(){},setAttribute(){}};
+}
+const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},createElement:()=>element()};
+const window={document,addEventListener(){}};
+vm.runInNewContext(fs.readFileSync('js/transit-interface.js','utf8'),{window});
+const stations=['a','b','c'].map(id=>({id,ko:id}));
+const route={countryId:'jp',lineColor:'#123456',serviceColor:'#654321',stations};
+const target=document.getElementById('service-stop-pattern');
+const base=document.getElementById('selected-route-stops');
+window.TRTTransit.selectedRoute(route);
+assert.equal(base.style.getPropertyValue('--route-color'),'#123456');
+window.TRTTransit.servicePattern(route,[stations[0],stations[2]],'#ab12cd');
+assert.equal(target.style.getPropertyValue('--route-color'),'#AB12CD');
+assert.deepEqual(target.children[1].children.map(node=>node.dataset.stopKind),['terminal','pass','terminal']);
+assert.equal(base.style.getPropertyValue('--route-color'),'#123456');
+window.TRTTransit.servicePattern(route,stations,'invalid');
+assert.equal(target.style.getPropertyValue('--route-color'),'#123456');
+window.TRTTransit.servicePattern({...route,countryId:'kr'},stations,'#AB12CD');
+assert.equal(target.style.getPropertyValue('--route-color'),'#123456');
+window.TRTTransit.servicePattern(route,stations);
+assert.equal(target.style.getPropertyValue('--route-color'),'#123456');
+window.TRTTransit.servicePattern(null,[]);
+assert.equal(target.hidden,true);
+console.log('PASS: JP service diagram color, physical diagram unaffected, stops/pass semantics preserved');
