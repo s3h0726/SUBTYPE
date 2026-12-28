@@ -1282,7 +1282,7 @@ function serviceJourneysForRoute(routeId){
       edit=typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{},source=pattern?.names||item.names||{};
     const names={...source,...(typeof edit.ko==='string'&&edit.ko.trim()?{ko:edit.ko.trim()}:{})};
     return{...item,originNames:endpointNames(item.originStationId),destinationNames:endpointNames(item.destinationStationId),names,
-      ...(/^#[0-9a-f]{6}$/i.test(edit.color||'')?{color:edit.color.toUpperCase()}:{})};
+      ...(isServiceColor?.(edit.color)?{color:edit.color.toUpperCase()}:{})};
   })
 }
 function journeyOriginsForRoute(routeId){return[...new Map(serviceJourneysForRoute(routeId).map(item=>[item.originStationId,{stationId:item.originStationId,names:item.originNames}])).values()]}
@@ -1588,7 +1588,7 @@ function resolveServiceJourney({baseRoute,journeyId,originStationId,destinationS
   const raw=globalThis.TRT_EDITOR_OVERRIDES?.services?.['journey:'+journey.id],
     edit=typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{};
   const name=typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():'';
-  const color=/^#[0-9a-f]{6}$/i.test(edit.color||'')?edit.color.toUpperCase():'';
+  const color=isServiceColor(edit.color)?edit.color.toUpperCase():'';
   const service={...resolved.service,...(name?{nameKo:name}:{}),...(color?{color}:{})};
   const pattern=resolved.pattern&&name?{...resolved.pattern,names:{...(resolved.pattern.names||{}),ko:name}}:resolved.pattern;
   const themed=color?withServiceColor({...resolved.route,services:[service]},color):{...resolved.route,services:[service]};
@@ -1812,6 +1812,12 @@ function composePhysicalService(spec,baseRoutes){
    directedSegments:stations.slice(0,-1).map((st,i)=>({fromStationId:st.id,toStationId:stations[i+1].id,geometry:geometry.slice(st.geometryIndex,stations[i+1].geometryIndex+1),verified:false,source:'Existing physical rail line geometry'})),
    missingSegments:[],reusedSegments:[],nexRepresentativeTimetable:false,
    coverage:'Documented representative express stopping patterns, built from existing railway tracks'}
+}
+function famousLimitedExpressEditorRows(){
+ return FAMOUS_EXPRESS_SPECS.flatMap(spec=>spec.patterns.map(pattern=>({
+  id:'famous:'+spec.id+':'+pattern.id,routeId:spec.parts[0]?.id||'',
+  nameJa:pattern.ja,nameKo:pattern.ko,nameEn:pattern.ko,color:spec.color
+ })));
 }
 function famousLimitedExpressSourceIds(){return [...new Set(FAMOUS_EXPRESS_SPECS.flatMap(spec=>spec.parts.map(part=>part.id)))]}
 function buildFamousLimitedExpressRoutes(routes){
