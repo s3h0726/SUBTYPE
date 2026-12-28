@@ -2420,12 +2420,16 @@ function renderSvg(container,route,{editable=false,onMove}={}){const stations=ro
 
 // These dedicated service badges show the selected service without altering the
 // physical line stripe, symbol, or station nameplate brand.
+function selectedJpServiceColor(route,service){
+ if(route?.countryId!=='jp')return '';
+ return [service?.color,route.serviceColor].find(value=>/^#[0-9a-f]{6}$/i.test(value||''))?.toUpperCase()||'';
+}
 function setJpGameServicePaint(route,service){
- const color=route?.countryId==='jp'&&/^#[0-9a-f]{6}$/i.test(service?.color||'')?service.color.toUpperCase():jpDisplayServiceColor(route);
+ const color=selectedJpServiceColor(route,service);
  for(const id of ['#game-service-name','#station-service-footer','#departure-service']){
    const el=$(id);if(!el)continue;
    el.style.borderInlineStart='';
-   if(!color){delete el.dataset.jpServiceColor;el.style.removeProperty('--jp-service-color');el.style.removeProperty('--jp-service-ink');continue}
+   if(!color){if(el.dataset)delete el.dataset.jpServiceColor;el.style.removeProperty?.('--jp-service-color');el.style.removeProperty?.('--jp-service-ink');continue}
    const parts=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255),linear=parts.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
    el.dataset.jpServiceColor=color;el.style.setProperty('--jp-service-color',color);el.style.setProperty('--jp-service-ink',luminance>.179?'#111111':'#FFFFFF');
  }
@@ -2448,7 +2452,7 @@ class Game{
     if(!route||!Array.isArray(route.stations)||route.stations.length<2){console.error('Cannot start invalid line:',route?.id||route);toast('플레이하려면 역이 2개 이상인 노선이 필요합니다.');return false}
     this.route=route;this.options={mode:'complete',difficulty:'normal',display:'ja',input:'ko',direction:'forward',stationAdvance:'auto',mapMode:'geographic',stationLabel:'ja',mapLabels:'normal',motion:true,...options};this.service=route.services?.find(service=>service.id===this.options.service)||route.services?.find(service=>service.id==='local')||route.services?.[0]||{id:'local',nameJa:'各駅停車',nameKo:'각역정차',nameEn:'Local',stops:route.stations.map(station=>station.id)};this.servicePattern=this.options.servicePattern||null;this.serviceJourney=this.options.serviceJourney||route.serviceJourney||null;this.trainType=this.options.trainType||null;this.trainTypeContexts=this.options.trainTypeContexts||route.trainTypeContexts||[];this.destinationStationId=this.options.destinationStationId||this.service.destinationStationId||null;
     if(route.countryId==='jp'){
-      const selectedColor=/^#[0-9a-f]{6}$/i.test(this.service.color||'')?this.service.color.toUpperCase():jpDisplayServiceColor(route);
+      const selectedColor=selectedJpServiceColor(route,this.service);
       if(selectedColor){this.service={...this.service,color:selectedColor};route={...route,serviceColor:selectedColor};this.route=route}
     }
 
