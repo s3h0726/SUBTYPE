@@ -621,6 +621,12 @@ const journeyLabel=value=>{
 const journeyStationDisplayName=value=>koreanStationDisplayName(journeyLabel(value),selected?.countryId,selected);
 const journeyStationKey=(names,id='')=>selected?.countryId==='tw'?String(names?.station_id||names?.id||id):normalize(names?.ja||names?.names?.ja||journeyLabel(names)||id);
 function nationwideCatalogLine(route){
+  const feed=globalThis.TRT_NATIONWIDE_SERVICE_CATALOG;
+  const binding=feed?.cards?.[route?.id];
+  if(binding){
+    const line=feed.lines[binding.code];
+    return {code:binding.code,data:{...line,patterns:line.patterns.filter(p=>binding.ids.includes(p.id))}};
+  }
   const catalog=globalThis.TRT_NATIONWIDE_SERVICE_CATALOG?.lines||{},ids=[route?.id,route?.legacyId].filter(Boolean);
   for(const id of ids){const match=String(id).match(/^line-(\d+)$/);if(match&&catalog[match[1]])return{code:match[1],data:catalog[match[1]]}}
   const ja=route?.line?.ja||route?.line?.names?.ja||'';for(const [code,data] of Object.entries(catalog))if(data.ja===ja)return{code,data};
@@ -887,6 +893,7 @@ function resolvedJrCatalogSegments(pattern){
       return [clip(s,code,calls.slice(0,-1)),clip(s,'matsuda',[calls.at(-2),nextCalls[0]])];
     if(code==='11305'&&names.at(-1)==='府中本町'&&nextCalls?.[0]?.[0]==='横浜'&&paths['musashino-south'])
       return [s,clip(s,'musashino-south',[calls.at(-1),nextCalls[0]])];
+    if(code==='99413'&&names[0]==='南富山駅前'&&names.at(-1)==='富山大学前')return cut('toyama-south','toyama-city-2','富山駅');
     if(code==='99413'&&names[0]==='南富山駅前'&&names.at(-1)==='富山駅')return use('toyama-south');
     if(code==='99422'&&names[0]==='富山駅'&&names.at(-1)==='富山駅')return cut('toyama-west','toyama-ring','丸の内');
     if(code==='11113'&&names.at(-1)==='石狩沼田')return use('rumoi-short');
@@ -924,10 +931,6 @@ function resolvedJrCatalogSegments(pattern){
       const a=names.indexOf('金沢'),b=names.lastIndexOf('金沢');
       if(a>0)return [clip(s,code,calls.slice(0,a+1)),clip(s,'ir-west',calls.slice(b))];
     }
-    if(code==='11629'&&names[0]==='尼崎'&&segments[i-1]?.stations?.[0]?.[0]==='尼崎'&&
-      segments[0].stations[0][0]==='新大阪'&&segments.slice(0,i).every(p=>p.stations.length===1))
-      return [clip(s,'11602',[['新大阪',0],['大阪',0]]),clip(s,'11603',[['大阪',0],['塚本',1],['尼崎',0]]),s];
-    if(calls.length===1&&String(pattern.id)==='300'&&i<8)return [];
     if(code==='11327'){
       if(names.includes('我孫子'))return use('narita-abiko');
       if(names.some(n=>n.startsWith('成田空港')||n.startsWith('空港第')))return use('narita-airport');
@@ -1112,7 +1115,16 @@ function buildCatalogResolved(choice){
     through=buildThroughServiceRoute(spec,id=>globalThis.TRT_JP_TRACKS?.[id.slice(5)]||builtin.find(route=>route.id===id));
   return applyService(through);
 }
-function resolveOperatingChoice(choice,route,{preview=false}={}){
+function resolveOperatingChoice(choice,route,options){
+  const result=resolveOperatingChoiceBase(choice,route,options);
+  if(route?.countryId!=='jp'||!result?.service)return result;
+  const paint=jpChoicePaint(route,choice,result.service);
+  if(paint.source!=='editor'||result.service.color===paint.color&&result.route.serviceColor===paint.color)return result;
+  const service={...result.service,color:paint.color};
+  const services=result.route.services?.map(s=>s.id===service.id?service:s);
+  return {...result,service,route:{...result.route,serviceColor:paint.color,...(services?{services}:{})}};
+}
+function resolveOperatingChoiceBase(choice,route,{preview=false}={}){
   if(!choice||!route)throw new Error('운행계통 선택 정보가 없습니다.');
   // All Japanese railway categories share this conservative physical fallback.
   if(route.countryId==='jp'&&japaneseChoiceCanReuseTrack(choice))
@@ -1214,6 +1226,8 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
     // Famous trains have dedicated cards: do not duplicate Skyliner inside the ordinary airport line.
     if(route?.id==='line-23006'&&service?.id==='skyliner')continue;
     if(!service?.id)continue;
+    const binding=globalThis.TRT_NATIONWIDE_SERVICE_CATALOG?.cards?.[route.id];
+    if(binding?.replaceService===service.id&&binding.ids.every(id=>globalThis.TRT_NATIONWIDE_SERVICE_CATALOG.lines[binding.code]?.patterns.some(p=>p.id===id)))continue;
     const stopIds=(service.stops||service.stopStationIds||[]).map(String),serviceStations=stopIds.map(id=>stationMap.get(id)).filter(Boolean);
     const first=serviceStations[0]||route.stations?.[0],last=serviceStations.at(-1)||route.stations?.at(-1);if(!first||!last||String(first.id)===String(last.id))continue;
     const serviceName={ko:service.nameKo||service.names?.ko||'각역정차',ja:service.nameJa||service.names?.ja||'',en:service.nameEn||service.names?.en||''};
@@ -1237,7 +1251,7 @@ function actualOperatingChoices(route){if(route?.countryId==='fr'&&route.categor
       add({kind:'trainService',id:`train-service:${service.id}:${branch.id}`,originId:`train-service:${service.id}:${branch.id}:origin`,destinationId:`train-service:${service.id}:${branch.id}:destination`,originNames:{ja:firstName,ko:firstName},destinationNames:{ja:lastName,ko:branch.destinationKo||lastName},trainType:null,journeyId:null,patternId:null,patternName:{ja:branchNames.ja||branch.nameJa||service.nameJa,ko:branchNames.ko||branch.nameKo||service.nameKo,en:branchNames.en||branch.nameEn||service.nameEn},serviceColor:branch.color||service.color||'',throughServiceId:null,trainServiceId:service.id,trainServiceBranchId:branch.id,branchStops:branch.stops||[],direction:'forward'})
     }
   }
-  const catalogLine=nationwideCatalogLine(route);if(catalogLine)for(const pattern of catalogLine.data.patterns||[]){if(catalogLine.code==='11610'&&String(pattern.id)==='681')continue; // San Liner ended 2022-03-11; keep historical source but do not advertise active destinations.
+  const catalogLine=nationwideCatalogLine(route);if(catalogLine)for(const pattern of catalogLine.data.patterns||[]){if(pattern.lastService)continue; // Retain historical records outside the active timetable.
     const variants=pattern.directions?pattern.directions.map(d=>d==='reverse'):Number(pattern.type?.direction||0)===0?[false,true]:[false];for(const reverse of variants){const choice=catalogPatternChoice(route,pattern,reverse,catalogLine.code);if(!choice)continue;add(choice)}}
   if(route.countryId==='kr')choices.splice(0,choices.length,...choices.filter(choice=>(route.category==='custom'||route.directions?.some(d=>d.id===choice.direction))&&operatingChoicePlayable(choice,route)));
   if(choices.length)return choices.sort((a,b)=>(b.trainType?.priority||0)-(a.trainType?.priority||0)||journeyLabel(a.destinationNames).localeCompare(journeyLabel(b.destinationNames),'ko'));
@@ -1351,7 +1365,8 @@ function configureJourneyPicker(){
   }
   if(count){const ready=choices.filter(choice=>statusOf(choice).playable).length;count.textContent='등록 '+choices.length+'개 · 운행 가능 '+ready+'개';}
   pattern.innerHTML=patternGroups.map(([key,choice])=>'<option value="'+escapeHtml(key)+'">'+escapeHtml(operatingPatternLabel(choice))+'</option>').join('');
-  const searchText=choice=>[operatingPatternLabel(choice),choice.catalogPattern?.type?.en,operatingDirectionLabel(choice),display(choice.originNames),display(choice.destinationNames),journeyLabel(choice.trainType),selected?.countryId==='tw'?taiwanNameText(choice.originNames,{english:true}):'',selected?.countryId==='tw'?taiwanNameText(choice.destinationNames,{english:true}):''].join(' ').toLowerCase();
+  const trainNumbers=choice=>japan?(choice.catalogPattern?.trains?.[choice.direction]||[]).map(ref=>ref.includes(':')?ref.split(':')[1]:ref.match(/\d+$/)?.[0]+'호').filter(Boolean).join(' · '):'';
+  const searchText=choice=>[operatingPatternLabel(choice),trainNumbers(choice),choice.catalogPattern?.type?.en,operatingDirectionLabel(choice),display(choice.originNames),display(choice.destinationNames),journeyLabel(choice.trainType),selected?.countryId==='tw'?taiwanNameText(choice.originNames,{english:true}):'',selected?.countryId==='tw'?taiwanNameText(choice.destinationNames,{english:true}):''].join(' ').toLowerCase();
   const matchesSearch=choice=>!activeSearch||searchText(choice).includes(activeSearch);
   const renderPatterns=()=>{
     if(!patternCards)return;
@@ -1380,7 +1395,8 @@ function configureJourneyPicker(){
     journeyGrid.innerHTML=shown.map((choice,i)=>{
       const ready=statusOf(choice).playable,active=destination.value===choice.id;
       const originName=display(choice.originNames),destName=display(choice.destinationNames);
-      const type=journeyLabel(choice.trainType)||(japan?operatingPatternLabel(choice):''),through=Boolean(choice.throughServiceId);
+      const type=[journeyLabel(choice.trainType)||(japan?operatingPatternLabel(choice):''),trainNumbers(choice)].filter(Boolean).join(' · '),
+        through=Boolean(choice.throughServiceId);
       return '<button type="button" class="operating-journey-card'+(active?' is-active':'')+(ready?'':' is-unavailable')+'" data-operating-journey="'+escapeHtml(choice.id)+'" aria-pressed="'+active+'"'+(!ready?' title="'+escapeHtml(statusOf(choice).reason||'운행 불가')+'"':'')+serviceSwatch(choice)+(japan?' aria-label="'+escapeHtml((type||'각역정차')+' | '+originName+' → '+destName)+'"':'')+'><span class="journey-card-top"><span class="journey-card-number">'+String(i+1).padStart(2,'0')+'</span><span class="journey-card-status '+(ready?'ready':'blocked')+'">'+(ready?'● 운행 가능':'● 미검증')+'</span></span><span class="journey-card-stations"><strong>'+escapeHtml(originName)+'</strong><span aria-hidden="true" class="journey-arrow">→</span><strong>'+escapeHtml(destName)+'</strong></span><span class="journey-card-meta">'+escapeHtml(type||(choice.kind==='taiwan'?operatingPatternLabel(choice):koreanSurface?'모든 정차지':'각역정차'))+(through?' · 직통 운행':'')+'</span>'+(active?'<span class="journey-selected-mark">선택됨 ✓</span>':'')+'</button>';
     }).join('')||'<p class="operating-empty">해당 계통에서 조건에 맞는 운행 구간이 없습니다. 검색어를 지우거나 다른 계통을 선택하세요.</p>';
     if(journeyCount)journeyCount.textContent=matched.length+'개 구간';
@@ -1533,7 +1549,12 @@ function renderHongKongSetupRoute(route,choice){
 // Color provenance is local to the selected route and service. A fallback
 // never writes a passenger-line color into a train-type definition.
 function jpChoicePaint(route,choice,service){
-  const key=choice.catalogServiceKey||choice.journeyId||choice.throughSpecId||choice.patternId||(choice.legacyServiceId?'legacy:'+route.id+':'+choice.legacyServiceId:'');
+  const key=choice.catalogServiceKey||
+    (choice.kind==='famousExpress'?'famous:'+route.id.replace(/^famous-express-/,'')+':'+choice.legacyServiceId:
+     choice.journeyId?'journey:'+choice.journeyId:
+     choice.patternId?'servicePatterns:'+choice.patternId:
+     choice.throughSpecId?'through:'+choice.throughSpecId:
+     choice.legacyServiceId?'legacy:'+route.id+':'+choice.legacyServiceId:'');
   const edits=globalThis.TRT_EDITOR_OVERRIDES?.services;
   const sources=[
     ['editor',key&&edits?.[key]?.color],

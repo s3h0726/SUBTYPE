@@ -2,7 +2,7 @@
 
 ## 일본 철도 검증
 
-일본 철도 613개 카드의 6,490개 선택지를 엔진에서 자동 검증합니다. [재구축 현황과 검증 절차](reports/jp-rebuild/README.md)에서 데이터 출처, 로컬 재현 방법과 남은 오류를 확인할 수 있습니다. 노선 변경 시 빌드 후 Ubuntu Chrome에서 `bash tools/check-jp-ci.sh`를 실행합니다.
+일본 철도 615개 카드의 6,569개 선택지를 엔진에서 자동 검증합니다. [최근 계통별 시간표 대조 및 실행 결과](reports/jp-rebuild/service-followup.md)를 참고하세요. [재구축 현황과 검증 절차](reports/jp-rebuild/README.md)에서 데이터 출처, 로컬 재현 방법과 남은 오류를 확인할 수 있습니다. 노선 변경 시 빌드 후 Ubuntu Chrome에서 `bash tools/check-jp-ci.sh`를 실행합니다.
 
 **SUBTYPE — 다음 역은, 당신의 타이핑으로.**
 

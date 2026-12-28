@@ -56,11 +56,19 @@ const kyushu=byId.get('line-11904'),sendai=kyushu.stations[0];
 assert.equal(sendai.ja,'川内');assert.equal(sendai.ko,'센다이');
 assert.equal(sendai.kana,'せんだい');assert.equal(sendai.romaji,'Sendai');
 assert(result.preserved.geometryAltered===0&&result.preserved.relationsAltered===0&&result.preserved.servicesAltered===0);
-assert(audit.counts.cards>=220,'Full-JR audit not regenerated');
+assert(audit.counts.cards>=225,'Full-JR audit not regenerated');
+assert.equal(audit.counts.titleRangeMismatch,0);
+assert.equal(audit.counts.catalogPatternEndpointIssues,0);
+for(const id of ['line-11908','line-11911','line-11912']){
+ const keisen=byId.get(id).stations.find(s=>s.id==='station-1190801');
+ assert.deepEqual([keisen.ja,keisen.kana,keisen.ko,keisen.romaji],['桂川','けいせん','케이센','Keisen']);
+}
 assert(fs.existsSync(path.join(root,'reports/korean-names/stations-by-line.csv')),'Editor export missing');
 const table=fs.readFileSync(path.join(root,'reports/korean-names/lines.csv'),'utf8');
-assert(table.includes('JR 고베선(고베~히메지)'));
-assert(table.includes('가고시마 본선(하카타~야츠시로)'));
+assert(table.includes('"line-11608","고베선(고베~히메지)"'));
+assert(table.includes('"line-11903","가고시마 본선(하카타~아라오)"'));
+assert(table.includes('"line-kagoshima-arao-yatsushiro","가고시마 본선(아라오~야츠시로)"'));
+assert.equal(byId.get('line-11903').stations.at(-1).id,byId.get('line-kagoshima-arao-yatsushiro').stations[0].id);
 const tableStops=fs.readFileSync(path.join(root,'reports/korean-names/stations-by-line.csv'),'utf8');
 assert(tableStops.includes('센다이')&&tableStops.includes('야츠시로'),'Namuwiki station IDs missing in the editor');
 console.log(JSON.stringify({status:'PASS',allJRRouteCards:jrCards.length,verifiedRouteLabels:manifest.lines.length,verifiedStations:manifest.stations.length,serviceGeometryPreserved:true}));

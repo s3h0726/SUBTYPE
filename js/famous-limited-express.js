@@ -135,7 +135,7 @@ export function resolveFamousLimitedExpressChoice(route,choice){
  const service={id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameEn,stops:required,
    destinationStationId:required.at(-1),trainTypeId:'famous-limited-express',...(p.color?{color:p.color}:{})};
  const color=p.color||route.lineColor||'';
- const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,lineColor:color.toUpperCase(),lineTheme:route.lineTheme?{...route.lineTheme,color:color.toUpperCase()}:route.lineTheme}:route;
+ const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,serviceColor:color.toUpperCase()}:route;
  const result={...themed,stations:selected,geometry,services:[service],selectedDirectionId:choice.direction,
    directedSegments:selected.slice(0,-1).map((s,i)=>({fromStationId:s.id,toStationId:selected[i+1].id,
      geometry:geometry.slice(s.geometryIndex,selected[i+1].geometryIndex+1),verified:false,source:'Physical source lines'}))};

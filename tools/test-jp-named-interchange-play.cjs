@@ -30,6 +30,7 @@ assert.equal(context.transferGroupCount,national.groups.length);
 assert.ok(new Set(national.groups.map(x=>x.region)).size>=8);
 const find=(route,name)=>{const stop=route.stations.find(x=>x.ja===name);assert.ok(stop,route.id+': '+name+' missing');return stop};
 const cases=[
+
   ['akasaka/nagatacho',['line-28001','赤坂見附'],['line-28008','永田町']],
   ['kokkai/tameike',['line-28002','国会議事堂前'],['line-28009','溜池山王']],
   ['awajicho/shin-ochanomizu',['line-28002','淡路町'],['line-28005','新御茶ノ水']],
@@ -94,6 +95,19 @@ for(const [label,[idA,nameA],[idB,nameB]] of cases){
   assert.deepEqual(Array.from(drive.coordsForRoute(keyA,idB)),[stopB.latitude,stopB.longitude]);
   assert.ok(stopA.latitude!==stopB.latitude||stopA.longitude!==stopB.longitude,
     label+': independent platforms collapsed');
+}
+// East exit is a walk. The two names, station keys and platform coordinates stay independent.
+{
+  const jr=fixture('line-11319'),tram=fixture('line-99345'),drive=new context.FreeDriveTest();
+  drive.render=()=>{};drive.renderMap=()=>{};drive.populateStartStations=()=>{};drive.emit=()=>{};
+  drive.setNetwork([jr,tram]);
+  const from=find(jr,'宇都宮'),to=find(tram,'宇都宮駅東口');
+  assert.notEqual(context.keyTest(from),context.keyTest(to));
+  assert(drive.start(jr,jr.stations.indexOf(from)));
+  assert(drive.switchRouteAtCurrentStation(tram.id));
+  assert.equal(drive.snapshot().station.ja,to.ja);
+  assert(drive.switchRouteAtCurrentStation(jr.id));
+  assert.equal(drive.snapshot().station.ja,from.ja);
 }
 const names=JSON.parse(read('data/japan-route-station-names.json')).routes;
 const editedNames=JSON.parse(read('data/editor-overrides.json')).stations||{};

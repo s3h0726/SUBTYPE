@@ -1,88 +1,282 @@
 {
-  "routes": 608,
-  "cards": 613,
-  "choices": 6503,
+  "routes": 610,
+  "cards": 615,
+  "choices": 6569,
   "jr": {
     "jr-central": 154,
     "jr-east": 960,
     "jr-hokkaido": 181,
     "jr-kyushu": 255,
     "jr-shikoku": 81,
-    "jr-west": 681
+    "jr-west": 730
   },
   "sources": {
-    "passenger-line": 6284,
-    "line-type": 5,
-    "resolved": 187,
-    "service": 27
+    "passenger-line": 1205,
+    "editor": 5364
   },
   "centralConflicts": [
     {
       "id": "line-11501",
-      "current": "#F08440",
+      "current": "#F18A31",
       "sample": "#F6861F"
     },
     {
       "id": "line-11502",
-      "current": "#F08440",
+      "current": "#F18A31",
       "sample": "#F6861F"
     },
     {
       "id": "line-11503",
-      "current": "#F08440",
+      "current": "#F18A31",
       "sample": "#F6861F"
     },
     {
       "id": "line-11411",
-      "current": "#507697",
+      "current": "#367296",
       "sample": "#327198"
     },
     {
       "id": "line-11402",
-      "current": "#804D83",
+      "current": "#753E96",
       "sample": "#773C97"
     },
     {
       "id": "line-11413",
-      "current": "#2DA6BE",
+      "current": "#74A2D5",
       "sample": "#6FA3D7"
     },
     {
       "id": "line-11414",
-      "current": "#2DA3BE",
+      "current": "#74A2D5",
       "sample": "#6FA3D7"
     },
     {
       "id": "line-11505",
-      "current": "#4E7B53",
+      "current": "#4B754A",
       "sample": "#477543"
     },
     {
       "id": "line-11506",
-      "current": "#875B49",
+      "current": "#8A5B40",
       "sample": "#8C5A38"
     },
     {
       "id": "line-11508",
-      "current": "#37AD95",
+      "current": "#1BB68E",
       "sample": "#16B68F"
     },
     {
       "id": "line-11416",
-      "current": "#2D9FBE",
+      "current": "#9E1C1C",
       "sample": "#9E1813"
+    },
+    {
+      "id": "line-11507",
+      "current": "#C7BB4E",
+      "sample": "#C8BA45"
+    },
+    {
+      "id": "line-11601",
+      "current": "#0072BA",
+      "sample": "#1678C7"
+    },
+    {
+      "id": "line-11602",
+      "current": "#0072BA",
+      "sample": "#1678C7"
+    },
+    {
+      "id": "line-11603",
+      "current": "#0072BA",
+      "sample": "#1678C7"
+    },
+    {
+      "id": "line-11608",
+      "current": "#0072BA",
+      "sample": "#1678C7"
+    },
+    {
+      "id": "line-11605",
+      "current": "#00ACD1",
+      "sample": "#1AB5E8"
+    },
+    {
+      "id": "line-11511",
+      "current": "#5A9934",
+      "sample": "#5CB53D"
+    },
+    {
+      "id": "line-11618",
+      "current": "#AA731C",
+      "sample": "#B57322"
+    },
+    {
+      "id": "line-11615",
+      "current": "#878DDC",
+      "sample": "#767FC8"
+    },
+    {
+      "id": "line-11641",
+      "current": "#467088",
+      "sample": "#477397"
+    },
+    {
+      "id": "line-11629",
+      "current": "#FFBA00",
+      "sample": "#FABC09"
+    },
+    {
+      "id": "line-11630",
+      "current": "#FFBA00",
+      "sample": "#FABC09"
+    },
+    {
+      "id": "line-11625",
+      "current": "#E25C83",
+      "sample": "#EE1C8C"
+    },
+    {
+      "id": "line-11617",
+      "current": "#E25C83",
+      "sample": "#EE1C8C"
+    },
+    {
+      "id": "line-11632",
+      "current": "#00BAA5",
+      "sample": "#24B48A"
+    },
+    {
+      "id": "line-11635",
+      "current": "#A52F5D",
+      "sample": "#AD1D54"
+    },
+    {
+      "id": "line-11633",
+      "current": "#FF593E",
+      "sample": "#EF3828"
+    },
+    {
+      "id": "line-11622",
+      "current": "#FF8E1F",
+      "sample": "#F79210"
+    },
+    {
+      "id": "line-11623",
+      "current": "#F8405C",
+      "sample": "#EE244A"
+    },
+    {
+      "id": "line-11624",
+      "current": "#003C88",
+      "sample": "#2A3D99"
+    },
+    {
+      "id": "line-11626",
+      "current": "#FF8E1F",
+      "sample": "#F79210"
+    },
+    {
+      "id": "line-11628",
+      "current": "#0072BA",
+      "sample": "#1678C7"
+    },
+    {
+      "id": "line-11637",
+      "current": "#B31C31",
+      "sample": "#D01E31"
+    },
+    {
+      "id": "line-11801",
+      "current": "#DC4586",
+      "sample": "#E23985"
+    },
+    {
+      "id": "line-11802",
+      "current": "#87CA3B",
+      "sample": "#7DCB29"
+    },
+    {
+      "id": "line-11804",
+      "current": "#2EBDB1",
+      "sample": "#42BFB1"
+    },
+    {
+      "id": "line-11805",
+      "current": "#881F61",
+      "sample": "#86235E"
+    },
+    {
+      "id": "line-11808",
+      "current": "#009656",
+      "sample": "#149257"
+    },
+    {
+      "id": "line-11806",
+      "current": "#F5AC13",
+      "sample": "#F9A70D"
+    },
+    {
+      "id": "line-11807",
+      "current": "#F5AC13",
+      "sample": "#F9A70D"
+    },
+    {
+      "id": "line-11803",
+      "current": "#366481",
+      "sample": "#346085"
+    },
+    {
+      "id": "line-11115",
+      "current": "#964B35",
+      "sample": "#8F412E"
+    },
+    {
+      "id": "line-11116",
+      "current": "#F7941D",
+      "sample": "#F68712"
+    },
+    {
+      "id": "line-11117",
+      "current": "#F172AC",
+      "sample": "#F24DAE"
+    },
+    {
+      "id": "line-11108",
+      "current": "#0EA14B",
+      "sample": "#2BA543"
+    },
+    {
+      "id": "line-11107",
+      "current": "#8DC63F",
+      "sample": "#80CC28"
+    },
+    {
+      "id": "line-11110",
+      "current": "#8DC63F",
+      "sample": "#80CC28"
+    },
+    {
+      "id": "line-11109",
+      "current": "#0072BC",
+      "sample": "#176FC0"
+    },
+    {
+      "id": "line-11104",
+      "current": "#0072BC",
+      "sample": "#176FC0"
+    },
+    {
+      "id": "line-11105",
+      "current": "#939598",
+      "sample": "#176FC0"
+    },
+    {
+      "id": "line-11114",
+      "current": "#6F60AA",
+      "sample": "#6A53AE"
     }
   ],
-  "unexposed": [
-    "151",
-    "681",
-    "576",
-    "978",
-    "1144",
-    "1145",
-    "964",
-    "1171"
-  ],
+  "unexposed": [],
   "duplicateCandidates": [
     "734/735"
   ],
@@ -92,7 +286,11 @@
     "line-30005",
     "line-99601"
   ],
-  "catalog": 1197,
-  "offered": 1189,
-  "reviewed": 15
+  "catalog": 1212,
+  "offered": 1211,
+  "retired": [
+    "681"
+  ],
+  "active": 1211,
+  "reviewed": 38
 }

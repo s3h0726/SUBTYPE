@@ -48,7 +48,7 @@ assert(missing?.segments.some(s=>s.lineCode==='11612'&&s.stations.at(-1)[0]==='�
 assert(!routes.at(-1).stations.some(s=>s.ja==='門司'),'Do not falsely extend JR West track under the Kanmon Strait');
 for(const file of ['js/app.js','js/app.bundle.js']){
  const s=read(file);
- assert(s.includes('missingCatalogTrack')&&s.includes('시모노세키~모지(JR 큐슈)'),file+' must block phantom Moji track');
+ assert(s.includes("names[0]==='下関'&&names.at(-1)==='門司')return use('kanmon')"),file+' must use separate Kanmon railway geometry');
 }
 // The Wadamisaki branch is a separate two-stop service, not an extra stop on the Sanyo trunk.
 const wadamisaki=json('data/generated/routes/line-11613.json').route;
@@ -59,9 +59,10 @@ assert(wadamisaki.geometry.length>=20,'Wadamisaki must retain surveyed track');
 const lite=JSON.parse(read('js/japan-lite-index.js').split('window.TRT_JAPAN_LITE_INDEX=')[1].trim().replace(/;\s*$/,''));
 assert.equal(lite.routes.find(r=>r.id==='line-11613')?.line.ko,wadamisaki.line.ko);
 const sourcePattern=cat.lines['11610'].patterns.find(p=>p.id==='681');
-assert(sourcePattern?.type?.ko==='산 라이너','Historical Sun Liner must be preserved in raw audit source');
+assert(sourcePattern?.type?.ja==='サンライナー'&&sourcePattern.type.ko==='선 라이너','Historical Sun Liner must be preserved in raw audit source');
+assert.equal(sourcePattern.lastService,'2022-03-11');
 for(const p of ['js/app.js','js/app.bundle.js'])
- assert(read(p).includes("catalogLine.code==='11610'&&String(pattern.id)==='681'"),p+': 2022 discontinued Sun Liner must not appear as an active destination');
+ assert(read(p).includes("if(pattern.lastService)continue"),p+': 2022 discontinued Sun Liner must not appear as an active destination');
 const html=read('index.html');
-assert(html.includes('nationwide-service-catalog.js?v=20261026-sanyo-current'));
-console.log(JSON.stringify({status:'PASS',segments:routes.length,stations:routes.reduce((v,r)=>v+r.stations.length,0)-3,verifiedStationLinks:routes.reduce((v,r)=>v+r.directedSegments.length,0),stoppingPatterns:found,superInaba:'valid westbound track',mojiConnection:'BLOCKED until real JR Kyushu physical alignment'},null,2));
+assert(html.includes('nationwide-service-catalog.js?v='+require('node:crypto').createHash('sha256').update(read('js/nationwide-service-catalog.js').replace(/\r\n/g,'\n')).digest('hex').slice(0,12)));
+console.log(JSON.stringify({status:'PASS',segments:routes.length,stations:routes.reduce((v,r)=>v+r.stations.length,0)-3,verifiedStationLinks:routes.reduce((v,r)=>v+r.directedSegments.length,0),stoppingPatterns:found,superInaba:'valid westbound track',mojiConnection:'separate Kanmon track'},null,2));

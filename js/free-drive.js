@@ -719,6 +719,25 @@ const JP_NAMED_TRANSFER_GROUPS=[
     "region": "kanto",
     "type": "walk",
     "source": "https://www.tokyometro.jp/station/otemachi/index.html"
+  },
+  {
+    "id": "utsunomiya-east-lightline",
+    "names": [
+      "宇都宮",
+      "宇都宮駅東口"
+    ],
+    "stationIds": [
+      "station-1131923",
+      "station-n02-25-010161"
+    ],
+    "center": [
+      36.55992,
+      139.89878
+    ],
+    "radiusKm": 0.2,
+    "region": "kanto",
+    "type": "walk",
+    "source": "https://media.jreast.co.jp/articles/412"
   }
 ];
 export function japaneseNamedTransferNamesForRoute(route){

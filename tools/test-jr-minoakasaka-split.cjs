@@ -13,8 +13,12 @@ assert.equal(branch.directedSegments.length,2);
 assert.equal(branch.geometryReady,true);
 assert.equal(branch.services.find(s=>s.id==='minoakasaka-local')?.stops?.length,3);
 assert.deepEqual(trunk.stations.map(s=>s.ja),['岐阜','西岐阜','穂積','大垣','垂井','関ケ原','柏原','近江長岡','醒ケ井','米原']);
-assert.equal(trunk.geometryReady,false,'unverified Ogaki–Tarui must not be treated as verified track');
-assert(trunk.missingSegments.some(s=>s.includes('station-1150304::station-1150307')));
+// The merged Toyohashi–Maibara card now supplies verified Ogaki–Tarui geometry.
+const gap=json('data/lines/jr-central/tokaidohonsen-hamamatsu-gifu/geometry.json')['station-1150304::station-1150307'];
+assert(gap?.verified && gap.geometry.length>=40);
+assert.deepEqual(trunk.directedSegments[3].geometry,gap.geometry);
+assert.equal(trunk.geometryReady,true);
+assert.deepEqual(trunk.missingSegments,[]);
 assert.equal(trunk.playable,false);
 for(const id of [trunk.id,branch.id]){
   assert.equal(lite.routes.filter(r=>r.id===id).length,1,'one visible card per physical route');
@@ -23,4 +27,4 @@ for(const id of [trunk.id,branch.id]){
 }
 assert(lite.routes.find(r=>r.id===branch.id).lazySource.includes('chunk-'));
 assert(read('js/app.bundle.js').includes("if(code==='11503')queue(builtin.find(item=>item.id==='line-jr-central-minoakasaka'))"));
-console.log('PASS: Mino-Akasaka playable separate branch; Gifu–Maibara misconnection explicitly blocked; runtime card/chunk synchronized');
+console.log('PASS: Mino-Akasaka playable separate branch; verified trunk geometry, duplicate gameplay blocked; runtime card/chunk synchronized');
