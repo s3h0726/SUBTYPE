@@ -116,17 +116,6 @@ async function simulate([start,end]){
    const t=performance.now(),count=await qa.hydrate();
    return {count,hydrateMs:Math.round(performance.now()-t),heap:performance.memory?.usedJSHeapSize};
  });
- const diagnostics=await page.evaluate(()=>{
-   const route=qa.getRoutes().find(item=>item.id==='line-99511');
-   const choices=route?qa.actualOperatingChoices(route):[];
-   const catalog=globalThis.TRT_NATIONWIDE_SERVICE_CATALOG?.lines?.['99511'];
-   return {routeFound:!!route,routeLegacyId:route?.legacyId,routeName:route?.line?.ja,
-     catalogPatternIds:(catalog?.patterns||[]).map(p=>({id:String(p.id),direction:p.type?.direction,segments:(p.segments||[]).map(s=>String(s.lineCode))})),
-     choices:choices.filter(c=>c.kind==='catalog'&&String(c.catalogPattern?.id)==='1082')
-       .map(c=>({id:c.id,direction:c.direction,catalogServiceKey:c.catalogServiceKey,
-         unavailable:c.catalogUnavailableReason,segments:(c.catalogPattern?.segments||[]).map(s=>String(s.lineCode))}))};
- });
- console.log('JP_ROUTE_99511_DIAGNOSTIC',JSON.stringify(diagnostics));
  const summary={...metrics,chunks,rows:[],failures:[],noChoices:[],endpoints:[],junctions:[]};
  console.log(metrics,chunks);
  await page.evaluate(()=>qa.skipMap());
