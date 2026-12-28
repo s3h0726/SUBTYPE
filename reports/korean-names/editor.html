@@ -117,6 +117,11 @@ small{color:#668498}kbd{padding:2px 5px;border:1px solid #cbd5de;border-radius:4
 </section>
 </main>
 <script src="../../js/service-data.js?v=services-editor-20261026"></script>
+<script src="../../js/japan-extra-operating-patterns.js?v=20261228-editor-all-services"></script>
+<script src="../../js/japan-service-pattern-expansion-20261108.js?v=20261228-editor-all-services"></script>
+<script src="../../js/japan-timetable-audit-patterns.js?v=20261228-editor-all-services"></script>
+<script src="../../js/rail-system-data.js?v=20261228-editor-all-services"></script>
+<script src="../../js/nationwide-service-catalog.js?v=20261228-editor-all-services"></script>
 <script src="../../js/chuncheon-game-index.js?v=chuncheon-name-editor-1"></script>
 <script>
 'use strict';
@@ -215,31 +220,92 @@ async function serviceRows(){
  const response=await fetch('./lines.csv?'+FRESH_DATA_QUERY,{cache:'no-store'});
  if(!response.ok)throw Error('노선명 목록을 불러올 수 없습니다: '+response.status);
  const lineData=parseCSV(await response.text()).slice(1);
- const lineNames=new Map(lineData.map(r=>[r[2],{operator:r[1]||r[0],line:r[3]||r[4],color:cssToHex(r[6])}]));
+ const lineNames=new Map(lineData.map(r=>[r[2],{operator:r[1]||r[0],line:r[3]||r[4],ja:r[4],color:cssToHex(r[6])}]));
  const operatorNames=new Map(lineData.map(r=>[r[0],r[1]||r[0]]));
+ const operatorLine=new Map();
+ for(const r of lineData)if(!operatorLine.has(r[0]))operatorLine.set(r[0],r[2]);
  const describe=id=>lineNames.get(id)||{operator:operatorNames.get(id)||'공통·미지정',line:id?'해당 노선명 없음':'여러 노선 공통',color:'#60736A'};
+ const describeOperator=id=>{
+  const routeId=operatorLine.get(id)||'',info=describe(routeId);
+  return {...info,operator:info.operator||id||'운영사 미확인'};
+ };
+ const result=[],added=new Set;
+ const add=row=>{if(row[0]&&!added.has(String(row[0]))){added.add(String(row[0]));result.push(row)}};
+ const catalog=window.TRT_SERVICE_CATALOG||{},tokyo=window.TRT_TOKYO_SERVICE_PATTERNS||{},rail=window.TRT_RAIL_SYSTEM||{};
+ const nameOf=(names,field)=>names?.[field]||'';
+ const colorOf=(...values)=>cssToHex(values.find(value=>colorRE.test(String(value||'')))||'#60736A');
 
- const result=[],catalog=window.TRT_SERVICE_CATALOG||{},tokyo=window.TRT_TOKYO_SERVICE_PATTERNS||{};
- for(const [lineId,items] of Object.entries(catalog))for(const item of items||[])result.push(['legacy:'+lineId+':'+item.id,'일반 운행계통',lineId,item.nameJa||'',item.nameKo||'',item.nameEn||'',describe(lineId).operator,describe(lineId).line,cssToHex(item.color||describe(lineId).color)]);
+ // Original per-physical-line services.
+ for(const [lineId,items] of Object.entries(catalog))for(const item of items||[]){
+  const info=describe(lineId);
+  add(['legacy:'+lineId+':'+item.id,'일반 운행계통',lineId,item.nameJa||'',item.nameKo||'',item.nameEn||'',info.operator,info.line,colorOf(item.color,info.color)]);
+ }
+
+ // Tokyo Metro/Toei and nationwide curated train types, branches, patterns.
+ const patternById=new Map((tokyo.servicePatterns||[]).map(item=>[item.id,item]));
  for(const [kind,title] of [['trainTypes','열차종별'],['servicePatterns','직통·운행 패턴'],['branches','분기·운행계통']]){
-  for(const item of tokyo[kind]||[]){const parent=item.baseRouteId||item.parentLineId||item.operatorId||'',info=describe(parent);result.push([kind+':'+item.id,title,parent,item.names?.ja||'',item.names?.ko||'',item.names?.en||'',info.operator,info.line,cssToHex(item.color||item.lineColor||info.color)])}
- }
- // Include national through-service definitions, not only Tokyo patterns.
- try{
-  const response=await fetch('../../data/through-services.json?'+FRESH_DATA_QUERY,{cache:'no-store'});
-  if(response.ok){
-   const through=(await response.json()).services||[];
-   for(const item of through){
-    const id=item.participatingLineIds?.[0]||item.routeSegments?.[0]?.routeId||'';
-    result.push(['through:'+item.id,'직통 운행계통',id,item.nameJa||'',item.nameKo||'',item.nameEn||'',describe(id).operator,describe(id).line,cssToHex(item.color||describe(id).color)]);
-   }
+  for(const item of tokyo[kind]||[]){
+   const parent=item.baseRouteId||item.parentLineId||item.routeId||'';
+   const info=parent?describe(parent):describeOperator(item.operatorId);
+   const names=item.names||{};
+   add([kind+':'+item.id,title,parent,names.ja||'',names.ko||'',names.en||'',info.operator,info.line,colorOf(item.color,item.lineColor,info.color)]);
   }
- }catch(error){console.warn('Through services unavailable to name editor',error)}
- // Each published Ohmi nickname segment exposes its own editable local service.
- for(const route of await ohmiNicknameRoutes())for(const service of route.services||[]){
-  result.push([service.id,'각역정차',route.id,service.nameJa||'普通',
-   service.nameKo||'각역정차',service.nameEn||'Local',route.operator?.ko||'오미 철도',route.line?.ko||'',cssToHex(service.color||route.lineColor||'#60736A')]);
  }
+
+ // Journey-specific records are separate choices in the game selector, even
+ // when several journeys point at the same stopping-pattern definition.
+ for(const item of tokyo.serviceJourneys||[]){
+  const pattern=patternById.get(item.servicePatternId)||{};
+  const parent=item.baseRouteId||pattern.baseRouteId||'';
+  const info=describe(parent);
+  const names=item.names||pattern.names||{};
+  add(['journey:'+item.id,'개별 운행 여정',parent,names.ja||'',names.ko||'',names.en||'',info.operator,info.line,colorOf(item.color,pattern.color,info.color)]);
+ }
+
+ // Nationwide JR TrainLCD catalog. This is the large source that was absent
+ // from the previous editor list (2,500+ separately selectable patterns).
+ const nationwide=window.TRT_NATIONWIDE_SERVICE_CATALOG?.lines||{};
+ const lineByJapaneseName=new Map(lineData.filter(r=>r[4]).map(r=>[String(r[4]),r]));
+ for(const [code,line] of Object.entries(nationwide)){
+  const lineRow=lineByJapaneseName.get(String(line.ja||''));
+  const routeId=lineRow?.[2]||('jr-catalog:'+code);
+  const info=lineRow?describe(routeId):{operator:'JR (전국 카탈로그)',line:line.ko||line.ja||code,color:'#60736A'};
+  for(const pattern of line.patterns||[]){
+   if(code==='11610'&&String(pattern.id)==='681')continue; // Historical San Liner; no longer advertised by the game.
+   const type=pattern.type||{};
+   add(['catalog:'+code+':'+pattern.id,'JR 전국 운행계통',routeId,type.ja||'',type.ko||'',type.en||'',info.operator,info.line,colorOf(pattern.color,info.color)]);
+  }
+ }
+
+ // National through-service graph and train-level service branches.
+ for(const item of rail.throughServices||[]){
+  const parent=item.participatingLineIds?.[0]||item.routeSegments?.[0]?.routeId||item.directionVariants?.forward?.[0]?.routeId||'';
+  const info=describe(parent),names={ja:item.nameJa,ko:item.nameKo,en:item.nameEn};
+  add(['through:'+item.id,'전국 직통 운행계통',parent,names.ja||'',names.ko||'',names.en||'',info.operator,info.line,colorOf(item.color,info.color)]);
+ }
+ for(const service of rail.trainServices||[])for(const branch of service.branches||[]){
+  const parent=service.routeId||'',info=describe(parent);
+  const names=branch.names||{};
+  const id='trainService:'+service.id+':'+branch.id;
+  add([id,'열차별 분기 운행계통',parent,names.ja||branch.nameJa||service.nameJa||'',names.ko||branch.nameKo||service.nameKo||'',names.en||branch.nameEn||service.nameEn||'',info.operator,info.line,colorOf(branch.color,service.color,info.color)]);
+ }
+
+ // Independently selectable named limited expresses and Narita Express runs.
+ try{
+  const [nexModule,famousModule]=await Promise.all([
+   import('../../js/nex-route-resolver.js?jp-service-editor-catalog'),
+   import('../../js/famous-limited-express.js?jp-service-editor-catalog')
+  ]);
+  for(const item of nexModule.nexEditorRows?.()||[]){
+   const info=describe(item.routeId||'line-11328');
+   add([item.id,'나리타 익스프레스 운행계통',item.routeId||'line-11328',item.nameJa||'',item.nameKo||'',item.nameEn||'',info.operator,info.line,colorOf(item.color,info.color)]);
+  }
+  for(const item of famousModule.famousLimitedExpressEditorRows?.()||[]){
+   const info=describe(item.routeId||'');
+   add([item.id,'주요 특급 운행계통',item.routeId||'',item.nameJa||'',item.nameKo||'',item.nameEn||'',info.operator,info.line,colorOf(item.color,info.color)]);
+  }
+ }catch(error){console.warn('Named express editor catalog unavailable',error)}
+
  return result;
 }
 async function koreaLineRows(){
