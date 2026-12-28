@@ -73,18 +73,28 @@ function composePhysicalService(spec,baseRoutes){
   const stops=pattern.stops.map(ja=>{const match=byJa.get(ja);if(!match)throw Error('Express stop unavailable '+spec.id+':'+ja);return match.id});
   const position=stops.map(id=>stations.find(s=>s.id===id).geometryIndex);
   if(position.some((v,i)=>i>0&&v<=position[i-1]))throw Error('Unordered express stops '+spec.id+'/'+pattern.id);
-  return{id:pattern.id,nameJa:pattern.ja,nameKo:pattern.ko,directions:pattern.directions||['forward','reverse'],stopIds:stops,sourceUrl:spec.official}
+  const key='famous:'+spec.id+':'+pattern.id,raw=globalThis.TRT_EDITOR_OVERRIDES?.services?.[key],
+    edit=typeof raw==='string'?{ko:raw}:raw&&typeof raw==='object'?raw:{};
+  return{id:pattern.id,nameJa:pattern.ja,nameKo:typeof edit.ko==='string'&&edit.ko.trim()?edit.ko.trim():pattern.ko,
+    color:/^#[0-9a-f]{6}$/i.test(edit.color||'')?edit.color.toUpperCase():spec.color,
+    directions:pattern.directions||['forward','reverse'],stopIds:stops,sourceUrl:spec.official}
  });
  const first=baseRoutes.get(spec.parts[0].id),id='famous-express-'+spec.id;
  return {...first,id,legacyId:id,category:first.category,operatorId:first.operatorId,
    line:{...first.line,...spec.name},lineColor:spec.color,stationCount:stations.length,
    dataKind:'trainService',famousExpress:true,geometryReady:true,
    trackSourceRouteIds:sources,officialTimetableUrl:spec.official,
-   services:variants.map(p=>({id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameKo,stops:p.stopIds})),
+   services:variants.map(p=>({id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameKo,color:p.color,stops:p.stopIds})),
    famousVariants:variants,stations,geometry,loop:false,
    directedSegments:stations.slice(0,-1).map((st,i)=>({fromStationId:st.id,toStationId:stations[i+1].id,geometry:geometry.slice(st.geometryIndex,stations[i+1].geometryIndex+1),verified:false,source:'Existing physical rail line geometry'})),
    missingSegments:[],reusedSegments:[],nexRepresentativeTimetable:false,
    coverage:'Documented representative express stopping patterns, built from existing railway tracks'}
+}
+export function famousLimitedExpressEditorRows(){
+ return FAMOUS_EXPRESS_SPECS.flatMap(spec=>spec.patterns.map(pattern=>({
+  id:'famous:'+spec.id+':'+pattern.id,routeId:spec.parts[0]?.id||'',
+  nameJa:pattern.ja,nameKo:pattern.ko,nameEn:pattern.ko,color:spec.color
+ })));
 }
 export function famousLimitedExpressSourceIds(){return [...new Set(FAMOUS_EXPRESS_SPECS.flatMap(spec=>spec.parts.map(part=>part.id)))]}
 export function buildFamousLimitedExpressRoutes(routes){
@@ -123,8 +133,10 @@ export function resolveFamousLimitedExpressChoice(route,choice){
  const geometry=points.slice(begin,finish+1);
  if(selected.at(-1).geometryIndex!==geometry.length-1)throw Error('Incorrect train geometry boundary');
  const service={id:p.id,nameJa:p.nameJa,nameKo:p.nameKo,nameEn:p.nameKo,stops:required,
-   destinationStationId:required.at(-1),trainTypeId:'famous-limited-express'};
- const result={...route,stations:selected,geometry,services:[service],selectedDirectionId:choice.direction,
+   destinationStationId:required.at(-1),trainTypeId:'famous-limited-express',...(p.color?{color:p.color}:{})};
+ const color=p.color||route.lineColor||'';
+ const themed=/^#[0-9a-f]{6}$/i.test(color)?{...route,lineColor:color.toUpperCase(),lineTheme:route.lineTheme?{...route.lineTheme,color:color.toUpperCase()}:route.lineTheme}:route;
+ const result={...themed,stations:selected,geometry,services:[service],selectedDirectionId:choice.direction,
    directedSegments:selected.slice(0,-1).map((s,i)=>({fromStationId:s.id,toStationId:selected[i+1].id,
      geometry:geometry.slice(s.geometryIndex,selected[i+1].geometryIndex+1),verified:false,source:'Physical source lines'}))};
  return{route:result,service,direction:'forward',travelDirectionId:choice.direction,
