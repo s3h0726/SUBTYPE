@@ -16,8 +16,11 @@ const kr=read('js/korea-index-data.js');write('index.html',read('index.html').re
 write('index.html',read('index.html').replace(/(\.\/js\/result-journey-map\.js)(?:\?v=[^"']*)?/g,'$1?v='+crypto.createHash('sha256').update(read('js/result-journey-map.js')).digest('hex').slice(0,12)));
 write('index.html',read('index.html').replace(/(\.\/js\/country-catalog-summary\.js)(?:\?v=[^"']*)?/g,'$1?v='+crypto.createHash('sha256').update(read('js/country-catalog-summary.js')).digest('hex').slice(0,12)));
 // Version service endpoints and route-specific station names with their data.
-for(const file of ['rail-system-data','japan-route-station-name-patch','japan-service-tracks']){
+for(const file of ['rail-system-data','japan-route-station-name-patch','japan-service-tracks','nationwide-service-catalog','japan-lite-index','service-data','japan-service-pattern-expansion-20261108']){
  const digest=crypto.createHash('sha256').update(read('js/'+file+'.js')).digest('hex').slice(0,12);
+ const editor='reports/korean-names/editor.html';
+ if(fs.existsSync(path.resolve(root,editor))&&['nationwide-service-catalog','service-data'].includes(file))
+   write(editor,read(editor).replace(new RegExp(file+'[.]js[?]v=[^"]+'),file+'.js?v='+digest));
  write('index.html',read('index.html').replace(new RegExp(file+'[.]js[?]v=[^"]+'),file+'.js?v='+digest));
 }
 const appVersion=JSON.parse(read('package.json')).appVersion;

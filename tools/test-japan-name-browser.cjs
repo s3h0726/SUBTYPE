@@ -10,7 +10,11 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>report.errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('trt-country','jp');localStorage.setItem('trt:settings',JSON.stringify({theme:'dark',motion:false,sound:false,stationAdvance:'auto'}))});
  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>globalThis.__JP_NAME_QA__?.routes().some(r=>r.id==='line-99511'),{},{timeout:60000});
- const cases=process.env.JP_HANKYU==='1'?[
+ const cases=process.env.JP_REVIEWED==='1'?[
+  ['line-99814','forward','813'],['line-99815','reverse','ashizuri-6'],
+  ['line-11903','forward','366'],['shinkansen-nishi-kyushu','reverse','kamome'],
+  ['line-11327','forward','narita-chiba']
+ ]:process.env.JP_HANKYU==='1'?[
   ['line-34001','forward','379'],['line-34001','reverse','379'],
   ['line-31005','forward','335'],['line-31005','reverse','335'],
   ['line-31002','forward','1020'],['line-31002','reverse','1020'],
@@ -25,7 +29,7 @@ try{
  ]:[['line-99511','forward'],['line-99511','reverse'],['shinkansen-sanyo','forward'],['line-11903','forward'],['line-11801','forward'],['line-11101','forward'],['line-28001','reverse'],['line-99907','forward']];
  for(const [lineId,wantedDirection,pattern] of cases){
   try{
-   const setup=await page.evaluate(async({lineId,wantedDirection,pattern})=>{const q=globalThis.__JP_NAME_QA__;q.go('rail-map');await q.chooseRoute(lineId);const route=q.routes().find(r=>r.id===lineId),choices=q.actualOperatingChoices(route),playable=choices.filter(c=>q.operatingChoiceStatus(c,route).playable),choice=pattern?playable.find(c=>c.id==='catalog:'+pattern+':'+wantedDirection):playable.find(c=>c.direction===wantedDirection)||playable[0];if(!choice)throw Error('NO_PLAYABLE_CHOICE '+lineId);q.openSetup(route);return{lineId,choiceId:choice.id,direction:choice.direction}},{lineId,wantedDirection,pattern});
+   const setup=await page.evaluate(async({lineId,wantedDirection,pattern})=>{const q=globalThis.__JP_NAME_QA__;q.go('rail-map');await q.chooseRoute(lineId);const route=q.routes().find(r=>r.id===lineId),choices=q.actualOperatingChoices(route),playable=choices.filter(c=>q.operatingChoiceStatus(c,route).playable),choice=pattern?playable.find(c=>String(c.catalogPattern?.id)===pattern&&c.direction===wantedDirection):playable.find(c=>c.direction===wantedDirection)||playable[0];if(!choice)throw Error('NO_PLAYABLE_CHOICE '+lineId);q.openSetup(route);return{lineId,choiceId:choice.id,direction:choice.direction}},{lineId,wantedDirection,pattern});
    await page.evaluate(({lineId,choiceId})=>{const q=globalThis.__JP_NAME_QA__,route=q.routes().find(r=>r.id===lineId),choice=q.actualOperatingChoices(route).find(c=>c.id===choiceId);for(const [id,value] of [['journey-pattern',q.operatingPatternKey(choice)],['journey-direction',choice.direction],['journey-origin',q.journeyStationKey(choice.originNames,choice.originId)],['journey-destination',choiceId]]){const input=document.getElementById(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))}document.querySelector('#setup-form').requestSubmit()},setup);
    await page.waitForFunction(()=>document.body.dataset.currentScreen==='game',{},{timeout:15000});
    const run=await page.evaluate(async measure=>{

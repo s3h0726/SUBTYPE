@@ -133,7 +133,7 @@
     "names": {
       "ja": "快速急行 小田原行",
       "ko": "쾌속급행 오다와라행",
-      "en": "Rapid Express for 小田原"
+      "en": "Rapid Express for Odawara"
     },
     "status": "active",
     "reference": {
@@ -173,7 +173,7 @@
     "names": {
       "ja": "快速急行 新宿行",
       "ko": "쾌속급행 신주쿠행",
-      "en": "Rapid Express for 新宿"
+      "en": "Rapid Express for Shinjuku"
     },
     "status": "active",
     "reference": {
@@ -216,7 +216,7 @@
     "names": {
       "ja": "急行 小田原行",
       "ko": "급행 오다와라행",
-      "en": "Express for 小田原"
+      "en": "Express for Odawara"
     },
     "status": "active",
     "reference": {
@@ -259,7 +259,7 @@
     "names": {
       "ja": "急行 新宿行",
       "ko": "급행 신주쿠행",
-      "en": "Express for 新宿"
+      "en": "Express for Shinjuku"
     },
     "status": "active",
     "reference": {
@@ -287,7 +287,7 @@
     "names": {
       "ja": "通勤急行 新宿行",
       "ko": "통근급행 신주쿠행",
-      "en": "Commuter Express for 新宿"
+      "en": "Commuter Express for Shinjuku"
     },
     "status": "active",
     "reference": {
@@ -327,7 +327,7 @@
     "names": {
       "ja": "特急 浦賀行",
       "ko": "특급 우라가행",
-      "en": "Limited Express for 浦賀"
+      "en": "Limited Express for Uraga"
     },
     "status": "active",
     "reference": {
@@ -367,7 +367,7 @@
     "names": {
       "ja": "特急 泉岳寺行",
       "ko": "특급 센가쿠지행",
-      "en": "Limited Express for 泉岳寺"
+      "en": "Limited Express for Sengakuji"
     },
     "status": "active",
     "reference": {
@@ -399,7 +399,7 @@
     "names": {
       "ja": "快特（本線区間） 堀ノ内行",
       "ko": "쾌특(본선 구간) 호리노우치행",
-      "en": "Rapid Limited Express (main-line section) for 堀ノ内"
+      "en": "Rapid Limited Express (main-line section) for Horinouchi"
     },
     "status": "active",
     "reference": {
@@ -431,7 +431,7 @@
     "names": {
       "ja": "快特（本線区間） 泉岳寺行",
       "ko": "쾌특(본선 구간) 센가쿠지행",
-      "en": "Rapid Limited Express (main-line section) for 泉岳寺"
+      "en": "Rapid Limited Express (main-line section) for Sengakuji"
     },
     "status": "active",
     "reference": {
@@ -464,7 +464,7 @@
     "names": {
       "ja": "特急 京王八王子行",
       "ko": "특급 케이오하치오지행",
-      "en": "Limited Express for 京王八王子"
+      "en": "Limited Express for Keio-hachioji"
     },
     "status": "active",
     "reference": {
@@ -497,7 +497,7 @@
     "names": {
       "ja": "特急 新宿行",
       "ko": "특급 신주쿠행",
-      "en": "Limited Express for 新宿"
+      "en": "Limited Express for Shinjuku"
     },
     "status": "active",
     "reference": {
@@ -533,7 +533,7 @@
     "names": {
       "ja": "急行 京王八王子行",
       "ko": "급행 케이오하치오지행",
-      "en": "Express for 京王八王子"
+      "en": "Express for Keio-hachioji"
     },
     "status": "active",
     "reference": {
@@ -569,7 +569,7 @@
     "names": {
       "ja": "急行 新宿行",
       "ko": "급행 신주쿠행",
-      "en": "Express for 新宿"
+      "en": "Express for Shinjuku"
     },
     "status": "active",
     "reference": {
@@ -604,7 +604,7 @@
     "names": {
       "ja": "急行 飯能行",
       "ko": "급행 한노행",
-      "en": "Express for 飯能"
+      "en": "Express for Hanno"
     },
     "status": "active",
     "reference": {
@@ -639,7 +639,7 @@
     "names": {
       "ja": "急行 池袋行",
       "ko": "급행 이케부쿠로행",
-      "en": "Express for 池袋"
+      "en": "Express for Ikebukuro"
     },
     "status": "active",
     "reference": {
@@ -680,7 +680,7 @@
     "names": {
       "ja": "準急 飯能行",
       "ko": "준급 한노행",
-      "en": "Semi Express for 飯能"
+      "en": "Semi Express for Hanno"
     },
     "status": "active",
     "reference": {
@@ -721,7 +721,7 @@
     "names": {
       "ja": "準急 池袋行",
       "ko": "준급 이케부쿠로행",
-      "en": "Semi Express for 池袋"
+      "en": "Semi Express for Ikebukuro"
     },
     "status": "active",
     "reference": {

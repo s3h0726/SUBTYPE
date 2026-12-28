@@ -2,6 +2,10 @@
 set -euo pipefail
 work="$(mktemp -d)"
 node --check js/app.bundle.js
+node tools/build-jp-reviewed-services.cjs
+node tools/test-tosakuroshio-split.cjs
+node tools/test-ueno-tokyo-line.cjs
+node tools/test-service-route-resolver.js
 node tools/audit-jp-network.cjs "$work/network.json"
 node tools/bind-jp-through-ids.cjs
 node tools/test-jp-chunk-cache.cjs
@@ -16,3 +20,5 @@ SUBTYPE_BROWSER="$(command -v google-chrome)"
 export SUBTYPE_BROWSER
 node tools/audit-jp-engine.cjs "$work/run.json"
 node tools/check-jp-engine.cjs "$work/network.json" "$work/run.json"
+
+node tools/check-jp-profiles.cjs "$work/run.json"

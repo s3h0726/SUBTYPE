@@ -116,12 +116,12 @@ small{color:#668498}kbd{padding:2px 5px;border:1px solid #cbd5de;border-radius:4
   <div class="rail-footer"><span id="save-status">현재 노선만 내보냅니다. 다른 노선에는 영향이 없습니다.</span><button id="import-button">JSON 가져오기</button><input id="import-file" type="file" accept="application/json" hidden><button id="validate-button">검증</button><button id="export-button" class="primary">현재 노선 내보내기</button></div>
 </section>
 </main>
-<script src="../../js/service-data.js?v=services-editor-20261026"></script>
+<script src="../../js/service-data.js?v=fdd60a159aa9"></script>
 <script src="../../js/japan-extra-operating-patterns.js?v=20261228-editor-all-services"></script>
 <script src="../../js/japan-service-pattern-expansion-20261108.js?v=20261228-editor-all-services"></script>
 <script src="../../js/japan-timetable-audit-patterns.js?v=20261228-editor-all-services"></script>
 <script src="../../js/rail-system-data.js?v=20261228-editor-all-services"></script>
-<script src="../../js/nationwide-service-catalog.js?v=20261228-editor-all-services"></script>
+<script src="../../js/nationwide-service-catalog.js?v=55155dabd4b9"></script>
 <script src="../../js/chuncheon-game-index.js?v=chuncheon-name-editor-1"></script>
 <script>
 'use strict';
@@ -273,7 +273,7 @@ async function serviceRows(){
   for(const pattern of line.patterns||[]){
    if(code==='11610'&&String(pattern.id)==='681')continue; // Historical San Liner; no longer advertised by the game.
    const type=pattern.type||{};
-   add(['catalog:'+code+':'+pattern.id,'JR 전국 운행계통',routeId,type.ja||'',type.ko||'',type.en||'',info.operator,info.line,colorOf(pattern.color,info.color)]);
+   add(['catalog:'+code+':'+pattern.id,'JR 전국 운행계통',routeId,type.ja||'',type.ko||'',type.en||'',info.operator,info.line,colorOf(pattern.color,type.lineColors?.[code],info.color)]);
   }
  }
 

@@ -1,0 +1,82 @@
+{
+  "sources": {
+    "central": {
+      "url": "https://railway.jr-central.co.jp/route-map/_pdf/numbering.pdf",
+      "edition": "2025-10",
+      "method": "Poppler pdftoppm -scale-to 780, page 1. Modal sRGB in 16px box centered on route badge. Not a corporate specification. Existing editor colors win."
+    },
+    "tokaido": {
+      "url": "https://recommend.jr-central.co.jp/sdshinkansen/img/timetable.pdf?v=261027",
+      "method": "Poppler page 1 -scale-to 2640, foreground at (46..248,262..298) and (46..248,470..506). Hikari 636 and Kodama 815. Only used on Tokaido Shinkansen as train type guidance."
+    },
+    "tosa": {
+      "url": "https://www.tosakuro.com/_files/ugd/06d37b_6733d76093254921ac99a9da4091b9a0.pdf",
+      "method": "March 2026. Page 2 -scale-to 890. Poppler sRGB local #231F20, limited express #ED1C24. Applies to reviewed Tosa through services and two section locals."
+    }
+  },
+  "central": [
+    [
+      "#F6861F",
+      450,
+      453,
+      "11501",
+      "11502",
+      "11503"
+    ],
+    [
+      "#327198",
+      450,
+      128,
+      "11411"
+    ],
+    [
+      "#773C97",
+      646,
+      317,
+      "11402"
+    ],
+    [
+      "#6FA3D7",
+      450,
+      247,
+      "11413",
+      "11414"
+    ],
+    [
+      "#477543",
+      616,
+      390,
+      "11505"
+    ],
+    [
+      "#8C5A38",
+      198,
+      189,
+      "11506"
+    ],
+    [
+      "#16B68F",
+      198,
+      155,
+      "11508"
+    ],
+    [
+      "#9E1813",
+      450,
+      33,
+      "11416"
+    ],
+    [
+      "#C8BA45",
+      422,
+      95,
+      "11507"
+    ]
+  ],
+  "typeColors": {
+    "1002": {
+      "ひかり": "#BD3831",
+      "こだま": "#368ED6"
+    }
+  }
+}

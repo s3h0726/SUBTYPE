@@ -46,7 +46,7 @@ const countryIndexes = {
 // Run the shipped data scripts in HTML order, including the catalog patches.
 const page = await file('index.html');
 globalThis.window = globalThis;
-const runtimeData = /^(?:hong-kong-index-data|japan-lite-index|japan-route-.*-patch|jr-hokkaido-hakodate-split|meitetsu-mikawa-sections-patch|tosakuroshio-nakamura-sukumo-patch|dedupe-toyama-line3|korea-index-data|service-data|japan-timetable-audit-patterns|japan-.*(?:operating-patterns|pattern-expansion.*)|line-theme-data|rail-system-data|nationwide-service-catalog|disney-resort-line-data)\.js$/;
+const runtimeData = /^(?:hong-kong-index-data|japan-lite-index|japan-route-.*-patch|jr-hokkaido-hakodate-split|meitetsu-mikawa-sections-patch|dedupe-toyama-line3|korea-index-data|service-data|japan-timetable-audit-patterns|japan-.*(?:operating-patterns|pattern-expansion.*)|line-theme-data|rail-system-data|nationwide-service-catalog|disney-resort-line-data)\.js$/;
 for (const [, path] of page.matchAll(/<script\b[^>]*src="\.\/js\/([^"?]+)/g)) {
   if (runtimeData.test(path)) vm.runInThisContext(await file('js/' + path), { filename: path });
 }
