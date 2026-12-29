@@ -6,13 +6,13 @@ const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const styles=[...html.matchAll(/<link\b[^>]*href="\.\/(css\/[^"?]+)(?:\?[^"]*)?"[^>]*>|<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(match=>match[1]?fs.readFileSync(path.join(root,match[1]),'utf8'):match[2]);
-const primary='#D03B1A',secondary='#D0C791'; // test-only example, not palette data.
+const primary='#D0CA94',secondary='#C84323'; // test-only example, not palette data.
 const route=`--route-color:${primary};--route-color2:${secondary}`;
 const service=`--jp-service-color:${primary};--service-color2:${secondary};--jp-service-ink:#fff`;
 const dual=`data-jp-service-color="${primary}" data-service-color2="${secondary}" style="${service}"`;
 const test=()=>{
  try{
-  const foreground='rgb(208, 59, 26)',background='rgb(208, 199, 145)';
+  const foreground='rgb(200, 67, 35)',background='rgb(208, 202, 148)';
   const check=(selector,property,expected)=>{const element=document.querySelector(selector),actual=getComputedStyle(element)[property];if(actual!==expected)throw Error(selector+' '+property+': '+actual+' != '+expected)};
   for(const theme of ['light','dark']){
    document.documentElement.dataset.theme=theme;
