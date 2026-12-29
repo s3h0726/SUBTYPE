@@ -20,7 +20,7 @@ for(const id of [...Object.keys(nameOverrides),'line-28002-honancho-branch'].fil
  const item=index.routes.find(r=>r.id===id);
  assert.ok(item,'missing signed route '+id);
  const file='data/generated/routes/'+id+'.json';
- const hash=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
+ const hash=crypto.createHash('sha256').update(read(file).replace(/\r\n/g,'\n')).digest('hex').slice(0,12);
  if(/^line-998(05|06|07|09-1|09-2|10|11|12)$/.test(id))
    assert(item.lazySource.startsWith('./'+file+'?v='),id+' must hydrate its own Iyo-verified generated route');
  else assert.equal(item.lazySource,'./'+file+'?v='+hash,id+' station signs could be cached after regeneration');

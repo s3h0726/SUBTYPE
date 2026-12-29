@@ -56,13 +56,13 @@ write('README.md', readme);
 
 let changelog = read('CHANGELOG.md');
 if (!changelog.includes('## [v' + version + ']')) {
-  const header = /^(# SUBTYPE 변경 이력\r?\n\r?\n버전 형식:[^\n]*\r?\n)/;
+  const header = /^(# SUBTYPE 변경 이력\r?\n\r?\n(?:버전 형식:[^\n]*\r?\n)?)/;
   if (!header.test(changelog)) throw new Error('Unexpected CHANGELOG.md heading');
   const date = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   const summary = (process.env.SUBTYPE_RELEASE_SUMMARY || 'main 브랜치 변경 사항을 통합하고 웹 버전을 동기화했습니다.')
     .replace(/[\r\n]+/g, ' ').trim().slice(0, 180);
   const entry = '\n## [v' + version + '] — ' + date + '\n\n- ' + summary + '\n';
-  changelog = changelog.replace(header, '$1' + entry);
+  changelog = changelog.replace(header, heading => heading.trimEnd() + '\n' + entry);
   write('CHANGELOG.md', changelog);
 }
 console.log(JSON.stringify({ mode, previous, version, labels: found }));

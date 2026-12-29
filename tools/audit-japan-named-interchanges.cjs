@@ -9,8 +9,12 @@ const groups=read('data/japan-named-transfer-groups.json').groups;
 assert(routes.length>=590,'national railway workspace inventory unexpectedly reduced');
 const lookup=new Map(routes.map(r=>[r.id,r]));
 const validatedOverrides=[];
-for(const [routeId,entries] of Object.entries(overrides)){
- const route=lookup.get(routeId);
+const successors={'line-99630':['line-hankyu-kobe-kosoku'],'line-99809':['line-99809-1','line-99809-2']};
+for(const [originalId,entries] of Object.entries(overrides))
+for(const routeId of successors[originalId]||[originalId]){
+ // The verified circular cards are generated after workspace composition.
+ const route=lookup.get(routeId) || (routeId!==originalId && read('data/generated/routes/'+routeId+'.json').route);
+ if(route)assert.equal(route.id,routeId);
  assert(route,'missing station-sign route '+routeId);
  for(const [id,names] of Object.entries(entries)){
   const found=route.stations.filter(s=>s.id===id);

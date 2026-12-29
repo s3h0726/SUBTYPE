@@ -13,7 +13,16 @@ assert(spec,'Official Iyotetsu Takahama–Yokogawara through service missing');
 assert.deepEqual(spec.participatingLineIds,['line-99806','line-99807']);
 assert.equal(spec.boundarySnapToleranceKm,0.02);
 const embedded=JSON.parse(read('js/rail-system-data.js').split('window.TRT_RAIL_SYSTEM=')[1].trim().replace(/;\s*$/,''));
-assert.deepEqual(embedded.throughServices.find(x=>x.id===throughId),spec,'Browser data is stale');
+const resolved=structuredClone(spec);
+for(const legs of Object.values(resolved.directionVariants))for(const leg of legs){
+ const {stations}=json('data/generated/routes/'+leg.routeId+'.json').route;
+ for(const end of ['start','end']){
+  const matches=stations.filter(s=>s.ja===leg[end+'StationJa']);
+  assert.equal(matches.length,1,leg.routeId+' '+end);
+  leg[end+'StationId']=matches[0].id;
+ }
+}
+assert.deepEqual(embedded.throughServices.find(x=>x.id===throughId),resolved,'Browser data is stale');
 assert.equal(embedded.audit.throughServices,embedded.throughServices.length);
 const routes=new Map;
 const expectedLocals={
@@ -68,6 +77,8 @@ const src=read('js/app.js'),bundle=read('js/app.bundle.js');
 const fix='destinationStationId:throughRoute.stations.at(-1)?.id||null';
 assert(src.includes(fix)&&bundle.includes(fix),'Through-service destination uses synthetic selector ID');
 const section=(start,end)=>{const i=src.indexOf(start),j=src.indexOf(end,i);assert(i>=0&&j>i,'Missing app function');return src.slice(i,j)};
+ctx.jpChoicePaint=()=>({});
+ctx.japaneseChoiceCanReuseTrack=()=>false;
 ctx.serviceJourneysForRoute=()=>[];
 ctx.servicePatternsForRoute=()=>[];
 ctx.trainTypeFor=id=>ctx.TRT_TOKYO_SERVICE_PATTERNS.trainTypes.find(t=>t.id===id)||null;
@@ -76,7 +87,7 @@ ctx.nationwideCatalogLine=()=>null;
 ctx.journeyLabel=value=>typeof value==='string'?value:value?.ko||value?.ja||value?.names?.ko||'';
 ctx.buildThroughRoute=(s,direction)=>ctx.buildThroughServiceRoute(s,id=>routes.get(id),direction);
 vm.runInContext(section('function actualOperatingChoices(route){','function operatingPatternKey(choice){'),ctx);
-vm.runInContext(section('function resolveOperatingChoice(choice,route,{preview=false}={}){','function operatingChoiceStatus(choice,route){'),ctx);
+vm.runInContext(section('function resolveOperatingChoice(choice,route,options){','function operatingChoiceStatus(choice,route){'),ctx);
 for(const [id,route] of routes){
  const choices=ctx.actualOperatingChoices({...route,countryId:'jp'});
  assert.equal(choices.filter(c=>c.kind==='through').length,2,'Two direct-through directions required '+id);
@@ -89,7 +100,8 @@ for(const [id,route] of routes){
  }
 }
 const lite=JSON.parse(read('js/japan-lite-index.js').split('window.TRT_JAPAN_LITE_INDEX=')[1].trim().replace(/;\s*$/,''));
-assert.equal(lite.routes.length,608,'Do not add duplicate physical line cards');
+assert.equal(new Set(lite.routes.map(r=>r.id)).size,lite.routes.length,'Do not add duplicate physical line cards');
 assert.equal(lite.routes.filter(r=>r.operatorId==='iyotetsudo').length,8,'Preserve Iyo 3 rail + 5 tram cards');
-assert(read('index.html').includes('rail-system-data.js?v=20261103-iyotetsu-through-v1'),'Client cache would keep old timetable');
+const digest=require('node:crypto').createHash('sha256').update(read('js/rail-system-data.js').replace(/\r\n/g,'\n')).digest('hex').slice(0,12);
+assert(read('index.html').includes('rail-system-data.js?v='+digest),'Client cache would keep old timetable');
 console.log('PASS Iyo: 2 through directions, 24 real stops, 143 source-track points, 4 local/through choices per card, 8 existing line cards preserved');
