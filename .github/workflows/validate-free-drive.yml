@@ -51,7 +51,8 @@ jobs:
           node --check js/app.bundle.js
           grep -q "class FreeDrive" js/app.bundle.js
           grep -q "screen-free-drive" index.html
-          grep -q "home-network-canvas" index.html
+          grep -q '<canvas id="free-drive-canvas"' index.html
+          grep -q '#free-drive-canvas' js/app.bundle.js
       # Validate the source event without racing other workflows to rewrite main.
       # Runtime artifacts and their cache tags are committed together with source.
       - name: Verify committed application bundle matches source
