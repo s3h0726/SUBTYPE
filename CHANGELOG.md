@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.2] — 2026-12-29
+
+- Render double RGB as a two-tone nameplate (#174) * fix: render dual RGB as primary lettering on secondary background * fix: preserve user-entered RGB1 background and RGB2 lettering
 ## [v0.24.1] — 2026-12-29
 
 - data: apply unified Korean name editor changes to game
