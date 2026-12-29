@@ -12,11 +12,12 @@ function loadSorter(file){
  for(const countryId of ['jp','kr','hk']){
   const context={countryId,transportGroup:'all',regionFilter:'all',operatorFilter:'all',routes:[{countryId}],
    $:()=>({value:''}),searchVariants:()=>[''],routeCategoryMatches:()=>true,
-   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr']};
+   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr'],
+   numberedRouteGroup:()=>countryId,sortNumberedRouteSlots:(items,group)=>[group(items[0])]};
   const result=vm.runInNewContext(selector+';filteredRoutes()',context);
-  assert.equal(result[0],countryId==='hk'?context.routes[0]:countryId,file+' '+countryId+' sort guard');
+  assert.equal(result[0],countryId,file+' '+countryId+' sort guard');
  }
- return vm.runInNewContext(source.slice(a,b)+'\nsortJapaneseRouteCards;');
+ return vm.runInNewContext(source.slice(a,b)+'\nsortJapaneseRouteCards;',{routeTransportGroup:r=>r.mode||'rail'});
 }
 const script=read('js/japan-lite-index.js'),marker='window.TRT_JAPAN_LITE_INDEX=';
 assert(script.includes(marker),'Japanese route catalog not found');
