@@ -51,7 +51,7 @@ export function pendingServiceOverrides(published={},pending){
     // must win over that snapshot; a missing color can still use the pending value.
     for(const [id,value] of Object.entries(target)){
       const next={...serviceEditorOverride(value)};
-      if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||''))delete next.color;
+      if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||'')){delete next.color;delete next.routeFallbackColor;}
       if(Object.keys(next).length)services[id]=next;
     }
   }

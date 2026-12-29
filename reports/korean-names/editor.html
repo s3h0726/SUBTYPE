@@ -832,7 +832,7 @@ function render(){
   const isColor=j===rgb||j===labelRgb,isEditable=j===edit||j===label||isColor;
   if(!isEditable)return '<td>'+(heads[j]==='근거 URL'&&/^https:\/\//i.test(String(v))?'<a href="'+escape(v)+'" target="_blank" rel="noopener noreferrer">근거 보기</a>':escape(v))+'</td>';
   let contents='';
-  if(isColor){const hex=cssToHex(v);contents='<input type="color" data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" style="width:46px;min-width:46px;vertical-align:middle"><input data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" style="width:90px;min-width:90px" aria-label="'+escape(heads[j])+'">';}
+  if(isColor){const hex=cssToHex(v);contents='<input type="color" data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" style="width:46px;min-width:46px;vertical-align:middle"><input data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" style="width:90px;min-width:90px" aria-label="'+escape(heads[j])+'">';if(file==='services'&&remoteOverrides.services?.[rows[i][0]]?.routeFallbackColor&&cssToHex(remoteOverrides.services[rows[i][0]].routeFallbackColor)===hex)contents+='<small style="display:block">노선색 자동</small>';}
   else{contents='<input data-r="'+i+'" data-c="'+j+'" value="'+escape(v)+'" '+(j===label?'maxlength="'+LABEL_LIMIT+'" placeholder="라벨 없음" ':'')+'aria-label="'+escape(heads[j])+'">';}
   if(j===label){const color=cssToHex(rows[i][labelRgb]);contents+='<span class="label-preview" style="background:'+escape(color)+';color:'+labelTextColor(color)+'">'+escape(v||'라벨 미리보기')+'</span>';}
   return '<td class="editable '+(v!==original[i][j]?'edited':'')+'">'+contents+'</td>';
@@ -1017,7 +1017,7 @@ async function saveToGame(){
     const previous=json.services[id],next=typeof previous==='string'?{ko:previous}:{...(previous||{})};
     const editFields=Array.isArray(fields)?fields:['ko','color'];
     if(editFields.includes('ko'))next.ko=ko;
-    if(editFields.includes('color')&&row.length>=9){const color=normalizeBulkRgb(row[8]);if(!color)throw Error('운행계통 RGB 색상을 확인하세요.');next.color=color;}
+    if(editFields.includes('color')&&row.length>=9){const color=normalizeBulkRgb(row[8]);if(!color)throw Error('운행계통 RGB 색상을 확인하세요.');next.color=color;delete next.routeFallbackColor;}
     const base=canonicalServiceOverride(previous);
     for(const field of ['ko','color'])if(next[field]!==base[field]){
      serviceChanges[id]||={};

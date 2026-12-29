@@ -104,7 +104,7 @@ async function main(){
      catalogChecks++;
    }
    ctx.TRT_EDITOR_OVERRIDES={services:allServices};
-   if(/^#[0-9a-f]{6}$/i.test(allServices[id]?.color||'')){assert.equal(ctx.jpChoicePaint(route,choice).color,row[8],'published full-table color mismatch '+id);publishedChecks++;}
+   if(/^#[0-9a-f]{6}$/i.test(allServices[id]?.color||'')){assert.equal(ctx.jpChoicePaint(route,choice).color,allServices[id]?.routeFallbackColor===allServices[id]?.color?route.lineColor:row[8],'published full-table color mismatch '+id);publishedChecks++;}
  }
  // Replay actual saveToGame implementation with mocked API/credential. Every
  // source row gets an in-memory sentinel; assert all names and unknown fields
@@ -128,7 +128,7 @@ async function main(){
  assert.equal(writes[0].sha,'fake-blob','editor should send read file sha as optimistic concurrency guard');
  const changed=JSON.parse(Buffer.from(writes[0].content,'base64').toString('utf8')),expected=clone(base);
  expected.services||={};
- for(const x of pending){const id=x.row[0],prev=expected.services[id];expected.services[id]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:x.row[8]};}
+ for(const x of pending){const id=x.row[0],prev=expected.services[id];expected.services[id]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:x.row[8]};delete expected.services[id].routeFallbackColor;}
  same(changed,expected,'editor full Japanese RGB write changed a non-color field or dropped an ID');
  // Load runtime published and a local draft using the actual data-loader
  // implementation. The draft must alter only the selected identity.

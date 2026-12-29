@@ -51,6 +51,12 @@ assert.equal(paint({}, {kind:'nex',nexExampleId:'id',serviceColor:'#abcdef'}).co
 assert.equal(paint({}, {kind:'catalog',catalogServiceKey:'catalog:010:p2',catalogPattern:{type:{lineColors:{'010':'#99AAAA'}}}}).color,'#99AAAA');
 assert.equal(paint({'legacy:line-jp-test:old':color('#F11111'),'old':color('#F22222')},{kind:'legacy',legacyServiceId:'old'}).color,'#F11111');
 assert.equal(paint({'legacy:line-jp-test:old':color('#F11111'),'through:th1':color('#F22222')},{kind:'legacy',legacyServiceId:'old',throughServiceId:'th1'}).color,'#F11111');
+// Shared type/through fallback must follow the actual selected physical route.
+const shared={'through:th1':{color:'#112233',routeFallbackColor:'#112233'}};
+assert.equal(paint(shared,{kind:'through',throughSpecId:'th1'}).color,'#010203');
+assert.equal(paint(shared,{kind:'through',throughSpecId:'th1'},{...physical,lineColor:'#AABBCC'}).color,'#AABBCC');
+assert.equal(paint({'through:th1':{color:'#FF00CC',routeFallbackColor:'#112233'}},{kind:'through',throughSpecId:'th1'}).color,'#FF00CC');
+assert.equal(paint({...shared,'servicePatterns:p1':color('#FEDD00')},{kind:'pattern',patternId:'p1'}).color,'#FEDD00');
 // The original physical route and other services must not be mutated.
 const selected=physical.services[0],other={id:'other',color:'#CCCCCC',stops:['a','b']};
 const original={route:{...physical,services:[selected,other]},service:selected};
