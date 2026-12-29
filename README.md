@@ -201,3 +201,8 @@ SUBTYPE은 비공식 팬 프로젝트이며, 철도·버스 운영기관 또는 
 ## 일본 철도 운행계통 검수
 
 [입력 자료, 재빌드 방법, 검사 범위와 남은 항목](reports/jp-rebuild/service-review.md)을 참조하세요.
+
+
+## 대한민국 버스 1차 대조 (2026-12-29)
+
+서울·부산·경기·강원·전북에서 카드 345개를 추가하고 기존 174개 카드를 보완했다. 총 701개 계통을 추가했다. [17개 지역별 등록 및 미확보 목록](reports/kr-rebuild/national-bus/README.md)과 [검사 방법 및 한계](reports/kr-rebuild/national-bus/method.md)를 참고한다.

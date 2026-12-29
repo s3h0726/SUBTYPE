@@ -88,6 +88,7 @@ for(const members of groups.values()){
 console.log(Object.entries(byRegion).map(([k,v])=>[k,v.length,v.reduce((n,r)=>n+r.verifiedJourneys.length,0)]));
 console.log(results.filter(r=>r.status==='pending').reduce((a,r)=>(a[r.reason.split(':')[0]]=(a[r.reason.split(':')[0]]||0)+1,a),{}));
 if(process.argv.includes('--write')){
+ assert(!fs.existsSync(reports+'tsbis.json'),'Refusing to overwrite an existing TS-BIS survey');
  for(const [region,routes] of Object.entries(byRegion)){
  const file=out+'zzz-'+region+'-coverage-batch.json';assert(!fs.existsSync(file));
  fs.writeFileSync(file,JSON.stringify({schemaVersion:2,generatedBy:'tools/kr-coverage-tsbis.cjs',date,routes})+'\n');

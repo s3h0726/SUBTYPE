@@ -25,3 +25,5 @@ const index=JSON.parse(source('data/kr/generated/index.json'));
 assert.equal(index.routes.length,routes.length);for(const meta of index.routes){assert(!meta.geometry?.length);assert(!meta.verifiedJourneys?.length);assert(fs.existsSync(path.join(root,meta.lazySource)))}
 const report={passed:true,routes:routes.length,journeysResolved:journeys,geometryFallbacks:0,scope:'전체 공개 계통의 실제 게임 경로 해석 검사. 브라우저 완주 검사와 별개.'};
 fs.mkdirSync(path.join(root,'reports/kr-rebuild'),{recursive:true});fs.writeFileSync(path.join(root,'reports/kr-rebuild/runtime-tests.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+
+require('./test-kr-bus-coverage.cjs');
