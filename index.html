@@ -116,25 +116,25 @@
 <style id="dual-rgb-colors">
 /* Two-color nameplate: primary RGB = solid background, secondary RGB = lettering.
    Apply only to an explicit second color; single-color presentation stays unchanged. */
-html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"],
+html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"][style*="--route-color:"],
 html:root #screen-select #selected-line-preview .selected-line-card[style*="--route-color2:"],
 .library-card[style*="--route-color2:"]{
  background:var(--route-color)!important;color:var(--route-color2)!important;
 }
-html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"]:not(:disabled):hover,
-html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"]:is(.selected,[aria-pressed="true"]){
+html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"][style*="--route-color:"]:not(:disabled):hover,
+html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"][style*="--route-color:"]:is(.selected,[aria-pressed="true"]){
  background:var(--route-color)!important;
 }
-html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"] :is(h3,.line-card-line-name,.operator,.operator small,p,footer span,.route-card-native-name,.tw-route-native-subtitle),
+html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"][style*="--route-color:"] :is(h3,.line-card-line-name,.operator,.operator small,p,footer span,.route-card-native-name,.tw-route-native-subtitle),
 html:root #screen-select #selected-line-preview .selected-line-card[style*="--route-color2:"] :is(#selected-line-heading,.selected-line-native-name,.selected-line-korean-name,.selected-line-operator,.selected-section),
 .library-card[style*="--route-color2:"] :is(h3,p){
  color:var(--route-color2)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
 }
-html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"] :is(h3,.line-card-line-name,.route-card-native-name,.tw-route-native-subtitle),
+html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"][style*="--route-color:"] :is(h3,.line-card-line-name,.route-card-native-name,.tw-route-native-subtitle),
 html:root #screen-select #selected-line-preview .selected-line-card[style*="--route-color2:"] :is(#selected-line-heading,.selected-line-native-name,.selected-line-korean-name){
  text-align:center!important;
 }
-html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"]::after,
+html:root #screen-select #route-grid.line-card-grid>.line-card[style*="--route-color2:"][style*="--route-color:"]::after,
 html:root #screen-select #selected-line-preview .selected-line-card[style*="--route-color2:"] #selected-line-heading::after{
  content:none!important;
 }
