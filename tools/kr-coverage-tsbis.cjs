@@ -12,6 +12,10 @@ const current=require('../data/kr/generated/index.json').routes.filter(r=>r.id.s
 const published=new Set(current.flatMap(r=>r.sourceRouteIds));
 const groups=new Map,results=[],points=new Map;
 const operators={
+ '337000001':{name:'해남교통',cities:['해남군'],region:['jeonnam','전라남도'],url:'https://council.haenam.go.kr/record/recordView.do?key=f62dff9b4b989d616b8cdf593aa8d446fa50cd0324b2d21a234c3a9bd57aad33e92771ad71b4a10c'},
+ '335000001':{name:'장흥교통',cities:['장흥군'],region:['jeonnam','전라남도'],url:'https://clik.nanet.go.kr/minutes/viewer.do?DOCID=CLIKC2571256167994610&collection=minutes'},
+ // 의령군은 완전공영제 전환 전의 업체 코드를 현재 운영사 ID로 재사용하지 않는다.
+ '389000001':{name:'의령군청',operatorId:'kr-ts-bis-operator-389000003',cities:['의령군'],region:['gyeongnam','경상남도'],url:'https://www.uiryeong.go.kr/board/view.uiryeong?boardId=BBS_0000080&dataSid=1108700&menuCd=DOM_000000203001005000&orderBy=REGISTER_DATE+DESC&paging=ok&startPage=3'},
  '406000001':{name:'무진장여객',cities:['진안군','무주군','장수군'],region:['jeonbuk','전북특별자치도'],
  url:'https://www.jangsu.go.kr/farming/board/view.jangsu?boardId=BBS_0000025&dataSid=493220&menuCd=DOM_000000701005000000&paging=ok&startPage=195'},
  '262000001':{name:'제일여객',cities:['철원군'],region:['gangwon','강원특별자치도'],
@@ -55,7 +59,7 @@ function service(r,old,company){
  const evidence={url:base+'timetables',checkedAt:date,routeId:id,times,officialOriginId:r.stStaId,officialDestinationId:r.edStaId,routeDescription:r.routeEx};
  const [regionId,regionKo]=company.region;
  const route={schemaVersion:2,id:'kr-bus-ts-bis-'+id,countryId:'kr',regionId,regionKo,municipalityKo:r.adminNm2,mode:'bus',category:'rural_bus',normalizedCategory:'rural_bus',categoryKo:'농어촌버스',regionalCategory:r.routeTyNm,
- operatorId:'kr-ts-bis-operator-'+old.company_id,operator:{ko:company.name},line:{ko:r.adminNm2+' '+r.routeNm+'번'},routeNumber:r.routeNm,lineColor:'#2a9d64',releaseStatus:'verified',geometryReady:true,
+ operatorId:company.operatorId||'kr-ts-bis-operator-'+old.company_id,operator:{ko:company.name},line:{ko:r.adminNm2+' '+r.routeNm+'번'},routeNumber:r.routeNm,lineColor:'#2a9d64',releaseStatus:'verified',geometryReady:true,
  sourceRefs:[...['line','stations','timetables'].map(k=>ref(base+k,'한국교통안전공단 TS-BIS')),ref(company.url,'지자체 농어촌버스 안내')],
  operationalEvidence:evidence,verifiedJourneys:journeys,stations:journeys[0].stations,geometry:journeys[0].geometry};
  const issues=validateRoute(route);if(issues.length)throw Error(issues.join(','));
@@ -68,7 +72,7 @@ for(const row of inventory){
  try{
   assert(company?.cities.includes(row.adminNm2)&&(!company.numbers||company.numbers.has(row.routeNm)),'운영사 배정 미검증');
   assert(old.route_nm===row.routeNm&&old.admin_id===row.adminId&&old.st_sta_id===row.stStaId&&old.ed_sta_id===row.edStaId&&row.routeTy==='23','기존 노선 식별정보 변경');
-  assert(!/DRT|똑버스|공영|수요응답|임시|콜버스/.test(row.routeNm+' '+row.routeEx),'고정 운행 또는 운영사 확인 필요');
+  assert(!/DRT|똑버스|마을버스|공영|수요응답|임시|콜버스/.test(row.routeNm+' '+row.routeEx),'고정 운행 또는 운영사 확인 필요');
   const route=service(row,old,company);
   const key=[row.adminId,old.company_id,row.routeNm,row.routeTy].join('|');
   if(!groups.has(key))groups.set(key,[]);
@@ -88,7 +92,17 @@ for(const members of groups.values()){
 console.log(Object.entries(byRegion).map(([k,v])=>[k,v.length,v.reduce((n,r)=>n+r.verifiedJourneys.length,0)]));
 console.log(results.filter(r=>r.status==='pending').reduce((a,r)=>(a[r.reason.split(':')[0]]=(a[r.reason.split(':')[0]]||0)+1,a),{}));
 if(process.argv.includes('--write')){
- assert(!fs.existsSync(reports+'tsbis.json'),'Refusing to overwrite an existing TS-BIS survey');
+ const output=reports+'tsbis.json';
+ if(fs.existsSync(output)){
+  const prior=JSON.parse(fs.readFileSync(output));
+  assert(prior.date===date&&Object.keys(byRegion).length,'Use a separate snapshot for a new survey');
+  const known=new Map(prior.results.map(r=>[r.id,r]));
+  assert.equal(known.size,results.length);
+  for(const r of results){
+   const prev=known.get(r.id);assert(prev);
+   if(prev.status==='new'){assert.equal(r.status,'existing');Object.assign(r,prev)}
+  }
+ }
  for(const [region,routes] of Object.entries(byRegion)){
  const file=out+'zzz-'+region+'-coverage-batch.json';assert(!fs.existsSync(file));
  fs.writeFileSync(file,JSON.stringify({schemaVersion:2,generatedBy:'tools/kr-coverage-tsbis.cjs',date,routes})+'\n');
