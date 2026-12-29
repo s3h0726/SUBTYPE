@@ -4598,7 +4598,7 @@ function pendingServiceOverrides(published={},pending){
     // must win over that snapshot; a missing color can still use the pending value.
     for(const [id,value] of Object.entries(target)){
       const next={...serviceEditorOverride(value)};
-      if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||''))delete next.color;
+      if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||'')){delete next.color;delete next.routeFallbackColor;}
       if(Object.keys(next).length)services[id]=next;
     }
   }
@@ -7748,7 +7748,15 @@ function jpChoicePaint(route,choice,service){
   if(trainTypeId)keys.push('trainTypes:'+trainTypeId);
   const edits=globalThis.TRT_EDITOR_OVERRIDES?.services||{};
   const sources=[
-    ...keys.map(key=>['editor',edits[key]?.color]),
+    ...keys.map(key=>{
+      const edit=edits[key],fallback=/^#[a-f0-9]{6}$/i.test(edit?.routeFallbackColor||'')&&
+        String(edit.color||'').toUpperCase()===edit.routeFallbackColor.toUpperCase();
+      const routeColor=[route.lineColor,route.lineTheme?.color].find(value=>/^#[a-f0-9]{6}$/i.test(value||''));
+      // Shared through/type rows have a representative editor hex, but when
+      // undocumented their actual selected physical route defines the color.
+      // A manual RGB edit changes the hex and disables this mode.
+      return fallback&&routeColor?['route-fallback',routeColor]:['editor',edit?.color];
+    }),
     ['service',choice.catalogPattern?.color],
     ['service',choice.serviceColor],
     ['service',pattern?.color],

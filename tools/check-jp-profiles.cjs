@@ -70,10 +70,11 @@ for(const s of run.services){
  if(['line-99814','line-99815'].includes(s.route)&&s.kind==='legacy')
   assert.equal(s.paint.color,edits.services['legacy:'+s.route+':local']?.color||'#231F20',key);
  if(!s.pattern)continue;
- const [,code,id]=s.choice.split(':'),edit=edits.services['catalog:'+code+':'+id]?.color;
+ const [,code,id]=s.choice.split(':'),entry=edits.services['catalog:'+code+':'+id],edit=entry?.color;
  const p=lines[code].patterns.find(p=>p.id===id);
  assert.equal(s.pattern,id,key);
- const expected=edit||p.color||p.type.lineColors?.[code]||s.lineColor;
+ const followsRoute=/^#[0-9A-F]{6}$/i.test(entry?.routeFallbackColor||'')&&String(edit||'').toUpperCase()===entry.routeFallbackColor.toUpperCase();
+ const expected=followsRoute?s.lineColor:edit||p.color||p.type.lineColors?.[code]||s.lineColor;
  assert.equal(s.paint.color,expected.toUpperCase(),key);
  offered.add(id);
  const rule=reviewed.get(id);

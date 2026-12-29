@@ -37,7 +37,7 @@ for(const s of run.services){
  if(s.pattern)actual.set(id,s.route);
  equal(s.cardPaint.color,s.paint.color,s.choice);
  if(key&&services.has(key)){
-   equal(s.paint.color,services.get(key),key);
+   equal(s.paint.color,edits.services[key]?.routeFallbackColor===edits.services[key]?.color?s.lineColor:services.get(key),key);
    equal(s.serviceColor,s.paint.color,key);
    equal(s.gameColor,s.paint.color,key);
    checks++;

@@ -1612,7 +1612,15 @@ function jpChoicePaint(route,choice,service){
   if(trainTypeId)keys.push('trainTypes:'+trainTypeId);
   const edits=globalThis.TRT_EDITOR_OVERRIDES?.services||{};
   const sources=[
-    ...keys.map(key=>['editor',edits[key]?.color]),
+    ...keys.map(key=>{
+      const edit=edits[key],fallback=/^#[a-f0-9]{6}$/i.test(edit?.routeFallbackColor||'')&&
+        String(edit.color||'').toUpperCase()===edit.routeFallbackColor.toUpperCase();
+      const routeColor=[route.lineColor,route.lineTheme?.color].find(value=>/^#[a-f0-9]{6}$/i.test(value||''));
+      // Shared through/type rows have a representative editor hex, but when
+      // undocumented their actual selected physical route defines the color.
+      // A manual RGB edit changes the hex and disables this mode.
+      return fallback&&routeColor?['route-fallback',routeColor]:['editor',edit?.color];
+    }),
     ['service',choice.catalogPattern?.color],
     ['service',choice.serviceColor],
     ['service',pattern?.color],
