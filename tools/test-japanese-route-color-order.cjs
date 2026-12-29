@@ -8,7 +8,14 @@ const files=['js/app.js','js/app.bundle.js'];
 function loadSorter(file){
  const source=read(file),a=source.indexOf('function japaneseRouteRgb('),b=source.indexOf('function filteredRoutes()',a);
  assert(a>=0&&b>a,'Missing Japanese selector sorter in '+file);
- assert(source.includes("return countryId==='jp'?sortJapaneseRouteCards(filtered):filtered;"),'Japanese-only filter guard missing in '+file);
+ const selector=source.slice(b,source.indexOf('\n',b));
+ for(const countryId of ['jp','kr','hk']){
+  const context={countryId,transportGroup:'all',regionFilter:'all',operatorFilter:'all',routes:[{countryId}],
+   $:()=>({value:''}),searchVariants:()=>[''],routeCategoryMatches:()=>true,
+   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr']};
+  const result=vm.runInNewContext(selector+';filteredRoutes()',context);
+  assert.equal(result[0],countryId==='hk'?context.routes[0]:countryId,file+' '+countryId+' sort guard');
+ }
  return vm.runInNewContext(source.slice(a,b)+'\nsortJapaneseRouteCards;');
 }
 const script=read('js/japan-lite-index.js'),marker='window.TRT_JAPAN_LITE_INDEX=';

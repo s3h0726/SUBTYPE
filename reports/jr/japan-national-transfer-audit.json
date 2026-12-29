@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-10-30T17:03:54.381Z",
+  "generated": "2026-12-29T13:21:34.306Z",
   "JapaneseRoutes": 607,
-  "stationOccurrences": 10708,
+  "stationOccurrences": 10706,
   "auditedRegions": [
     "kanto",
     "kansai",
@@ -13,10 +13,10 @@
     "shikoku",
     "kyushu"
   ],
-  "namedTransferGroups": 33,
-  "activeNamedGroups": 32,
-  "operatorSpecificStationOverrides": 49,
-  "stationNameRoutes": 43,
+  "namedTransferGroups": 48,
+  "activeNamedGroups": 40,
+  "operatorSpecificStationOverrides": 217,
+  "stationNameRoutes": 133,
   "groupResults": [
     {
       "id": "akasaka-nagatacho",
@@ -47,7 +47,7 @@
     {
       "id": "awajicho-ogawamachi",
       "region": "kanto",
-      "source": "https://www.tokyometro.jp/ticket/guide/transfertime/index.html",
+      "source": "https://www.tokyometro.jp/station/shin-ochanomizu/index.html",
       "ready": true,
       "candidates": 3,
       "uniqueRouteMatches": 3,
@@ -192,10 +192,10 @@
     {
       "id": "osaka-umeda",
       "region": "kansai",
-      "source": "https://subway.osakametro.co.jp/station_guide/index.php",
+      "source": "https://subway.osakametro.co.jp/station_guide/M/m16/map.php",
       "ready": true,
-      "candidates": 12,
-      "uniqueRouteMatches": 12,
+      "candidates": 11,
+      "uniqueRouteMatches": 11,
       "distinctNames": [
         "大阪梅田",
         "大阪",
@@ -260,7 +260,7 @@
     {
       "id": "nagoya-jr-meitetsu-kintetsu",
       "region": "chubu",
-      "source": "https://www.kintetsu.co.jp/foreign/english/about/station/yard/nagoya.html",
+      "source": "https://www.meitetsu.co.jp/train/station_info/line01/station/1201.html",
       "ready": true,
       "candidates": 11,
       "uniqueRouteMatches": 11,
@@ -276,8 +276,8 @@
       "region": "chubu",
       "source": "https://www.chitetsu.co.jp/?page_id=18873",
       "ready": true,
-      "candidates": 16,
-      "uniqueRouteMatches": 9,
+      "candidates": 14,
+      "uniqueRouteMatches": 11,
       "distinctNames": [
         "富山",
         "富山駅",
@@ -316,8 +316,8 @@
       "region": "kansai",
       "source": "https://www.hankyu.co.jp/en/station/transit/kobe.html",
       "ready": true,
-      "candidates": 8,
-      "uniqueRouteMatches": 8,
+      "candidates": 7,
+      "uniqueRouteMatches": 7,
       "distinctNames": [
         "神戸三宮",
         "三ノ宮",
@@ -383,12 +383,11 @@
       "id": "kamikumamoto-jr-tram",
       "region": "kyushu",
       "source": "https://www.kumamotodentetsu.co.jp/train/station/01.html",
-      "ready": true,
+      "ready": false,
       "candidates": 3,
       "uniqueRouteMatches": 3,
       "distinctNames": [
-        "上熊本",
-        "上熊本駅前"
+        "上熊本"
       ],
       "disabledNamedJoin": false
     },
@@ -456,22 +455,201 @@
         "山陽姫路"
       ],
       "disabledNamedJoin": false
+    },
+    {
+      "id": "mizonokuchi-musashimizonokuchi",
+      "region": "kanto",
+      "source": "https://www.tokyu.co.jp/area/mizonokuchi/station/",
+      "ready": true,
+      "candidates": 3,
+      "uniqueRouteMatches": 3,
+      "distinctNames": [
+        "武蔵溝ノ口",
+        "溝の口"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "keisei-yawata-motoyawata",
+      "region": "kanto",
+      "source": "https://www.keisei.co.jp/keisei/kouhou/news/130516_01.pdf",
+      "ready": true,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "京成八幡",
+        "本八幡"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "makuharihongo-keisei-makuharihongo",
+      "region": "kanto",
+      "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-makuharihongo.php",
+      "ready": true,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "幕張本郷",
+        "京成幕張本郷"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "shinyahashira-yabashira",
+      "region": "kanto",
+      "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/yabashira.php",
+      "ready": true,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "新八柱",
+        "八柱"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "ushida-keiseisekiya",
+      "region": "kanto",
+      "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/keisei-sekiya.php",
+      "ready": true,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "京成関屋",
+        "牛田"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "katsutadai-toyokatsutadai",
+      "region": "kanto",
+      "source": "https://www.keisei.co.jp/keisei/tetudou/accessj/katsutadai.php",
+      "ready": true,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "東葉勝田台",
+        "勝田台"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "machiya-machiyaekimae",
+      "region": "kanto",
+      "source": "https://www.tokyometro.jp/station/machiya/index.html",
+      "ready": true,
+      "candidates": 3,
+      "uniqueRouteMatches": 3,
+      "distinctNames": [
+        "町屋",
+        "町屋駅前"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "zoshigaya-kishibojinmae",
+      "region": "kanto",
+      "source": "https://www.tokyometro.jp/station/zoshigaya/index.html",
+      "ready": true,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "鬼子母神前",
+        "雑司が谷"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "maibara",
+      "region": "kansai",
+      "source": "https://jr-central.co.jp/000044880.pdf#page=16",
+      "ready": false,
+      "candidates": 6,
+      "uniqueRouteMatches": 6,
+      "distinctNames": [
+        "米原"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "sendai-kagoshima",
+      "region": "kyushu",
+      "source": "https://www.jrkyushu.co.jp/railway/station/1191646_1601.html",
+      "ready": false,
+      "candidates": 3,
+      "uniqueRouteMatches": 3,
+      "distinctNames": [
+        "川内"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "hamanomachi",
+      "region": "kyushu",
+      "source": "https://www.naga-den.com/relays/download/9/1789/140//?file=%2Ffiles%2Flibs%2F5984%2F%2F202503311606211340.pdf",
+      "ready": false,
+      "candidates": 2,
+      "uniqueRouteMatches": 2,
+      "distinctNames": [
+        "浜町アーケード"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "sendai-jr-subway",
+      "region": "tohoku",
+      "source": "https://www.kotsu.city.sendai.jp/wp-content/uploads/2026/08/T07_sendaieki_26.pdf",
+      "ready": false,
+      "candidates": 7,
+      "uniqueRouteMatches": 7,
+      "distinctNames": [
+        "仙台"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "ikebukuro-metro",
+      "region": "kanto",
+      "source": "https://www.tokyometro.jp/station/ikebukuro/index.html",
+      "ready": false,
+      "candidates": 8,
+      "uniqueRouteMatches": 8,
+      "distinctNames": [
+        "池袋"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "otemachi-tokyo-walk",
+      "region": "kanto",
+      "source": "https://www.tokyometro.jp/station/otemachi/index.html",
+      "ready": true,
+      "candidates": 20,
+      "uniqueRouteMatches": 18,
+      "distinctNames": [
+        "東京",
+        "大手町"
+      ],
+      "disabledNamedJoin": false
+    },
+    {
+      "id": "utsunomiya-east-lightline",
+      "region": "kanto",
+      "source": "https://media.jreast.co.jp/articles/412",
+      "ready": false,
+      "candidates": 3,
+      "uniqueRouteMatches": 3,
+      "distinctNames": [
+        "宇都宮"
+      ],
+      "disabledNamedJoin": false
     }
   ],
   "duplicateRouteStationIds": [
     {
       "routeId": "line-99719",
       "stationId": "station-9971016",
-      "count": 2
-    },
-    {
-      "routeId": "line-toyama-city-2",
-      "stationId": "station-1140501",
-      "count": 2
-    },
-    {
-      "routeId": "line-toyama-city-5",
-      "stationId": "station-1140501",
       "count": 2
     },
     {
@@ -560,7 +738,7 @@
       "count": 2
     }
   ],
-  "nearbyUnverifiedCandidateCount": 187,
+  "nearbyUnverifiedCandidateCount": 175,
   "nearbyUnverifiedCandidates": [
     {
       "from": "新黒部",
@@ -572,18 +750,6 @@
         "station-001742"
       ],
       "distanceKm": 0.017,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "京成八幡",
-      "to": "本八幡",
-      "fromRoute": "line-23001",
-      "toRoute": "line-99304",
-      "stationIds": [
-        "station-003445",
-        "station-003449"
-      ],
-      "distanceKm": 0.028,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -599,18 +765,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "武蔵溝ノ口",
-      "to": "溝の口",
-      "fromRoute": "line-11303",
-      "toRoute": "line-26003",
-      "stationIds": [
-        "station-004242",
-        "station-1130310"
-      ],
-      "distanceKm": 0.035,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "京王多摩センター",
       "to": "小田急多摩センター",
       "fromRoute": "line-24002",
@@ -620,18 +774,6 @@
         "station-004118"
       ],
       "distanceKm": 0.038,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "幕張本郷",
-      "to": "京成幕張本郷",
-      "fromRoute": "line-11313",
-      "toRoute": "line-23004",
-      "stationIds": [
-        "station-003815",
-        "station-1131334"
-      ],
-      "distanceKm": 0.049,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -647,18 +789,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "勝田台",
-      "to": "東葉勝田台",
-      "fromRoute": "line-23001",
-      "toRoute": "line-99338",
-      "stationIds": [
-        "station-003492",
-        "station-2300131"
-      ],
-      "distanceKm": 0.061,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "代々木八幡",
       "to": "代々木公園",
       "fromRoute": "line-25001",
@@ -668,30 +798,6 @@
         "station-003845"
       ],
       "distanceKm": 0.064,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "町屋",
-      "to": "町屋駅前",
-      "fromRoute": "line-28005",
-      "toRoute": "line-99305",
-      "stationIds": [
-        "station-003302",
-        "station-003299"
-      ],
-      "distanceKm": 0.068,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "牛田",
-      "to": "京成関屋",
-      "fromRoute": "line-21002",
-      "toRoute": "line-23001",
-      "stationIds": [
-        "station-003288",
-        "station-003290"
-      ],
-      "distanceKm": 0.068,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -707,18 +813,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "雑司が谷",
-      "to": "鬼子母神前",
-      "fromRoute": "line-28010",
-      "toRoute": "line-99305",
-      "stationIds": [
-        "station-003471",
-        "station-003468"
-      ],
-      "distanceKm": 0.075,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "豪徳寺",
       "to": "山下",
       "fromRoute": "line-25001",
@@ -728,18 +822,6 @@
         "station-003957"
       ],
       "distanceKm": 0.079,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "新八柱",
-      "to": "八柱",
-      "fromRoute": "line-11305",
-      "toRoute": "line-99329",
-      "stationIds": [
-        "station-003106",
-        "station-1130520"
-      ],
-      "distanceKm": 0.105,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -767,6 +849,30 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
+      "from": "長田",
+      "to": "高速長田",
+      "fromRoute": "line-99645",
+      "toRoute": "line-hanshin-kobe-kosoku",
+      "stationIds": [
+        "station-9964607",
+        "station-9963008"
+      ],
+      "distanceKm": 0.138,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
+      "from": "富山",
+      "to": "電鉄富山駅エスタ前",
+      "fromRoute": "line-11416",
+      "toRoute": "line-toyama-city-2",
+      "stationIds": [
+        "station-1140501",
+        "station-001930"
+      ],
+      "distanceKm": 0.142,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
       "from": "立川",
       "to": "立川南",
       "fromRoute": "line-11312",
@@ -791,27 +897,15 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "長田",
-      "to": "高速長田",
-      "fromRoute": "line-99645",
-      "toRoute": "line-hanshin-kobe-kosoku",
+      "from": "伊予市",
+      "to": "郡中港",
+      "fromRoute": "line-11807",
+      "toRoute": "line-99805",
       "stationIds": [
-        "station-9964607",
-        "station-9963008"
+        "station-1180706",
+        "station-iyotetsu-gunchuko"
       ],
-      "distanceKm": 0.149,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "高速長田",
-      "to": "長田",
-      "fromRoute": "line-99630",
-      "toRoute": "line-99645",
-      "stationIds": [
-        "station-9963008",
-        "station-9964607"
-      ],
-      "distanceKm": 0.149,
+      "distanceKm": 0.151,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -1043,7 +1137,7 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "津軽今別",
+      "from": "津軽二股",
       "to": "奥津軽いまべつ",
       "fromRoute": "line-11205",
       "toRoute": "shinkansen-hokkaido",
@@ -1116,7 +1210,7 @@
     },
     {
       "from": "大門",
-      "to": "浜松町",
+      "to": "モノレール浜松町",
       "fromRoute": "line-99301",
       "toRoute": "line-99336",
       "stationIds": [
@@ -1211,27 +1305,15 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "上熊本",
-      "to": "県立体育館前",
-      "fromRoute": "line-11903",
-      "toRoute": "line-99923",
+      "from": "県立体育館前",
+      "to": "上熊本",
+      "fromRoute": "line-99923",
+      "toRoute": "line-kagoshima-arao-yatsushiro",
       "stationIds": [
-        "station-1190340",
-        "station-9992302"
+        "station-9992302",
+        "station-1190340"
       ],
       "distanceKm": 0.221,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "萩ノ茶屋",
-      "to": "花園町",
-      "fromRoute": "line-32007",
-      "toRoute": "line-99620",
-      "stationIds": [
-        "station-3200704",
-        "station-9962007"
-      ],
-      "distanceKm": 0.222,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -1451,18 +1533,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "旧居留地・大丸前",
-      "to": "元町",
-      "fromRoute": "line-99647",
-      "toRoute": "line-hanshin-kobe-kosoku",
-      "stationIds": [
-        "station-9964709",
-        "station-1160314"
-      ],
-      "distanceKm": 0.244,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "久里浜",
       "to": "京急久里浜",
       "fromRoute": "line-11308",
@@ -1487,7 +1557,7 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "嵯峨嵐山",
+      "from": "トロッコ嵯峨",
       "to": "嵐電嵯峨",
       "fromRoute": "line-99605",
       "toRoute": "line-99612",
@@ -1506,6 +1576,18 @@
       "stationIds": [
         "station-1190341",
         "station-9992202"
+      ],
+      "distanceKm": 0.249,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
+      "from": "二本木口",
+      "to": "熊本",
+      "fromRoute": "line-99922",
+      "toRoute": "line-kagoshima-arao-yatsushiro",
+      "stationIds": [
+        "station-9992202",
+        "station-1190341"
       ],
       "distanceKm": 0.249,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
@@ -1547,18 +1629,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "花隈",
-      "to": "みなと元町",
-      "fromRoute": "line-99630",
-      "toRoute": "line-99647",
-      "stationIds": [
-        "station-9963002",
-        "station-9964708"
-      ],
-      "distanceKm": 0.251,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "西浦上",
       "to": "住吉",
       "fromRoute": "line-11905",
@@ -1580,6 +1650,18 @@
         "station-9962915"
       ],
       "distanceKm": 0.252,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
+      "from": "旧居留地・大丸前",
+      "to": "元町",
+      "fromRoute": "line-99647",
+      "toRoute": "line-hanshin-kobe-kosoku",
+      "stationIds": [
+        "station-9964709",
+        "station-1160314"
+      ],
+      "distanceKm": 0.254,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -1633,7 +1715,7 @@
     {
       "from": "天下茶屋",
       "to": "岸里",
-      "fromRoute": "line-32001",
+      "fromRoute": "line-32007",
       "toRoute": "line-99620",
       "stationIds": [
         "station-3200103",
@@ -1763,6 +1845,18 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
+      "from": "萩ノ茶屋",
+      "to": "花園町",
+      "fromRoute": "line-32007",
+      "toRoute": "line-99620",
+      "stationIds": [
+        "station-3200704",
+        "station-9962007"
+      ],
+      "distanceKm": 0.267,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
       "from": "香椎",
       "to": "西鉄香椎",
       "fromRoute": "line-11916",
@@ -1772,6 +1866,18 @@
         "station-3600405"
       ],
       "distanceKm": 0.269,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
+      "from": "越前花堂",
+      "to": "花堂",
+      "fromRoute": "line-11415",
+      "toRoute": "line-99421",
+      "stationIds": [
+        "station-1141522",
+        "station-9942115"
+      ],
+      "distanceKm": 0.27,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -1848,7 +1954,7 @@
     },
     {
       "from": "とうきょうスカイツリー",
-      "to": "押上〈スカイツリー前〉",
+      "to": "押上（スカイツリー前）",
       "fromRoute": "line-21002",
       "toRoute": "line-23002",
       "stationIds": [
@@ -1919,30 +2025,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "花隈",
-      "to": "西元町",
-      "fromRoute": "line-hankyu-kobe-kosoku",
-      "toRoute": "line-hanshin-kobe-kosoku",
-      "stationIds": [
-        "station-9963002",
-        "station-9963004"
-      ],
-      "distanceKm": 0.282,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "西元町",
-      "to": "花隈",
-      "fromRoute": "line-99630",
-      "toRoute": "line-hankyu-kobe-kosoku",
-      "stationIds": [
-        "station-9963004",
-        "station-9963002"
-      ],
-      "distanceKm": 0.282,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "稲田堤",
       "to": "京王稲田堤",
       "fromRoute": "line-11303",
@@ -2003,6 +2085,18 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
+      "from": "萩ノ茶屋",
+      "to": "今池",
+      "fromRoute": "line-32007",
+      "toRoute": "line-99629",
+      "stationIds": [
+        "station-3200704",
+        "station-9962903"
+      ],
+      "distanceKm": 0.288,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
       "from": "東京",
       "to": "二重橋前",
       "fromRoute": "line-11314",
@@ -2024,18 +2118,6 @@
         "station-1130101"
       ],
       "distanceKm": 0.288,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "北長野",
-      "to": "信濃吉田",
-      "fromRoute": "line-11407",
-      "toRoute": "line-99405",
-      "stationIds": [
-        "station-1140306",
-        "station-9940507"
-      ],
-      "distanceKm": 0.289,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -2123,6 +2205,18 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
+      "from": "電鉄富山駅エスタ前",
+      "to": "富山",
+      "fromRoute": "line-toyama-city-2",
+      "toRoute": "shinkansen-hokuriku",
+      "stationIds": [
+        "station-001930",
+        "station-1140501"
+      ],
+      "distanceKm": 0.298,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
       "from": "富山",
       "to": "オークスカナルパークホテル富山前",
       "fromRoute": "line-99425",
@@ -2171,18 +2265,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "高知",
-      "to": "高知橋",
-      "fromRoute": "line-11801",
-      "toRoute": "line-99819",
-      "stationIds": [
-        "station-1180134",
-        "station-9981902"
-      ],
-      "distanceKm": 0.304,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "同志社前",
       "to": "興戸",
       "fromRoute": "line-11617",
@@ -2216,6 +2298,18 @@
         "station-004108"
       ],
       "distanceKm": 0.305,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
+      "from": "花隈",
+      "to": "西元町",
+      "fromRoute": "line-hankyu-kobe-kosoku",
+      "toRoute": "line-hanshin-kobe-kosoku",
+      "stationIds": [
+        "station-9963002",
+        "station-9963004"
+      ],
+      "distanceKm": 0.306,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -2255,18 +2349,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "萩ノ茶屋",
-      "to": "今池",
-      "fromRoute": "line-32007",
-      "toRoute": "line-99629",
-      "stationIds": [
-        "station-3200704",
-        "station-9962903"
-      ],
-      "distanceKm": 0.309,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "岸里玉出",
       "to": "天神ノ森",
       "fromRoute": "line-32007",
@@ -2274,18 +2356,6 @@
       "stationIds": [
         "station-3200104",
         "station-9962908"
-      ],
-      "distanceKm": 0.309,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "東京",
-      "to": "大手町",
-      "fromRoute": "line-28002",
-      "toRoute": "line-99303",
-      "stationIds": [
-        "station-1130101",
-        "station-003719"
       ],
       "distanceKm": 0.309,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
@@ -2567,18 +2637,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "越前花堂",
-      "to": "花堂",
-      "fromRoute": "line-11415",
-      "toRoute": "line-99421",
-      "stationIds": [
-        "station-1141522",
-        "station-9942115"
-      ],
-      "distanceKm": 0.334,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "浦上",
       "to": "茂里町",
       "fromRoute": "line-11905",
@@ -2591,15 +2649,15 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "今宮戎",
-      "to": "大国町",
-      "fromRoute": "line-32007",
-      "toRoute": "line-99618",
+      "from": "北長野",
+      "to": "信濃吉田",
+      "fromRoute": "line-11407",
+      "toRoute": "line-99405",
       "stationIds": [
-        "station-3200702",
-        "station-9961811"
+        "station-1140306",
+        "station-9940507"
       ],
-      "distanceKm": 0.334,
+      "distanceKm": 0.335,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
@@ -2663,6 +2721,18 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
+      "from": "高知",
+      "to": "高知橋",
+      "fromRoute": "line-11801",
+      "toRoute": "line-99819",
+      "stationIds": [
+        "station-1180134",
+        "station-9981902"
+      ],
+      "distanceKm": 0.338,
+      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
+    },
+    {
       "from": "桐生",
       "to": "西桐生",
       "fromRoute": "line-11341",
@@ -2687,25 +2757,13 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "新今宮",
+      "from": "動物園前",
       "to": "今池",
       "fromRoute": "line-99623",
       "toRoute": "line-99629",
       "stationIds": [
         "station-1160720",
         "station-9962903"
-      ],
-      "distanceKm": 0.34,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "武生",
-      "to": "越前武生",
-      "fromRoute": "line-11415",
-      "toRoute": "line-99421",
-      "stationIds": [
-        "station-1141518",
-        "station-9942101"
       ],
       "distanceKm": 0.34,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
@@ -2723,18 +2781,6 @@
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     },
     {
-      "from": "富山",
-      "to": "新富町",
-      "fromRoute": "line-11416",
-      "toRoute": "line-toyama-city-2",
-      "stationIds": [
-        "station-1140501",
-        "station-9941314"
-      ],
-      "distanceKm": 0.341,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
       "from": "信濃吉田",
       "to": "北長野",
       "fromRoute": "line-99405",
@@ -2748,7 +2794,7 @@
     },
     {
       "from": "東大手",
-      "to": "市役所",
+      "to": "名古屋城",
       "fromRoute": "line-30012",
       "toRoute": "line-99514",
       "stationIds": [
@@ -2761,7 +2807,7 @@
     {
       "from": "富山",
       "to": "地鉄ビル前",
-      "fromRoute": "line-99425",
+      "fromRoute": "line-11416",
       "toRoute": "line-toyama-city-6",
       "stationIds": [
         "station-1140501",
@@ -2792,18 +2838,6 @@
         "station-9981813"
       ],
       "distanceKm": 0.348,
-      "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
-    },
-    {
-      "from": "今宮戎",
-      "to": "恵美須町",
-      "fromRoute": "line-32007",
-      "toRoute": "line-99629",
-      "stationIds": [
-        "station-3200702",
-        "station-9962308"
-      ],
-      "distanceKm": 0.349,
       "status": "REVIEW_REQUIRED_NO_AUTOCONNECTION"
     }
   ],

@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 const manifest=read('data/japan-namuwiki-policy-corrections-20261102.json');
+const signs=read('data/japan-route-station-names.json').routes;
 const editor=read('data/editor-overrides.json');
 const disney=fs.readFileSync(path.join(root,'js/disney-resort-line-data.js'),'utf8');
 const ids=new Set(),files=new Map();
@@ -31,10 +32,19 @@ for(const item of manifest.corrections){
  if(!files.has(file))files.set(file,read(file));
  const route=files.get(file).route;
  assert.equal(route.id,routeId,'Route identity drift');
- const matches=route.stations.filter(s=>s.id===stationId&&s.ja===ja);
+ // These historical policy entries used the transfer complex name.
+ const sign=signs[routeId]?.[stationId]?.ja||ja;
+ const matches=route.stations.filter(s=>s.id===stationId&&s.ja===sign);
  assert.equal(matches.length,1,'Station identity lost: '+key);
  const station=matches[0];
  assert.equal(station.ko,ko,'Generated Korean name stale: '+key);
+ if(sign!==ja){
+  // A complex-level article cannot verify an independently named platform.
+  assert.equal(station.koReviewStatus,'REVIEW_REQUIRED',key);
+  assert.equal(station.koVerified,false,key);
+  assert.notEqual(station.koSourceUrl,sourceUrl,key);
+  continue;
+ }
  assert.equal(station.koSourceUrl,sourceUrl,'Source evidence lost: '+key);
  assert.equal(station.koVerified,verification!=='policy','Unverified spelling mislabeled as verified: '+key);
  assert(station.koReviewStatus==='VERIFIED'||station.koReviewStatus==='POLICY_APPLIED_ARTICLE_UNCHECKED',
