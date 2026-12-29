@@ -6,7 +6,7 @@ const all=json('data/kr/generated/index.json').routes.filter(r=>['bus','express_
 require('../js/chuncheon-game-index.js');
 const regions=[...new Set(all.map(r=>r.regionKo))].sort();
 const rows=[],newIds=new Set,added=new Map;
-const programs=['seoul','gyeonggi','busan','gangwon','jeonbuk'];
+const programs=['seoul','gyeonggi','busan','gangwon','jeonbuk','jeonnam','gyeongnam'];
 for(const area of programs){
  for(const route of json(base+'zzz-'+area+'-coverage-batch.json').routes){
   const id=route.mergeIntoRouteId||route.id;

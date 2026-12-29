@@ -9,7 +9,7 @@ assert.equal(routes.size,index.routes.length);
 const operators=new Set(index.operators.map(o=>o.id));
 const ids=new Set(), stops=new Map(), cards=new Set();
 const csv=read('reports/kr-rebuild/national-bus/changes.csv');
-for(const area of ['seoul','busan','gyeonggi','gangwon','jeonbuk']){
+for(const area of ['seoul','busan','gyeonggi','gangwon','jeonbuk','jeonnam','gyeongnam']){
  const batch=JSON.parse(read('data/kr/canonical/zzz-'+area+'-coverage-batch.json'));
  for(const row of batch.routes){
   const id=row.mergeIntoRouteId||row.id, meta=routes.get(id);

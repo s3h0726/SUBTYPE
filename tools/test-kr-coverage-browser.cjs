@@ -2,8 +2,8 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require(process.env.SUBTYPE_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..');
-const tasks=['seoul','gyeonggi','busan','gangwon','jeonbuk'].flatMap(area=>require('../data/kr/canonical/zzz-'+area+'-coverage-batch.json').routes.map(r=>[r.mergeIntoRouteId||r.id,r.verifiedJourneys.map(j=>j.id)]));
-const hook='globalThis.busQA={game,chooseRoute,hydrate:async id=>railDataRepository.resolveRoute(await hydrateRailLine(routes.find(r=>r.id===id))),actualOperatingChoices,resolveOperatingChoice,operatingChoiceStatus,ready:()=>!dataLoading&&routes.length,find:id=>routes.find(r=>r.id===id),skip:()=>{renderGameMap=()=>Promise.resolve()}};';
+const tasks=['seoul','gyeonggi','busan','gangwon','jeonbuk','jeonnam','gyeongnam'].flatMap(area=>require('../data/kr/canonical/zzz-'+area+'-coverage-batch.json').routes.map(r=>[r.mergeIntoRouteId||r.id,r.verifiedJourneys.map(j=>j.id)]));
+const hook='globalThis.busQA={game,chooseRoute,hydrate:async id=>railDataRepository.resolveRoute(await hydrateRailLine(routes.find(r=>r.id===id))),actualOperatingChoices,resolveOperatingChoice,operatingChoiceStatus,ready:()=>!dataLoading&&routes.length,find:id=>routes.find(r=>r.id===id),draw:renderGameMap,layer:()=>gameRail?.railLayer?.getLayers().length,skip:()=>{renderGameMap=()=>Promise.resolve()}};';
 const server=http.createServer((req,res)=>{
  const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html',file=path.resolve(root,rel);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
@@ -21,10 +21,13 @@ const server=http.createServer((req,res)=>{
  await page.route('**/*',route=>route.request().url().startsWith(url+'/')?route.continue():route.abort());
  await page.addInitScript(()=>localStorage.setItem('trt-country','kr'));
  await page.goto(url);
+ if(process.env.SUBTYPE_LEAFLET)await page.addScriptTag({path:process.env.SUBTYPE_LEAFLET});
  await page.waitForFunction(()=>globalThis.busQA?.ready(),null,{timeout:60000});
  const result=await page.evaluate(async tasks=>{
- const q=busQA,g=q.game,failures=[];let finished=0,stops=0,result;
+ const q=busQA,g=q.game,failures=[];let finished=0,stops=0,maps=0,result;
  q.skip();
+ // Exercise the actual route and vehicle layers without downloading base tiles.
+ if(window.L)L.TileLayer.prototype.createTile=()=>document.createElement('div');
  Object.assign(g,{showDeparture(){},renderStation(){this.phase='TYPING'},playTone(){},syncDebug(){},updateHud(){},trainArrival(){},onFinish(r){result=r},renderKoreanProgress(){}});
  const selected=new Set();
  for(const [id,journeys] of tasks){
@@ -42,6 +45,12 @@ const server=http.createServer((req,res)=>{
  if(!status.playable)throw Error(status.reason);
  const x=q.resolveOperatingChoice(c,r);result=null;
  if(!g.start(x.route,{service:x.service.id,direction:x.direction||'forward',stationAdvance:'space',motion:false}))throw Error('start rejected');
+ if(window.L){
+  document.querySelector('#basemap-status').textContent='';
+  await q.draw(g.mapRoute,0,{motion:false});
+  if(!q.layer()||!document.querySelector('#basemap-status').textContent.includes('OPENSTREETMAP'))throw Error('map unavailable '+jid);
+  maps++;
+ }
  const expected=r.verifiedJourneys.find(j=>j.id===jid).stations;
  if(g.sequence.length!==expected.length)throw Error('length mismatch');
  for(const stop of expected){
@@ -54,9 +63,9 @@ const server=http.createServer((req,res)=>{
  }catch(e){failures.push([id,e.message])}
  if(failures.length>=5)break;
  }
- return {finished,stops,failures};
+ return {finished,stops,maps,failures};
  },tasks);
- console.log(result);assert.deepEqual(result.failures,[]);assert.equal(result.finished,tasks.flatMap(t=>t[1]).length);
+ console.log(result);if(process.env.SUBTYPE_LEAFLET)assert.equal(result.maps,result.finished);assert.deepEqual(result.failures,[]);assert.equal(result.finished,tasks.flatMap(t=>t[1]).length);
  await page.goto(url+'/reports/korean-names/editor.html');
  const editor=await page.evaluate(async tasks=>{
   country='kr';
