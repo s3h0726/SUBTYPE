@@ -3,7 +3,7 @@
   'use strict';
   const COUNTRY_VIEWS={jp:[[24,122],[46,146]],kr:[[33,124],[39,132]],hk:[[22.17,113.82],[22.56,114.43]],mo:[[22.09,113.51],[22.23,113.61]],tw:[[21.9,119.8],[25.4,122.1]],th:[[5.6,97],[20.6,106]],uk:[[49.8,-8.6],[59.5,2]],fr:[[41,-5.5],[51.4,9.8]]};
   const coord=p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='number'&&typeof p[1]==='number'&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
-  const color=(r,servicePreview=false)=>servicePreview&&r?.countryId==='jp'&&/^#[0-9a-f]{6}$/i.test(r.serviceColor||'')
+  const color=(r,servicePreview=false)=>servicePreview&&(r?.countryId==='jp'||/^#[0-9a-f]{6}$/i.test(r?.serviceColor2||''))&&/^#[0-9a-f]{6}$/i.test(r.serviceColor||'')
     ?r.serviceColor.toUpperCase():/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(r?.lineColor||'')?r.lineColor:'#537ba8';
   const name=r=>[r?.line?.ko||r?.line?.ja||r?.id,r?.line?.ja||r?.line?.en].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · ');
   const clean=points=>Array.isArray(points)&&points.length>1&&points.every(coord)?points.map(p=>[p[0],p[1]]):[];
@@ -119,6 +119,8 @@
     displayed={source:route,segments,servicePreview:context.servicePreview};
     if(!segments.length){status(name(route)+' · 표시할 검증 선형 없음');return;}
     renderedRoute=resolved;renderedColor=color(route,context.servicePreview===true);
+    const pair=context.servicePreview&&(route.countryId==='jp'||route.serviceColor2)&&/^#[0-9a-f]{6}$/i.test(route.serviceColor||'')?route.serviceColor2:resolved.lineColor2;
+    if(/^#[0-9a-f]{6}$/i.test(pair||''))L.polyline(segments,{color:pair,weight:8.8,opacity:1,smoothFactor:1.1,interactive:false}).addTo(layer);
     L.polyline(segments,{color:renderedColor,weight:4.8,opacity:1,smoothFactor:1.1,interactive:false}).addTo(layer);
     // Preserve the verified track coordinates exactly; no offsets from other routes.
     fitRoute();renderSelectedStations();

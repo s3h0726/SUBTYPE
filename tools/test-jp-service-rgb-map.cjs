@@ -140,3 +140,14 @@ test('famous limited-express pattern colors resolve independently of parent rail
  }
  assert.equal(JSON.stringify(route),original);
 });
+test('dual RGB preserves both exact colors, casing follows game progress and single-color clears the old pair',async()=>{
+ const {ctx,groups}=mapHarness(),route={...testRoute({renderKey:'dual',serviceColor:'#B01822'}),serviceColor2:'#D9BB81',lineColor2:'#010203'};
+ await ctx.renderGameMap(route,0,{motion:false});
+ const [rail,,train]=groups;assert.deepEqual(polyColors(rail),['#182923','#D9BB81','#B01822','#D9BB81','#B01822']);
+ assert.match(train.children[0].options.icon.html,/--train-color2:#D9BB81/);
+ await ctx.renderGameMap(route,2,{motion:false});assert.match(train.children[0].options.icon.html,/--train-color2:#D9BB81/);
+ const box={};ctx.renderSvg(box,route);assert.match(box.innerHTML,/stroke="#D9BB81"/);assert.match(box.innerHTML,/stroke="#B01822"/);
+ await ctx.renderGameMap({...route,serviceColor2:'',renderKey:'single' },0,{motion:false});
+ assert.deepEqual(polyColors(rail),['#182923','#B01822','#B01822']);
+ assert.doesNotMatch(train.children[0].options.icon.html,/--train-color2:/);
+});
