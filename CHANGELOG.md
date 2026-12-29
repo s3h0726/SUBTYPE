@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.1] — 2026-12-29
+
+- data: apply unified Korean name editor changes to game
 ## [v0.24.0] — 2026-12-29
 
 - Merge pull request #173 from s3h0726/feat/dual-route-service-rgb-20261229 feat: optional two-color RGB for routes and operating services
