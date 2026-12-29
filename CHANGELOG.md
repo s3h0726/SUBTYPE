@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.0] — 2026-12-29
+
+- Merge pull request #173 from s3h0726/feat/dual-route-service-rgb-20261229 feat: optional two-color RGB for routes and operating services
 ## [v0.23.3] — 2026-12-29
 
 - Merge pull request #171 from s3h0726/fix/kr-bus-remaining-ci 병합 후 CI 복구 및 홍콩 107계통 완주 검증
