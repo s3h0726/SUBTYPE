@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.23.3] — 2026-12-29
+
+- Merge pull request #171 from s3h0726/fix/kr-bus-remaining-ci 병합 후 CI 복구 및 홍콩 107계통 완주 검증
 ## 미출시 — 일본 철도 재구축 2.0 진행 중
 
 - [일본 철도 RGB 감사표](reports/jp-rebuild/rgb-20261228.md)를 반영해 JR 노선 179개와 운행계통 2,666개의 표시색을 수정하고 편집표와 게임의 색상 대조를 자동화했다.
