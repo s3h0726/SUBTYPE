@@ -2,9 +2,9 @@ name: Route card density regression
 on:
   push:
     branches: [main]
-    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs']
+    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs','tools/test-global-route-number-sort.cjs','js/app.js','js/app.bundle.js']
   pull_request:
-    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs']
+    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs','tools/test-global-route-number-sort.cjs','js/app.js','js/app.bundle.js']
 jobs:
   compact-cards:
     runs-on: ubuntu-latest
@@ -15,3 +15,4 @@ jobs:
       - run: node tools/test-route-card-density.cjs
       - run: node tools/test-route-card-typography.cjs
       - run: node tools/test-native-route-card-names.cjs
+      - run: node tools/test-global-route-number-sort.cjs

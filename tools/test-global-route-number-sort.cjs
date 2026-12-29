@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const source=fs.readFileSync(path.join(root,'js/app.js'),'utf8');
+const bundle=fs.readFileSync(path.join(root,'js/app.bundle.js'),'utf8');
+const start=source.indexOf('function japaneseRouteRgb('),end=source.indexOf('function stopWord(',start);
+assert(start>=0&&end>start);
+const block=source.slice(start,end);
+assert(bundle.includes(block),'Published runtime must contain identical sorting logic');
+const context=vm.createContext({Intl,console,countryId:'jp',routes:[],transportGroup:'all',regionFilter:'all',operatorFilter:'all',searchVariants:()=>[''],searchable:()=>'',routeCategoryMatches:()=>true,$:()=>({value:''}),operatorKey:r=>r.operatorId,routeTransportGroup:r=>['bus','village_bus','express_bus','brt'].includes(r.mode)?'bus':r.mode==='ferry'?'water':'rail'});
+vm.runInContext(block,context);
+const r=(country,id,label,extra={})=>({countryId:country,id,mode:'rail',operatorId:'operator-a',line:{ko:label},lineColor:'#AA0000',...extra});
+const ids=items=>Array.from(items,x=>x.id);
+const run=(country,items)=>{context.countryId=country;context.routes=items;return ids(vm.runInContext('filteredRoutes()',context))};
+for(const country of ['jp','kr','fr','uk','th','tw','hk','mo','future-country']){
+ const input=[r(country,'ten','10호선',{lineColor:'#008800'}),r(country,'named','중앙선'),r(country,'two','2호선',{lineColor:'#000088'}),r(country,'one','1호선')];
+ assert.deepEqual(run(country,input),['one','named','two','ten'],country+' natural ordering');
+ assert.deepEqual(ids(input),['ten','named','two','one'],'source catalog unchanged');
+ input.push(r(country,'three','3호선'));
+ assert.deepEqual(run(country,input),['one','named','two','three','ten'],country+' newly appended route');
+}
+const hk=[r('hk','10','경철 610'),r('hk','p2','경철 614P'),r('hk','p1','경철 614'),r('hk','a2','경철 505'),r('hk','a1','경철 505')];
+assert.deepEqual(run('hk',hk),['a2','a1','10','p1','p2'],'same-number directions remain stable; suffixes natural');
+const jp=[6,1,2,5,3].map(n=>r('jp','jp'+n,'마츠야마 시내선 '+n+'호선',{lineColor:'#00000'+n}));
+assert.deepEqual(run('jp',jp),['jp1','jp2','jp3','jp5','jp6']);
+const krbus=[101,2,10,1].map(n=>r('kr','bus'+n,n+'번',{routeNumber:String(n),mode:'bus',regionId:'seoul',regionKo:'서울',regionalCategory:'간선버스'}));
+assert.deepEqual(run('kr',krbus),['bus1','bus2','bus10','bus101']);
+const ext=[r('fr','a','Ligne 10',{operatorId:'a'}),r('fr','x','Ligne 7',{operatorId:'b'}),r('fr','b','Ligne ２',{operatorId:'a'}),r('fr','c','Ligne 1',{operatorId:'a'})];
+assert.deepEqual(run('fr',ext),['c','x','b','a'],'operator groups stay in place; fullwidth numbers normalized');
+const native=[r('th','ten','노선',{line:{ko:'노선',th:'สาย ๑๐'}}),r('th','two','노선',{line:{ko:'노선',th:'สาย ๒'}})];
+assert.deepEqual(run('th',native),['two','ten'],'Thai numerals are numerical');
+console.log('All-country natural route numbering, additions, existing group priority, and generated bundle passed.');

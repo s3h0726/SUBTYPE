@@ -6561,6 +6561,37 @@ function japaneseRouteRgb(route){
 function japaneseMainline(route){
  return /본선|本線/u.test([route?.line?.ko,route?.line?.ja].filter(Boolean).join(' '));
 }
+// Natural number ordering is a presentation rule, not a catalog rewrite.
+// Retain non-numbered cards and their intentional geographic/operator positions;
+// only numbered cards exchange their slots, before pagination and family rendering.
+const routeNumberCollator=new Intl.Collator('ko',{numeric:true,sensitivity:'base'});
+function numericRouteLabel(route){
+ const line=route?.line||{},names=line.names||{};
+ const values=[route?.routeNumber,route?.passengerLineName,line.ko,names.ko,line.en,names.en,line.ja,names.ja,line.fr,names.fr,line.th,names.th,line['zh-Hant'],names['zh-Hant'],line.zh,names.zh];
+ for(const value of values){
+  if(typeof value!=='string'&&typeof value!=='number')continue;
+  const label=String(value).normalize('NFKC').trim();
+  if(/\p{Nd}/u.test(label))return label;
+ }
+ return '';
+}
+function sortNumberedRouteSlots(items,groupKey=()=> ''){
+ const groups=new Map(),result=items.slice();
+ items.forEach((route,position)=>{
+  const label=numericRouteLabel(route);if(!label)return;
+  const key=groupKey(route);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({route,position,label});
+ });
+ for(const members of groups.values()){
+  const ordered=members.slice().sort((a,b)=>routeNumberCollator.compare(a.label,b.label)||a.position-b.position);
+  members.forEach((member,i)=>{result[member.position]=ordered[i].route});
+ }
+ return result;
+}
+function numberedRouteGroup(route){
+ return [route?.countryId||'',routeTransportGroup(route),route?.operatorId||route?.operator?.ko||route?.operator?.en||''].join('\u0000');
+}
 function sortJapaneseRouteCards(items){
  const operators=new Map();
  for(const route of items){
@@ -6587,7 +6618,7 @@ function sortJapaneseRouteCards(items){
    result.push(...group.lines.filter(japaneseMainline),...group.lines.filter(route=>!japaneseMainline(route)));
   }
  }
- return result;
+ return sortNumberedRouteSlots(result,numberedRouteGroup);
 }
 const KR_BUS_CATEGORY_ORDER=['간선버스','지선버스','순환버스','광역버스','직행좌석버스','좌석버스','급행버스','일반버스','일반형시내버스','시내버스','농어촌버스','마을버스','공항버스','심야버스','BRT'];
 function isKrBusRoute(r){return Boolean(r&&r.countryId==='kr'&&(['bus','village_bus','express_bus','brt'].includes(r.mode)||['bus','city_bus','village_bus','express_bus','brt','airport_bus'].includes(r.category)));}
@@ -6621,11 +6652,11 @@ function compareKrBusRoutes(a,b){
 function sortKoreanBusRoutes(items){
   const nonBus=[],bus=[];
   for(const r of items){(isKrBusRoute(r)?bus:nonBus).push(r);}
-  if(bus.length<2)return items;
+  if(bus.length<2)return sortNumberedRouteSlots(items,r=>isKrBusRoute(r)?'kr-bus':numberedRouteGroup(r));
   bus.sort(compareKrBusRoutes);
-  return nonBus.concat(bus);
+  return sortNumberedRouteSlots(nonBus,numberedRouteGroup).concat(bus);
 }
-function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter||(r.countryId==='jp'&&r.operatorIds?.includes(operatorFilter)))&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):filtered;}
+function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter||(r.countryId==='jp'&&r.operatorIds?.includes(operatorFilter)))&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):sortNumberedRouteSlots(filtered,numberedRouteGroup);}
 function stopWord(route){return['bus','village_bus','express_bus','brt'].includes(route.mode)?'정류장':['river_bus','ferry'].includes(route.mode)?'선착장':'역'}
 function krLineFamily(r){if(/^kr-service-\d+$/.test(r?.id||''))return r.passengerLineId||r.id;return r.countryId==='kr'?(r.passengerLineId||r.id):null}
 function krRouteLabel(r){return r?.integratedLine1===true?'수도권 전철 1호선':koreanRouteDisplayText(String(r.passengerLineName||r.line?.ko||r.id).trim(),r)}
