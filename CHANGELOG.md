@@ -527,3 +527,8 @@
 ## 미배포 일본 철도 검수
 
 나카무라선과 스쿠모선을 독립 로드하고, 방향별 열차와 노선별 종별색을 지원합니다. [변경 내역과 검증 범위](reports/jp-rebuild/service-review.md)를 기록했습니다.
+
+
+## 대한민국 버스 1차 대조 (2026-12-29)
+
+서울·부산·경기·강원·전북·전남·경남에서 카드 702개를 추가하고 기존 174개 카드를 보완했다. 총 1,151개 계통을 추가했다. [17개 지역별 등록 및 미확보 목록](reports/kr-rebuild/national-bus/README.md)과 [검사 방법 및 한계](reports/kr-rebuild/national-bus/method.md)를 참고한다.

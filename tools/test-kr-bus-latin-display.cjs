@@ -2,8 +2,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const loader=fs.readFileSync(path.join(root,'js/data-loader.js'),'utf8');
-const bundle=fs.readFileSync(path.join(root,'js/app.bundle.js'),'utf8');
+const loader=fs.readFileSync(path.join(root,'js/data-loader.js'),'utf8').replace(/\r\n/g,'\n');
+const bundle=fs.readFileSync(path.join(root,'js/app.bundle.js'),'utf8').replace(/\r\n/g,'\n');
 const start='// Published Korean bus payloads spell Latin initials';
 const end='export function normalizeLine(raw={},defaults={})';
 assert(loader.includes(start)&&loader.includes(end),'Korean bus normalization source must exist');

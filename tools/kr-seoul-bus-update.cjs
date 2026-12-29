@@ -138,7 +138,7 @@ function bindGroupDP(shape, groupStops) {
   return { geometry, indices, maxOffsetKm };
 }
 
-function buildRoute(info, geomData, stopData, fallbackOperators) {
+function buildRoute(info, geomData, stopData, fallbackOperators, sourceDate = checkedAt) {
   const rid = String(info.routId);
   const rawRouteNum = String(info.routName || info.routNameShort || stopData.rows[0]?.routNm || '').trim();
   if (!rawRouteNum) throw Error('MISSING_ROUTE_NUMBER');
@@ -266,12 +266,12 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
     releaseStatus: 'verified',
     geometryReady: true,
     sourceRefs: [
-      { url: TOPIS_BASE + 'selectBusList.do', sourceDate: checkedAt, license: '서울특별시 공공데이터 출처표시' },
-      { url: TOPIS_BASE + 'selectBusLineList.do', sourceDate: checkedAt, license: '서울특별시 공공데이터 출처표시' },
+      { url: TOPIS_BASE + 'selectBusList.do', sourceDate, license: '서울특별시 공공데이터 출처표시' },
+      { url: TOPIS_BASE + 'selectBusLineList.do', sourceDate, license: '서울특별시 공공데이터 출처표시' },
     ],
     operationalEvidence: {
       url: 'https://topis.seoul.go.kr/',
-      checkedAt,
+      checkedAt: sourceDate,
       routeId: rid,
       endpoint: '/map/busMap/selectBusLineStnXMLList.do',
     },
@@ -293,7 +293,8 @@ function buildRoute(info, geomData, stopData, fallbackOperators) {
   return route;
 }
 
-(async () => {
+module.exports = { buildRoute, topisPost, getLiveOrCached };
+if (require.main === module) (async () => {
   const batchPath = path.join(canonicalDir, 'seoul-bus-update-batch.json');
   const previous = JSON.parse(fs.readFileSync(batchPath, 'utf8'));
   const currentIds = new Set(JSON.parse(fs.readFileSync(path.join(root, 'data/kr/generated/index.json'))).routes.map(r => r.id));

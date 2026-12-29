@@ -228,7 +228,8 @@ async function tryRefetchEmpty(emptyCandidates, manifest) {
   return report;
 }
 
-(async () => {
+module.exports = { bind, buildJourney, parse, hangul, findTurnaround };
+if (require.main === module) (async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(sourceDir, 'manifest.json'), 'utf8'));
   const queueDoc = JSON.parse(fs.readFileSync(path.join(canonicalDir, 'regional-busan-terminal-recovery-queue.json'), 'utf8'));
   const indexIds = new Set(JSON.parse(fs.readFileSync(path.join(root, 'data/kr/generated/index.json'), 'utf8')).routes.map(r => r.id));
