@@ -83,11 +83,12 @@
     directory.favorites = directory.toggleFavorite(directory.countryId);
     renderDirectory();
   });
-  function stopRows(target, rows, title, color) {
+  function stopRows(target, rows, title, color, secondary) {
     target.replaceChildren();
     target.hidden = !rows.length;
     if (!rows.length) return;
     target.style.setProperty('--route-color', color || 'var(--interactive)');
+    if(/^#[0-9a-f]{6}$/i.test(secondary||'')){target.style.setProperty('--route-color2',secondary);target.dataset.dualRgb='true';}else{target.style.removeProperty?.('--route-color2');delete target.dataset.dualRgb;}
     const heading = doc.createElement('h4');
     heading.textContent = title;
     const list = doc.createElement('ol');
@@ -132,14 +133,15 @@
     },
     selectedRoute(route) {
       const stops = (route?.stations || []).filter(station => !station.loopArrivalOnly);
-      stopRows($('selected-route-stops'), terminalRows(stops), `${stops.length}개 정차역`, route?.lineColor);
+      stopRows($('selected-route-stops'), terminalRows(stops), `${stops.length}개 정차역`, route?.lineColor, route?.lineColor2);
       $('selected-route-plan').hidden = stops.length < 2;
     },
-    servicePattern(route, stops, serviceColor) {
+    servicePattern(route, stops, serviceColor, serviceColor2) {
       const actual = (stops || []).filter(station => !station.loopArrivalOnly);
       const rows = patternRows(route?.stations || [], actual);
-      const color = route?.countryId === 'jp' && /^#[0-9a-f]{6}$/i.test(serviceColor || '') ? serviceColor.toUpperCase() : route?.lineColor;
-      stopRows($('service-stop-pattern'), rows, `정차 ${actual.length} · 통과 ${rows.filter(row => row.kind === 'pass').length}`, color);
+      const selected = (route?.countryId === 'jp'||/^#[0-9a-f]{6}$/i.test(serviceColor2||'')) && /^#[0-9a-f]{6}$/i.test(serviceColor || '');
+      const color = selected ? serviceColor.toUpperCase() : route?.lineColor;
+      stopRows($('service-stop-pattern'), rows, `정차 ${actual.length} · 통과 ${rows.filter(row => row.kind === 'pass').length}`, color, selected?serviceColor2:route?.lineColor2);
     },
     journeyProgress(value,caption) {
       const meter=$('journey-progress-meter'),label=$('journey-progress-caption');

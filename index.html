@@ -113,6 +113,26 @@
 }
 #screen-select #category-tabs button>i{display:block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #8886}
 </style>
+<style id="dual-rgb-colors">
+/* Optional two-color styling: hard stops keep each RGB exact and distinguishable. */
+.line-card[style*="--route-color2:"],
+.selected-line-card[style*="--route-color2:"] {position:relative}
+.line-card[style*="--route-color2:"]::after,
+.selected-line-card[style*="--route-color2:"] h3::after{
+ content:"";display:block;width:100%;height:6px;margin:7px 0;border-radius:3px;
+ background:linear-gradient(90deg,var(--route-color) 0 50%,var(--route-color2) 50% 100%)!important
+}
+.station-sign[style*="--route-color2"] .station-sign-strip{
+ background:linear-gradient(90deg,var(--route-color) 0 50%,var(--route-color2) 50% 100%)!important
+}
+[data-service-color2]{
+ background-image:linear-gradient(90deg,var(--jp-service-color) 0 50%,var(--service-color2) 50% 100%)!important;
+ background-repeat:no-repeat!important;background-size:100% 6px!important;background-position:bottom!important;
+ padding-bottom:9px!important
+}
+[data-dual-rgb] .stop-pattern-list{border-inline-start:4px solid var(--route-color2)}
+.osm-train[style*="--train-color2:"]{border-color:var(--train-color2)!important;box-shadow:inset 0 -5px var(--train-color2),0 0 2px #0009!important}
+</style>
 </head>
 <body data-console-errors="0">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -659,8 +679,8 @@
   <script defer src="./js/gtx-a-south-track-data.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/gtx-a-south-service.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/airport-free-drive.js?v=20261118-multiterminal"></script>
-  <script defer src="./js/map-route-picker.js?v=4d9eadbafbc7"></script>
-  <script defer src="./js/app.bundle.js?v=c68c7901c98f"></script>
+  <script defer src="./js/map-route-picker.js?v=06c863bd1472"></script>
+  <script defer src="./js/app.bundle.js?v=8117c9ef9336"></script>
   <script defer src="./js/route-card-labels.js?v=20261129-operator-row-v2"></script>
   <script defer src="./js/operator-nameplate-identity.js?v=20261115-all-operators"></script>
   <script defer src="./js/country-home.js?v=20261115-hk-mo-dialog-fix"></script>
@@ -668,7 +688,7 @@
   <script defer src="./js/country-catalog-summary.js?v=00681f4eb990"></script>
   <script defer src="./js/settings-v2.js?v=20261122-preview-v1"></script>
   <script defer src="./js/experience-redesign.js?v=20261129-original-station-layout"></script>
-  <script defer src="./js/transit-interface.js?v=2fe387f98ea1"></script>
+  <script defer src="./js/transit-interface.js?v=6ba1373bea16"></script>
 
 </body>
 </html>
