@@ -86,6 +86,7 @@ for(const members of groups.values()){
  parent.verifiedJourneys=members.flatMap(r=>r.verifiedJourneys);
  parent.sourceRefs=[...new Map(members.flatMap(r=>r.sourceRefs).map(x=>[x.url,x])).values()];
  parent.operationalEvidenceByJourney=Object.fromEntries(members.flatMap(r=>r.verifiedJourneys.map(j=>[j.id,r.operationalEvidence])));
+ require('./lib/kr-tsbis-patterns.cjs').coalesce(parent);
  assert.deepEqual(validateRoute(parent),[]);
  (byRegion[parent.regionId]??=[]).push(parent);
 }

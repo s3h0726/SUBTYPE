@@ -21,4 +21,6 @@
 4. node --max-old-space-size=6144 tools/test-kr-canonical.cjs
 5. Playwright와 Chromium이 있는 환경에서 node tools/test-kr-coverage-browser.cjs 실행. SUBTYPE_BROWSER로 브라우저 실행 파일을 지정할 수 있다.
 
-Chrome에서 1,177계통, 정류장 통과 41,343회와 편집표 등록을 검사했다. SUBTYPE_LEAFLET에 Leaflet 1.9.4 스크립트 경로를 지정해 각 계통 시작 시 실제 지도 노선 레이어 생성도 검사했다. 배경 타일, 이동 애니메이션, 프레임 속도, 도로와의 시각적 일치, 실제 배차는 별도 검증 대상이다.
+TS-BIS 원본 방향 건수는 tsbis.json의 added에 남겼다. 같은 카드에서 방향, 전체 정류장 ID 순서와 선형이 모두 일치한 전북 공통 구간 5건과 전남 21건은 합산했다. changes.csv의 원본 ID와 출처는 슬래시로 구분하며 모든 원본 시간표를 operationalEvidenceByJourney에 보존한다.
+
+Chrome에서 1,151계통, 정류장 통과 40,308회와 편집표 등록을 검사했다. SUBTYPE_LEAFLET에 Leaflet 1.9.4 스크립트 경로를 지정해 각 계통 시작 시 실제 지도 노선 레이어 생성도 검사했다. 배경 타일, 이동 애니메이션, 프레임 속도, 도로와의 시각적 일치, 실제 배차는 별도 검증 대상이다.

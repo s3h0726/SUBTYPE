@@ -14,7 +14,7 @@ for(const area of programs){
   added.set(id,route.verifiedJourneys.length);
   for(const j of route.verifiedJourneys){
    const s=j.stations,ref=route.operationalEvidenceByJourney?.[j.id]||route.operationalEvidence;
-   rows.push([route.regionKo,route.municipalityKo,route.mergeIntoRouteId?'방향 보완':'신규',id,ref.routeId,route.aliases?.[0]||route.routeNumber,route.operator.ko,route.categoryKo,route.lineColor||route.color,j.id,j.patternName.ko,s[0].ko,s.at(-1).ko,s.length,j.geometry.length,ref.checkedAt,ref.url]);
+   rows.push([route.regionKo,route.municipalityKo,route.mergeIntoRouteId?'방향 보완':'신규',id,[ref,...(ref.additionalPatterns||[])].map(x=>x.routeId).join(' / '),route.aliases?.[0]||route.routeNumber,route.operator.ko,route.categoryKo,route.lineColor||route.color,j.id,j.patternName.ko,s[0].ko,s.at(-1).ko,s.length,j.geometry.length,ref.checkedAt,[ref,...(ref.additionalPatterns||[])].map(x=>x.url).join(" / ")]);
   }
  }
 }
