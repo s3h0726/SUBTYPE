@@ -21,7 +21,7 @@ function fakeMap(){
   map(){const m={children:[],stop(){},setView(){},invalidateSize(){}};maps.push(m);return m},
   layerGroup(){const x=group();groups.push(x);return x},
   tileLayer(_,options){return {options,addTo(p){p.children.push(this);return this},on(){}}},
-  polyline(points,options){return {kind:'polyline',points,options,addTo(p){p.children.push(this);return this},setLatLngs(p){this.points=p;return this}}},
+  polyline(points,options){return {kind:'polyline',points,options,addTo(p){p.children.push(this);return this},setLatLngs(p){this.points=p;return this},bindTooltip(){return this},on(){return this},setStyle(v){Object.assign(this.options,v);return this}}},
   marker(point,options){return {kind:'marker',point,options,addTo(p){p.children.push(this);return this},setIcon(icon){this.options.icon=icon;return this},setZIndexOffset(v){this.options.zIndexOffset=v;return this},setLatLng(p){this.point=p;return this},getLatLng(){return {lat:this.point[0],lng:this.point[1]}}}},
   divIcon(properties){return properties}
  };
@@ -143,11 +143,58 @@ test('famous limited-express pattern colors resolve independently of parent rail
 test('dual RGB preserves both exact colors, casing follows game progress and single-color clears the old pair',async()=>{
  const {ctx,groups}=mapHarness(),route={...testRoute({renderKey:'dual',serviceColor:'#B01822'}),serviceColor2:'#D9BB81',lineColor2:'#010203'};
  await ctx.renderGameMap(route,0,{motion:false});
- const [rail,,train]=groups;assert.deepEqual(polyColors(rail),['#182923','#D9BB81','#B01822','#D9BB81','#B01822']);
+ const [rail,,train]=groups;assert.deepEqual(polyColors(rail),['#182923','#B01822','#D9BB81','#B01822','#D9BB81'],'RGB1 wide casing then RGB2 narrow center for both progress layers');
+  const lines=rail.children.filter(x=>x.kind==='polyline');
+  assert(lines[1].options.weight>lines[2].options.weight&&lines[3].options.weight>lines[4].options.weight);
+  assert.equal(ctx.gameMapDebug().servicePaint,'#B01822');
+  assert.equal(ctx.gameMapDebug().servicePaint2,'#D9BB81');
  assert.match(train.children[0].options.icon.html,/--train-color2:#D9BB81/);
  await ctx.renderGameMap(route,2,{motion:false});assert.match(train.children[0].options.icon.html,/--train-color2:#D9BB81/);
- const box={};ctx.renderSvg(box,route);assert.match(box.innerHTML,/stroke="#D9BB81"/);assert.match(box.innerHTML,/stroke="#B01822"/);
+  assert.deepEqual(lines[1].points,lines[2].points,'remaining outer and center share identical geometry');
+  assert.deepEqual(lines[3].points,lines[4].points,'completed outer and center share identical geometry');
+ const box={};ctx.renderSvg(box,route);
+  assert.match(box.innerHTML,/<path[^>]*stroke="#B01822" stroke-width="11"[^>]*\/><path[^>]*stroke="#D9BB81" stroke-width="5"/,'schematic draws outer RGB1 before inner RGB2');
  await ctx.renderGameMap({...route,serviceColor2:'',renderKey:'single' },0,{motion:false});
  assert.deepEqual(polyColors(rail),['#182923','#B01822','#B01822']);
  assert.doesNotMatch(train.children[0].options.icon.html,/--train-color2:/);
+  assert.equal(ctx.gameMapDebug().servicePaint2,null);
+});
+
+test('physical and non-Japanese dual RGB preserve wide/center order',async()=>{
+ const {ctx,groups}=mapHarness();
+ const route={...testRoute({countryId:'uk',lineColor:'#D0CA94',renderKey:'physical'}),lineColor2:'#C84323',segments:[]};
+ await ctx.renderGameMap(route,0,{motion:false});
+ assert.deepEqual(polyColors(groups[0]),['#182923','#D0CA94','#C84323','#D0CA94','#C84323']);
+ const box={};ctx.renderSvg(box,route);
+ assert.match(box.innerHTML,/<path[^>]*stroke="#D0CA94" stroke-width="11"[^>]*\/><path[^>]*stroke="#C84323" stroke-width="5"/);
+});
+test('network map physical routes draw primary outside secondary center at either zoom state',()=>{
+ const {L}=fakeMap();
+ const ctx=vm.createContext({console,isRoadBus:r=>r.mode==='bus',escapeHtml:x=>String(x??'')});
+ vm.runInContext(source('js/network-map.js')+'\nObject.assign(globalThis,{NetworkMap});',ctx);
+ const route={...testRoute({lineColor:'#D0CA94'}),lineColor2:'#C84323',operator:{ja:'Operator'}};
+ const map=new ctx.NetworkMap({}, {}, {});map.routes=[route];map.L=L;map.lineLayer=L.layerGroup();
+ for(const active of [false,true]){
+  map.activeRouteId=active?route.id:null;map.drawLines();
+  assert.deepEqual(polyColors(map.lineLayer),['#D0CA94','#C84323']);
+  const [casing,center]=map.lineLayer.children;
+  assert.equal(casing.options.weight,center.options.weight+4);
+  assert.deepEqual(casing.points,center.points);
+ }
+ map.routes=[{...route,lineColor2:''}];map.drawLines();
+ assert.deepEqual(polyColors(map.lineLayer),['#D0CA94']);
+});
+test('completed journey map applies dual RGB only to verified rail segments',()=>{
+ const {L}=fakeMap(), doc={addEventListener(){},getElementById(){return null}};
+ const ctx=vm.createContext({console,document:doc});
+ vm.runInContext(source('js/result-journey-map.js')+'\nObject.assign(globalThis,{drawCompletedJourneyPaths});',ctx);
+ const parts=[{points:[[0,0],[1,1]],verified:true},{points:[[1,1],[2,2]],verified:false},{points:[[2,2],[3,3]],verified:true}];
+ const layer=L.layerGroup();
+ ctx.drawCompletedJourneyPaths(L,layer,parts,'#D0CA94','#C84323');
+ assert.deepEqual(polyColors(layer),['#D0CA94','#D0CA94','#C84323','#9aa6a2','#C84323']);
+ assert.equal(layer.children[0].options.weight,11);
+ assert.equal(layer.children[2].options.weight,7);
+ assert.equal(layer.children[3].options.dashArray,'6 8');
+ layer.clearLayers();ctx.drawCompletedJourneyPaths(L,layer,parts,'#D0CA94','');
+ assert.deepEqual(polyColors(layer),['#D0CA94','#9aa6a2','#D0CA94']);
 });

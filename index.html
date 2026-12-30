@@ -165,7 +165,7 @@ html:root #screen-setup #operating-selected[data-service-color2] :is(b,strong,h3
 }
 #screen-game :is(#game-service-name,#station-service-footer)[data-service-color2],
 #departure-overlay #departure-service[data-service-color2]{padding:.2em .55em;border-radius:3px}
-[data-dual-rgb] .stop-pattern-list{border-inline-start:4px solid var(--route-color2)}
+[data-dual-rgb] .stop-pattern-list{border-inline-start:6px solid var(--route-color);border-image:linear-gradient(to right,var(--route-color) 0 33.33%,var(--route-color2) 33.33% 66.67%,var(--route-color) 66.67% 100%) 1}
 /* Maps remain nested two-color strokes and markers so both exact colors remain visible. */
 .osm-train[style*="--train-color2:"]{border-color:var(--train-color2)!important;box-shadow:inset 0 -5px var(--train-color2),0 0 2px #0009!important}
 </style>
@@ -710,13 +710,13 @@ html:root #screen-setup #operating-selected[data-service-color2] :is(b,strong,h3
   <script defer src="./js/lines-csv-overrides.js?v=2779b2df2d7f"></script>
   <script defer src="./js/leaderboard.js?v=20261108-uk-country"></script>
   <script defer src="./js/cloud-run-sync.js?v=server-records-20261029"></script>
-  <script type="module" src="./js/result-journey-map.js?v=6c7b289c1c81"></script>
+  <script type="module" src="./js/result-journey-map.js?v=469480626b61"></script>
     <script defer src="./js/disney-resort-line-data.js?v=20261102-namuwiki-name-rules"></script>
   <script defer src="./js/gtx-a-south-track-data.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/gtx-a-south-service.js?v=20261115-osm-srt-v1"></script>
   <script defer src="./js/airport-free-drive.js?v=20261118-multiterminal"></script>
-  <script defer src="./js/map-route-picker.js?v=06c863bd1472"></script>
-  <script defer src="./js/app.bundle.js?v=87537f694c0a"></script>
+  <script defer src="./js/map-route-picker.js?v=1c147d8f811c"></script>
+  <script defer src="./js/app.bundle.js?v=ca79f166f92e"></script>
   <script defer src="./js/route-card-labels.js?v=20261129-operator-row-v2"></script>
   <script defer src="./js/operator-nameplate-identity.js?v=20261115-all-operators"></script>
   <script defer src="./js/country-home.js?v=20261115-hk-mo-dialog-fix"></script>

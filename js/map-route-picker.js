@@ -119,9 +119,10 @@
     displayed={source:route,segments,servicePreview:context.servicePreview};
     if(!segments.length){status(name(route)+' · 표시할 검증 선형 없음');return;}
     renderedRoute=resolved;renderedColor=color(route,context.servicePreview===true);
-    const pair=context.servicePreview&&(route.countryId==='jp'||route.serviceColor2)&&/^#[0-9a-f]{6}$/i.test(route.serviceColor||'')?route.serviceColor2:resolved.lineColor2;
-    if(/^#[0-9a-f]{6}$/i.test(pair||''))L.polyline(segments,{color:pair,weight:8.8,opacity:1,smoothFactor:1.1,interactive:false}).addTo(layer);
-    L.polyline(segments,{color:renderedColor,weight:4.8,opacity:1,smoothFactor:1.1,interactive:false}).addTo(layer);
+    const pair=context.servicePreview&&(route.countryId==='jp'||/^#[0-9a-f]{6}$/i.test(route.serviceColor2||''))&&/^#[0-9a-f]{6}$/i.test(route.serviceColor||'')?route.serviceColor2:resolved.lineColor2;
+    const center=/^#[0-9a-f]{6}$/i.test(pair||'')?pair:'';
+    if(center)L.polyline(segments,{color:renderedColor,weight:8.8,opacity:1,smoothFactor:1.1,interactive:false}).addTo(layer);
+    L.polyline(segments,{color:center||renderedColor,weight:4.8,opacity:1,smoothFactor:1.1,interactive:false}).addTo(layer);
     // Preserve the verified track coordinates exactly; no offsets from other routes.
     fitRoute();renderSelectedStations();
     status('1개 노선 선로 표시 · '+name(route));
