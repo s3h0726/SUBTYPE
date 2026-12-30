@@ -81,3 +81,88 @@ test('picker shows unavailable journeys with reason and disables launch only for
   dest.value='ok';dest.onchange();
   assert.equal(submit.disabled,false,'working route remains playable');
 });
+
+test('partitioned Japanese route cards display service names, retain endpoints, colors and directional IDs',()=>{
+  // Use the real San'in Yonago–Masuda line's catalog pattern IDs and
+  // station spans. Only track assembly and DOM are substituted.
+  const catalog=JSON.parse(read('js/nationwide-service-catalog.js').split('window.TRT_NATIONWIDE_SERVICE_CATALOG=')[1].trim().replace(/;\s*$/,''));
+  const names={'岡山':'오카야마','西出雲':'니시이즈모','米子':'요나고','益田':'마스다','東京':'도쿄','出雲市':'이즈모시'};
+  const selected={id:'line-11701',countryId:'jp',line:{ko:'산인 본선(요나고~마스다)'}};
+  const local=(id)=>catalog.lines['11701'].patterns.find(p=>p.id===id);
+  const choices=['674','675','203'].flatMap(id=>{
+    const p=local(id);
+    assert(p,'Missing real catalog pattern '+id);
+    const first=p.segments[0].stations[0][0],last=p.segments.at(-1).stations.at(-1)[0];
+    return ['forward','reverse'].map(direction=>{
+      const [from,to]=direction==='forward'?[first,last]:[last,first];
+      return {kind:'catalog',id:'catalog:11701:'+id+':'+direction,originId:from,destinationId:to,
+        originNames:{ja:from,ko:names[from]},destinationNames:{ja:to,ko:names[to]},
+        trainType:{id:'catalog-type-11701-'+id,names:p.type},patternName:p.type,
+        direction,catalogPattern:p,throughServiceId:p.segments.length>1?'through-'+id:null};
+    });
+  });
+  const run=(code,list,route)=>{
+    function element(){
+      const e={hidden:false,value:'',disabled:false,dataset:{},style:{},textContent:'',options:[]};
+      Object.defineProperty(e,'innerHTML',{get(){return e._html||''},set(v){
+        e._html=v;e.options=[...v.matchAll(/<option value="([^"]*)"/g)].map(x=>({value:x[1]}));e.value=e.options[0]?.value||'';
+      }});
+      e.replaceChildren=()=>{e.innerHTML=''};
+      return e;
+    }
+    const nodes=new Map(['#journey-picker','#journey-pattern','#journey-direction','#journey-origin','#journey-destination','#journey-summary','#service-direction','#setup-form button[type="submit"]','#operating-pattern-cards','#operating-journey-grid','#operating-direction-cards','#operating-service-search'].map(key=>[key,element()]));
+    const label=n=>typeof n==='string'?n:n?.ko||n?.names?.ko||n?.ja||'';
+    const ctx={window:{},$:key=>nodes.get(key),selected:route,builtin:[],routes:[],
+      koreaFamilyChoices:null,actualOperatingChoices:()=>list,operatingChoiceStatus:()=>({playable:true,reason:''}),
+      TRT_EDITOR_OVERRIDES:{services:{'catalog:11701:203':{color:'#D0CA94',color2:'#C84323'},'catalog:11701:674':{color:'#F26122'},'catalog:11701:675':{color:'#F26122'}}},
+      koreanRouteDisplayText:name=>name,koreanStationDisplayName:name=>name,
+      journeyStationKey:(names,id)=>names?.ja||id,journeyStationDisplayName:label,journeyLabel:label,
+      normalize:v=>String(v).trim().toLowerCase(),
+      escapeHtml:v=>String(v).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+    };
+    const begin=code.indexOf('function operatingPatternKey(choice){'),end=code.indexOf('function openSetup(route){',begin);
+    assert(begin>=0&&end>begin);
+    vm.createContext(ctx);vm.runInContext(code.slice(begin,end)+';configureJourneyPicker()',ctx);
+    return {nodes,ctx};
+  };
+  for(const [name,code] of [['source',source],['browser bundle',bundle]]){
+    const {nodes}=run(code,choices,selected),pattern=nodes.get('#journey-pattern'),cards=nodes.get('#operating-pattern-cards');
+    const button=key=>cards.innerHTML.split('</button>').find(markup=>markup.includes('data-operating-pattern="'+key+'"'));
+    const ordinary=button('보통'),sunrise=button('선라이즈 이즈모');
+    assert(ordinary&&sunrise,name+': real service groups missing');
+    assert.match(ordinary,/<strong>보통<\/strong>/);
+    assert.match(ordinary,/오카야마 ↔ 니시이즈모/);
+    assert.match(ordinary,/요나고 ↔ 마스다/);
+    assert.match(ordinary,/4개 운행 구간/);
+    assert.match(sunrise,/<strong>선라이즈 이즈모<\/strong>/);
+    assert.match(sunrise,/도쿄 ↔ 이즈모시/);
+    assert.match(sunrise,/2개 운행 구간/);
+    assert.match(sunrise,/data-jp-service-color="#D0CA94" data-service-color2="#C84323"/);
+    assert.doesNotMatch(cards.innerHTML,/<strong>요나고 ↔ 마스다 운행<\/strong>/);
+    assert.deepEqual(pattern.options.map(o=>o.value),['보통','선라이즈 이즈모'],name+': group keys unchanged');
+    const grid=nodes.get('#operating-journey-grid');
+    // Click the real ordinary service journey to select its unchanged ID.
+    grid.onclick({target:{closest:()=>({dataset:{operatingJourney:'catalog:11701:675:forward'}})}});
+    assert.equal(nodes.get('#journey-destination').value,'catalog:11701:675:forward');
+    assert.match(nodes.get('#journey-summary').textContent,/보통.*요나고.*마스다/);
+    pattern.value='선라이즈 이즈모';pattern.onchange();
+    assert.equal(nodes.get('#journey-destination').value,'catalog:11701:203:forward');
+    assert.match(nodes.get('#journey-summary').textContent,/선라이즈 이즈모.*도쿄.*이즈모시/);
+    const search=nodes.get('#operating-service-search');search.value='마스다';search.oninput();
+    assert.match(cards.innerHTML,/<strong>보통<\/strong>/);
+    assert.doesNotMatch(cards.innerHTML,/<strong>선라이즈 이즈모<\/strong>/);
+    // Named services remain unchanged on ordinary, unsplit Japanese routes.
+    const normal=run(code,choices,{...selected,line:{ko:'산인 본선'}}).nodes.get('#operating-pattern-cards').innerHTML;
+    assert.match(normal,/<strong>선라이즈 이즈모<\/strong><span class="operating-pattern-meta">선라이즈 이즈모 · 2개 운행 구간<\/span>/);
+    // A previously distinct group with the same grade still has its own
+    // identifier and a differentiating origin-destination subtitle.
+    const two=[{...choices[0],patternId:'local-a'},{...choices[2],patternId:'local-b'}];
+    const duplicate=run(code,two,{...selected,line:{ko:'산인 본선'}}).nodes.get('#operating-pattern-cards').innerHTML;
+    assert.match(duplicate,/data-operating-pattern="local-a"[^]*?오카야마 → 니시이즈모/);
+    assert.match(duplicate,/data-operating-pattern="local-b"[^]*?요나고 → 마스다/);
+    // The original non-Japanese section naming contract remains intact.
+    const other=run(code,choices,{id:'other',countryId:'kr',line:{ko:'일반 노선(가~나)'}}).nodes.get('#operating-pattern-cards').innerHTML;
+    assert.match(other,/<strong>가 ↔ 나 운행<\/strong>/);
+    console.log(name+': Local and Sunrise titles, 6 directions, 2-tone RGB and endpoint search preserved');
+  }
+});
