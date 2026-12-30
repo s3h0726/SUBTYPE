@@ -5,13 +5,13 @@
   "operatorId": "jr-west",
   "category": "jr",
   "names": {
-    "ja": "山陽本線(岡山～三原)",
-    "kana": "さんようほんせん(おかやま～みはら)",
-    "ko": "산요 본선(오카야마~미하라)",
-    "en": "Sanyo Main Line (Okayama–Mihara)"
+    "ja": "山陽本線(岡山～福山)",
+    "kana": "さんようほんせん(おかやま～ふくやま)",
+    "ko": "산요 본선(오카야마~후쿠야마)",
+    "en": "Sanyo Main Line (Okayama–Fukuyama)"
   },
-  "code": "",
-  "color": "#BE2DA8",
+  "code": "W",
+  "color": "#F88D30",
   "symbol": {
     "asset": null,
     "officialSymbolExists": false,
@@ -50,6 +50,19 @@
       "status": "REVIEW_REQUIRED",
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+      "official": "https://www.jr-odekake.net/station/pdf/oka.pdf",
+      "verifiedDate": "2026-12-30",
+      "startJa": "岡山",
+      "endJa": "福山",
+      "verified": true
+    },
+    "lineColor": {
+      "source": "https://www.jr-odekake.net/station/pdf/oka.pdf",
+      "method": "Dominant/center solid map swatch pixels from official route map screenshot; raster-sampled, not exact source vector RGB",
+      "value": "#F88D30"
     }
   },
   "legacy": {
@@ -57,5 +70,20 @@
     "coverage": "nationwide-source-line",
     "dataKind": "physicalRoute"
   },
-  "officialKoSource": null
+  "officialKoSource": null,
+  "routeInfo": {
+    "lineSymbol": "W",
+    "brandingSection": "岡山～福山",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0"
+  },
+  "namuwikiDestination": {
+    "url": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+    "article": "산요 본선",
+    "scope": "NAMUWIKI_LINE_BOUNDARY",
+    "checkedDate": "2026-12-30",
+    "routeStartJa": "岡山",
+    "routeEndJa": "福山",
+    "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
+    "scopeNotice": "Physical route partition; overlapping branding and actual train routes are distinct."
+  }
 }

@@ -69,9 +69,9 @@ for(const card of jr){
 const patterns=[];
 for(const card of jr){
   const group=byCompany[card.operatorId];group.cards++;
-  const code=card.id.match(/^line-(\d+)$/)?.[1];
+  const binding=catalog.cards?.[card.id],code=binding?.code||card.id.match(/^line-(\d+)$/)?.[1];
   if(!code)continue;
-  for(const pattern of catalog.lines[code]?.patterns||[]){
+  for(const pattern of (catalog.lines[code]?.patterns||[]).filter(p=>!binding||binding.ids.includes(p.id))){
     group.patterns++;
     const segments=splitLegacyJrSegments(pattern).map(auditSegment),problems=segments.filter(s=>s.status!=='STATIC_MATCH');
     const status=problems.length?'NEEDS_REPAIR':'STATIC_MATCH';

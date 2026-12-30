@@ -65,7 +65,7 @@ const cases=[
   ['nagasaki/jr-tram',['line-11905','長崎'],['line-99913','長崎駅前']],
   ['kanazawa/ir-hokutetsu',['line-99426','金沢'],['line-99417','北鉄金沢']],
   ['hakodate/jr-tram',['line-11101','函館'],['line-99105','函館駅前']],
-  ['okayama/jr-tram',['line-11609','岡山'],['line-99706','岡山駅前']],
+  ['okayama/jr-tram',['line-11609-s','岡山'],['line-99706','岡山駅前']],
   ['himeji/jr-sanyo',['line-11608','姫路'],['line-99637','山陽姫路']],
   ['mizonokuchi/musashi-mizonokuchi',['line-11303','武蔵溝ノ口'],['line-26003','溝の口']],
   ['keisei-yawata/motoyawata',['line-23001','京成八幡'],['line-99304','本八幡']],
