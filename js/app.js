@@ -1352,8 +1352,13 @@ function operatingPatternLabel(choice){if(choice.kind==='uk'||choice.kind==='fra
   const seoulLine2={"kr-metro-2":'본선 순환',"kr-metro-2-section-2":'성수지선',"kr-metro-2-section-3":'신정지선'};
   if(route?.passengerLineId==='kr-passenger-metro-2'&&seoulLine2[route.id])return seoulLine2[route.id];
   if(route?.integratedLine1===true)return route.line1Service?.patternName||'1호선 일반';
-  if(route?.operatingPatternName)return koreanRouteDisplayText(journeyLabel(route.operatingPatternName),route);
   const section=String(route?.line?.ko||'').match(/\(([^)]+)\)/)?.[1];
+  // A Japanese physical section is not an operating service name. In
+  // particular, San'in's Yonago–Masuda section includes both Local and
+  // named limited expresses; give each its own real title.
+  if(route?.countryId==='jp'&&section)
+    return koreanRouteDisplayText(journeyLabel(choice.patternName)||journeyLabel(choice.trainType)||'기본 운행계통',route);
+  if(route?.operatingPatternName)return koreanRouteDisplayText(journeyLabel(route.operatingPatternName),route);
   return koreanRouteDisplayText(section?`${section.replace('~',' ↔ ')} 운행`:journeyLabel(choice.patternName)||journeyLabel(choice.trainType)||'기본 운행계통',route)
 }
 function operatingDirectionLabel(choice){if(choice.kind==='uk'&&choice.directionLabel)return choice.directionLabel;if(choice.kind==='thailand')return thailandNameText(choice.originNames)+' → '+thailandNameText(choice.destinationNames)+(choice.trainNumbers?.length?' · '+choice.trainNumbers.join(', ')+'호':'');if(choice.kind==='taiwan')return taiwanDirectionNames(choice).ko+(choice.patternName?.zh?.includes('時針')?' · '+getTaiwanDisplayNames(choice.patternName).ko:'');
@@ -1412,6 +1417,40 @@ function configureJourneyPicker(){
   const preferred=items=>items.find(choice=>isLocalChoice(choice)&&statusOf(choice).playable)||items.find(choice=>statusOf(choice).playable)||items[0];
   const patternGroups=[...new Map(choices.map(choice=>[operatingPatternKey(choice),choice])).entries()];
   const patternChoices=()=>choices.filter(choice=>operatingPatternKey(choice)===pattern.value);
+  const japaneseSection=japan?(String(selected?.line?.ko||'').match(/\(([^)]+)\)/)?.[1]||''):'';
+  const titleCounts=new Map();
+  if(japan)for(const [,choice] of patternGroups){
+    const title=operatingPatternLabel(choice);
+    titleCounts.set(title,(titleCounts.get(title)||0)+1);
+  }
+  // Keep the existing service-group IDs, and retain all their directional
+  // choices. Describe actual origin/destination pairs, not the physical
+  // section boundary: through trains can have endpoints outside that section.
+  const endpointPairs=items=>{
+    const pairs=new Map();
+    for(const choice of [...items.filter(item=>directionKey(item)==='forward'),...items.filter(item=>directionKey(item)!=='forward')]){
+      const from=display(choice.originNames),to=display(choice.destinationNames);
+      if(!from||!to||from===to)continue;
+      const key=JSON.stringify([from,to].sort());
+      if(!pairs.has(key))pairs.set(key,{from,to,both:false});
+      else{
+        const pair=pairs.get(key);
+        if(pair.from===to&&pair.to===from)pair.both=true;
+      }
+    }
+    return [...pairs.values()].map(pair=>pair.from+(pair.both?' ↔ ':' → ')+pair.to);
+  };
+  const needsEndpointCaption=choice=>japan&&(japaneseSection||(titleCounts.get(operatingPatternLabel(choice))||0)>1);
+  const patternEndpointCaption=(choice,list)=>{
+    if(!needsEndpointCaption(choice))return {short:'',full:''};
+    const pairs=endpointPairs(list),full=pairs.join(' / ');
+    // Distinct groups with the same heading show their complete endpoints.
+    // Avoid enormous cards for a single group with many short turns; all
+    // ranges remain selectable, searchable and available in the tooltip.
+    const duplicate=(titleCounts.get(operatingPatternLabel(choice))||0)>1;
+    const short=duplicate||pairs.length<=2?full:pairs.slice(0,2).join(' / ')+' 외 '+(pairs.length-2)+'개 경로';
+    return {short,full};
+  };
   let visibleLimit=24,activeSearch='';
   picker.hidden=false;
   if(!choices.length){
@@ -1424,7 +1463,11 @@ function configureJourneyPicker(){
     return;
   }
   if(count){const ready=choices.filter(choice=>statusOf(choice).playable).length;count.textContent='등록 '+choices.length+'개 · 운행 가능 '+ready+'개';}
-  pattern.innerHTML=patternGroups.map(([key,choice])=>'<option value="'+escapeHtml(key)+'">'+escapeHtml(operatingPatternLabel(choice))+'</option>').join('');
+  pattern.innerHTML=patternGroups.map(([key,choice])=>{
+    const title=operatingPatternLabel(choice),duplicate=japan&&(titleCounts.get(title)||0)>1;
+    const caption=duplicate?patternEndpointCaption(choice,choices.filter(item=>operatingPatternKey(item)===key)).full:'';
+    return '<option value="'+escapeHtml(key)+'">'+escapeHtml([title,caption].filter(Boolean).join(' · '))+'</option>';
+  }).join('');
   const trainNumbers=choice=>japan?(choice.catalogPattern?.trains?.[choice.direction]||[]).map(ref=>ref.includes(':')?ref.split(':')[1]:ref.match(/\d+$/)?.[0]+'호').filter(Boolean).join(' · '):'';
   const searchText=choice=>[operatingPatternLabel(choice),trainNumbers(choice),choice.catalogPattern?.type?.en,operatingDirectionLabel(choice),display(choice.originNames),display(choice.destinationNames),journeyLabel(choice.trainType),selected?.countryId==='tw'?taiwanNameText(choice.originNames,{english:true}):'',selected?.countryId==='tw'?taiwanNameText(choice.destinationNames,{english:true}):''].join(' ').toLowerCase();
   const matchesSearch=choice=>!activeSearch||searchText(choice).includes(activeSearch);
@@ -1435,9 +1478,10 @@ function configureJourneyPicker(){
       const list=choices.filter(item=>operatingPatternKey(item)===key);
       const available=list.filter(item=>statusOf(item).playable).length;
       const active=pattern.value===key;
-      const type=journeyLabel(choice.trainType)||'';
+      const type=journeyLabel(choice.trainType)||'',caption=patternEndpointCaption(choice,list);
+      const meta=[type,caption.short,list.length+'개 운행 구간'].filter(Boolean).join(' · ');
       const {color:swatchColor,color2:swatchColor2}=serviceSwatchPaint(active?(list.find(item=>item.id===destination.value)||choice):choice),swatchAttr=swatchColor?' data-jp-service-color="'+swatchColor+'"'+(swatchColor2?' data-service-color2="'+swatchColor2+'"':''):'';
-      return '<button type="button" class="operating-pattern-card'+(active?' is-active':'')+'" data-operating-pattern="'+escapeHtml(key)+'" aria-pressed="'+active+'"'+swatchAttr+' style="--pattern-index:'+i+(swatchColor?';--jp-service-color:'+swatchColor:'')+(swatchColor2?';--service-color2:'+swatchColor2:'')+'"><span class="operating-pattern-card-top"><span class="operating-pattern-index">'+String(i+1).padStart(2,'0')+'</span><span class="operating-pattern-state '+(available?'is-ready':'is-unavailable')+'">'+(available?'운행 가능':'선로 미검증')+'</span></span><strong>'+escapeHtml(operatingPatternLabel(choice))+'</strong><span class="operating-pattern-meta">'+escapeHtml(type)+(type?' · ':'')+list.length+'개 운행 구간</span></button>';
+      return '<button type="button" class="operating-pattern-card'+(active?' is-active':'')+'" data-operating-pattern="'+escapeHtml(key)+'" aria-pressed="'+active+'"'+swatchAttr+' style="--pattern-index:'+i+(swatchColor?';--jp-service-color:'+swatchColor:'')+(swatchColor2?';--service-color2:'+swatchColor2:'')+'"><span class="operating-pattern-card-top"><span class="operating-pattern-index">'+String(i+1).padStart(2,'0')+'</span><span class="operating-pattern-state '+(available?'is-ready':'is-unavailable')+'">'+(available?'운행 가능':'선로 미검증')+'</span></span><strong>'+escapeHtml(operatingPatternLabel(choice))+'</strong><span class="operating-pattern-meta"'+(caption.full?' title="'+escapeHtml(caption.full)+'"':'')+'>'+escapeHtml(meta)+'</span></button>';
     }).join('')||'<p class="operating-empty">해당 검색어에 맞는 운행계통이 없습니다.</p>';
   };
   const renderDirectionButtons=()=>{
