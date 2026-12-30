@@ -16,7 +16,7 @@ const routeGeometry=route=>{
 export class NetworkMap{
  constructor(container,status,{onRoute,onPlay}){this.container=container;this.status=status;this.onRoute=onRoute;this.onPlay=onPlay;this.ready=false;this.filter='all'}
  async init(routes,stations){this.routes=routes;this.stations=stations;try{const L=await ensureLeaflet();this.L=L;this.map=L.map(this.container,{zoomControl:true,minZoom:8,preferCanvas:true}).fitBounds(tokyoBounds);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(this.map);this.lineLayer=L.layerGroup().addTo(this.map);this.stationLayer=L.layerGroup().addTo(this.map);this.drawLines();this.map.on('zoomend',()=>this.drawStations());this.drawStations();this.ready=true;this.status.hidden=true;setTimeout(()=>this.map.invalidateSize(),50)}catch{this.status.textContent='지도를 불러올 수 없습니다. 노선 목록으로 계속 플레이할 수 있습니다.';this.status.classList.add('error')}}
- drawLines(){if(!this.L)return;this.lineLayer.clearLayers();this.lineLayers=new Map();for(const route of this.routes){if(this.filter!=='all'&&route.category!==this.filter)continue;const points=routeGeometry(route);if(!points.length||route.countryId!=='kr'&&points.length<2)continue;const second=/^#[0-9a-f]{6}$/i.test(route.lineColor2||'')?route.lineColor2:'';const weight=route.id===this.activeRouteId?8:isRoadBus(route)?5:4,casing=second?this.L.polyline(points,{color:second,weight:weight+4,opacity:route.id===this.activeRouteId?1:.65,interactive:false,pane:'overlayPane'}).addTo(this.lineLayer):null;const line=this.L.polyline(points,{color:route.lineColor,weight,opacity:route.id===this.activeRouteId?1:.65,pane:'overlayPane'}).addTo(this.lineLayer);this.lineLayers.set(route.id,{line,route,casing});line.bindTooltip(route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko)+' · '+taiwanNameMarkup(route.line):`${route.operator.ja} · ${route.line.ja}`,{sticky:true});line.on('click',()=>this.selectRoute(route))}}
+ drawLines(){if(!this.L)return;this.lineLayer.clearLayers();this.lineLayers=new Map();for(const route of this.routes){if(this.filter!=='all'&&route.category!==this.filter)continue;const points=routeGeometry(route);if(!points.length||route.countryId!=='kr'&&points.length<2)continue;const second=/^#[0-9a-f]{6}$/i.test(route.lineColor2||'')?route.lineColor2:'';const weight=route.id===this.activeRouteId?8:isRoadBus(route)?5:4,casing=second?this.L.polyline(points,{color:route.lineColor,weight:weight+4,opacity:route.id===this.activeRouteId?1:.65,interactive:false,pane:'overlayPane'}).addTo(this.lineLayer):null;const line=this.L.polyline(points,{color:second||route.lineColor,weight,opacity:route.id===this.activeRouteId?1:.65,pane:'overlayPane'}).addTo(this.lineLayer);this.lineLayers.set(route.id,{line,route,casing});line.bindTooltip(route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko)+' · '+taiwanNameMarkup(route.line):`${route.operator.ja} · ${route.line.ja}`,{sticky:true});line.on('click',()=>this.selectRoute(route))}}
  drawStations(){
   if(!this.L)return;
   this.stationLayer.clearLayers();
@@ -74,9 +74,11 @@ export class CustomGeoMap{
  render(route){this.route=route;if(!this.L)return;this.layer.clearLayers();this.markers=[];const points=route.stations.filter(s=>Number.isFinite(s.latitude)&&Number.isFinite(s.longitude)).map(s=>[s.latitude,s.longitude]);if(points.length>1)for(let i=1;i<route.stations.length;i++){
     const prev=route.stations[i-1],next=route.stations[i];
     if(![prev.latitude,prev.longitude,next.latitude,next.longitude].every(Number.isFinite))continue;
-    const air=next.airportIncomingTransfer;
-    const line=this.L.polyline([[prev.latitude,prev.longitude],[next.latitude,next.longitude]],{
-      color:air?'#ffc478':route.lineColor,weight:air?4:6,dashArray:air?'10 9':undefined,
+    const air=next.airportIncomingTransfer,second=!air&&/^#[0-9a-f]{6}$/i.test(route.lineColor2||'')?route.lineColor2:'';
+    const points=[[prev.latitude,prev.longitude],[next.latitude,next.longitude]];
+    if(second)this.L.polyline(points,{color:route.lineColor,weight:10,opacity:1,interactive:false}).addTo(this.layer);
+    const line=this.L.polyline(points,{
+      color:air?'#ffc478':second||route.lineColor,weight:air?4:6,dashArray:air?'10 9':undefined,
       opacity:air?0.86:1
     }).addTo(this.layer);
     if(air)line.bindTooltip('✈ '+air.fromCode+' → '+air.toCode+' · '+(air.kind==='terminal-transfer'?'가상 터미널 이동':'가상 항공 이동'));
