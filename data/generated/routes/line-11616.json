@@ -57,10 +57,10 @@
       }
     },
     "line": {
-      "ja": "山陰本線(豊岡～米子)",
-      "kana": "さんいんほんせん(とよおか～よなご)",
-      "ko": "산인 본선(토요오카~요나고)",
-      "en": "San-in Main Line (Toyooka–Yonago)"
+      "ja": "山陰本線(城崎温泉～米子)",
+      "kana": "さんいんほんせん(きのさきおんせん～よなご)",
+      "ko": "산인 본선(키노사키온센~요나고)",
+      "en": "San-in Main Line (Kinosaki Onsen–Yonago)"
     },
     "koreanNameSource": {
       "family": "namuwiki",
@@ -77,8 +77,8 @@
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
     },
-    "code": "",
-    "lineColor": "#BE2D9A",
+    "code": "A",
+    "lineColor": "#B2D33E",
     "symbolAsset": null,
     "symbolMeta": {
       "asset": null,
@@ -102,84 +102,12 @@
     "services": [],
     "throughServiceIds": [],
     "throughOperations": [],
-    "routeInfo": null,
+    "routeInfo": {
+      "lineSymbol": "A",
+      "brandingSection": "城崎温泉～米子",
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0"
+    },
     "stations": [
-      {
-        "id": "station-1161524",
-        "internalId": "station-1161524",
-        "stationMasterId": "station-1161524",
-        "sourceId": "station-1161524",
-        "ja": "豊岡",
-        "kana": "とよおか",
-        "ko": "토요오카",
-        "romaji": "Toyooka",
-        "koAliases": [],
-        "latitude": 35.54238,
-        "longitude": 134.81436,
-        "order": 1,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 豊岡駅 토요오카 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 0,
-        "coordinateSource": "line-track-geometry"
-      },
-      {
-        "id": "station-1161602",
-        "internalId": "station-1161602",
-        "stationMasterId": "station-1161602",
-        "sourceId": "station-1161602",
-        "ja": "玄武洞",
-        "kana": "げんぶどう",
-        "ko": "겐부도",
-        "romaji": "Gembudo",
-        "koAliases": [],
-        "latitude": 35.58886,
-        "longitude": 134.79925,
-        "order": 2,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 玄武洞駅 겐부도우 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 42,
-        "coordinateSource": "line-track-geometry"
-      },
       {
         "id": "station-1161603",
         "internalId": "station-1161603",
@@ -194,7 +122,7 @@
         ],
         "latitude": 35.62372,
         "longitude": 134.81347,
-        "order": 3,
+        "order": 1,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -217,7 +145,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 81,
+        "geometryIndex": 0,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -232,7 +160,7 @@
         "koAliases": [],
         "latitude": 35.64985,
         "longitude": 134.75646,
-        "order": 4,
+        "order": 2,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -255,7 +183,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 159,
+        "geometryIndex": 78,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -270,7 +198,7 @@
         "koAliases": [],
         "latitude": 35.65329,
         "longitude": 134.68508,
-        "order": 5,
+        "order": 3,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -293,7 +221,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 279,
+        "geometryIndex": 198,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -308,7 +236,7 @@
         "koAliases": [],
         "latitude": 35.64652,
         "longitude": 134.66395,
-        "order": 6,
+        "order": 4,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -331,7 +259,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 314,
+        "geometryIndex": 233,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -346,7 +274,7 @@
         "koAliases": [],
         "latitude": 35.63541,
         "longitude": 134.62375,
-        "order": 7,
+        "order": 5,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -369,7 +297,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 397,
+        "geometryIndex": 316,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -384,7 +312,7 @@
         "koAliases": [],
         "latitude": 35.65225,
         "longitude": 134.57433,
-        "order": 8,
+        "order": 6,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -407,7 +335,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 439,
+        "geometryIndex": 358,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -422,7 +350,7 @@
         "koAliases": [],
         "latitude": 35.64896,
         "longitude": 134.55772,
-        "order": 9,
+        "order": 7,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -445,7 +373,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 456,
+        "geometryIndex": 375,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -460,7 +388,7 @@
         "koAliases": [],
         "latitude": 35.62747,
         "longitude": 134.51644,
-        "order": 10,
+        "order": 8,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -483,7 +411,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 490,
+        "geometryIndex": 409,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -498,7 +426,7 @@
         "koAliases": [],
         "latitude": 35.62109,
         "longitude": 134.45135,
-        "order": 11,
+        "order": 9,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -521,7 +449,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 538,
+        "geometryIndex": 457,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -536,7 +464,7 @@
         "koAliases": [],
         "latitude": 35.61932,
         "longitude": 134.43399,
-        "order": 12,
+        "order": 10,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -559,7 +487,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 553,
+        "geometryIndex": 472,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -574,7 +502,7 @@
         "koAliases": [],
         "latitude": 35.60649,
         "longitude": 134.39317,
-        "order": 13,
+        "order": 11,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -597,7 +525,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 587,
+        "geometryIndex": 506,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -612,7 +540,7 @@
         "koAliases": [],
         "latitude": 35.5995,
         "longitude": 134.36155,
-        "order": 14,
+        "order": 12,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -635,7 +563,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 610,
+        "geometryIndex": 529,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -650,7 +578,7 @@
         "koAliases": [],
         "latitude": 35.57506,
         "longitude": 134.3359,
-        "order": 15,
+        "order": 13,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -673,7 +601,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 645,
+        "geometryIndex": 564,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -688,7 +616,7 @@
         "koAliases": [],
         "latitude": 35.56678,
         "longitude": 134.30735,
-        "order": 16,
+        "order": 14,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -711,7 +639,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 662,
+        "geometryIndex": 581,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -726,7 +654,7 @@
         "koAliases": [],
         "latitude": 35.54485,
         "longitude": 134.28798,
-        "order": 17,
+        "order": 15,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -749,7 +677,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 700,
+        "geometryIndex": 619,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -764,7 +692,7 @@
         "koAliases": [],
         "latitude": 35.4947,
         "longitude": 134.22493,
-        "order": 18,
+        "order": 16,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -787,7 +715,7 @@
         "koVerified": true,
         "koConfidence": "HIGH",
         "koReviewStatus": "VERIFIED",
-        "geometryIndex": 801,
+        "geometryIndex": 720,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -802,7 +730,7 @@
         "koAliases": [],
         "latitude": 35.51299,
         "longitude": 134.18724,
-        "order": 19,
+        "order": 17,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -825,7 +753,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 818,
+        "geometryIndex": 737,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -840,7 +768,7 @@
         "koAliases": [],
         "latitude": 35.51795,
         "longitude": 134.17451,
-        "order": 20,
+        "order": 18,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -863,7 +791,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 825,
+        "geometryIndex": 744,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -878,7 +806,7 @@
         "koAliases": [],
         "latitude": 35.52414,
         "longitude": 134.13661,
-        "order": 21,
+        "order": 19,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -901,7 +829,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 838,
+        "geometryIndex": 757,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -916,7 +844,7 @@
         "koAliases": [],
         "latitude": 35.51384,
         "longitude": 134.08151,
-        "order": 22,
+        "order": 20,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -939,7 +867,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 882,
+        "geometryIndex": 801,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -954,7 +882,7 @@
         "koAliases": [],
         "latitude": 35.50946,
         "longitude": 134.05195,
-        "order": 23,
+        "order": 21,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -977,7 +905,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 894,
+        "geometryIndex": 813,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -992,7 +920,7 @@
         "koAliases": [],
         "latitude": 35.516,
         "longitude": 133.99649,
-        "order": 24,
+        "order": 22,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1015,7 +943,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 920,
+        "geometryIndex": 839,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1030,7 +958,7 @@
         "koAliases": [],
         "latitude": 35.50985,
         "longitude": 133.93673,
-        "order": 25,
+        "order": 23,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1053,7 +981,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1007,
+        "geometryIndex": 926,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1068,7 +996,7 @@
         "koAliases": [],
         "latitude": 35.46966,
         "longitude": 133.90342,
-        "order": 26,
+        "order": 24,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1091,7 +1019,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1060,
+        "geometryIndex": 979,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1106,7 +1034,7 @@
         "koAliases": [],
         "latitude": 35.45413,
         "longitude": 133.85117,
-        "order": 27,
+        "order": 25,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1129,7 +1057,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1107,
+        "geometryIndex": 1026,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1144,7 +1072,7 @@
         "koAliases": [],
         "latitude": 35.482,
         "longitude": 133.80892,
-        "order": 28,
+        "order": 26,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1167,7 +1095,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1135,
+        "geometryIndex": 1054,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1182,7 +1110,7 @@
         "koAliases": [],
         "latitude": 35.49024,
         "longitude": 133.75449,
-        "order": 29,
+        "order": 27,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1205,7 +1133,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1149,
+        "geometryIndex": 1068,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1220,7 +1148,7 @@
         "koAliases": [],
         "latitude": 35.4995,
         "longitude": 133.69416,
-        "order": 30,
+        "order": 28,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1243,7 +1171,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1169,
+        "geometryIndex": 1088,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1258,7 +1186,7 @@
         "koAliases": [],
         "latitude": 35.50314,
         "longitude": 133.67345,
-        "order": 31,
+        "order": 29,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1281,7 +1209,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1178,
+        "geometryIndex": 1097,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1296,7 +1224,7 @@
         "koAliases": [],
         "latitude": 35.51235,
         "longitude": 133.63524,
-        "order": 32,
+        "order": 30,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1319,7 +1247,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1249,
+        "geometryIndex": 1168,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1334,7 +1262,7 @@
         "koAliases": [],
         "latitude": 35.52102,
         "longitude": 133.58942,
-        "order": 33,
+        "order": 31,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1357,7 +1285,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1294,
+        "geometryIndex": 1213,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1372,7 +1300,7 @@
         "koAliases": [],
         "latitude": 35.51864,
         "longitude": 133.56552,
-        "order": 34,
+        "order": 32,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1395,7 +1323,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1304,
+        "geometryIndex": 1223,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1410,7 +1338,7 @@
         "koAliases": [],
         "latitude": 35.51208,
         "longitude": 133.50226,
-        "order": 35,
+        "order": 33,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1433,7 +1361,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1320,
+        "geometryIndex": 1239,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1448,7 +1376,7 @@
         "koAliases": [],
         "latitude": 35.50709,
         "longitude": 133.49167,
-        "order": 36,
+        "order": 34,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1471,7 +1399,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1326,
+        "geometryIndex": 1245,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1486,7 +1414,7 @@
         "koAliases": [],
         "latitude": 35.48536,
         "longitude": 133.45731,
-        "order": 37,
+        "order": 35,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1509,7 +1437,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1342,
+        "geometryIndex": 1261,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1524,7 +1452,7 @@
         "koAliases": [],
         "latitude": 35.45653,
         "longitude": 133.42904,
-        "order": 38,
+        "order": 36,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1547,7 +1475,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1361,
+        "geometryIndex": 1280,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1562,7 +1490,7 @@
         "koAliases": [],
         "latitude": 35.43063,
         "longitude": 133.38515,
-        "order": 39,
+        "order": 37,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1585,7 +1513,7 @@
         "koVerified": true,
         "koConfidence": "HIGH",
         "koReviewStatus": "VERIFIED",
-        "geometryIndex": 1394,
+        "geometryIndex": 1313,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1600,7 +1528,7 @@
         "koAliases": [],
         "latitude": 35.43065,
         "longitude": 133.35252,
-        "order": 40,
+        "order": 38,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1623,7 +1551,7 @@
         "koVerified": false,
         "koConfidence": "HIGH",
         "koReviewStatus": "ARTICLE_REVIEW_REQUIRED",
-        "geometryIndex": 1414,
+        "geometryIndex": 1333,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1638,7 +1566,7 @@
         "koAliases": [],
         "latitude": 35.4224,
         "longitude": 133.33593,
-        "order": 41,
+        "order": 39,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1661,335 +1589,11 @@
         "koVerified": false,
         "koConfidence": "HIGH",
         "koReviewStatus": "ARTICLE_REVIEW_REQUIRED",
-        "geometryIndex": 1430,
+        "geometryIndex": 1349,
         "coordinateSource": "line-track-geometry"
       }
     ],
     "geometry": [
-      [
-        35.54238,
-        134.81436
-      ],
-      [
-        35.54576,
-        134.81273
-      ],
-      [
-        35.54698,
-        134.81213
-      ],
-      [
-        35.54872,
-        134.81127
-      ],
-      [
-        35.54898,
-        134.81114
-      ],
-      [
-        35.55082,
-        134.81023
-      ],
-      [
-        35.55173,
-        134.80978
-      ],
-      [
-        35.55363,
-        134.80884
-      ],
-      [
-        35.55462,
-        134.80835
-      ],
-      [
-        35.5559,
-        134.80773
-      ],
-      [
-        35.55711,
-        134.80714
-      ],
-      [
-        35.5596,
-        134.80591
-      ],
-      [
-        35.56166,
-        134.80489
-      ],
-      [
-        35.5635,
-        134.80402
-      ],
-      [
-        35.56407,
-        134.80378
-      ],
-      [
-        35.56489,
-        134.80351
-      ],
-      [
-        35.56557,
-        134.80344
-      ],
-      [
-        35.56693,
-        134.80363
-      ],
-      [
-        35.56709,
-        134.80367
-      ],
-      [
-        35.56962,
-        134.80429
-      ],
-      [
-        35.57128,
-        134.80464
-      ],
-      [
-        35.57325,
-        134.80507
-      ],
-      [
-        35.57402,
-        134.80503
-      ],
-      [
-        35.57428,
-        134.80497
-      ],
-      [
-        35.57501,
-        134.80457
-      ],
-      [
-        35.57522,
-        134.8044
-      ],
-      [
-        35.57574,
-        134.8039
-      ],
-      [
-        35.57627,
-        134.80327
-      ],
-      [
-        35.57721,
-        134.80219
-      ],
-      [
-        35.57775,
-        134.8015
-      ],
-      [
-        35.57827,
-        134.80105
-      ],
-      [
-        35.57905,
-        134.80045
-      ],
-      [
-        35.58035,
-        134.79982
-      ],
-      [
-        35.58073,
-        134.79964
-      ],
-      [
-        35.58139,
-        134.79945
-      ],
-      [
-        35.58146,
-        134.79944
-      ],
-      [
-        35.58277,
-        134.7994
-      ],
-      [
-        35.58413,
-        134.79959
-      ],
-      [
-        35.58492,
-        134.79973
-      ],
-      [
-        35.58579,
-        134.79985
-      ],
-      [
-        35.58731,
-        134.79976
-      ],
-      [
-        35.58836,
-        134.79938
-      ],
-      [
-        35.58886,
-        134.79925
-      ],
-      [
-        35.58969,
-        134.79913
-      ],
-      [
-        35.59064,
-        134.7993
-      ],
-      [
-        35.59129,
-        134.79954
-      ],
-      [
-        35.59217,
-        134.79987
-      ],
-      [
-        35.59311,
-        134.80031
-      ],
-      [
-        35.59363,
-        134.80054
-      ],
-      [
-        35.59412,
-        134.80076
-      ],
-      [
-        35.5945,
-        134.80089
-      ],
-      [
-        35.59497,
-        134.80105
-      ],
-      [
-        35.59546,
-        134.80123
-      ],
-      [
-        35.59627,
-        134.80145
-      ],
-      [
-        35.5967,
-        134.80155
-      ],
-      [
-        35.59764,
-        134.80172
-      ],
-      [
-        35.59905,
-        134.80174
-      ],
-      [
-        35.60059,
-        134.80167
-      ],
-      [
-        35.60262,
-        134.80156
-      ],
-      [
-        35.60394,
-        134.8015
-      ],
-      [
-        35.60636,
-        134.8014
-      ],
-      [
-        35.6068,
-        134.80147
-      ],
-      [
-        35.60739,
-        134.8018
-      ],
-      [
-        35.60772,
-        134.80203
-      ],
-      [
-        35.60854,
-        134.80282
-      ],
-      [
-        35.60906,
-        134.80333
-      ],
-      [
-        35.60976,
-        134.80401
-      ],
-      [
-        35.61029,
-        134.80456
-      ],
-      [
-        35.61085,
-        134.80515
-      ],
-      [
-        35.61183,
-        134.8061
-      ],
-      [
-        35.61305,
-        134.80707
-      ],
-      [
-        35.61396,
-        134.80778
-      ],
-      [
-        35.61494,
-        134.80859
-      ],
-      [
-        35.61572,
-        134.80929
-      ],
-      [
-        35.61609,
-        134.80961
-      ],
-      [
-        35.61722,
-        134.81047
-      ],
-      [
-        35.61864,
-        134.81125
-      ],
-      [
-        35.62021,
-        134.81209
-      ],
-      [
-        35.6212,
-        134.81259
-      ],
-      [
-        35.62198,
-        134.81298
-      ],
-      [
-        35.62296,
-        134.81329
-      ],
       [
         35.62372,
         134.81347
@@ -7392,354 +6996,6 @@
       ]
     ],
     "directedSegments": [
-      {
-        "fromStationId": "station-1161524",
-        "toStationId": "station-1161602",
-        "geometry": [
-          [
-            35.54238,
-            134.81436
-          ],
-          [
-            35.54576,
-            134.81273
-          ],
-          [
-            35.54698,
-            134.81213
-          ],
-          [
-            35.54872,
-            134.81127
-          ],
-          [
-            35.54898,
-            134.81114
-          ],
-          [
-            35.55082,
-            134.81023
-          ],
-          [
-            35.55173,
-            134.80978
-          ],
-          [
-            35.55363,
-            134.80884
-          ],
-          [
-            35.55462,
-            134.80835
-          ],
-          [
-            35.5559,
-            134.80773
-          ],
-          [
-            35.55711,
-            134.80714
-          ],
-          [
-            35.5596,
-            134.80591
-          ],
-          [
-            35.56166,
-            134.80489
-          ],
-          [
-            35.5635,
-            134.80402
-          ],
-          [
-            35.56407,
-            134.80378
-          ],
-          [
-            35.56489,
-            134.80351
-          ],
-          [
-            35.56557,
-            134.80344
-          ],
-          [
-            35.56693,
-            134.80363
-          ],
-          [
-            35.56709,
-            134.80367
-          ],
-          [
-            35.56962,
-            134.80429
-          ],
-          [
-            35.57128,
-            134.80464
-          ],
-          [
-            35.57325,
-            134.80507
-          ],
-          [
-            35.57402,
-            134.80503
-          ],
-          [
-            35.57428,
-            134.80497
-          ],
-          [
-            35.57501,
-            134.80457
-          ],
-          [
-            35.57522,
-            134.8044
-          ],
-          [
-            35.57574,
-            134.8039
-          ],
-          [
-            35.57627,
-            134.80327
-          ],
-          [
-            35.57721,
-            134.80219
-          ],
-          [
-            35.57775,
-            134.8015
-          ],
-          [
-            35.57827,
-            134.80105
-          ],
-          [
-            35.57905,
-            134.80045
-          ],
-          [
-            35.58035,
-            134.79982
-          ],
-          [
-            35.58073,
-            134.79964
-          ],
-          [
-            35.58139,
-            134.79945
-          ],
-          [
-            35.58146,
-            134.79944
-          ],
-          [
-            35.58277,
-            134.7994
-          ],
-          [
-            35.58413,
-            134.79959
-          ],
-          [
-            35.58492,
-            134.79973
-          ],
-          [
-            35.58579,
-            134.79985
-          ],
-          [
-            35.58731,
-            134.79976
-          ],
-          [
-            35.58836,
-            134.79938
-          ],
-          [
-            35.58886,
-            134.79925
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
-      },
-      {
-        "fromStationId": "station-1161602",
-        "toStationId": "station-1161603",
-        "geometry": [
-          [
-            35.58886,
-            134.79925
-          ],
-          [
-            35.58969,
-            134.79913
-          ],
-          [
-            35.59064,
-            134.7993
-          ],
-          [
-            35.59129,
-            134.79954
-          ],
-          [
-            35.59217,
-            134.79987
-          ],
-          [
-            35.59311,
-            134.80031
-          ],
-          [
-            35.59363,
-            134.80054
-          ],
-          [
-            35.59412,
-            134.80076
-          ],
-          [
-            35.5945,
-            134.80089
-          ],
-          [
-            35.59497,
-            134.80105
-          ],
-          [
-            35.59546,
-            134.80123
-          ],
-          [
-            35.59627,
-            134.80145
-          ],
-          [
-            35.5967,
-            134.80155
-          ],
-          [
-            35.59764,
-            134.80172
-          ],
-          [
-            35.59905,
-            134.80174
-          ],
-          [
-            35.60059,
-            134.80167
-          ],
-          [
-            35.60262,
-            134.80156
-          ],
-          [
-            35.60394,
-            134.8015
-          ],
-          [
-            35.60636,
-            134.8014
-          ],
-          [
-            35.6068,
-            134.80147
-          ],
-          [
-            35.60739,
-            134.8018
-          ],
-          [
-            35.60772,
-            134.80203
-          ],
-          [
-            35.60854,
-            134.80282
-          ],
-          [
-            35.60906,
-            134.80333
-          ],
-          [
-            35.60976,
-            134.80401
-          ],
-          [
-            35.61029,
-            134.80456
-          ],
-          [
-            35.61085,
-            134.80515
-          ],
-          [
-            35.61183,
-            134.8061
-          ],
-          [
-            35.61305,
-            134.80707
-          ],
-          [
-            35.61396,
-            134.80778
-          ],
-          [
-            35.61494,
-            134.80859
-          ],
-          [
-            35.61572,
-            134.80929
-          ],
-          [
-            35.61609,
-            134.80961
-          ],
-          [
-            35.61722,
-            134.81047
-          ],
-          [
-            35.61864,
-            134.81125
-          ],
-          [
-            35.62021,
-            134.81209
-          ],
-          [
-            35.6212,
-            134.81259
-          ],
-          [
-            35.62198,
-            134.81298
-          ],
-          [
-            35.62296,
-            134.81329
-          ],
-          [
-            35.62372,
-            134.81347
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
-      },
       {
         "fromStationId": "station-1161603",
         "toStationId": "station-1161604",
@@ -13620,6 +12876,14 @@
         "status": "REVIEW_REQUIRED",
         "canonicalPolicy": "namuwiki",
         "normalizationBatch": "2026-10-07-line-koreanization"
+      },
+      "routeBoundary": {
+        "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0",
+        "verifiedDate": "2026-12-30",
+        "startJa": "城崎温泉",
+        "endJa": "米子",
+        "verified": true,
+        "official": "https://www.jr-odekake.net/eki/pdf/san.pdf"
       }
     },
     "dataKind": "physicalRoute",

@@ -57,10 +57,10 @@
       }
     },
     "line": {
-      "ja": "山陰本線(益田～下関)",
-      "kana": "さんいんほんせん(ますだ～しものせき)",
-      "ko": "산인 본선(마스다~시모노세키)",
-      "en": "San-in Main Line (Masuda–Shimonoseki)"
+      "ja": "山陰本線(益田～幡生)",
+      "kana": "さんいんほんせん(ますだ～はたぶ)",
+      "ko": "산인 본선(마스다~하타부)",
+      "en": "San-in Main Line (Masuda–Hatabu)"
     },
     "koreanNameSource": {
       "family": "namuwiki",
@@ -78,7 +78,7 @@
       "normalizationBatch": "2026-10-07-line-koreanization"
     },
     "code": "",
-    "lineColor": "#7B8B49",
+    "lineColor": "#003D8C",
     "symbolAsset": null,
     "symbolMeta": {
       "asset": null,
@@ -102,7 +102,12 @@
     "services": [],
     "throughServiceIds": [],
     "throughOperations": [],
-    "routeInfo": null,
+    "routeInfo": {
+      "physicalEndJa": "幡生",
+      "operationalContinuationJa": "下関",
+      "operationalContinuationRouteId": "line-11612",
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0"
+    },
     "stations": [
       {
         "id": "station-1170145",
@@ -1548,44 +1553,6 @@
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
         "geometryIndex": 1558,
-        "coordinateSource": "line-track-geometry"
-      },
-      {
-        "id": "station-1161236",
-        "internalId": "station-1161236",
-        "stationMasterId": "station-1161236",
-        "sourceId": "station-1161236",
-        "ja": "下関",
-        "kana": "しものせき",
-        "ko": "시모노세키",
-        "romaji": "Shimonoseki",
-        "koAliases": [],
-        "latitude": 33.95063,
-        "longitude": 130.92253,
-        "order": 39,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 下関駅 시모노세키 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 1577,
         "coordinateSource": "line-track-geometry"
       }
     ],
@@ -7825,82 +7792,6 @@
       [
         33.98088,
         130.92696
-      ],
-      [
-        33.98053,
-        130.92671
-      ],
-      [
-        33.97596,
-        130.92334
-      ],
-      [
-        33.97409,
-        130.92267
-      ],
-      [
-        33.97268,
-        130.92253
-      ],
-      [
-        33.97099,
-        130.92267
-      ],
-      [
-        33.96836,
-        130.92323
-      ],
-      [
-        33.96651,
-        130.92354
-      ],
-      [
-        33.96415,
-        130.92275
-      ],
-      [
-        33.96186,
-        130.92166
-      ],
-      [
-        33.96079,
-        130.9215
-      ],
-      [
-        33.95889,
-        130.92177
-      ],
-      [
-        33.95814,
-        130.92223
-      ],
-      [
-        33.95685,
-        130.92283
-      ],
-      [
-        33.95647,
-        130.92293
-      ],
-      [
-        33.95479,
-        130.92313
-      ],
-      [
-        33.95402,
-        130.92318
-      ],
-      [
-        33.9529,
-        130.92321
-      ],
-      [
-        33.95208,
-        130.92312
-      ],
-      [
-        33.95063,
-        130.92253
       ]
     ],
     "directedSegments": [
@@ -14579,94 +14470,6 @@
         ],
         "source": "MLIT-N02-2025",
         "verified": true
-      },
-      {
-        "fromStationId": "station-1161235",
-        "toStationId": "station-1161236",
-        "geometry": [
-          [
-            33.98088,
-            130.92696
-          ],
-          [
-            33.98053,
-            130.92671
-          ],
-          [
-            33.97596,
-            130.92334
-          ],
-          [
-            33.97409,
-            130.92267
-          ],
-          [
-            33.97268,
-            130.92253
-          ],
-          [
-            33.97099,
-            130.92267
-          ],
-          [
-            33.96836,
-            130.92323
-          ],
-          [
-            33.96651,
-            130.92354
-          ],
-          [
-            33.96415,
-            130.92275
-          ],
-          [
-            33.96186,
-            130.92166
-          ],
-          [
-            33.96079,
-            130.9215
-          ],
-          [
-            33.95889,
-            130.92177
-          ],
-          [
-            33.95814,
-            130.92223
-          ],
-          [
-            33.95685,
-            130.92283
-          ],
-          [
-            33.95647,
-            130.92293
-          ],
-          [
-            33.95479,
-            130.92313
-          ],
-          [
-            33.95402,
-            130.92318
-          ],
-          [
-            33.9529,
-            130.92321
-          ],
-          [
-            33.95208,
-            130.92312
-          ],
-          [
-            33.95063,
-            130.92253
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
       }
     ],
     "geometryReady": true,
@@ -14696,6 +14499,14 @@
         "status": "REVIEW_REQUIRED",
         "canonicalPolicy": "namuwiki",
         "normalizationBatch": "2026-10-07-line-koreanization"
+      },
+      "routeBoundary": {
+        "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0",
+        "verifiedDate": "2026-12-30",
+        "startJa": "益田",
+        "endJa": "幡生",
+        "verified": true,
+        "official": "https://www.jr-odekake.net/eki/pdf/san.pdf"
       }
     },
     "dataKind": "physicalRoute",

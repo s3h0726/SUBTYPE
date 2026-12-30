@@ -40,7 +40,7 @@ async function main(){
  await vm.runInContext('(async()=>{await fetchOverrides();rows=(await serviceRows()).filter(row=>!String(row[2]).startsWith("tw-"));globalThis.baseEditorRows=rows.map(r=>r.slice());applyRemote();return rows})()',ctx);
  const originalRows=new Map(clone(ctx.baseEditorRows).map(r=>[r[0],r]));
  const rows=clone(vm.runInContext('rows',ctx)),ids=new Set(rows.map(r=>r[0]));
- if(exactSnapshot)assert.equal(rows.length,3074,'reviewed Japanese service inventory count');else assert.ok(rows.length>0,'Japanese editor inventory is empty');
+ if(exactSnapshot)assert.equal(rows.length,3075,'reviewed Japanese service inventory count');else assert.ok(rows.length>0,'Japanese editor inventory is empty');
  assert.equal(ids.size,rows.length,'editor has duplicate stable Japanese service IDs');
  const counts={};
  for(const r of rows){

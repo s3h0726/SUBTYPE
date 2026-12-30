@@ -5,13 +5,13 @@
   "operatorId": "jr-west",
   "category": "jr",
   "names": {
-    "ja": "山陰本線(益田～下関)",
-    "kana": "さんいんほんせん(ますだ～しものせき)",
-    "ko": "산인 본선(마스다~시모노세키)",
-    "en": "San-in Main Line (Masuda–Shimonoseki)"
+    "ja": "山陰本線(益田～幡生)",
+    "kana": "さんいんほんせん(ますだ～はたぶ)",
+    "ko": "산인 본선(마스다~하타부)",
+    "en": "San-in Main Line (Masuda–Hatabu)"
   },
   "code": "",
-  "color": "#7B8B49",
+  "color": "#003D8C",
   "symbol": {
     "asset": null,
     "officialSymbolExists": false,
@@ -50,6 +50,14 @@
       "status": "REVIEW_REQUIRED",
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0",
+      "verifiedDate": "2026-12-30",
+      "startJa": "益田",
+      "endJa": "幡生",
+      "verified": true,
+      "official": "https://www.jr-odekake.net/eki/pdf/san.pdf"
     }
   },
   "legacy": {
@@ -57,5 +65,11 @@
     "coverage": "nationwide-source-line",
     "dataKind": "physicalRoute"
   },
-  "officialKoSource": null
+  "officialKoSource": null,
+  "routeInfo": {
+    "physicalEndJa": "幡生",
+    "operationalContinuationJa": "下関",
+    "operationalContinuationRouteId": "line-11612",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0"
+  }
 }
