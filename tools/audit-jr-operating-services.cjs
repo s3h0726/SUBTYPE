@@ -34,8 +34,8 @@ const report=[],counts={};
 for(const operatorId of names)counts[operatorId]={cards:0,patterns:0,staticValid:0,blocked:0,unmappedSegments:0,missingStation:0,wrongOrder:0,missingGeometry:0,boundaryMismatch:0};
 for(const r of jr){
   counts[r.operatorId].cards++;
-  const code=String(r.id).match(/^line-(\d+)$/)?.[1];
-  for(const p of (code?catalog.lines[code]?.patterns:[])||[]){
+  const binding=catalog.cards?.[r.id],code=binding?.code||String(r.id).match(/^line-(\d+)$/)?.[1];
+  for(const p of ((code?catalog.lines[code]?.patterns:[])||[]).filter(p=>!binding||binding.ids.includes(p.id))){
     const parts=p.segments||[],problems=[],resolved=[];
     if(!parts.length)problems.push('EMPTY_SEGMENTS');
     for(const [i,s] of parts.entries()){

@@ -5,13 +5,13 @@
   "operatorId": "jr-west",
   "category": "jr",
   "names": {
-    "ja": "山陽本線(三原～岩国)",
-    "kana": "さんようほんせん(みはら～いわくに)",
-    "ko": "산요 본선(미하라~이와쿠니)",
-    "en": "Sanyo Main Line (Mihara–Iwakuni)"
+    "ja": "山陽本線(糸崎～広島)",
+    "kana": "さんようほんせん(いとざき～ひろしま)",
+    "ko": "산요 본선(이토자키~히로시마)",
+    "en": "Sanyo Main Line (Itozaki–Hiroshima)"
   },
-  "code": "",
-  "color": "#BE2DA6",
+  "code": "G",
+  "color": "#65B04C",
   "symbol": {
     "asset": null,
     "officialSymbolExists": false,
@@ -50,6 +50,19 @@
       "status": "REVIEW_REQUIRED",
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+      "official": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+      "verifiedDate": "2026-12-30",
+      "startJa": "糸崎",
+      "endJa": "広島",
+      "verified": true
+    },
+    "lineColor": {
+      "source": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+      "method": "Dominant/center solid map swatch pixels from official route map screenshot; raster-sampled, not exact source vector RGB",
+      "value": "#65B04C"
     }
   },
   "legacy": {
@@ -57,5 +70,20 @@
     "coverage": "nationwide-source-line",
     "dataKind": "physicalRoute"
   },
-  "officialKoSource": null
+  "officialKoSource": null,
+  "routeInfo": {
+    "lineSymbol": "G",
+    "brandingSection": "糸崎～広島",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0"
+  },
+  "namuwikiDestination": {
+    "url": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+    "article": "산요 본선",
+    "scope": "NAMUWIKI_LINE_BOUNDARY",
+    "checkedDate": "2026-12-30",
+    "routeStartJa": "糸崎",
+    "routeEndJa": "広島",
+    "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
+    "scopeNotice": "Physical route partition; overlapping branding and actual train routes are distinct."
+  }
 }

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "generated": "2026-12-28T13:02:10.902Z",
   "counts": {
-    "lines": 607,
+    "lines": 610,
     "operators": 160,
     "stations": 8890,
-    "relations": 10679,
+    "relations": 10682,
     "segments": 10059
   },
   "routes": [
@@ -39641,16 +39641,16 @@
         "en": "JR West"
       },
       "line": {
-        "ja": "山陽本線(姫路～岡山)",
-        "kana": "さんようほんせん(ひめじ～おかやま)",
-        "ko": "산요 본선 (히메지~오카야마)",
-        "en": "Sanyo Main Line (Himeji–Okayama)"
+        "ja": "山陽本線(姫路～上郡)",
+        "kana": "さんようほんせん(ひめじ～かみごおり)",
+        "ko": "산요 본선(히메지~카미고리)",
+        "en": "Sanyo Main Line (Himeji–Kamigori)"
       },
       "category": "jr",
-      "code": "",
-      "lineColor": "#9F2DBE",
+      "code": "A",
+      "lineColor": "#0070BF",
       "loop": false,
-      "stationCount": 20,
+      "stationCount": 9,
       "stationSequence": [
         "station-1160821",
         "station-jr-west-tegarayamaheiwakoen",
@@ -39660,18 +39660,7 @@
         "station-1160904",
         "station-1160905",
         "station-1160906",
-        "station-1160907",
-        "station-1160908",
-        "station-1160909",
-        "station-1160910",
-        "station-1160911",
-        "station-1160912",
-        "station-1160913",
-        "station-1160914",
-        "station-1160915",
-        "station-1160916",
-        "station-1160919",
-        "station-1160917"
+        "station-1160907"
       ],
       "workspace": {
         "folder": "data/lines/jr-west/san-yohonsen-himeji-okayama",
@@ -39714,6 +39703,54 @@
         "ゆうねん",
         "Une",
         "유넨",
+        "上郡",
+        "かみごおり",
+        "KamigōRi",
+        "카미고리"
+      ]
+    },
+    {
+      "id": "line-11609-s",
+      "operatorId": "jr-west",
+      "operator": {
+        "ja": "JR西日本",
+        "ko": "JR 서일본",
+        "en": "JR West"
+      },
+      "line": {
+        "ja": "山陽本線(上郡～岡山)",
+        "kana": "さんようほんせん(かみごおり～おかやま)",
+        "ko": "산요 본선(카미고리~오카야마)",
+        "en": "Sanyo Main Line (Kamigori–Okayama)"
+      },
+      "category": "jr",
+      "code": "S",
+      "lineColor": "#B0D136",
+      "loop": false,
+      "stationCount": 12,
+      "stationSequence": [
+        "station-1160907",
+        "station-1160908",
+        "station-1160909",
+        "station-1160910",
+        "station-1160911",
+        "station-1160912",
+        "station-1160913",
+        "station-1160914",
+        "station-1160915",
+        "station-1160916",
+        "station-1160919",
+        "station-1160917"
+      ],
+      "workspace": {
+        "folder": "data/lines/jr-west/san-yohonsen-11609-s",
+        "linePath": "data/lines/jr-west/san-yohonsen-11609-s/line.json",
+        "stationsPath": "data/lines/jr-west/san-yohonsen-11609-s/stations.json",
+        "geometryPath": "data/lines/jr-west/san-yohonsen-11609-s/geometry.json"
+      },
+      "generatedSource": "./data/generated/routes/line-11609-s.json",
+      "geometryReady": true,
+      "searchStations": [
         "上郡",
         "かみごおり",
         "KamigōRi",
@@ -39822,7 +39859,7 @@
       },
       "category": "jr",
       "code": "",
-      "lineColor": "#BE2DA3",
+      "lineColor": "#006BB6",
       "loop": false,
       "stationCount": 36,
       "stationSequence": [
@@ -40027,17 +40064,18 @@
         "en": "JR West"
       },
       "line": {
-        "ja": "山陽本線(三原～岩国)",
-        "kana": "さんようほんせん(みはら～いわくに)",
-        "ko": "산요 본선(미하라~이와쿠니)",
-        "en": "Sanyo Main Line (Mihara–Iwakuni)"
+        "ja": "山陽本線(糸崎～広島)",
+        "kana": "さんようほんせん(いとざき～ひろしま)",
+        "ko": "산요 본선(이토자키~히로시마)",
+        "en": "Sanyo Main Line (Itozaki–Hiroshima)"
       },
       "category": "jr",
-      "code": "",
-      "lineColor": "#BE2DA6",
+      "code": "G",
+      "lineColor": "#65B04C",
       "loop": false,
-      "stationCount": 31,
+      "stationCount": 17,
       "stationSequence": [
+        "station-1161019",
         "station-1161020",
         "station-1161102",
         "station-1161103",
@@ -40053,22 +40091,7 @@
         "station-1161112",
         "station-1161113",
         "station-1161114",
-        "station-1161115",
-        "station-1161130",
-        "station-1161116",
-        "station-1161117",
-        "station-1161118",
-        "station-1161119",
-        "station-1161120",
-        "station-1161121",
-        "station-1161122",
-        "station-1161123",
-        "station-1161124",
-        "station-1161125",
-        "station-1161126",
-        "station-1161127",
-        "station-1161129",
-        "station-1161128"
+        "station-1161115"
       ],
       "workspace": {
         "folder": "data/lines/jr-west/san-yohonsen-mihara-iwakuni",
@@ -40079,6 +40102,10 @@
       "generatedSource": "./data/generated/routes/line-11611.json",
       "geometryReady": true,
       "searchStations": [
+        "糸崎",
+        "いとざき",
+        "Itozaki",
+        "이토자키",
         "三原",
         "みはら",
         "Mihara",
@@ -40139,6 +40166,58 @@
         "てんじんかわ",
         "Tenjingawa",
         "텐진카와",
+        "広島",
+        "ひろしま",
+        "Hiroshima",
+        "히로시마"
+      ]
+    },
+    {
+      "id": "line-11611-r",
+      "operatorId": "jr-west",
+      "operator": {
+        "ja": "JR西日本",
+        "ko": "JR 서일본",
+        "en": "JR West"
+      },
+      "line": {
+        "ja": "山陽本線(広島～岩国)",
+        "kana": "さんようほんせん(ひろしま～いわくに)",
+        "ko": "산요 본선(히로시마~이와쿠니)",
+        "en": "Sanyo Main Line (Hiroshima–Iwakuni)"
+      },
+      "category": "jr",
+      "code": "R",
+      "lineColor": "#CB3B3A",
+      "loop": false,
+      "stationCount": 16,
+      "stationSequence": [
+        "station-1161115",
+        "station-1161130",
+        "station-1161116",
+        "station-1161117",
+        "station-1161118",
+        "station-1161119",
+        "station-1161120",
+        "station-1161121",
+        "station-1161122",
+        "station-1161123",
+        "station-1161124",
+        "station-1161125",
+        "station-1161126",
+        "station-1161127",
+        "station-1161129",
+        "station-1161128"
+      ],
+      "workspace": {
+        "folder": "data/lines/jr-west/san-yohonsen-11611-r",
+        "linePath": "data/lines/jr-west/san-yohonsen-11611-r/line.json",
+        "stationsPath": "data/lines/jr-west/san-yohonsen-11611-r/stations.json",
+        "geometryPath": "data/lines/jr-west/san-yohonsen-11611-r/geometry.json"
+      },
+      "generatedSource": "./data/generated/routes/line-11611-r.json",
+      "geometryReady": true,
+      "searchStations": [
         "広島",
         "ひろしま",
         "Hiroshima",
@@ -40214,16 +40293,16 @@
         "en": "JR West"
       },
       "line": {
-        "ja": "山陽本線(岡山～三原)",
-        "kana": "さんようほんせん(おかやま～みはら)",
-        "ko": "산요 본선(오카야마~미하라)",
-        "en": "Sanyo Main Line (Okayama–Mihara)"
+        "ja": "山陽本線(岡山～福山)",
+        "kana": "さんようほんせん(おかやま～ふくやま)",
+        "ko": "산요 본선(오카야마~후쿠야마)",
+        "en": "Sanyo Main Line (Okayama–Fukuyama)"
       },
       "category": "jr",
-      "code": "",
-      "lineColor": "#BE2DA8",
+      "code": "W",
+      "lineColor": "#F88D30",
       "loop": false,
-      "stationCount": 20,
+      "stationCount": 14,
       "stationSequence": [
         "station-1160917",
         "station-1161002",
@@ -40238,13 +40317,7 @@
         "station-1161011",
         "station-1161012",
         "station-1161013",
-        "station-1161014",
-        "station-1161015",
-        "station-1161016",
-        "station-1161017",
-        "station-1161018",
-        "station-1161019",
-        "station-1161020"
+        "station-1161014"
       ],
       "workspace": {
         "folder": "data/lines/jr-west/san-yohonsen-okayama-mihara",
@@ -40310,6 +40383,48 @@
         "福山",
         "ふくやま",
         "Fukuyama",
+        "후쿠야마"
+      ]
+    },
+    {
+      "id": "line-11610-x",
+      "operatorId": "jr-west",
+      "operator": {
+        "ja": "JR西日本",
+        "ko": "JR 서일본",
+        "en": "JR West"
+      },
+      "line": {
+        "ja": "山陽本線(福山～糸崎)",
+        "kana": "さんようほんせん(ふくやま～いとざき)",
+        "ko": "산요 본선(후쿠야마~이토자키)",
+        "en": "Sanyo Main Line (Fukuyama–Itozaki)"
+      },
+      "category": "jr",
+      "code": "X",
+      "lineColor": "#00AEEF",
+      "loop": false,
+      "stationCount": 6,
+      "stationSequence": [
+        "station-1161014",
+        "station-1161015",
+        "station-1161016",
+        "station-1161017",
+        "station-1161018",
+        "station-1161019"
+      ],
+      "workspace": {
+        "folder": "data/lines/jr-west/san-yohonsen-11610-x",
+        "linePath": "data/lines/jr-west/san-yohonsen-11610-x/line.json",
+        "stationsPath": "data/lines/jr-west/san-yohonsen-11610-x/stations.json",
+        "geometryPath": "data/lines/jr-west/san-yohonsen-11610-x/geometry.json"
+      },
+      "generatedSource": "./data/generated/routes/line-11610-x.json",
+      "geometryReady": true,
+      "searchStations": [
+        "福山",
+        "ふくやま",
+        "Fukuyama",
         "후쿠야마",
         "備後赤坂",
         "びんごあかさか",
@@ -40330,11 +40445,7 @@
         "糸崎",
         "いとざき",
         "Itozaki",
-        "이토자키",
-        "三原",
-        "みはら",
-        "Mihara",
-        "미하라"
+        "이토자키"
       ]
     },
     {

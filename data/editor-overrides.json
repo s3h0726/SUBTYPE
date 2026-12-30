@@ -2617,8 +2617,8 @@
       "color": "#7A87C1"
     },
     "line-11609": {
-      "ko": "산요 본선 (히메지~오카야마)",
-      "color": "#9F2DBE"
+      "ko": "산요 본선(히메지~카미고리)",
+      "color": "#0070BF"
     },
     "line-kagoshima-arao-yatsushiro": {
       "ko": "가고시마 본선(아라오~야츠시로)",
@@ -4771,6 +4771,30 @@
     "kr-bus-ts-bis-383000509": {
       "ko": "통영시 978번",
       "color": "#253F80"
+    },
+    "line-11609-s": {
+      "ko": "산요 본선(카미고리~오카야마)",
+      "color": "#B0D136"
+    },
+    "line-11610": {
+      "ko": "산요 본선(오카야마~후쿠야마)",
+      "color": "#F88D30"
+    },
+    "line-11610-x": {
+      "ko": "산요 본선(후쿠야마~이토자키)",
+      "color": "#00AEEF"
+    },
+    "line-11611": {
+      "ko": "산요 본선(이토자키~히로시마)",
+      "color": "#65B04C"
+    },
+    "line-11611-r": {
+      "ko": "산요 본선(히로시마~이와쿠니)",
+      "color": "#CB3B3A"
+    },
+    "line-11612": {
+      "ko": "산요 본선(이와쿠니~시모노세키)",
+      "color": "#006BB6"
     }
   },
   "stations": {
@@ -5632,6 +5656,12 @@
     },
     "line-99928": {
       "station-1190202": "모지코"
+    },
+    "line-11609-s": {
+      "station-1160917": "오카야마"
+    },
+    "line-11611-r": {
+      "station-1161115": "히로시마"
     }
   },
   "services": {
@@ -8800,7 +8830,8 @@
       "color": "#0070BF"
     },
     "catalog:11609:44": {
-      "color": "#9F2DBE"
+      "color": "#0070BF",
+      "routeFallbackColor": "#0070BF"
     },
     "catalog:11609:45": {
       "color": "#0000FF"
@@ -8817,10 +8848,12 @@
       "color": "#0000FF"
     },
     "catalog:11609:511": {
-      "color": "#9F2DBE"
+      "color": "#0070BF",
+      "routeFallbackColor": "#0070BF"
     },
     "catalog:11609:672": {
-      "color": "#9F2DBE"
+      "color": "#0070BF",
+      "routeFallbackColor": "#0070BF"
     },
     "catalog:11609:797": {
       "color": "#CEAA35"
@@ -8832,16 +8865,19 @@
       "color": "#2D548B"
     },
     "catalog:11610:511": {
-      "color": "#BE2DA8"
+      "color": "#F88D30",
+      "routeFallbackColor": "#F88D30"
     },
     "catalog:11610:520": {
-      "color": "#BE2DA8"
+      "color": "#F88D30",
+      "routeFallbackColor": "#F88D30"
     },
     "catalog:11610:521": {
       "color": "#CB342C"
     },
     "catalog:11611:520": {
-      "color": "#BE2DA6"
+      "color": "#65B04C",
+      "routeFallbackColor": "#65B04C"
     },
     "catalog:11611:521": {
       "color": "#CB342C"
@@ -8853,10 +8889,12 @@
       "color": "#FE8D21"
     },
     "catalog:11612:523": {
-      "color": "#BE2DA3"
+      "color": "#006BB6",
+      "routeFallbackColor": "#006BB6"
     },
     "catalog:11612:532": {
-      "color": "#BE2DA3"
+      "color": "#006BB6",
+      "routeFallbackColor": "#006BB6"
     },
     "catalog:11614:297": {
       "color": "#7A87C1"
@@ -14974,6 +15012,14 @@
     "catalog:11615:677": {
       "color": "#7A87C1",
       "routeFallbackColor": "#7A87C1"
+    },
+    "catalog:11611:511": {
+      "color": "#65B04C",
+      "routeFallbackColor": "#65B04C"
+    },
+    "catalog:11612:676": {
+      "color": "#006BB6",
+      "routeFallbackColor": "#006BB6"
     }
   },
   "busGroups": [

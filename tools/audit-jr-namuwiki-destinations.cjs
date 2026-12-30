@@ -71,8 +71,8 @@ for(const card of allCards){
   editorTitleOverride:overrides.lines?.[card.id]?.ko||null,issues};
  cards.push(out);
  for(const issue of issues)faults.push({kind:issue,id:card.id,operatorId:card.operatorId,title:out.ko,start:start.ja,end:end.ja,expected:expected&&[expected.start,expected.end]});
- const code=card.id.match(/^line-(\d+)$/)?.[1];
- const cat=code?catalog.lines?.[code]:null,opts=cat?.patterns||[],names=new Set();
+ const binding=catalog.cards?.[card.id],code=binding?.code||card.id.match(/^line-(\d+)$/)?.[1],physicalCode=card.id.slice(5);
+ const cat=code?catalog.lines?.[code]:null,opts=(cat?.patterns||[]).filter(p=>!binding||binding.ids.includes(p.id)),names=new Set();
  const stationNames=new Set(stops.map(s=>s.ja));
  for(const opt of opts){
   const parts=opt.segments||[];
@@ -80,7 +80,7 @@ for(const card of allCards){
   if(!first||!last)continue;
   names.add(first);names.add(last);company.catalogPatterns++;
   const bad=parts.map(p=>({lineCode:p.lineCode,start:p.stations?.[0]?.[0],end:p.stations?.at(-1)?.[0]}))
-    .filter(p=>p.lineCode===code&&!stationNames.has(p.start)&&!stationNames.has(p.end));
+    .filter(p=>p.lineCode===physicalCode&&!stationNames.has(p.start)&&!stationNames.has(p.end));
   if(bad.length)patterns.push({cardId:card.id,operatorId:card.operatorId,patternId:opt.id,origin:first,destination:last,issues:['SEGMENT_TERMINALS_OUTSIDE_CARD'],bad});
  }
  company.uniqueDestinations+=names.size;

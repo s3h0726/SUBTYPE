@@ -36,7 +36,7 @@ for(const s of run.services){
  s.kind==='pattern'?id.replace(/^pattern:/,'servicePatterns:'):
  s.kind==='legacy'?'legacy:'+s.route+':'+id.replace(/^service:/,''):
  s.kind==='famousExpress'?'famous:'+s.route.replace(/^famous-express-/,'')+':'+id:null;
- if(s.pattern)actual.set(id,s.route);
+ if(s.pattern){if(!actual.has(id))actual.set(id,new Set());actual.get(id).add(s.route);}
  equal(s.cardPaint.color,s.paint.color,s.choice);
  if(key&&services.has(key)){
    equal(s.paint.color,edits.services[key]?.routeFallbackColor===edits.services[key]?.color?s.lineColor:services.get(key),key);
@@ -51,7 +51,8 @@ global.window={};
 require('../js/nationwide-service-catalog.js');
 for(const [id,candidate] of Object.entries(audit.mismatches)){
  const parent=parents.get(id);
- assert.equal(parent,actual.get(id)||candidate,id);
+ if(actual.has(id))assert(actual.get(id).has(parent),id+' editor parent does not match any actual card');
+ else assert.equal(parent,candidate,id);
  if(actual.has(id))continue;
  const [,code,pid]=id.split(':');
  const pattern=window.TRT_NATIONWIDE_SERVICE_CATALOG.lines[code].patterns.find(p=>p.id===pid);
