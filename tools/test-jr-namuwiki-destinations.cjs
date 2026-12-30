@@ -9,6 +9,7 @@ const result=json('reports/jr/namuwiki-destination-batch-applied.json');
 const audit=json('reports/jr/namuwiki-destination-inventory.json');
 const lite=unpack('js/japan-lite-index.js','window.TRT_JAPAN_LITE_INDEX=');
 const editors=json('data/editor-overrides.json');
+const reviewed=json('data/jr-section-boundaries-20261230.json').routes;
 const routeLite=new Map(lite.routes.map(x=>[x.id,x]));
 const allRoutes=[];
 for(const filename of fs.readdirSync(path.join(root,'data/generated/routes')).filter(n=>n.endsWith('.json'))){
@@ -19,19 +20,32 @@ const companySet=new Set(['jr-hokkaido','jr-east','jr-central','jr-west','jr-shi
 const jrCards=lite.routes.filter(x=>companySet.has(x.operatorId));
 assert(jrCards.length>=220,'JR cards missing from game');
 for(const item of manifest.lines){
- const r=byId.get(item.id),card=routeLite.get(item.id);
+ const r=byId.get(item.id),card=routeLite.get(item.id),current=reviewed[item.id]||item;
  assert(r&&card,'Route not found '+item.id);
  assert.equal(r.operatorId,card.operatorId);
- assert.equal(r.stations[0].ja,item.expectedStartJa,item.id+' start changed');
- assert.equal(r.stations.at(-1).ja,item.expectedEndJa,item.id+' end changed');
- assert.equal(r.line.ja,item.expectedJa,item.id+' Japanese name changed');
- assert.equal(r.line.ko,editors.lines?.[item.id]?.ko||item.ko,item.id+' Korean gameplay name');
+ assert.equal(r.stations[0].ja,current.expectedStartJa,item.id+' start changed');
+ assert.equal(r.stations.at(-1).ja,current.expectedEndJa,item.id+' end changed');
+ assert.equal(r.line.ja,current.expectedJa,item.id+' Japanese name changed');
+ assert.equal(r.line.ko,editors.lines?.[item.id]?.ko||current.ko,item.id+' Korean gameplay name');
  assert.equal(card.line.ko,r.line.ko,item.id+' selected card name differs');
  // Even when route is currently blocked (closed / disconnected), no fictitious
  // geometry or automatic service enablement is allowed.
  if(item.source.scope==='SUSPENDED_SERVICE_KEEP_BLOCKED'){
   assert(r.geometryReady===false||r.playable===false||r.stations.length>=2,'Missing suspended service inventory');
  }
+}
+// The historical title batch is unchanged. Verify each subsequent source-backed
+// physical correction explicitly, including cards absent from that old batch.
+for(const [id,section] of Object.entries(reviewed)){
+ const r=byId.get(id),card=routeLite.get(id);
+ assert(r&&card,id+' reviewed route missing');
+ assert.equal(r.stations[0].ja,section.expectedStartJa,id+' reviewed start');
+ assert.equal(r.stations.at(-1).ja,section.expectedEndJa,id+' reviewed end');
+ assert.equal(r.line.ja,section.expectedJa,id+' reviewed Japanese name');
+ assert.equal(r.line.ko,editors.lines?.[id]?.ko||section.ko,id+' reviewed Korean name');
+ assert.equal(r.stations.length,section.stationCount,id+' reviewed station count');
+ assert.equal(card.stationCount,section.stationCount,id+' reviewed card station count');
+ assert(section.source?.verified&&section.source?.source,id+' current source evidence missing');
 }
 const changes=new Map(manifest.stations.map(s=>[s.id,s]));
 for(const st of manifest.stations){
