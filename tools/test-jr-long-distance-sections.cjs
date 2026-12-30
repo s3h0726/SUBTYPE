@@ -51,3 +51,7 @@ assert.ok(!neighbor['line-11106'].includes('line-11107'));assert.ok(!neighbor['l
 assert.equal(overrides.services['catalog:11702:676'].color,'#003D8C');
 assert.deepEqual(overrides.services['catalog:11701:203'],{color:'#D0CA94',color2:'#C84323'});
 console.log('PASS JR section card, geometry, source, catalog, RGB and interchange consistency (8 routes)');
+
+require('./test-jr-branch-topology.cjs');
+
+require('./test-jr-reviewed-lazy-source.cjs');

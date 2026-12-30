@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "line-11104-muroran",
+  "legacyId": "line-11104-muroran",
+  "operatorId": "jr-hokkaido",
+  "category": "jr",
+  "names": {
+    "ja": "室蘭本線(室蘭～東室蘭)",
+    "kana": "むろらんほんせん(むろらん～ひがしむろらん)",
+    "ko": "무로란 본선(무로란~히가시무로란)",
+    "en": "Muroran Main Line (Muroran–Higashi-Muroran Branch)"
+  },
+  "code": "M",
+  "color": "#036FC2",
+  "symbol": {
+    "asset": null,
+    "officialSymbolExists": false,
+    "source": "",
+    "verified": false,
+    "identificationSource": "namuwiki-unresolved",
+    "identificationUrl": "",
+    "identificationSearch": "site:namu.wiki 室蘭本線(長万部・室蘭～苫小牧) 무로란혼선초우만부·무로란～토마코마이 노선 심볼",
+    "sourceAccess": "blocked",
+    "assetSource": "none",
+    "assetSourceUrl": "",
+    "licenseVerified": false,
+    "identificationFamily": "namuwiki",
+    "identificationMethod": "unresolved",
+    "identificationVerified": false
+  },
+  "loop": false,
+  "stationSignTemplate": "jr-hokkaido",
+  "services": [],
+  "throughServiceIds": [],
+  "sources": {
+    "official": "",
+    "korean": "",
+    "geometry": "MLIT-N02-2025",
+    "koreanName": {
+      "family": "namuwiki",
+      "method": "unresolved",
+      "type": "namuwiki-unresolved",
+      "url": "",
+      "searchReference": "site:namu.wiki 室蘭本線(長万部・室蘭～苫小牧) 무로란혼선초우만부·무로란～토마코마이 노선",
+      "sourceAccess": "blocked",
+      "namuwikiStatus": "access-blocked",
+      "verified": false,
+      "confidence": "MEDIUM",
+      "verifiedDate": null,
+      "status": "REVIEW_REQUIRED",
+      "canonicalPolicy": "namuwiki",
+      "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%ED%9E%88%EA%B0%80%EC%8B%9C%EB%AC%B4%EB%A1%9C%EB%9E%80%EC%97%AD",
+      "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
+      "verified": true,
+      "verifiedDate": "2026-12-30",
+      "startJa": "室蘭",
+      "endJa": "東室蘭"
+    },
+    "lineColor": {
+      "source": "Existing user-reviewed NamuWiki parent line RGB",
+      "method": "Retain parent route RGB for its corresponding branch; no invented color",
+      "value": "#036FC2"
+    }
+  },
+  "legacy": {
+    "origin": "nationwide",
+    "coverage": "nationwide-source-line",
+    "dataKind": "physicalRoute"
+  },
+  "officialKoSource": null,
+  "namuwikiDestination": {
+    "url": "https://www.namu.moe/w/%ED%9E%88%EA%B0%80%EC%8B%9C%EB%AC%B4%EB%A1%9C%EB%9E%80%EC%97%AD",
+    "article": "무로란 본선",
+    "scope": "NAMUWIKI_LINE_BOUNDARY",
+    "checkedDate": "2026-12-30",
+    "routeStartJa": "室蘭",
+    "routeEndJa": "東室蘭",
+    "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
+    "scopeNotice": "Physical trunk/branch topology verified against existing station IDs and connected MLIT N02-2025 railway paths."
+  },
+  "routeInfo": {
+    "physicalBranchNameJa": "室蘭支線",
+    "source": "https://www.namu.moe/w/%ED%9E%88%EA%B0%80%EC%8B%9C%EB%AC%B4%EB%A1%9C%EB%9E%80%EC%97%AD",
+    "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"
+  }
+}

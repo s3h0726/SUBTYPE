@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "generated": "2026-12-28T13:02:10.902Z",
   "counts": {
-    "lines": 610,
+    "lines": 612,
     "operators": 160,
     "stations": 8890,
-    "relations": 10682,
+    "relations": 10684,
     "segments": 10059
   },
   "routes": [
@@ -22048,16 +22048,16 @@
         "en": "JR East"
       },
       "line": {
-        "ja": "東北本線(黒磯～利府・盛岡)",
-        "kana": "とうほくほんせん(くろいそ～りふ・もりおか)",
-        "ko": "도호쿠 본선(쿠로이소~리후·모리오카)",
-        "en": "Tohoku Main Line (Kuroiso–Rifu･Morioka)"
+        "ja": "東北本線(黒磯～盛岡)",
+        "kana": "とうほくほんせん(くろいそ～もりおか)",
+        "ko": "도호쿠 본선(쿠로이소~모리오카)",
+        "en": "Tohoku Main Line (Kuroiso–Morioka)"
       },
       "category": "jr",
       "code": "",
-      "lineColor": "#0DA95C",
+      "lineColor": "#08A85A",
       "loop": false,
-      "stationCount": 85,
+      "stationCount": 83,
       "stationSequence": [
         "station-1123101",
         "station-1123102",
@@ -22104,8 +22104,6 @@
         "station-1123143",
         "station-1123144",
         "station-1123145",
-        "station-1123146",
-        "station-1123147",
         "station-1123148",
         "station-1123149",
         "station-1123150",
@@ -22334,14 +22332,6 @@
         "いわきり",
         "Iwakiri",
         "이와키리",
-        "新利府",
-        "しんりふ",
-        "Shinrifu",
-        "신리후",
-        "利府",
-        "りふ",
-        "Rifu",
-        "리후",
         "陸前山王",
         "りくぜんさんのう",
         "Rikuzensannō",
@@ -22494,6 +22484,53 @@
         "もりおか",
         "Morioka",
         "모리오카"
+      ]
+    },
+    {
+      "id": "line-11231-rifu",
+      "operatorId": "jr-east",
+      "operator": {
+        "ja": "JR東日本",
+        "ko": "JR 동일본",
+        "en": "JR East"
+      },
+      "line": {
+        "ja": "東北本線(岩切～利府)",
+        "kana": "とうほくほんせん(いわきり～りふ)",
+        "ko": "도호쿠 본선(이와키리~리후)",
+        "en": "Tohoku Main Line (Iwakiri–Rifu Branch)"
+      },
+      "category": "jr",
+      "code": "",
+      "lineColor": "#08A85A",
+      "loop": false,
+      "stationCount": 3,
+      "stationSequence": [
+        "station-1123145",
+        "station-1123146",
+        "station-1123147"
+      ],
+      "workspace": {
+        "folder": "data/lines/jr-east/tohoku-rifu-branch",
+        "linePath": "data/lines/jr-east/tohoku-rifu-branch/line.json",
+        "stationsPath": "data/lines/jr-east/tohoku-rifu-branch/stations.json",
+        "geometryPath": "data/lines/jr-east/tohoku-rifu-branch/geometry.json"
+      },
+      "generatedSource": "./data/generated/routes/line-11231-rifu.json",
+      "geometryReady": true,
+      "searchStations": [
+        "岩切",
+        "いわきり",
+        "Iwakiri",
+        "이와키리",
+        "新利府",
+        "しんりふ",
+        "Shinrifu",
+        "신리후",
+        "利府",
+        "りふ",
+        "Rifu",
+        "리후"
       ]
     },
     {
@@ -26082,16 +26119,16 @@
         "en": "JR Hokkaido"
       },
       "line": {
-        "ja": "室蘭本線(長万部・室蘭～苫小牧)",
-        "kana": "むろらんほんせん(ちょうまんぶ・むろらん～とまこまい)",
-        "ko": "무로란 본선(오샤만베·무로란~토마코마이)",
-        "en": "Muroran Main Line (Oshamambe･Muroran–Tomakomai)"
+        "ja": "室蘭本線(長万部～苫小牧)",
+        "kana": "むろらんほんせん(おしゃまんべ～とまこまい)",
+        "ko": "무로란 본선(오샤만베~토마코마이)",
+        "en": "Muroran Main Line (Oshamambe–Tomakomai)"
       },
       "category": "jr",
-      "code": "",
-      "lineColor": "#0072BC",
+      "code": "H",
+      "lineColor": "#036FC2",
       "loop": false,
-      "stationCount": 34,
+      "stationCount": 30,
       "stationSequence": [
         "station-1110138",
         "station-1110402",
@@ -26108,10 +26145,6 @@
         "station-1110413",
         "station-1110414",
         "station-1110415",
-        "station-1110416",
-        "station-1110417",
-        "station-1110418",
-        "station-1110419",
         "station-1110420",
         "station-1110421",
         "station-1110422",
@@ -26197,22 +26230,6 @@
         "もとわにし",
         "Motowanishi",
         "모토와니시",
-        "室蘭",
-        "むろらん",
-        "Muroran",
-        "무로란",
-        "母恋",
-        "ははこい",
-        "Hahakoi",
-        "하하코이",
-        "御崎",
-        "おんざき",
-        "Onzaki",
-        "온자키",
-        "輪西",
-        "わにし",
-        "Wanishi",
-        "와니시",
         "東室蘭",
         "ひがしむろらん",
         "Higashimuroran",
@@ -26273,6 +26290,63 @@
         "とまこまい",
         "Tomakomai",
         "토마코마이"
+      ]
+    },
+    {
+      "id": "line-11104-muroran",
+      "operatorId": "jr-hokkaido",
+      "operator": {
+        "ja": "JR北海道",
+        "ko": "JR 홋카이도",
+        "en": "JR Hokkaido"
+      },
+      "line": {
+        "ja": "室蘭本線(室蘭～東室蘭)",
+        "kana": "むろらんほんせん(むろらん～ひがしむろらん)",
+        "ko": "무로란 본선(무로란~히가시무로란)",
+        "en": "Muroran Main Line (Muroran–Higashi-Muroran Branch)"
+      },
+      "category": "jr",
+      "code": "M",
+      "lineColor": "#036FC2",
+      "loop": false,
+      "stationCount": 5,
+      "stationSequence": [
+        "station-1110416",
+        "station-1110417",
+        "station-1110418",
+        "station-1110419",
+        "station-1110420"
+      ],
+      "workspace": {
+        "folder": "data/lines/jr-hokkaido/muroran-branch",
+        "linePath": "data/lines/jr-hokkaido/muroran-branch/line.json",
+        "stationsPath": "data/lines/jr-hokkaido/muroran-branch/stations.json",
+        "geometryPath": "data/lines/jr-hokkaido/muroran-branch/geometry.json"
+      },
+      "generatedSource": "./data/generated/routes/line-11104-muroran.json",
+      "geometryReady": true,
+      "searchStations": [
+        "室蘭",
+        "むろらん",
+        "Muroran",
+        "무로란",
+        "母恋",
+        "ははこい",
+        "Hahakoi",
+        "하하코이",
+        "御崎",
+        "おんざき",
+        "Onzaki",
+        "온자키",
+        "輪西",
+        "わにし",
+        "Wanishi",
+        "와니시",
+        "東室蘭",
+        "ひがしむろらん",
+        "Higashimuroran",
+        "히가시무로란"
       ]
     },
     {

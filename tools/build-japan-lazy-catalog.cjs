@@ -17,6 +17,9 @@ for(const [retired,canonical] of Object.entries(duplicateAliases)){
   throw Error('Not an exact duplicate: '+retired+' versus '+canonical);
 }
 ws.routes=ws.routes.filter(r=>!duplicateAliases[r.id]);
+const {readReviewedSections,applyReviewedSections}=require('./jr-section-route-source.cjs');
+const reviewedSections=readReviewedSections(root);
+ws.routes=applyReviewedSections(ws.routes,reviewedSections);
 
 // Legitimate exact-duplicate consolidation reduced 601+ workspaces to 598.
 // Preserve a hard safety floor while allowing the canonical deduplicated inventory.
@@ -45,7 +48,7 @@ const generatedRouteSource=id=>{
   const digest=crypto.createHash('sha256').update(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')).digest('hex').slice(0,12);
   return './data/generated/routes/'+id+'.json?v='+digest;
 };
-const signedRouteSource=id=>stationSignOverrides[id]||['line-99814','line-99815'].includes(id)?generatedRouteSource(id):files.get(id);
+const signedRouteSource=id=>reviewedSections.has(id)||stationSignOverrides[id]||['line-99814','line-99815'].includes(id)?generatedRouteSource(id):files.get(id);
 const honanchoBranch=ws.routes.find(r=>r.id==='line-28002-honancho-branch');
 const honanchoExtraStations=(honanchoBranch?.stations||[]).filter(station=>String(station.id)!=='station-003643');
 const passengerStations=r=>r.id==='line-28002'?[...(r.stations||[]),...honanchoExtraStations]:(r.stations||[]);
