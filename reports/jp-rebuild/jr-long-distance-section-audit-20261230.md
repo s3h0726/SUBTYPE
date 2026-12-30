@@ -26,3 +26,5 @@ San’in source: user map screenshot (dominant solid blue RGB 0,61,140, #003D8C)
 - **Iida, Kansai, Kisei, Hachiko, Joban, Shinetsu, Hakodate, Muroran, Ebino, Fukuhoku Yutaka, Kagoshima, Chikuhi, Nippo, Kishin, Tokaido, Sanyo/Kobe:** Structure and endpoint inventories reviewed; no new speculative partitions. Structural inspection is not full timetable/line-color proof. Existing physical/operational branch distinctions and transfers retained.
 
 Sanyo reference: [NamuWiki line overview](https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0), [JR West current Okayama area map](https://www.jr-odekake.net/station/pdf/oka.pdf), [Hiroshima area map](https://www.jr-odekake.net/eki/pdf/cnh.pdf).
+
+Eight obsolete directional card choices (524, 799, Kounotori 1, Kounotori 300 on 11616) are retired *only from that card* in the regression snapshot because their train ends at Kinosaki Onsen, the new eastern endpoint of the green A section. Original editable catalog keys remain and all their journeys are available on the purple E card. Reviewed timetable source is rebuilt with the merged physical leg.
