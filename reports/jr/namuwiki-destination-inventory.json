@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T15:39:09.355Z",
+  "generatedAt": "2026-12-30T15:45:07.932Z",
   "scope": "all six JR passenger companies",
   "sourcePolicy": "Namu wiki pages verified only where explicitly linked. Other cards are validated against physical station IDs and catalog; no invented verification.",
   "caveats": "Route section != train service destination. Actual departure terminus may differ from section boundary; not all TrainLCD patterns are current. No fabricated tracks, no unlocking broken services.",
   "counts": {
-    "cards": 225,
+    "cards": 228,
     "sourceBacked": 9,
     "sourceMismatch": 0,
     "titleRangeMismatch": 0,
@@ -29,18 +29,18 @@
       "titleRangeMismatch": 0,
       "sourceBacked": 3,
       "sourceMismatch": 0,
-      "catalogPatterns": 69,
-      "uniqueDestinations": 84,
+      "catalogPatterns": 70,
+      "uniqueDestinations": 86,
       "routeBlocked": 1
     },
     "jr-west": {
-      "totalCards": 64,
-      "titleRangeChecked": 18,
+      "totalCards": 67,
+      "titleRangeChecked": 21,
       "titleRangeMismatch": 0,
       "sourceBacked": 3,
       "sourceMismatch": 0,
-      "catalogPatterns": 307,
-      "uniqueDestinations": 312,
+      "catalogPatterns": 308,
+      "uniqueDestinations": 319,
       "routeBlocked": 0
     },
     "jr-hokkaido": {
@@ -5888,33 +5888,65 @@
     {
       "id": "line-11609",
       "operatorId": "jr-west",
-      "ja": "山陽本線(姫路～岡山)",
-      "ko": "산요 본선 (히메지~오카야마)",
+      "ja": "山陽本線(姫路～上郡)",
+      "ko": "산요 본선(히메지~카미고리)",
       "first": {
         "id": "station-1160821",
         "ja": "姫路",
         "ko": "히메지"
       },
       "last": {
-        "id": "station-1160917",
-        "ja": "岡山",
-        "ko": "오카야마"
+        "id": "station-1160907",
+        "ja": "上郡",
+        "ko": "카미고리"
       },
-      "stationCount": 20,
+      "stationCount": 9,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
         "姫路",
-        "岡山"
+        "上郡"
       ],
       "titleKoEndpoints": [
         "히메지",
+        "카미고리"
+      ],
+      "titleJaMatchesStops": true,
+      "titleKoMatchesStops": true,
+      "wiki": null,
+      "editorTitleOverride": "산요 본선(히메지~카미고리)",
+      "issues": []
+    },
+    {
+      "id": "line-11609-s",
+      "operatorId": "jr-west",
+      "ja": "山陽本線(上郡～岡山)",
+      "ko": "산요 본선(카미고리~오카야마)",
+      "first": {
+        "id": "station-1160907",
+        "ja": "上郡",
+        "ko": "카미고리"
+      },
+      "last": {
+        "id": "station-1160917",
+        "ja": "岡山",
+        "ko": "오카야마"
+      },
+      "stationCount": 12,
+      "geometryReady": true,
+      "playable": true,
+      "titleJaEndpoints": [
+        "上郡",
+        "岡山"
+      ],
+      "titleKoEndpoints": [
+        "카미고리",
         "오카야마"
       ],
       "titleJaMatchesStops": true,
       "titleKoMatchesStops": true,
       "wiki": null,
-      "editorTitleOverride": "산요 본선 (히메지~오카야마)",
+      "editorTitleOverride": "산요 본선(카미고리~오카야마)",
       "issues": []
     },
     {
@@ -5978,71 +6010,135 @@
       "titleJaMatchesStops": true,
       "titleKoMatchesStops": true,
       "wiki": null,
-      "editorTitleOverride": null,
+      "editorTitleOverride": "산요 본선(이와쿠니~시모노세키)",
       "issues": []
     },
     {
       "id": "line-11611",
       "operatorId": "jr-west",
-      "ja": "山陽本線(三原～岩国)",
-      "ko": "산요 본선(미하라~이와쿠니)",
+      "ja": "山陽本線(糸崎～広島)",
+      "ko": "산요 본선(이토자키~히로시마)",
       "first": {
-        "id": "station-1161020",
-        "ja": "三原",
-        "ko": "미하라"
+        "id": "station-1161019",
+        "ja": "糸崎",
+        "ko": "이토자키"
+      },
+      "last": {
+        "id": "station-1161115",
+        "ja": "広島",
+        "ko": "히로시마"
+      },
+      "stationCount": 17,
+      "geometryReady": true,
+      "playable": true,
+      "titleJaEndpoints": [
+        "糸崎",
+        "広島"
+      ],
+      "titleKoEndpoints": [
+        "이토자키",
+        "히로시마"
+      ],
+      "titleJaMatchesStops": true,
+      "titleKoMatchesStops": true,
+      "wiki": null,
+      "editorTitleOverride": "산요 본선(이토자키~히로시마)",
+      "issues": []
+    },
+    {
+      "id": "line-11611-r",
+      "operatorId": "jr-west",
+      "ja": "山陽本線(広島～岩国)",
+      "ko": "산요 본선(히로시마~이와쿠니)",
+      "first": {
+        "id": "station-1161115",
+        "ja": "広島",
+        "ko": "히로시마"
       },
       "last": {
         "id": "station-1161128",
         "ja": "岩国",
         "ko": "이와쿠니"
       },
-      "stationCount": 31,
+      "stationCount": 16,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
-        "三原",
+        "広島",
         "岩国"
       ],
       "titleKoEndpoints": [
-        "미하라",
+        "히로시마",
         "이와쿠니"
       ],
       "titleJaMatchesStops": true,
       "titleKoMatchesStops": true,
       "wiki": null,
-      "editorTitleOverride": null,
+      "editorTitleOverride": "산요 본선(히로시마~이와쿠니)",
       "issues": []
     },
     {
       "id": "line-11610",
       "operatorId": "jr-west",
-      "ja": "山陽本線(岡山～三原)",
-      "ko": "산요 본선(오카야마~미하라)",
+      "ja": "山陽本線(岡山～福山)",
+      "ko": "산요 본선(오카야마~후쿠야마)",
       "first": {
         "id": "station-1160917",
         "ja": "岡山",
         "ko": "오카야마"
       },
       "last": {
-        "id": "station-1161020",
-        "ja": "三原",
-        "ko": "미하라"
+        "id": "station-1161014",
+        "ja": "福山",
+        "ko": "후쿠야마"
       },
-      "stationCount": 20,
+      "stationCount": 14,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
         "岡山",
-        "三原"
+        "福山"
       ],
       "titleKoEndpoints": [
         "오카야마",
-        "미하라"
+        "후쿠야마"
       ],
       "titleJaMatchesStops": true,
       "titleKoMatchesStops": true,
       "wiki": null,
-      "editorTitleOverride": null,
+      "editorTitleOverride": "산요 본선(오카야마~후쿠야마)",
+      "issues": []
+    },
+    {
+      "id": "line-11610-x",
+      "operatorId": "jr-west",
+      "ja": "山陽本線(福山～糸崎)",
+      "ko": "산요 본선(후쿠야마~이토자키)",
+      "first": {
+        "id": "station-1161014",
+        "ja": "福山",
+        "ko": "후쿠야마"
+      },
+      "last": {
+        "id": "station-1161019",
+        "ja": "糸崎",
+        "ko": "이토자키"
+      },
+      "stationCount": 6,
+      "geometryReady": true,
+      "playable": true,
+      "titleJaEndpoints": [
+        "福山",
+        "糸崎"
+      ],
+      "titleKoEndpoints": [
+        "후쿠야마",
+        "이토자키"
+      ],
+      "titleJaMatchesStops": true,
+      "titleKoMatchesStops": true,
+      "wiki": null,
+      "editorTitleOverride": "산요 본선(후쿠야마~이토자키)",
       "issues": []
     },
     {
