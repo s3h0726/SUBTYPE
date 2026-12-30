@@ -77,8 +77,8 @@
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
     },
-    "code": "",
-    "lineColor": "#878DDC",
+    "code": "E",
+    "lineColor": "#7A87C1",
     "symbolAsset": null,
     "symbolMeta": {
       "asset": null,
@@ -102,7 +102,11 @@
     "services": [],
     "throughServiceIds": [],
     "throughOperations": [],
-    "routeInfo": null,
+    "routeInfo": {
+      "lineSymbol": "E",
+      "brandingSection": "京都～城崎温泉",
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0"
+    },
     "stations": [
       {
         "id": "station-1160120",
@@ -3072,6 +3076,14 @@
         "status": "REVIEW_REQUIRED",
         "canonicalPolicy": "namuwiki",
         "normalizationBatch": "2026-10-07-line-koreanization"
+      },
+      "routeBoundary": {
+        "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0",
+        "verifiedDate": "2026-12-30",
+        "startJa": "京都",
+        "endJa": "園部",
+        "verified": true,
+        "official": "https://www.jr-odekake.net/eki/pdf/san.pdf"
       }
     },
     "dataKind": "physicalRoute",

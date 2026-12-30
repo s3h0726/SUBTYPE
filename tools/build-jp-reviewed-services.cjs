@@ -51,7 +51,9 @@ for(const rule of sources.patterns){
  const evidence=rule.trains?Object.values(rule.trains).flat():[forward,reverse].filter(Boolean);
  for(const ref of evidence)assert(sources.sources[ref.split(':')[0]],id+' '+ref);
  const entry={id,type,segments,directions,...(rule.color?{color:rule.color}:{}),evidence,...(rule.trains?{trains:rule.trains}:{})};
- for(const {lineCode} of segments)lines[lineCode].patterns.push(entry);
+ // Keep editor service IDs from the former physical card even when its current
+ // section no longer carries the train; card bindings below hide stale choices.
+ for(const lineCode of new Set([...segments.map(s=>s.lineCode),...(rule.legacyCardCodes||[])]))lines[lineCode].patterns.push(entry);
 }
 for(let n=1;n<=28;n++)assert(trainRefs.has('kounotori'+n),'missing Kounotori '+n);
 // Use the passenger line of the selected card. Do not propagate a JR Central

@@ -6110,7 +6110,6 @@ const japanRouteCompanies = new Map([
   ['line-11409', ['jr-east','jr-west']], // 南小谷
   ['line-11710', ['jr-west','jr-shikoku']], // 児島
   // https://www.hapi-line.co.jp/route/ and https://www.ishikawa-railway.jp/
-  ['line-11415', ['jr-west','hapi-line-fukui','irishikawatetsudo']], // 敦賀, 大聖寺
   ['line-11421', ['jr-west','hapi-line-fukui']], // 福井〜越前花堂
   // https://www.shinanorailway.co.jp/corporate/docs/company2025.pdf
   ['line-11407', ['jr-east','shinanotetsudo']], // 長野〜豊野
@@ -6123,7 +6122,7 @@ const japanRouteCompanies = new Map([
   ['line-11808', ['jr-shikoku','tosakuroshiotetsudo']], // 窪川〜若井
 ]);
 
-// Hapi Line has no standalone route in the lightweight catalog.
+// Names for shared passenger-route operators; Hapi and IR also have standalone cards.
 const japanCompanyNames = new Map([
   ['hapi-line-fukui', {ko:'하피라인 후쿠이',ja:'ハピラインふくい',en:'Hapi-Line Fukui'}],
   ['jr-east', {ko:'JR 동일본',ja:'JR東日本',en:'JR East'}],

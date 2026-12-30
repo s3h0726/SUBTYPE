@@ -22,3 +22,5 @@ assert.equal(stop(route('line-99620'),osaka).ja,'西梅田');
 assert.equal(stop(route('line-34001'),osaka).ja,'大阪梅田');
 assert.equal(stop(route('line-99619'),osaka).stationMasterId,osaka);
 console.log('PASS: independently named stations keep the shared transfer identity');
+
+require('./test-jr-long-distance-sections.cjs');
