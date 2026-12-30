@@ -99,7 +99,7 @@ compile('osaka-underground','11641',[stops('11641')[0],stops('11623')[9],stops('
 compile('osaka-loop','11623',stops('11623')[1:]+stops('11623')[:1],'大阪環状線 関西線',west)
 compile('yamanote-west','11302',stops('11302')[24:]+stops('11302')[:24],'山手線 東海道線 東北線',east,{'上野':(35.71439,139.77664)})
 compile('koizumi','21012',[stops('21012')[4]]+stops('21012')[:6:-1],'小泉線','東武鉄道')
-compile('senseki-link','11231',[stops('11231')[49],stops('11222')[17]],'東北線',east)
+compile('senseki-link','11231',[next(s for s in stops('11231') if s['ja']=='塩釜'),stops('11222')[17]],'東北線',east)
 compile('sotetsu-jr','11308',[stops('29003')[1],stops('11308')[4],stops('11308')[3],stops('11321')[0]],'東海道線 山手線',east)
 compile('yumes','99621',[platform('010188','유메시마','ゆめしま','Yumeshima'),stops('99621')[0]],'4号線(中央線)','大阪市高速電気軌道')
 compile('minoh','99614',[platform('010183','미노카야노','みのおかやの','Minoh-kayano'),platform('010184','미노센바한다이마에','みのおせんばはんだいまえ','Minoh-semba-handai-mae'),stops('99614')[0]],'南北線','北大阪急行電鉄')

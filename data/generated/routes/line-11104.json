@@ -57,10 +57,10 @@
       }
     },
     "line": {
-      "ja": "室蘭本線(長万部・室蘭～苫小牧)",
-      "kana": "むろらんほんせん(ちょうまんぶ・むろらん～とまこまい)",
-      "ko": "무로란 본선(오샤만베·무로란~토마코마이)",
-      "en": "Muroran Main Line (Oshamambe･Muroran–Tomakomai)"
+      "ja": "室蘭本線(長万部～苫小牧)",
+      "kana": "むろらんほんせん(おしゃまんべ～とまこまい)",
+      "ko": "무로란 본선(오샤만베~토마코마이)",
+      "en": "Muroran Main Line (Oshamambe–Tomakomai)"
     },
     "koreanNameSource": {
       "family": "namuwiki",
@@ -77,8 +77,8 @@
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
     },
-    "code": "",
-    "lineColor": "#0072BC",
+    "code": "H",
+    "lineColor": "#036FC2",
     "symbolAsset": null,
     "symbolMeta": {
       "asset": null,
@@ -102,7 +102,11 @@
     "services": [],
     "throughServiceIds": [],
     "throughOperations": [],
-    "routeInfo": null,
+    "routeInfo": {
+      "physicalBranchNameJa": null,
+      "source": "https://www.jrhokkaido.co.jp/corporate/company/com_02.html",
+      "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"
+    },
     "stations": [
       {
         "id": "station-1110138",
@@ -675,158 +679,6 @@
         "coordinateSource": "line-track-geometry"
       },
       {
-        "id": "station-1110416",
-        "internalId": "station-1110416",
-        "stationMasterId": "station-1110416",
-        "sourceId": "station-1110416",
-        "ja": "室蘭",
-        "kana": "むろらん",
-        "ko": "무로란",
-        "romaji": "Muroran",
-        "koAliases": [],
-        "latitude": 42.3179,
-        "longitude": 140.97581,
-        "order": 16,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 室蘭駅 무로란 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 594,
-        "coordinateSource": "line-track-geometry"
-      },
-      {
-        "id": "station-1110417",
-        "internalId": "station-1110417",
-        "stationMasterId": "station-1110417",
-        "sourceId": "station-1110417",
-        "ja": "母恋",
-        "kana": "ははこい",
-        "ko": "하하코이",
-        "romaji": "Hahakoi",
-        "koAliases": [],
-        "latitude": 42.3173,
-        "longitude": 140.98975,
-        "order": 17,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 母恋駅 하하코이 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 601,
-        "coordinateSource": "line-track-geometry"
-      },
-      {
-        "id": "station-1110418",
-        "internalId": "station-1110418",
-        "stationMasterId": "station-1110418",
-        "sourceId": "station-1110418",
-        "ja": "御崎",
-        "kana": "おんざき",
-        "ko": "온자키",
-        "romaji": "Onzaki",
-        "koAliases": [],
-        "latitude": 42.32896,
-        "longitude": 140.99385,
-        "order": 18,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 御崎駅 온자키 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 630,
-        "coordinateSource": "line-track-geometry"
-      },
-      {
-        "id": "station-1110419",
-        "internalId": "station-1110419",
-        "stationMasterId": "station-1110419",
-        "sourceId": "station-1110419",
-        "ja": "輪西",
-        "kana": "わにし",
-        "ko": "와니시",
-        "romaji": "Wanishi",
-        "koAliases": [],
-        "latitude": 42.33377,
-        "longitude": 141.00588,
-        "order": 19,
-        "officialCode": "",
-        "stationCode": "",
-        "hasOfficialStationCode": false,
-        "stationCodeSource": {
-          "type": "none",
-          "url": "",
-          "verified": false,
-          "confidence": null,
-          "status": "NO_OFFICIAL_CODE"
-        },
-        "distanceKm": null,
-        "location": null,
-        "transfers": [],
-        "serviceStops": null,
-        "koSource": "namuwiki-unresolved",
-        "koSourceUrl": "",
-        "koSearchReference": "site:namu.wiki 輪西駅 와니시 역",
-        "sourceAccess": "blocked",
-        "namuwikiStatus": "access-blocked",
-        "koVerified": false,
-        "koConfidence": "LOW",
-        "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 646,
-        "coordinateSource": "line-track-geometry"
-      },
-      {
         "id": "station-1110420",
         "internalId": "station-1110420",
         "stationMasterId": "station-1110420",
@@ -838,7 +690,7 @@
         "koAliases": [],
         "latitude": 42.35007,
         "longitude": 141.02754,
-        "order": 20,
+        "order": 16,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -861,7 +713,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 736,
+        "geometryIndex": 569,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -876,7 +728,7 @@
         "koAliases": [],
         "latitude": 42.35954,
         "longitude": 141.04274,
-        "order": 21,
+        "order": 17,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -899,7 +751,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 748,
+        "geometryIndex": 581,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -914,7 +766,7 @@
         "koAliases": [],
         "latitude": 42.41015,
         "longitude": 141.1079,
-        "order": 22,
+        "order": 18,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -937,7 +789,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 790,
+        "geometryIndex": 623,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -952,7 +804,7 @@
         "koAliases": [],
         "latitude": 42.44191,
         "longitude": 141.15702,
-        "order": 23,
+        "order": 19,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -975,7 +827,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 821,
+        "geometryIndex": 654,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -990,7 +842,7 @@
         "koAliases": [],
         "latitude": 42.45273,
         "longitude": 141.18207,
-        "order": 24,
+        "order": 20,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1013,7 +865,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 838,
+        "geometryIndex": 671,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1028,7 +880,7 @@
         "koAliases": [],
         "latitude": 42.46449,
         "longitude": 141.21454,
-        "order": 25,
+        "order": 21,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1051,7 +903,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 858,
+        "geometryIndex": 691,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1066,7 +918,7 @@
         "koAliases": [],
         "latitude": 42.49219,
         "longitude": 141.2591,
-        "order": 26,
+        "order": 22,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1089,7 +941,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 881,
+        "geometryIndex": 714,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1104,7 +956,7 @@
         "koAliases": [],
         "latitude": 42.50926,
         "longitude": 141.28648,
-        "order": 27,
+        "order": 23,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1127,7 +979,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 890,
+        "geometryIndex": 723,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1142,7 +994,7 @@
         "koAliases": [],
         "latitude": 42.52084,
         "longitude": 141.30523,
-        "order": 28,
+        "order": 24,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1165,7 +1017,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 896,
+        "geometryIndex": 729,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1180,7 +1032,7 @@
         "koAliases": [],
         "latitude": 42.55551,
         "longitude": 141.36124,
-        "order": 29,
+        "order": 25,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1203,7 +1055,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 914,
+        "geometryIndex": 747,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1218,7 +1070,7 @@
         "koAliases": [],
         "latitude": 42.57888,
         "longitude": 141.41727,
-        "order": 30,
+        "order": 26,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1241,7 +1093,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 931,
+        "geometryIndex": 764,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1256,7 +1108,7 @@
         "koAliases": [],
         "latitude": 42.60237,
         "longitude": 141.48669,
-        "order": 31,
+        "order": 27,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1279,7 +1131,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 944,
+        "geometryIndex": 777,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1294,7 +1146,7 @@
         "koAliases": [],
         "latitude": 42.62237,
         "longitude": 141.54561,
-        "order": 32,
+        "order": 28,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1317,7 +1169,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 966,
+        "geometryIndex": 799,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1332,7 +1184,7 @@
         "koAliases": [],
         "latitude": 42.63041,
         "longitude": 141.56951,
-        "order": 33,
+        "order": 29,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1355,7 +1207,7 @@
         "koVerified": false,
         "koConfidence": "LOW",
         "koReviewStatus": "REVIEW_REQUIRED",
-        "geometryIndex": 975,
+        "geometryIndex": 808,
         "coordinateSource": "line-track-geometry"
       },
       {
@@ -1370,7 +1222,7 @@
         "koAliases": [],
         "latitude": 42.63963,
         "longitude": 141.59679,
-        "order": 34,
+        "order": 30,
         "officialCode": "",
         "stationCode": "",
         "hasOfficialStationCode": false,
@@ -1393,7 +1245,7 @@
         "koVerified": false,
         "koConfidence": "HIGH",
         "koReviewStatus": "ARTICLE_REVIEW_REQUIRED",
-        "geometryIndex": 986,
+        "geometryIndex": 819,
         "coordinateSource": "line-track-geometry"
       }
     ],
@@ -3487,16 +3339,36 @@
         140.97894
       ],
       [
+        42.35876,
+        140.98113
+      ],
+      [
         42.35877,
         140.98167
+      ],
+      [
+        42.35878,
+        140.98218
       ],
       [
         42.35875,
         140.98252
       ],
       [
+        42.35855,
+        140.98324
+      ],
+      [
         42.35836,
         140.98364
+      ],
+      [
+        42.35807,
+        140.98409
+      ],
+      [
+        42.35775,
+        140.98448
       ],
       [
         42.35763,
@@ -3515,6 +3387,14 @@
         140.98767
       ],
       [
+        42.35497,
+        140.98817
+      ],
+      [
+        42.35478,
+        140.98859
+      ],
+      [
         42.35449,
         140.9897
       ],
@@ -3527,8 +3407,16 @@
         140.99289
       ],
       [
+        42.35363,
+        140.99417
+      ],
+      [
         42.35359,
         140.99434
+      ],
+      [
+        42.35321,
+        140.99573
       ],
       [
         42.35311,
@@ -3543,12 +3431,32 @@
         140.99888
       ],
       [
+        42.35309,
+        141.00028
+      ],
+      [
         42.35301,
         141.00113
       ],
       [
+        42.3528,
+        141.00213
+      ],
+      [
+        42.35248,
+        141.003
+      ],
+      [
         42.35204,
         141.00401
+      ],
+      [
+        42.35156,
+        141.00512
+      ],
+      [
+        42.35083,
+        141.00683
       ],
       [
         42.35076,
@@ -3571,12 +3479,20 @@
         141.01661
       ],
       [
+        42.34614,
+        141.01763
+      ],
+      [
         42.34599,
         141.01808
       ],
       [
         42.34593,
         141.01837
+      ],
+      [
+        42.34587,
+        141.01879
       ],
       [
         42.34587,
@@ -3587,748 +3503,16 @@
         141.02004
       ],
       [
-        42.34541,
-        141.02076
+        42.34604,
+        141.02042
       ],
       [
-        42.34299,
-        141.01857
+        42.34624,
+        141.021
       ],
       [
-        42.34248,
-        141.01812
-      ],
-      [
-        42.33892,
-        141.01491
-      ],
-      [
-        42.33835,
-        141.01437
-      ],
-      [
-        42.33691,
-        141.0124
-      ],
-      [
-        42.33585,
-        141.01074
-      ],
-      [
-        42.33441,
-        141.00815
-      ],
-      [
-        42.33402,
-        141.00701
-      ],
-      [
-        42.33377,
-        141.00588
-      ],
-      [
-        42.33371,
-        141.00548
-      ],
-      [
-        42.33367,
-        141.0045
-      ],
-      [
-        42.33367,
-        141.00446
-      ],
-      [
-        42.33375,
-        141.00322
-      ],
-      [
-        42.33435,
-        141.0003
-      ],
-      [
-        42.33498,
-        140.99743
-      ],
-      [
-        42.3352,
-        140.99633
-      ],
-      [
-        42.33518,
-        140.99432
-      ],
-      [
-        42.33484,
-        140.99314
-      ],
-      [
-        42.3342,
-        140.99223
-      ],
-      [
-        42.33345,
-        140.99162
-      ],
-      [
-        42.33259,
-        140.99136
-      ],
-      [
-        42.33177,
-        140.99141
-      ],
-      [
-        42.33072,
-        140.99208
-      ],
-      [
-        42.32999,
-        140.99284
-      ],
-      [
-        42.32896,
-        140.99385
-      ],
-      [
-        42.32853,
-        140.99429
-      ],
-      [
-        42.32763,
-        140.99507
-      ],
-      [
-        42.32718,
-        140.99532
-      ],
-      [
-        42.32584,
-        140.99594
-      ],
-      [
-        42.32529,
-        140.99602
-      ],
-      [
-        42.32323,
-        140.99624
-      ],
-      [
-        42.32245,
-        140.99634
-      ],
-      [
-        42.32123,
-        140.99628
-      ],
-      [
-        42.32002,
-        140.99554
-      ],
-      [
-        42.31989,
-        140.99545
-      ],
-      [
-        42.31868,
-        140.9945
-      ],
-      [
-        42.31783,
-        140.99337
-      ],
-      [
-        42.31758,
-        140.99271
-      ],
-      [
-        42.31744,
-        140.99218
-      ],
-      [
-        42.31731,
-        140.99097
-      ],
-      [
-        42.31728,
-        140.98873
-      ],
-      [
-        42.31729,
-        140.98641
-      ],
-      [
-        42.3173,
-        140.98434
-      ],
-      [
-        42.31729,
-        140.98086
-      ],
-      [
-        42.31744,
-        140.97823
-      ],
-      [
-        42.31762,
-        140.97727
-      ],
-      [
-        42.3179,
-        140.97581
-      ],
-      [
-        42.31762,
-        140.97727
-      ],
-      [
-        42.31744,
-        140.97823
-      ],
-      [
-        42.31729,
-        140.98086
-      ],
-      [
-        42.3173,
-        140.98434
-      ],
-      [
-        42.31729,
-        140.98641
-      ],
-      [
-        42.31728,
-        140.98873
-      ],
-      [
-        42.3173,
-        140.98975
-      ],
-      [
-        42.31728,
-        140.98873
-      ],
-      [
-        42.31729,
-        140.98641
-      ],
-      [
-        42.3173,
-        140.98434
-      ],
-      [
-        42.31729,
-        140.98086
-      ],
-      [
-        42.31744,
-        140.97823
-      ],
-      [
-        42.31762,
-        140.97727
-      ],
-      [
-        42.3179,
-        140.97581
-      ],
-      [
-        42.31762,
-        140.97727
-      ],
-      [
-        42.31744,
-        140.97823
-      ],
-      [
-        42.31729,
-        140.98086
-      ],
-      [
-        42.3173,
-        140.98434
-      ],
-      [
-        42.31729,
-        140.98641
-      ],
-      [
-        42.31728,
-        140.98873
-      ],
-      [
-        42.31731,
-        140.99097
-      ],
-      [
-        42.31744,
-        140.99218
-      ],
-      [
-        42.31758,
-        140.99271
-      ],
-      [
-        42.31783,
-        140.99337
-      ],
-      [
-        42.31868,
-        140.9945
-      ],
-      [
-        42.31989,
-        140.99545
-      ],
-      [
-        42.32002,
-        140.99554
-      ],
-      [
-        42.32123,
-        140.99628
-      ],
-      [
-        42.32245,
-        140.99634
-      ],
-      [
-        42.32323,
-        140.99624
-      ],
-      [
-        42.32529,
-        140.99602
-      ],
-      [
-        42.32584,
-        140.99594
-      ],
-      [
-        42.32718,
-        140.99532
-      ],
-      [
-        42.32763,
-        140.99507
-      ],
-      [
-        42.32853,
-        140.99429
-      ],
-      [
-        42.32896,
-        140.99385
-      ],
-      [
-        42.32999,
-        140.99284
-      ],
-      [
-        42.33072,
-        140.99208
-      ],
-      [
-        42.33177,
-        140.99141
-      ],
-      [
-        42.33259,
-        140.99136
-      ],
-      [
-        42.33345,
-        140.99162
-      ],
-      [
-        42.3342,
-        140.99223
-      ],
-      [
-        42.33484,
-        140.99314
-      ],
-      [
-        42.33518,
-        140.99432
-      ],
-      [
-        42.3352,
-        140.99633
-      ],
-      [
-        42.33498,
-        140.99743
-      ],
-      [
-        42.33435,
-        141.0003
-      ],
-      [
-        42.33375,
-        141.00322
-      ],
-      [
-        42.33367,
-        141.00446
-      ],
-      [
-        42.33367,
-        141.0045
-      ],
-      [
-        42.33371,
-        141.00548
-      ],
-      [
-        42.33377,
-        141.00588
-      ],
-      [
-        42.33371,
-        141.00548
-      ],
-      [
-        42.33367,
-        141.0045
-      ],
-      [
-        42.33367,
-        141.00446
-      ],
-      [
-        42.33375,
-        141.00322
-      ],
-      [
-        42.33435,
-        141.0003
-      ],
-      [
-        42.33498,
-        140.99743
-      ],
-      [
-        42.3352,
-        140.99633
-      ],
-      [
-        42.33518,
-        140.99432
-      ],
-      [
-        42.33484,
-        140.99314
-      ],
-      [
-        42.3342,
-        140.99223
-      ],
-      [
-        42.33345,
-        140.99162
-      ],
-      [
-        42.33259,
-        140.99136
-      ],
-      [
-        42.33177,
-        140.99141
-      ],
-      [
-        42.33072,
-        140.99208
-      ],
-      [
-        42.32999,
-        140.99284
-      ],
-      [
-        42.32896,
-        140.99385
-      ],
-      [
-        42.32853,
-        140.99429
-      ],
-      [
-        42.32763,
-        140.99507
-      ],
-      [
-        42.32718,
-        140.99532
-      ],
-      [
-        42.32584,
-        140.99594
-      ],
-      [
-        42.32529,
-        140.99602
-      ],
-      [
-        42.32323,
-        140.99624
-      ],
-      [
-        42.32245,
-        140.99634
-      ],
-      [
-        42.32123,
-        140.99628
-      ],
-      [
-        42.32002,
-        140.99554
-      ],
-      [
-        42.31989,
-        140.99545
-      ],
-      [
-        42.31868,
-        140.9945
-      ],
-      [
-        42.31783,
-        140.99337
-      ],
-      [
-        42.31758,
-        140.99271
-      ],
-      [
-        42.31744,
-        140.99218
-      ],
-      [
-        42.31731,
-        140.99097
-      ],
-      [
-        42.31728,
-        140.98873
-      ],
-      [
-        42.31729,
-        140.98641
-      ],
-      [
-        42.3173,
-        140.98434
-      ],
-      [
-        42.31729,
-        140.98086
-      ],
-      [
-        42.31744,
-        140.97823
-      ],
-      [
-        42.31762,
-        140.97727
-      ],
-      [
-        42.3179,
-        140.97581
-      ],
-      [
-        42.31762,
-        140.97727
-      ],
-      [
-        42.31744,
-        140.97823
-      ],
-      [
-        42.31729,
-        140.98086
-      ],
-      [
-        42.3173,
-        140.98434
-      ],
-      [
-        42.31729,
-        140.98641
-      ],
-      [
-        42.31728,
-        140.98873
-      ],
-      [
-        42.3173,
-        140.98975
-      ],
-      [
-        42.31731,
-        140.99097
-      ],
-      [
-        42.31744,
-        140.99218
-      ],
-      [
-        42.31758,
-        140.99271
-      ],
-      [
-        42.31783,
-        140.99337
-      ],
-      [
-        42.31868,
-        140.9945
-      ],
-      [
-        42.31989,
-        140.99545
-      ],
-      [
-        42.32002,
-        140.99554
-      ],
-      [
-        42.32123,
-        140.99628
-      ],
-      [
-        42.32245,
-        140.99634
-      ],
-      [
-        42.32323,
-        140.99624
-      ],
-      [
-        42.32529,
-        140.99602
-      ],
-      [
-        42.32584,
-        140.99594
-      ],
-      [
-        42.32718,
-        140.99532
-      ],
-      [
-        42.32763,
-        140.99507
-      ],
-      [
-        42.32853,
-        140.99429
-      ],
-      [
-        42.32896,
-        140.99385
-      ],
-      [
-        42.32999,
-        140.99284
-      ],
-      [
-        42.33072,
-        140.99208
-      ],
-      [
-        42.33177,
-        140.99141
-      ],
-      [
-        42.33259,
-        140.99136
-      ],
-      [
-        42.33345,
-        140.99162
-      ],
-      [
-        42.3342,
-        140.99223
-      ],
-      [
-        42.33484,
-        140.99314
-      ],
-      [
-        42.33518,
-        140.99432
-      ],
-      [
-        42.3352,
-        140.99633
-      ],
-      [
-        42.33498,
-        140.99743
-      ],
-      [
-        42.33435,
-        141.0003
-      ],
-      [
-        42.33375,
-        141.00322
-      ],
-      [
-        42.33367,
-        141.00446
-      ],
-      [
-        42.33367,
-        141.0045
-      ],
-      [
-        42.33371,
-        141.00548
-      ],
-      [
-        42.33377,
-        141.00588
-      ],
-      [
-        42.33402,
-        141.00701
-      ],
-      [
-        42.33441,
-        141.00815
-      ],
-      [
-        42.33585,
-        141.01074
-      ],
-      [
-        42.33691,
-        141.0124
-      ],
-      [
-        42.33835,
-        141.01437
-      ],
-      [
-        42.33892,
-        141.01491
-      ],
-      [
-        42.34248,
-        141.01812
-      ],
-      [
-        42.34299,
-        141.01857
-      ],
-      [
-        42.34541,
-        141.02076
+        42.34651,
+        141.02157
       ],
       [
         42.34678,
@@ -7602,23 +6786,43 @@
       },
       {
         "fromStationId": "station-1110415",
-        "toStationId": "station-1110416",
+        "toStationId": "station-1110420",
         "geometry": [
           [
             42.35875,
             140.97894
           ],
           [
+            42.35876,
+            140.98113
+          ],
+          [
             42.35877,
             140.98167
+          ],
+          [
+            42.35878,
+            140.98218
           ],
           [
             42.35875,
             140.98252
           ],
           [
+            42.35855,
+            140.98324
+          ],
+          [
             42.35836,
             140.98364
+          ],
+          [
+            42.35807,
+            140.98409
+          ],
+          [
+            42.35775,
+            140.98448
           ],
           [
             42.35763,
@@ -7637,6 +6841,14 @@
             140.98767
           ],
           [
+            42.35497,
+            140.98817
+          ],
+          [
+            42.35478,
+            140.98859
+          ],
+          [
             42.35449,
             140.9897
           ],
@@ -7649,8 +6861,16 @@
             140.99289
           ],
           [
+            42.35363,
+            140.99417
+          ],
+          [
             42.35359,
             140.99434
+          ],
+          [
+            42.35321,
+            140.99573
           ],
           [
             42.35311,
@@ -7665,12 +6885,32 @@
             140.99888
           ],
           [
+            42.35309,
+            141.00028
+          ],
+          [
             42.35301,
             141.00113
           ],
           [
+            42.3528,
+            141.00213
+          ],
+          [
+            42.35248,
+            141.003
+          ],
+          [
             42.35204,
             141.00401
+          ],
+          [
+            42.35156,
+            141.00512
+          ],
+          [
+            42.35083,
+            141.00683
           ],
           [
             42.35076,
@@ -7693,12 +6933,20 @@
             141.01661
           ],
           [
+            42.34614,
+            141.01763
+          ],
+          [
             42.34599,
             141.01808
           ],
           [
             42.34593,
             141.01837
+          ],
+          [
+            42.34587,
+            141.01879
           ],
           [
             42.34587,
@@ -7709,796 +6957,16 @@
             141.02004
           ],
           [
-            42.34541,
-            141.02076
+            42.34604,
+            141.02042
           ],
           [
-            42.34299,
-            141.01857
+            42.34624,
+            141.021
           ],
           [
-            42.34248,
-            141.01812
-          ],
-          [
-            42.33892,
-            141.01491
-          ],
-          [
-            42.33835,
-            141.01437
-          ],
-          [
-            42.33691,
-            141.0124
-          ],
-          [
-            42.33585,
-            141.01074
-          ],
-          [
-            42.33441,
-            141.00815
-          ],
-          [
-            42.33402,
-            141.00701
-          ],
-          [
-            42.33377,
-            141.00588
-          ],
-          [
-            42.33371,
-            141.00548
-          ],
-          [
-            42.33367,
-            141.0045
-          ],
-          [
-            42.33367,
-            141.00446
-          ],
-          [
-            42.33375,
-            141.00322
-          ],
-          [
-            42.33435,
-            141.0003
-          ],
-          [
-            42.33498,
-            140.99743
-          ],
-          [
-            42.3352,
-            140.99633
-          ],
-          [
-            42.33518,
-            140.99432
-          ],
-          [
-            42.33484,
-            140.99314
-          ],
-          [
-            42.3342,
-            140.99223
-          ],
-          [
-            42.33345,
-            140.99162
-          ],
-          [
-            42.33259,
-            140.99136
-          ],
-          [
-            42.33177,
-            140.99141
-          ],
-          [
-            42.33072,
-            140.99208
-          ],
-          [
-            42.32999,
-            140.99284
-          ],
-          [
-            42.32896,
-            140.99385
-          ],
-          [
-            42.32853,
-            140.99429
-          ],
-          [
-            42.32763,
-            140.99507
-          ],
-          [
-            42.32718,
-            140.99532
-          ],
-          [
-            42.32584,
-            140.99594
-          ],
-          [
-            42.32529,
-            140.99602
-          ],
-          [
-            42.32323,
-            140.99624
-          ],
-          [
-            42.32245,
-            140.99634
-          ],
-          [
-            42.32123,
-            140.99628
-          ],
-          [
-            42.32002,
-            140.99554
-          ],
-          [
-            42.31989,
-            140.99545
-          ],
-          [
-            42.31868,
-            140.9945
-          ],
-          [
-            42.31783,
-            140.99337
-          ],
-          [
-            42.31758,
-            140.99271
-          ],
-          [
-            42.31744,
-            140.99218
-          ],
-          [
-            42.31731,
-            140.99097
-          ],
-          [
-            42.31728,
-            140.98873
-          ],
-          [
-            42.31729,
-            140.98641
-          ],
-          [
-            42.3173,
-            140.98434
-          ],
-          [
-            42.31729,
-            140.98086
-          ],
-          [
-            42.31744,
-            140.97823
-          ],
-          [
-            42.31762,
-            140.97727
-          ],
-          [
-            42.3179,
-            140.97581
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
-      },
-      {
-        "fromStationId": "station-1110416",
-        "toStationId": "station-1110417",
-        "geometry": [
-          [
-            42.3179,
-            140.97581
-          ],
-          [
-            42.31762,
-            140.97727
-          ],
-          [
-            42.31744,
-            140.97823
-          ],
-          [
-            42.31729,
-            140.98086
-          ],
-          [
-            42.3173,
-            140.98434
-          ],
-          [
-            42.31729,
-            140.98641
-          ],
-          [
-            42.31728,
-            140.98873
-          ],
-          [
-            42.3173,
-            140.98975
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
-      },
-      {
-        "fromStationId": "station-1110417",
-        "toStationId": "station-1110418",
-        "geometry": [
-          [
-            42.3173,
-            140.98975
-          ],
-          [
-            42.31728,
-            140.98873
-          ],
-          [
-            42.31729,
-            140.98641
-          ],
-          [
-            42.3173,
-            140.98434
-          ],
-          [
-            42.31729,
-            140.98086
-          ],
-          [
-            42.31744,
-            140.97823
-          ],
-          [
-            42.31762,
-            140.97727
-          ],
-          [
-            42.3179,
-            140.97581
-          ],
-          [
-            42.31762,
-            140.97727
-          ],
-          [
-            42.31744,
-            140.97823
-          ],
-          [
-            42.31729,
-            140.98086
-          ],
-          [
-            42.3173,
-            140.98434
-          ],
-          [
-            42.31729,
-            140.98641
-          ],
-          [
-            42.31728,
-            140.98873
-          ],
-          [
-            42.31731,
-            140.99097
-          ],
-          [
-            42.31744,
-            140.99218
-          ],
-          [
-            42.31758,
-            140.99271
-          ],
-          [
-            42.31783,
-            140.99337
-          ],
-          [
-            42.31868,
-            140.9945
-          ],
-          [
-            42.31989,
-            140.99545
-          ],
-          [
-            42.32002,
-            140.99554
-          ],
-          [
-            42.32123,
-            140.99628
-          ],
-          [
-            42.32245,
-            140.99634
-          ],
-          [
-            42.32323,
-            140.99624
-          ],
-          [
-            42.32529,
-            140.99602
-          ],
-          [
-            42.32584,
-            140.99594
-          ],
-          [
-            42.32718,
-            140.99532
-          ],
-          [
-            42.32763,
-            140.99507
-          ],
-          [
-            42.32853,
-            140.99429
-          ],
-          [
-            42.32896,
-            140.99385
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
-      },
-      {
-        "fromStationId": "station-1110418",
-        "toStationId": "station-1110419",
-        "geometry": [
-          [
-            42.32896,
-            140.99385
-          ],
-          [
-            42.32999,
-            140.99284
-          ],
-          [
-            42.33072,
-            140.99208
-          ],
-          [
-            42.33177,
-            140.99141
-          ],
-          [
-            42.33259,
-            140.99136
-          ],
-          [
-            42.33345,
-            140.99162
-          ],
-          [
-            42.3342,
-            140.99223
-          ],
-          [
-            42.33484,
-            140.99314
-          ],
-          [
-            42.33518,
-            140.99432
-          ],
-          [
-            42.3352,
-            140.99633
-          ],
-          [
-            42.33498,
-            140.99743
-          ],
-          [
-            42.33435,
-            141.0003
-          ],
-          [
-            42.33375,
-            141.00322
-          ],
-          [
-            42.33367,
-            141.00446
-          ],
-          [
-            42.33367,
-            141.0045
-          ],
-          [
-            42.33371,
-            141.00548
-          ],
-          [
-            42.33377,
-            141.00588
-          ]
-        ],
-        "source": "MLIT-N02-2025",
-        "verified": true
-      },
-      {
-        "fromStationId": "station-1110419",
-        "toStationId": "station-1110420",
-        "geometry": [
-          [
-            42.33377,
-            141.00588
-          ],
-          [
-            42.33371,
-            141.00548
-          ],
-          [
-            42.33367,
-            141.0045
-          ],
-          [
-            42.33367,
-            141.00446
-          ],
-          [
-            42.33375,
-            141.00322
-          ],
-          [
-            42.33435,
-            141.0003
-          ],
-          [
-            42.33498,
-            140.99743
-          ],
-          [
-            42.3352,
-            140.99633
-          ],
-          [
-            42.33518,
-            140.99432
-          ],
-          [
-            42.33484,
-            140.99314
-          ],
-          [
-            42.3342,
-            140.99223
-          ],
-          [
-            42.33345,
-            140.99162
-          ],
-          [
-            42.33259,
-            140.99136
-          ],
-          [
-            42.33177,
-            140.99141
-          ],
-          [
-            42.33072,
-            140.99208
-          ],
-          [
-            42.32999,
-            140.99284
-          ],
-          [
-            42.32896,
-            140.99385
-          ],
-          [
-            42.32853,
-            140.99429
-          ],
-          [
-            42.32763,
-            140.99507
-          ],
-          [
-            42.32718,
-            140.99532
-          ],
-          [
-            42.32584,
-            140.99594
-          ],
-          [
-            42.32529,
-            140.99602
-          ],
-          [
-            42.32323,
-            140.99624
-          ],
-          [
-            42.32245,
-            140.99634
-          ],
-          [
-            42.32123,
-            140.99628
-          ],
-          [
-            42.32002,
-            140.99554
-          ],
-          [
-            42.31989,
-            140.99545
-          ],
-          [
-            42.31868,
-            140.9945
-          ],
-          [
-            42.31783,
-            140.99337
-          ],
-          [
-            42.31758,
-            140.99271
-          ],
-          [
-            42.31744,
-            140.99218
-          ],
-          [
-            42.31731,
-            140.99097
-          ],
-          [
-            42.31728,
-            140.98873
-          ],
-          [
-            42.31729,
-            140.98641
-          ],
-          [
-            42.3173,
-            140.98434
-          ],
-          [
-            42.31729,
-            140.98086
-          ],
-          [
-            42.31744,
-            140.97823
-          ],
-          [
-            42.31762,
-            140.97727
-          ],
-          [
-            42.3179,
-            140.97581
-          ],
-          [
-            42.31762,
-            140.97727
-          ],
-          [
-            42.31744,
-            140.97823
-          ],
-          [
-            42.31729,
-            140.98086
-          ],
-          [
-            42.3173,
-            140.98434
-          ],
-          [
-            42.31729,
-            140.98641
-          ],
-          [
-            42.31728,
-            140.98873
-          ],
-          [
-            42.3173,
-            140.98975
-          ],
-          [
-            42.31731,
-            140.99097
-          ],
-          [
-            42.31744,
-            140.99218
-          ],
-          [
-            42.31758,
-            140.99271
-          ],
-          [
-            42.31783,
-            140.99337
-          ],
-          [
-            42.31868,
-            140.9945
-          ],
-          [
-            42.31989,
-            140.99545
-          ],
-          [
-            42.32002,
-            140.99554
-          ],
-          [
-            42.32123,
-            140.99628
-          ],
-          [
-            42.32245,
-            140.99634
-          ],
-          [
-            42.32323,
-            140.99624
-          ],
-          [
-            42.32529,
-            140.99602
-          ],
-          [
-            42.32584,
-            140.99594
-          ],
-          [
-            42.32718,
-            140.99532
-          ],
-          [
-            42.32763,
-            140.99507
-          ],
-          [
-            42.32853,
-            140.99429
-          ],
-          [
-            42.32896,
-            140.99385
-          ],
-          [
-            42.32999,
-            140.99284
-          ],
-          [
-            42.33072,
-            140.99208
-          ],
-          [
-            42.33177,
-            140.99141
-          ],
-          [
-            42.33259,
-            140.99136
-          ],
-          [
-            42.33345,
-            140.99162
-          ],
-          [
-            42.3342,
-            140.99223
-          ],
-          [
-            42.33484,
-            140.99314
-          ],
-          [
-            42.33518,
-            140.99432
-          ],
-          [
-            42.3352,
-            140.99633
-          ],
-          [
-            42.33498,
-            140.99743
-          ],
-          [
-            42.33435,
-            141.0003
-          ],
-          [
-            42.33375,
-            141.00322
-          ],
-          [
-            42.33367,
-            141.00446
-          ],
-          [
-            42.33367,
-            141.0045
-          ],
-          [
-            42.33371,
-            141.00548
-          ],
-          [
-            42.33377,
-            141.00588
-          ],
-          [
-            42.33402,
-            141.00701
-          ],
-          [
-            42.33441,
-            141.00815
-          ],
-          [
-            42.33585,
-            141.01074
-          ],
-          [
-            42.33691,
-            141.0124
-          ],
-          [
-            42.33835,
-            141.01437
-          ],
-          [
-            42.33892,
-            141.01491
-          ],
-          [
-            42.34248,
-            141.01812
-          ],
-          [
-            42.34299,
-            141.01857
-          ],
-          [
-            42.34541,
-            141.02076
+            42.34651,
+            141.02157
           ],
           [
             42.34678,
@@ -8517,7 +6985,7 @@
             141.02754
           ]
         ],
-        "source": "MLIT-N02-2025",
+        "source": "MLIT N02-25 RailroadSection (CC BY 4.0); operator/line-constrained connected path, exact platform anchors",
         "verified": true
       },
       {
@@ -9716,6 +8184,19 @@
         "status": "REVIEW_REQUIRED",
         "canonicalPolicy": "namuwiki",
         "normalizationBatch": "2026-10-07-line-koreanization"
+      },
+      "routeBoundary": {
+        "source": "https://www.jrhokkaido.co.jp/corporate/company/com_02.html",
+        "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
+        "verified": true,
+        "verifiedDate": "2026-12-30",
+        "startJa": "長万部",
+        "endJa": "苫小牧"
+      },
+      "lineColor": {
+        "source": "Existing user-reviewed NamuWiki parent line RGB",
+        "method": "Retain parent route RGB for its corresponding branch; no invented color",
+        "value": "#036FC2"
       }
     },
     "dataKind": "physicalRoute",

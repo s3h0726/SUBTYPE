@@ -5,13 +5,13 @@
   "operatorId": "jr-east",
   "category": "jr",
   "names": {
-    "ja": "東北本線(黒磯～利府・盛岡)",
-    "kana": "とうほくほんせん(くろいそ～りふ・もりおか)",
-    "ko": "도호쿠 본선(쿠로이소~리후·모리오카)",
-    "en": "Tohoku Main Line (Kuroiso–Rifu･Morioka)"
+    "ja": "東北本線(黒磯～盛岡)",
+    "kana": "とうほくほんせん(くろいそ～もりおか)",
+    "ko": "도호쿠 본선(쿠로이소~모리오카)",
+    "en": "Tohoku Main Line (Kuroiso–Morioka)"
   },
   "code": "",
-  "color": "#0DA95C",
+  "color": "#08A85A",
   "symbol": {
     "asset": null,
     "officialSymbolExists": false,
@@ -50,6 +50,19 @@
       "status": "REVIEW_REQUIRED",
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EB%8F%84%ED%98%B8%EC%BF%A0%20%EB%B3%B8%EC%84%A0",
+      "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
+      "verified": true,
+      "verifiedDate": "2026-12-30",
+      "startJa": "黒磯",
+      "endJa": "盛岡"
+    },
+    "lineColor": {
+      "source": "Existing user-reviewed NamuWiki parent line RGB",
+      "method": "Retain parent route RGB for its corresponding branch; no invented color",
+      "value": "#08A85A"
     }
   },
   "legacy": {
@@ -59,13 +72,18 @@
   },
   "officialKoSource": null,
   "namuwikiDestination": {
-    "url": "https://namu.moe/w/%EB%8F%84%ED%98%B8%EC%BF%A0%20%EB%B3%B8%EC%84%A0%2F%EC%97%AD%20%EB%AA%A9%EB%A1%9D",
-    "article": "도호쿠 본선/역 목록",
+    "url": "https://www.namu.moe/w/%EB%8F%84%ED%98%B8%EC%BF%A0%20%EB%B3%B8%EC%84%A0",
+    "article": "도호쿠 본선",
     "scope": "NAMUWIKI_LINE_BOUNDARY",
-    "checkedDate": "2026-10-31",
+    "checkedDate": "2026-12-30",
     "routeStartJa": "黒磯",
     "routeEndJa": "盛岡",
     "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
-    "scopeNotice": "Article may verify physical line or individual station name, not every current train timetable service"
+    "scopeNotice": "Physical trunk/branch topology verified against existing station IDs and connected MLIT N02-2025 railway paths."
+  },
+  "routeInfo": {
+    "physicalBranchNameJa": null,
+    "source": "https://www.namu.moe/w/%EB%8F%84%ED%98%B8%EC%BF%A0%20%EB%B3%B8%EC%84%A0",
+    "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"
   }
 }
