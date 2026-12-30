@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T15:45:07.932Z",
+  "generatedAt": "2026-12-30T15:56:22.714Z",
   "scope": "all six JR passenger companies",
   "sourcePolicy": "Namu wiki pages verified only where explicitly linked. Other cards are validated against physical station IDs and catalog; no invented verification.",
   "caveats": "Route section != train service destination. Actual departure terminus may differ from section boundary; not all TrainLCD patterns are current. No fabricated tracks, no unlocking broken services.",
   "counts": {
-    "cards": 228,
+    "cards": 230,
     "sourceBacked": 9,
     "sourceMismatch": 0,
     "titleRangeMismatch": 0,
@@ -14,13 +14,13 @@
   },
   "byCompany": {
     "jr-east": {
-      "totalCards": 86,
-      "titleRangeChecked": 12,
+      "totalCards": 87,
+      "titleRangeChecked": 13,
       "titleRangeMismatch": 0,
       "sourceBacked": 3,
       "sourceMismatch": 0,
-      "catalogPatterns": 379,
-      "uniqueDestinations": 374,
+      "catalogPatterns": 380,
+      "uniqueDestinations": 376,
       "routeBlocked": 0
     },
     "jr-central": {
@@ -44,13 +44,13 @@
       "routeBlocked": 0
     },
     "jr-hokkaido": {
-      "totalCards": 19,
-      "titleRangeChecked": 7,
+      "totalCards": 20,
+      "titleRangeChecked": 8,
       "titleRangeMismatch": 0,
       "sourceBacked": 0,
       "sourceMismatch": 0,
-      "catalogPatterns": 67,
-      "uniqueDestinations": 69,
+      "catalogPatterns": 69,
+      "uniqueDestinations": 72,
       "routeBlocked": 1
     },
     "jr-shikoku": {
@@ -2422,8 +2422,8 @@
     {
       "id": "line-11231",
       "operatorId": "jr-east",
-      "ja": "東北本線(黒磯～利府・盛岡)",
-      "ko": "도호쿠 본선(쿠로이소~리후·모리오카)",
+      "ja": "東北本線(黒磯～盛岡)",
+      "ko": "도호쿠 본선(쿠로이소~모리오카)",
       "first": {
         "id": "station-1123101",
         "ja": "黒磯",
@@ -2434,21 +2434,53 @@
         "ja": "盛岡",
         "ko": "모리오카"
       },
-      "stationCount": 85,
+      "stationCount": 83,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
         "黒磯",
-        "利府・盛岡"
+        "盛岡"
       ],
       "titleKoEndpoints": [
         "쿠로이소",
-        "리후·모리오카"
+        "모리오카"
       ],
       "titleJaMatchesStops": true,
       "titleKoMatchesStops": true,
       "wiki": null,
-      "editorTitleOverride": null,
+      "editorTitleOverride": "도호쿠 본선(쿠로이소~모리오카)",
+      "issues": []
+    },
+    {
+      "id": "line-11231-rifu",
+      "operatorId": "jr-east",
+      "ja": "東北本線(岩切～利府)",
+      "ko": "도호쿠 본선(이와키리~리후)",
+      "first": {
+        "id": "station-1123145",
+        "ja": "岩切",
+        "ko": "이와키리"
+      },
+      "last": {
+        "id": "station-1123147",
+        "ja": "利府",
+        "ko": "리후"
+      },
+      "stationCount": 3,
+      "geometryReady": true,
+      "playable": true,
+      "titleJaEndpoints": [
+        "岩切",
+        "利府"
+      ],
+      "titleKoEndpoints": [
+        "이와키리",
+        "리후"
+      ],
+      "titleJaMatchesStops": true,
+      "titleKoMatchesStops": true,
+      "wiki": null,
+      "editorTitleOverride": "도호쿠 본선(이와키리~리후)",
       "issues": []
     },
     {
@@ -3157,8 +3189,8 @@
     {
       "id": "line-11104",
       "operatorId": "jr-hokkaido",
-      "ja": "室蘭本線(長万部・室蘭～苫小牧)",
-      "ko": "무로란 본선(오샤만베·무로란~토마코마이)",
+      "ja": "室蘭本線(長万部～苫小牧)",
+      "ko": "무로란 본선(오샤만베~토마코마이)",
       "first": {
         "id": "station-1110138",
         "ja": "長万部",
@@ -3169,21 +3201,53 @@
         "ja": "苫小牧",
         "ko": "토마코마이"
       },
-      "stationCount": 34,
+      "stationCount": 30,
       "geometryReady": true,
       "playable": true,
       "titleJaEndpoints": [
-        "長万部・室蘭",
+        "長万部",
         "苫小牧"
       ],
       "titleKoEndpoints": [
-        "오샤만베·무로란",
+        "오샤만베",
         "토마코마이"
       ],
       "titleJaMatchesStops": true,
       "titleKoMatchesStops": true,
       "wiki": null,
-      "editorTitleOverride": null,
+      "editorTitleOverride": "무로란 본선(오샤만베~토마코마이)",
+      "issues": []
+    },
+    {
+      "id": "line-11104-muroran",
+      "operatorId": "jr-hokkaido",
+      "ja": "室蘭本線(室蘭～東室蘭)",
+      "ko": "무로란 본선(무로란~히가시무로란)",
+      "first": {
+        "id": "station-1110416",
+        "ja": "室蘭",
+        "ko": "무로란"
+      },
+      "last": {
+        "id": "station-1110420",
+        "ja": "東室蘭",
+        "ko": "히가시무로란"
+      },
+      "stationCount": 5,
+      "geometryReady": true,
+      "playable": true,
+      "titleJaEndpoints": [
+        "室蘭",
+        "東室蘭"
+      ],
+      "titleKoEndpoints": [
+        "무로란",
+        "히가시무로란"
+      ],
+      "titleJaMatchesStops": true,
+      "titleKoMatchesStops": true,
+      "wiki": null,
+      "editorTitleOverride": "무로란 본선(무로란~히가시무로란)",
       "issues": []
     },
     {
