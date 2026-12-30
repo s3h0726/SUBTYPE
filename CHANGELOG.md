@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.3] — 2026-12-31
+
+- Correct JR long-distance section boundaries and preserve through services * Correct JR San-in, Hokuriku and Nemuro physical section boundaries * Align reviewed timetable, operator 
 ## [v0.24.2] — 2026-12-29
 
 - Render double RGB as a two-tone nameplate (#174) * fix: render dual RGB as primary lettering on secondary background * fix: preserve user-entered RGB1 background and RGB2 lettering
