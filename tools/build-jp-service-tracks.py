@@ -87,7 +87,7 @@ n=stops('11327')
 compile('narita-main','11327',n[:3]+n[5:19],'成田線 総武線',east)
 compile('narita-abiko','11327',n[19:]+[n[2]],'成田線',east)
 compile('narita-airport','11327',n[:5])
-compile('takikawa-furano','11106',[s for s in stops('11106')[:9] if s['ja']!='東滝川'],'根室線','北海道旅客鉄道')
+compile('takikawa-furano','11106',stops('11106'),'根室線','北海道旅客鉄道')
 # Use matching N02 station endpoints on both sides of shared platforms.
 compile('hankyu-kobe-kosoku','hankyu-kobe-kosoku',stops('hankyu-kobe-kosoku'),'神戸高速線','阪急電鉄',
         {'神戸三宮':(34.6927,135.19229)})
@@ -113,15 +113,19 @@ compile('gala','11342',[stops('11342')[19],platform('001712','갈라유자와','
 compile('fukui-spur','99421',stops('99421')[21:23],'福武線','福井鉄道')
 compile('fukui-north','99421',[stops('99421')[21]]+stops('99421')[23:],'福武線','福井鉄道')
 compile('port-loop','99648',stops('99648')[5:6]+stops('99648')[9:]+stops('99648')[3:4],'ポートアイランド線','神戸新交通')
-compile('ir-west','99426',stops('11415')[29:39]+[platform('010174','니시맛토','にしまっとう','Nishi-Matto')]+stops('11415')[39:],'IRいしかわ鉄道線','IRいしかわ鉄道')
+ir=stops('99426')
+kanazawa=next(i for i,s in enumerate(ir) if s['ja']=='金沢')
+compile('ir-west','99426',ir[:kanazawa+1],'IRいしかわ鉄道線','IRいしかわ鉄道')
 # Confirmed by Hapi-Line's March 2026 timetable, after the N02 snapshot.
 # Locate on the N02 edge using OSM node 13240988214 (ODbL, contributors).
 shikibu=dict(id='station-osm-13240988214',ja='しきぶ',ko='시키부',kana='しきぶ',romaji='Shikibu',
              latitude=35.8877277,longitude=136.1661611)
-compile('hapi','11415',stops('11415')[11:17]+[shikibu]+stops('11415')[17:30],'ハピラインふくい線','ハピラインふくい')
+hapi_stops=stops('hapi')
+assert hapi_stops[0]['ja']=='敦賀' and hapi_stops[-1]['ja']=='大聖寺' and any(s['ja']=='しきぶ' for s in hapi_stops)
+compile('hapi','hapi',hapi_stops,'ハピラインふくい線','ハピラインふくい')
 if 'hapi' in compiled:
-    compiled['hapi'].update(operatorId='hapi-line-fukui',operator=dict(ja='ハピラインふくい',ko='해피라인 후쿠이',en='Hapi-Line Fukui'),
-                            line=dict(ja='ハピラインふくい線',ko='해피라인 후쿠이선'),code=None)
+    compiled['hapi'].update(operatorId='hapi-line-fukui',operator=dict(ja='ハピラインふくい',ko='하피라인 후쿠이',en='Hapi-Line Fukui'),
+                            line=dict(ja='ハピラインふくい線',ko='하피라인 후쿠이선',en='Hapi-Line Fukui Line'),code=None)
 # Keep the main and Sawara branch distinct between Onuma and Mori.
 hakodate=stops('11101')
 compile('onuma-main','11101',hakodate[7:11]+hakodate[20:21],'函館線','北海道旅客鉄道')
