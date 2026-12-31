@@ -169,7 +169,7 @@ html:root #screen-setup #operating-selected[data-service-color2] :is(b,strong,h3
 /* Maps remain nested two-color strokes and markers so both exact colors remain visible. */
 .osm-train[style*="--train-color2:"]{border-color:var(--train-color2)!important;box-shadow:inset 0 -5px var(--train-color2),0 0 2px #0009!important}
 </style>
-<style>[data-dual-shape="dash"] .stop-pattern-list{border-inline-start:6px solid transparent;border-image:repeating-linear-gradient(to bottom,var(--route-color2) 0 10px,var(--route-color) 10px 20px) 1}</style>
+<style>[data-dual-shape="dash"] .stop-pattern-list{border-inline-start:0;border-image:none;padding-inline-start:6px;background:repeating-linear-gradient(to bottom,var(--route-color2) 0 10px,transparent 10px 20px) left 1.5px top/3px 100% no-repeat,linear-gradient(var(--route-color),var(--route-color)) left top/6px 100% no-repeat}</style>
 </head>
 <body data-console-errors="0">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -718,7 +718,7 @@ html:root #screen-setup #operating-selected[data-service-color2] :is(b,strong,h3
   <script defer src="./js/airport-free-drive.js?v=20261118-multiterminal"></script>
   <script defer src="./js/dual-shapes.js?v=5be765a3f2ce"></script>
   <script defer src="./js/map-route-picker.js?v=b7928653a292"></script>
-  <script defer src="./js/app.bundle.js?v=b48db6d41614"></script>
+  <script defer src="./js/app.bundle.js?v=f40513bebc35"></script>
   <script defer src="./js/route-card-labels.js?v=20261129-operator-row-v2"></script>
   <script defer src="./js/operator-nameplate-identity.js?v=20261115-all-operators"></script>
   <script defer src="./js/country-home.js?v=20261115-hk-mo-dialog-fix"></script>

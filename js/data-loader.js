@@ -67,7 +67,7 @@ function localEditorNameOverrides(published={}){
     const pending=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');
     if(pending?.branch==='main'&&Number.isFinite(pending.savedAt)&&
        Date.now()-pending.savedAt>=0&&Date.now()-pending.savedAt<EDITOR_PENDING_MAX_AGE)
-      {const lines={};for(const [id,value] of Object.entries(pending.overrides?.lines||{})){const next={...value},base=pending.lineSecondChanges?.[id],remote=published.lines?.[id]?.color2;if(!Object.hasOwn(pending.lineSecondChanges||{},id)||String(base||'').toUpperCase()!==String(remote||'').toUpperCase())delete next.color2;const shapeBase=pending.lineShapeChanges?.[id];if(!Object.hasOwn(pending.lineShapeChanges||{},id)||(shapeBase??null)!==(published.lines?.[id]?.colorShape??null))delete next.colorShape;lines[id]=next;}
+      {const lines={};for(const [id,value] of Object.entries(pending.overrides?.lines||{})){const next={...value};if(pending.lineChanges){const patch={};for(const [field,base] of Object.entries(pending.lineChanges[id]||{}))if((published.lines?.[id]?.[field]??null)===(base??null))patch[field]=value[field]??'';if(Object.keys(patch).length)lines[id]=patch;continue;}const base=pending.lineSecondChanges?.[id],remote=published.lines?.[id]?.color2;if(!Object.hasOwn(pending.lineSecondChanges||{},id)||String(base||'').toUpperCase()!==String(remote||'').toUpperCase())delete next.color2;const shapeBase=pending.lineShapeChanges?.[id];if(!Object.hasOwn(pending.lineShapeChanges||{},id)||(shapeBase??null)!==(published.lines?.[id]?.colorShape??null))delete next.colorShape;lines[id]=next;}
       result=mergeEditorNameOverrides(result,{...pending.overrides,lines,services:pendingServiceOverrides(published.services,pending)});}
 
     const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))
@@ -89,13 +89,12 @@ function localEditorNameOverrides(published={}){
           const id=editableName(row[2]),ko=editableName(row[3]);
           if(!id||!ko)continue;
           const color=editableName(row[6]),prev=result.lines[id]||{};
-          const next={...prev,ko,...(/^#[0-9a-f]{6}$/i.test(color)?{color}:{})};
+          const fields=draft.__lineFields?.[id]||[],newFields=draft.__lineFieldVersion===2;const next={...prev,...(!newFields||fields.includes('ko')?{ko}:{}),...((!newFields||fields.includes('color'))&&/^#[0-9a-f]{6}$/i.test(color)?{color}:{})};
           if(row.length>=11&&draft.__lineFields?.[id]?.includes('color2')){const color2=editableName(row[10]);if(!color2||/^#[0-9a-f]{6}$/i.test(color2))next.color2=color2.toUpperCase();}
           if(row.length>=12&&draft.__lineFields?.[id]?.includes('colorShape')&&['default','thirds','narrow','wide','dash','five'].includes(row[11]))next.colorShape=row[11];
           if(row.length>=10){
             const label=editableName(row[8]),labelColor=editableName(row[9]);
-            if(label){next.label=label;if(/^#[0-9a-f]{6}$/i.test(labelColor))next.labelColor=labelColor}
-            else{delete next.label;delete next.labelColor}
+            if(!newFields||fields.includes('label')){if(label)next.label=label;else{next.label='';next.labelColor=''}}if((!newFields||fields.includes('labelColor'))&&label&&/^#[0-9a-f]{6}$/i.test(labelColor))next.labelColor=labelColor;
           }
           result.lines[id]=next;
         }else if(kind==='services'&&row.length>=5){

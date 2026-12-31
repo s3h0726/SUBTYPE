@@ -230,10 +230,10 @@ function persist(){try{
   if(!isChanged(i))return;
   const id=rowKey(r);changes[id]=r;
   if(file==='services')fields[id]=[['ko',4],['color',8],['color2',9],['colorShape',10]].filter(([,j])=>r[j]!==original[i]?.[j]).map(([field])=>field);
-  if(file==='lines')fields[id]=[['color2',10],['colorShape',11]].filter(([,j])=>r[j]!==original[i]?.[j]).map(([field])=>field);
+  if(file==='lines')fields[id]=[['ko',3],['color',6],['label',8],['labelColor',9],['color2',10],['colorShape',11]].filter(([,j])=>r[j]!==original[i]?.[j]).map(([field])=>field);
  });
  if(file==='services')changes.__serviceFields=fields;
- if(file==='lines')changes.__lineFields=fields;
+ if(file==='lines'){changes.__lineFields=fields;changes.__lineFieldVersion=2;}
  localStorage.setItem(draftKey(),JSON.stringify(changes));
 }catch(e){status.textContent='브라우저 저장 공간이 부족합니다. 지금 CSV로 저장하세요.'}}
 function applyDraft(){try{
@@ -245,7 +245,7 @@ function applyDraft(){try{
    const fields=draft.__serviceFields[saved[0]],currentRow=rows[index].slice();
    if(fields.includes('ko'))currentRow[4]=item[4];if(fields.includes('color'))currentRow[8]=item[8];if(fields.includes('color2'))currentRow[9]=item[9];if(fields.includes('colorShape'))currentRow[10]=item[10];
    rows[index]=currentRow;
-  }else {if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('color2'))item[10]=rows[index][10];if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('colorShape')&&heads.length>=12)item[11]=rows[index][11];rows[index]=item}
+  }else if(file==='lines'&&draft.__lineFieldVersion===2){const fields=draft.__lineFields?.[saved[2]]||[],currentRow=rows[index].slice();for(const [field,j] of [['ko',3],['color',6],['label',8],['labelColor',9],['color2',10],['colorShape',11]])if(fields.includes(field))currentRow[j]=item[j];rows[index]=currentRow;}else {if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('color2'))item[10]=rows[index][10];if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('colorShape')&&heads.length>=12)item[11]=rows[index][11];rows[index]=item}
  }
 }catch{}}
 async function serviceRows(){
@@ -931,7 +931,7 @@ function pendingEditorRows(){
   try{draft=JSON.parse(localStorage.getItem(key)||'{}')}
   catch{throw Error('임시 편집 파일을 읽을 수 없습니다: '+key)}
   for(const row of Object.values(draft||{}))
-   if(Array.isArray(row))pending.push({country:match[1],kind:match[2],row,fields:match[2]==='lines'?draft.__lineFields?.[row[2]]:draft.__serviceFields?.[row[0]]});
+   if(Array.isArray(row))pending.push({country:match[1],kind:match[2],row,fields:match[2]==='lines'?draft.__lineFields?.[row[2]]:draft.__serviceFields?.[row[0]],lineFieldVersion:draft.__lineFieldVersion});
   keys.push(key);
  }
  return{pending,keys};
@@ -993,11 +993,12 @@ async function saveToGame(){
   }
   if(!json||typeof json!=='object'||Array.isArray(json))throw Error('원격 설정 파일 형식이 올바르지 않습니다.');
   json.operators||={};json.lines||={};json.stations||={};json.services||={};
-  const serviceChanges={},lineSecondChanges={},lineShapeChanges={};
+  const serviceChanges={},lineSecondChanges={},lineShapeChanges={},lineChanges={};
   // Carry still-pending edits across sequential publishes before Pages deploys.
   try{
    const previous=JSON.parse(localStorage.getItem('subtype-editor-published-pending-v1')||'null'),age=Date.now()-previous?.savedAt;
    if(EDIT_BRANCH==='main'&&previous?.branch==='main'&&age>=0&&age<7200000){
+    for(const [id,change] of Object.entries(previous.lineChanges||{})){for(const [field,base] of Object.entries(change)){if((json.lines[id]?.[field]??null)===(previous.overrides?.lines?.[id]?.[field]??null)){lineChanges[id]||={};lineChanges[id][field]=base;}}}
     for(const [id,base] of Object.entries(previous.lineSecondChanges||{})){if(json.lines[id]?.color2===previous.overrides?.lines?.[id]?.color2)lineSecondChanges[id]=base;}
     for(const [id,base] of Object.entries(previous.lineShapeChanges||{})){if(json.lines[id]?.colorShape===previous.overrides?.lines?.[id]?.colorShape)lineShapeChanges[id]=base;}
     for(const [id,change] of Object.entries(previous.serviceChanges||{})){
@@ -1021,7 +1022,7 @@ async function saveToGame(){
    catch{throw Error('분류 병합 결과를 브라우저에 저장하지 못했습니다. 저장 공간을 확인하세요.')}
    applied++;
   }
-  for(const {country:targetCountry,kind,row,fields} of pending){
+  for(const {country:targetCountry,kind,row,fields,lineFieldVersion} of pending){
    if(kind==='services'&&row.length>=5){
     const id=String(row[0]||'').trim(),ko=String(row[4]||'').trim();
     if(!id||!ko)throw Error('운행계통 ID와 한글명을 확인하세요.');
@@ -1048,10 +1049,11 @@ async function saveToGame(){
     if(label.length>LABEL_LIMIT)throw Error('라벨은 '+LABEL_LIMIT+'자 이내로 입력하세요.');
     const ids=targetCountry==='hk'?[id,...hongKongMemberRoutes(id).map(r=>r.id)]:[id];
     for(const targetId of new Set(ids)){
-     const next={...(json.lines[targetId]||{}),ko,color};
+     const next={...(json.lines[targetId]||{})};if(lineFieldVersion!==2||fields?.includes('ko'))next.ko=ko;if(lineFieldVersion!==2||fields?.includes('color'))next.color=color;
      if(fields?.includes('color2')&&row.length>=11){const secondary=String(row[10]||'').trim().toUpperCase();if(secondary&&!colorRE.test(secondary))throw Error('두 번째 노선 RGB 색상을 확인하세요.');if(next.color2!==secondary&&!Object.hasOwn(lineSecondChanges,targetId))lineSecondChanges[targetId]=next.color2??null;next.color2=secondary;}
      if(fields?.includes('colorShape')&&row.length>=12){if(!['default','thirds','narrow','wide','dash','five'].includes(row[11]))throw Error('투컬러 모양을 확인하세요.');if(next.colorShape!==row[11]&&!Object.hasOwn(lineShapeChanges,targetId))lineShapeChanges[targetId]=next.colorShape??null;next.colorShape=row[11];}
-     if(label){next.label=label;next.labelColor=labelColor}else{delete next.label;delete next.labelColor}
+     if(lineFieldVersion!==2||fields?.includes('label')){if(label)next.label=label;else{delete next.label;delete next.labelColor}}if((lineFieldVersion!==2||fields?.includes('labelColor'))&&next.label)next.labelColor=labelColor;
+     for(const field of ['ko','color','label','labelColor','color2','colorShape'])if((next[field]??null)!==(json.lines[targetId]?.[field]??null)){lineChanges[targetId]||={};if(!Object.hasOwn(lineChanges[targetId],field))lineChanges[targetId][field]=json.lines[targetId]?.[field]??null;}
      json.lines[targetId]=next;
     }
     applied++;
@@ -1070,7 +1072,7 @@ async function saveToGame(){
   const content=btoa(unescape(encodeURIComponent(JSON.stringify(json,null,2)+'\n')));
   const put=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'data: apply unified Korean name editor changes to game',content,sha:current.sha,branch:EDIT_BRANCH})});
   if(!put.ok){const data=await put.text();throw Error('GitHub 저장 실패: '+put.status+' '+data.slice(0,220))}
-  if(EDIT_BRANCH==='main')try{localStorage.setItem('subtype-editor-published-pending-v1',JSON.stringify({branch:EDIT_BRANCH,savedAt:Date.now(),overrides:json,serviceChanges,lineSecondChanges,lineShapeChanges}))}catch{}
+  if(EDIT_BRANCH==='main')try{localStorage.setItem('subtype-editor-published-pending-v1',JSON.stringify({branch:EDIT_BRANCH,savedAt:Date.now(),overrides:json,serviceChanges,lineSecondChanges,lineShapeChanges,lineChanges}))}catch{}
   for(const key of keys)localStorage.removeItem(key);
   if(groupDraft&&localStorage.getItem(groupKey)===groupSnapshot){
    localStorage.removeItem(groupKey);groupBase=json.busGroups;groupDirty=false;updateGroups();

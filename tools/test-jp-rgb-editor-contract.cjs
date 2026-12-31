@@ -130,6 +130,17 @@ async function main(){
  expected.services||={};
  for(const x of pending){const id=x.row[0],prev=expected.services[id];expected.services[id]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:x.row[8]};delete expected.services[id].routeFallbackColor;if(x.fields.includes('color2'))expected.services[id].color2=x.row[9];if(x.fields.includes('colorShape'))expected.services[id].colorShape=x.row[10];}
  same(changed,expected,'editor full Japanese RGB write changed a non-color field or dropped an ID');
+ // A stale shape-only line draft must not clobber newer published identity or colors.
+ const lineId='shape-test-line',fresh={ko:'새 노선명',color:'#112233',color2:'#445566',label:'새 라벨',labelColor:'#778899'};
+ changed.lines[lineId]=fresh;
+ pending.splice(0,pending.length,{country:'jp',kind:'lines',row:['op','O',lineId,'오래된 이름','R','R','#000011','file','오래된 라벨','#223344','#556677','five'],fields:['colorShape'],lineFieldVersion:2});
+ ctx.LABEL_LIMIT=30;
+ ctx.fetch=async(url,options={})=>options.method==='PUT'?(writes.push(JSON.parse(options.body)),{ok:true,status:200,text:async()=>''}):{ok:true,json:async()=>({sha:'newer-blob',content:Buffer.from(JSON.stringify(changed)).toString('base64')})};
+ await ctx.saveToGame();
+ assert.equal(writes.length,2,'shape-only line publish did not write');
+ const shapeSaved=JSON.parse(Buffer.from(writes[1].content,'base64').toString('utf8'));
+ same(shapeSaved.lines[lineId],{...fresh,colorShape:'five'},'shape edit overwrote remote line fields');
+ 
  // Load runtime published and a local draft using the actual data-loader
  // implementation. The draft must alter only the selected identity.
  const loadCtx=vm.createContext({console,URL,Date,localStorage:makeStore(),document:{baseURI:'https://test.invalid/'},fetch:async()=>({ok:true,json:async()=>clone(base)})});
