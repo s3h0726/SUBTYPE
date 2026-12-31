@@ -78,7 +78,7 @@
       "normalizationBatch": "2026-10-07-line-koreanization"
     },
     "code": "",
-    "lineColor": "#BE2DA3",
+    "lineColor": "#006BB6",
     "symbolAsset": null,
     "symbolMeta": {
       "asset": null,
@@ -102,7 +102,11 @@
     "services": [],
     "throughServiceIds": [],
     "throughOperations": [],
-    "routeInfo": null,
+    "routeInfo": {
+      "lineSymbol": "",
+      "brandingSection": "岩国～下関",
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0"
+    },
     "stations": [
       {
         "id": "station-1161128",
@@ -12952,6 +12956,19 @@
         "status": "REVIEW_REQUIRED",
         "canonicalPolicy": "namuwiki",
         "normalizationBatch": "2026-10-07-line-koreanization"
+      },
+      "routeBoundary": {
+        "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+        "official": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+        "verifiedDate": "2026-12-30",
+        "startJa": "岩国",
+        "endJa": "下関",
+        "verified": true
+      },
+      "lineColor": {
+        "source": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+        "method": "Dominant/center solid map swatch pixels from official route map screenshot; raster-sampled, not exact source vector RGB",
+        "value": "#006BB6"
       }
     },
     "dataKind": "physicalRoute",

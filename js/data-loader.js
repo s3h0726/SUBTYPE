@@ -16,6 +16,7 @@ const cleanDisplayLineName=value=>text(value).replace(/^JR/,'').replace(/^東京
 // The editor saves a small JSON file independently of the generated catalog.
 // Apply it in the browser as well: a failed bulk rebuild must not hide edits.
 let editorNameOverrides={operators:{},lines:{},stations:{},services:{}};
+let editorPublishedSnapshot={};
 const EDITOR_DRAFT_PREFIX='metrot-korean-edit-20261102-nationwide-revalidated-';
 const EDITOR_PENDING_KEY='subtype-editor-published-pending-v1';
 const EDITOR_PENDING_MAX_AGE=2*60*60*1000;
@@ -24,7 +25,8 @@ const serviceEditorOverride=value=>typeof value==='string'?{ko:editableName(valu
 const nameOverrideSections=['operators','lines','stations','services'];
 function mergeEditorNameOverrides(base,update){
   const result=Object.fromEntries(nameOverrideSections.map(section=>[section,{...(base?.[section]||{})}]));
-  for(const section of ['operators','lines'])Object.assign(result[section],update?.[section]||{});
+  Object.assign(result.operators,update?.operators||{});
+  for(const [id,value] of Object.entries(update?.lines||{}))result.lines[id]={...(result.lines[id]||{}),...value};
   for(const [id,value] of Object.entries(update?.services||{}))result.services[id]={...serviceEditorOverride(result.services[id]),...serviceEditorOverride(value)};
   for(const [line,stations] of Object.entries(update?.stations||{}))
     result.stations[line]={...(result.stations[line]||{}),...stations};
@@ -38,10 +40,10 @@ export function pendingServiceOverrides(published={},pending){
   if(pending?.serviceChanges&&typeof pending.serviceChanges==='object'){
     for(const [id,change] of Object.entries(pending.serviceChanges)){
       const remote=serviceEditorOverride(published[id]),next=serviceEditorOverride(target[id]),patch={};
-      for(const field of ['ko','color']){
+      for(const field of ['ko','color','color2','colorShape']){
         if(!Object.prototype.hasOwnProperty.call(change,field))continue;
         const base=change[field];
-        const equal=(a,b)=>field==='color'?String(a||'').toUpperCase()===String(b||'').toUpperCase():(a??null)===(b??null);
+        const equal=(a,b)=>field.startsWith('color')?String(a||'').toUpperCase()===String(b||'').toUpperCase():(a??null)===(b??null);
         if(equal(remote[field],base)&&next[field]!=null&&!equal(remote[field],next[field]))patch[field]=next[field];
       }
       if(Object.keys(patch).length)services[id]=patch;
@@ -52,6 +54,7 @@ export function pendingServiceOverrides(published={},pending){
     for(const [id,value] of Object.entries(target)){
       const next={...serviceEditorOverride(value)};
       if(/^#[0-9a-f]{6}$/i.test(serviceEditorOverride(published[id]).color||'')){delete next.color;delete next.routeFallbackColor;}
+      if(Object.hasOwn(serviceEditorOverride(published[id]),'color2'))delete next.color2;if(Object.hasOwn(serviceEditorOverride(published[id]),'colorShape'))delete next.colorShape;
       if(Object.keys(next).length)services[id]=next;
     }
   }
@@ -65,7 +68,8 @@ function localEditorNameOverrides(published={}){
     const pending=JSON.parse(localStorage.getItem(EDITOR_PENDING_KEY)||'null');
     if(pending?.branch==='main'&&Number.isFinite(pending.savedAt)&&
        Date.now()-pending.savedAt>=0&&Date.now()-pending.savedAt<EDITOR_PENDING_MAX_AGE)
-      result=mergeEditorNameOverrides(result,{...pending.overrides,services:pendingServiceOverrides(published.services,pending)});
+      {const lines={};for(const [id,value] of Object.entries(pending.overrides?.lines||{})){const next={...value};if(pending.lineChanges){const patch={};for(const [field,base] of Object.entries(pending.lineChanges[id]||{}))if((published.lines?.[id]?.[field]??null)===(base??null))patch[field]=value[field]??'';if(Object.keys(patch).length)lines[id]=patch;continue;}const base=pending.lineSecondChanges?.[id],remote=published.lines?.[id]?.color2;if(!Object.hasOwn(pending.lineSecondChanges||{},id)||String(base||'').toUpperCase()!==String(remote||'').toUpperCase())delete next.color2;const shapeBase=pending.lineShapeChanges?.[id];if(!Object.hasOwn(pending.lineShapeChanges||{},id)||(shapeBase??null)!==(published.lines?.[id]?.colorShape??null))delete next.colorShape;lines[id]=next;}
+      result=mergeEditorNameOverrides(result,{...pending.overrides,lines,services:pendingServiceOverrides(published.services,pending)});}
 
     const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))
       .filter(key=>key?.startsWith(EDITOR_DRAFT_PREFIX)).sort();
@@ -86,17 +90,18 @@ function localEditorNameOverrides(published={}){
           const id=editableName(row[2]),ko=editableName(row[3]);
           if(!id||!ko)continue;
           const color=editableName(row[6]),prev=result.lines[id]||{};
-          const next={...prev,ko,...(/^#[0-9a-f]{6}$/i.test(color)?{color}:{})};
+          const fields=draft.__lineFields?.[id]||[],newFields=draft.__lineFieldVersion===2;const next={...prev,...(!newFields||fields.includes('ko')?{ko}:{}),...((!newFields||fields.includes('color'))&&/^#[0-9a-f]{6}$/i.test(color)?{color}:{})};
+          if(row.length>=11&&draft.__lineFields?.[id]?.includes('color2')){const color2=editableName(row[10]);if(!color2||/^#[0-9a-f]{6}$/i.test(color2))next.color2=color2.toUpperCase();}
+          if(row.length>=12&&draft.__lineFields?.[id]?.includes('colorShape')&&['default','thirds','narrow','wide','dash','five'].includes(row[11]))next.colorShape=row[11];
           if(row.length>=10){
             const label=editableName(row[8]),labelColor=editableName(row[9]);
-            if(label){next.label=label;if(/^#[0-9a-f]{6}$/i.test(labelColor))next.labelColor=labelColor}
-            else{delete next.label;delete next.labelColor}
+            if(!newFields||fields.includes('label')){if(label)next.label=label;else{next.label='';next.labelColor=''}}if((!newFields||fields.includes('labelColor'))&&label&&/^#[0-9a-f]{6}$/i.test(labelColor))next.labelColor=labelColor;
           }
           result.lines[id]=next;
         }else if(kind==='services'&&row.length>=5){
           const id=editableName(row[0]),ko=editableName(row[4]),color=editableName(row[8]);
           const fields=Array.isArray(draft.__serviceFields?.[id])?draft.__serviceFields[id]:['ko','color'];
-          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(fields.includes('ko')&&ko)next.ko=ko;if(fields.includes('color')&&/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();result.services[id]=next;}
+          if(id&&(ko||/^#[0-9a-f]{6}$/i.test(color))){const previous=serviceEditorOverride(result.services[id]),next={...previous};if(fields.includes('ko')&&ko)next.ko=ko;if(fields.includes('color')&&/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();if(fields.includes('color2')&&row.length>=10){const color2=editableName(row[9]);if(!color2||/^#[0-9a-f]{6}$/i.test(color2))next.color2=color2.toUpperCase();if(color2&&!/^#[0-9a-f]{6}$/i.test(next.color||serviceEditorOverride(published.services?.[id]).color||'')&&/^#[0-9a-f]{6}$/i.test(color))next.color=color.toUpperCase();}if(fields.includes('colorShape')&&['default','thirds','narrow','wide','dash','five'].includes(row[10]))next.colorShape=row[10];result.services[id]=next;}
         }else if(kind==='stations-by-line'&&row.length>=7){
           const id=editableName(row[2]),stationId=editableName(row[4]),ko=editableName(row[6]);
           if(id&&stationId&&ko){result.stations[id]||={};result.stations[id][stationId]=ko}
@@ -107,12 +112,12 @@ function localEditorNameOverrides(published={}){
   return result;
 }
 export async function loadEditorNameOverrides(){
-  let published={};
+  let published=editorPublishedSnapshot;
   try{
     const response=await fetch(new URL('data/editor-overrides.json',document.baseURI),{cache:'no-store'});
     if(!response.ok)throw Error('HTTP '+response.status);
-    published=await response.json();
-  }catch(error){console.warn('Published editor names unavailable; using built names and local drafts',error)}
+    published=await response.json();editorPublishedSnapshot=published;
+  }catch(error){console.warn('Published editor names unavailable; using last published names and local drafts',error)}
   editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides(published));
   let busGroups=published.busGroups;
   try{
@@ -412,6 +417,7 @@ export function normalizeLine(raw={},defaults={}){
     const directEdit=serviceEditorOverride(editorNameOverrides.services[service.id]),legacyEdit=serviceEditorOverride(editorNameOverrides.services['legacy:'+id+':'+service.id]);
     const nameOverride=directEdit.ko||legacyEdit.ko;
     const colorValue=[directEdit.color,legacyEdit.color,service.color].find(value=>/^#[0-9a-f]{6}$/i.test(value||''));
+    const secondValue=directEdit.color2??legacyEdit.color2??service.color2;const colorShape=directEdit.colorShape??legacyEdit.colorShape??service.colorShape;
     if(Array.isArray(service.stops))for(const stop of service.stops){
       const station=serviceStationPool.find(item=>item.id===stop||item.sourceId===stop);
       if(!station){console.error(`${id}/${service.id||index}: service stop not found`,stop);invalid=true;break}
@@ -419,7 +425,7 @@ export function normalizeLine(raw={},defaults={}){
     }
     const sourceName=text(nameOverride,service.nameKo,service.ko);
     const nameKo=(isKoreanRailRoute(raw)?restoreKrRailTrainLabel(sourceName):sourceName)||'각역정차';
-    if(!invalid&&stops.length>=2)services.push({id:text(service.id)||`service-${index+1}`,nameJa:text(service.nameJa,service.ja)||'各駅停車',nameKo,nameEn:text(service.nameEn,service.en)||'Local',...(colorValue?{color:colorValue.toUpperCase()}:{}),...(raw.countryId==='tw'?{nameZh:service.nameZh||service.names?.zh||raw.line?.zh||''}:{}),stops});
+    if(!invalid&&stops.length>=2)services.push({id:text(service.id)||`service-${index+1}`,nameJa:text(service.nameJa,service.ja)||'各駅停車',nameKo,nameEn:text(service.nameEn,service.en)||'Local',...(colorValue?{color:colorValue.toUpperCase()}:{}),...(/^#[0-9a-f]{6}$/i.test(secondValue||'')?{color2:secondValue.toUpperCase(),colorShape}:{}),...(raw.countryId==='tw'?{nameZh:service.nameZh||service.names?.zh||raw.line?.zh||''}:{}),stops});
   }
   const allStationsService=services.find(service=>service.stops.length===allStationIds.length&&service.stops.every((stationId,index)=>stationId===allStationIds[index]));if(allStationsService){services.splice(services.indexOf(allStationsService),1);services.unshift(allStationsService)}else if((raw.countryId!=='tw'||raw.category==='custom')&&raw.countryId!=='hk'&&raw.countryId!=='th'&&(raw.countryId!=='fr'||raw.category==='custom')&&!(raw.countryId==='kr'&&raw.schemaVersion===2))services.unshift({id:'local',nameJa:raw.countryId==='tw'?'각역정차':'各駅停車',nameKo:'각역정차',nameEn:'Local',...(raw.countryId==='tw'?{nameZh:raw.line?.zh||'自訂路線'}:{}),stops:allStationIds});
   // 한국 이름 편집은 대표 경로뿐 아니라 분기·급행·반대 방향의 모든 정차지에 적용한다.
@@ -431,12 +437,15 @@ export function normalizeLine(raw={},defaults={}){
     const override=serviceEditorOverride(editorNameOverrides.services[journey.service?.id]||editorNameOverrides.services[journey.id]);
     const displayName=typeof override.ko==='string'&&override.ko.trim()?(isKoreanRailRoute(raw)?restoreKrRailTrainLabel(override.ko.trim()):override.ko.trim()):'';
     const color=/^#[0-9a-f]{6}$/i.test(override.color||'')?override.color.toUpperCase():'';
-    if(!displayName&&!color)return journey;
-    return {...journey,...(displayName?{patternName:{...(journey.patternName||{}),ko:displayName}}:{}),service:journey.service?{...journey.service,...(displayName?{nameKo:displayName}:{}),...(color?{color}:{})}:journey.service};
+    const color2=override.color2;
+    if(!displayName&&!color&&color2===undefined&&override.colorShape===undefined)return journey;
+    return {...journey,...(displayName?{patternName:{...(journey.patternName||{}),ko:displayName}}:{}),service:journey.service?{...journey.service,...(displayName?{nameKo:displayName}:{}),...(color?{color}:{}),...(color2!==undefined?{color2}: {}),...(override.colorShape!==undefined?{colorShape:override.colorShape}:{})}:journey.service};
   }):raw.verifiedJourneys;
   const lineTheme=verifiedTheme||{code:resolvedCode,color:text(raw.lineColor,raw.color)||'#777777',style:category==='jr'?'jr':category==='subway'?'metro':'private',operatorMark:text(operatorRaw.en,operatorRaw.ja)||'RAILWAY',colorVerified:false,colorSource:raw.colorSource||'Imported source data'};
   const editorLine=editorNameOverrides.lines[id]||editorNameOverrides.lines[raw.canonicalLineId]||{};
   const editorColor=/^#[0-9a-fA-F]{6}$/.test(editorLine.color||'')?editorLine.color:lineTheme.color;
+  const second=editorLine.color2??raw.lineColor2??lineTheme.color2;
+  const editorColor2=/^#[0-9a-f]{6}$/i.test(second||'')?second.toUpperCase():'';
   const normalizedOperatorId=text(raw.operatorId,operatorRaw.id)||category,assetOperatorId=({'jr-east':'op-2','jr-central':'op-3','tokyo-metro':'op-18','toei':'op-119'})[normalizedOperatorId]||normalizedOperatorId;
   raw.operatorAsset=raw.operatorAsset?.asset?raw.operatorAsset:null;
   const lineJa=cleanDisplayLineName(text(lineRaw.ja,raw.nameJa,raw.japanese,raw.name,lineRaw.en,'新路線')),operatorJa=text(operatorRaw.ja,raw.operatorNameJa,raw.operatorName,operatorRaw.en,'Railway'),operatorKo=text(operatorRaw.ko),lineKo=text(lineRaw.ko);
@@ -450,7 +459,7 @@ export function normalizeLine(raw={},defaults={}){
     ...pattern,nameKo:raw.countryId==='fr'?franceKoreanPrimaryName(editableName(editorNameOverrides.services[pattern.id])||pattern.nameKo,pattern.nameKo):editableName(editorNameOverrides.services[pattern.id])||pattern.nameKo,
     stations:Array.isArray(pattern.stations)?pattern.stations.map(applyEditedName):pattern.stations
   })):raw.patterns;
-  return{...raw,stationCatalog,directions,patterns,verifiedJourneys,id,category,countryId:text(raw.countryId)||'jp',mode:text(raw.mode)||'rail',operatorId:text(raw.operatorId,operatorRaw.id)||category,operator:{...(raw.countryId==='th'?{th:operatorRaw.th}:{}),...(raw.countryId==='tw'?{...operatorRaw,zh:text(operatorRaw.zh,operatorRaw.nameZh,operatorRaw.names?.zh)}:{}),ja:operatorJa,en:text(operatorRaw.en,raw.operatorNameEn,raw.operatorName,operatorRaw.ja,'Transport'),ko:effectiveOperatorKo,names:{...(operatorRaw.names||{}),ko:effectiveOperatorKo}},line:{...lineRaw,ja:lineJa,en:text(lineRaw.en,raw.nameEn,raw.english,raw.name,lineRaw.ja,lineRaw.ko,'New Route'),ko:effectiveLineKo,names:{...(lineRaw.names||{}),ko:effectiveLineKo}},code:resolvedCode,lineColor:editorColor,loop:!!raw.loop,lineTheme:{...lineTheme,color:editorColor},services,stations}
+  return{...raw,stationCatalog,directions,patterns,verifiedJourneys,id,category,countryId:text(raw.countryId)||'jp',mode:text(raw.mode)||'rail',operatorId:text(raw.operatorId,operatorRaw.id)||category,operator:{...(raw.countryId==='th'?{th:operatorRaw.th}:{}),...(raw.countryId==='tw'?{...operatorRaw,zh:text(operatorRaw.zh,operatorRaw.nameZh,operatorRaw.names?.zh)}:{}),ja:operatorJa,en:text(operatorRaw.en,raw.operatorNameEn,raw.operatorName,operatorRaw.ja,'Transport'),ko:effectiveOperatorKo,names:{...(operatorRaw.names||{}),ko:effectiveOperatorKo}},line:{...lineRaw,ja:lineJa,en:text(lineRaw.en,raw.nameEn,raw.english,raw.name,lineRaw.ja,lineRaw.ko,'New Route'),ko:effectiveLineKo,names:{...(lineRaw.names||{}),ko:effectiveLineKo}},code:resolvedCode,lineColor:editorColor,lineColor2:editorColor2,lineColorShape:editorLine.colorShape??raw.lineColorShape??lineTheme.colorShape,loop:!!raw.loop,lineTheme:{...lineTheme,color:editorColor,color2:editorColor2},services,stations}
 }
 function normalizeLazyLine(raw={}){const normalized=normalizeLine({...raw,stations:[],services:[]},{category:raw.category});const searchStations=Array.isArray(raw.searchStations)?raw.searchStations:[];
  const editedNames=Object.values({...(editorNameOverrides.stations[raw.canonicalLineId]||{}),...(editorNameOverrides.stations[raw.id]||{})}).filter(v=>typeof v==='string'&&v.trim());

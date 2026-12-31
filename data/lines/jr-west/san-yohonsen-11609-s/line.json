@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "line-11609-s",
+  "legacyId": "line-11609-s",
+  "operatorId": "jr-west",
+  "category": "jr",
+  "names": {
+    "ja": "山陽本線(上郡～岡山)",
+    "kana": "さんようほんせん(かみごおり～おかやま)",
+    "ko": "산요 본선(카미고리~오카야마)",
+    "en": "Sanyo Main Line (Kamigori–Okayama)"
+  },
+  "code": "S",
+  "color": "#B0D136",
+  "symbol": {
+    "asset": null,
+    "officialSymbolExists": false,
+    "source": "",
+    "verified": false,
+    "identificationSource": "namuwiki-unresolved",
+    "identificationUrl": "",
+    "identificationSearch": "site:namu.wiki 山陽本線(姫路～岡山) 산요우혼선히메지～오카야마 노선 심볼",
+    "sourceAccess": "blocked",
+    "assetSource": "none",
+    "assetSourceUrl": "",
+    "licenseVerified": false,
+    "identificationFamily": "namuwiki",
+    "identificationMethod": "unresolved",
+    "identificationVerified": false
+  },
+  "loop": false,
+  "stationSignTemplate": "jr-west",
+  "services": [],
+  "throughServiceIds": [],
+  "sources": {
+    "official": "",
+    "korean": "",
+    "geometry": "MLIT-N02-2025",
+    "koreanName": {
+      "family": "namuwiki",
+      "method": "unresolved",
+      "type": "namuwiki-unresolved",
+      "url": "",
+      "searchReference": "site:namu.wiki 山陽本線(姫路～岡山) 산요우혼선히메지～오카야마 노선",
+      "sourceAccess": "blocked",
+      "namuwikiStatus": "access-blocked",
+      "verified": false,
+      "confidence": "MEDIUM",
+      "verifiedDate": null,
+      "status": "REVIEW_REQUIRED",
+      "canonicalPolicy": "namuwiki",
+      "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+      "official": "https://www.jr-odekake.net/station/pdf/oka.pdf",
+      "verifiedDate": "2026-12-30",
+      "startJa": "上郡",
+      "endJa": "岡山",
+      "verified": true
+    },
+    "lineColor": {
+      "source": "https://www.jr-odekake.net/station/pdf/oka.pdf",
+      "method": "Dominant/center solid map swatch pixels from official route map screenshot; raster-sampled, not exact source vector RGB",
+      "value": "#B0D136"
+    }
+  },
+  "legacy": {
+    "origin": "nationwide",
+    "coverage": "nationwide-source-line",
+    "dataKind": "physicalRoute"
+  },
+  "officialKoSource": null,
+  "routeInfo": {
+    "lineSymbol": "S",
+    "brandingSection": "上郡～岡山",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0"
+  },
+  "namuwikiDestination": {
+    "url": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+    "article": "산요 본선",
+    "scope": "NAMUWIKI_LINE_BOUNDARY",
+    "checkedDate": "2026-12-30",
+    "routeStartJa": "上郡",
+    "routeEndJa": "岡山",
+    "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
+    "scopeNotice": "Physical route partition; overlapping branding and actual train routes are distinct."
+  }
+}

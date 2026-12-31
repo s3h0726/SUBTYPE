@@ -87,3 +87,22 @@ assert.ok(app.includes('data-jp-service-color')&&app.includes('--jp-service-colo
 assert.ok(!app.includes('const themed=color?withServiceColor(route,color)'));
 console.log('PASS Japan service RGB key priority, route-local paint, branch launch, non-JP regression, and UI hooks.');
 
+const pair={color:'#B01822',color2:'#D9BB81'};
+const dualRoute={...physical,lineColor2:'#EEE1A0'};
+assert.equal(paint({'legacy:line-jp-test:old':pair},{kind:'legacy',legacyServiceId:'old'}).color2,pair.color2);
+assert.equal(paint(shared,{kind:'through',throughSpecId:'th1'},dualRoute).color2,'#EEE1A0');
+assert.equal(paint({'through:th1':{...shared['through:th1'],color2:pair.color2}},{kind:'through',throughSpecId:'th1'},dualRoute).color,'#112233');
+assert.equal(paint({'through:th1':{...pair,color2:''}},{kind:'through',throughSpecId:'th1'},dualRoute).color2,undefined);
+globals.TRT_EDITOR_OVERRIDES={services:{old:pair}};
+const foreignPair=context.applyJapanServicePaint(original,{...physical,countryId:'kr'},{kind:'legacy',legacyServiceId:'old'});
+assert.equal(foreignPair.route.serviceColor,pair.color);
+assert.equal(foreignPair.route.serviceColor2,pair.color2);
+assert.equal(foreignPair.route.lineColor,physical.lineColor);
+assert.equal(foreignPair.service.color2,pair.color2);
+assert.equal(original.service.color2,undefined);
+console.log('PASS dual RGB exact, selected route fallback, explicit and foreign service pairs.');
+
+const shapePair={color:'#B01822',color2:'#D9BB81',colorShape:'thirds'};
+assert.equal(paint({'legacy:line-jp-test:old':shapePair},{kind:'legacy',legacyServiceId:'old'}).colorShape,'thirds');
+assert.equal(paint(shared,{kind:'through',throughSpecId:'th1'},{...dualRoute,lineColorShape:'five'}).colorShape,'five');
+globals.TRT_EDITOR_OVERRIDES={services:{old:shapePair}};assert.equal(context.applyJapanServicePaint(original,{...physical,countryId:'kr'},{kind:'legacy',legacyServiceId:'old'}).route.serviceColorShape,'thirds');

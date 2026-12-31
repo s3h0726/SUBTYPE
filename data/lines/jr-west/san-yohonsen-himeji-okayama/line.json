@@ -5,13 +5,13 @@
   "operatorId": "jr-west",
   "category": "jr",
   "names": {
-    "ja": "山陽本線(姫路～岡山)",
-    "kana": "さんようほんせん(ひめじ～おかやま)",
-    "ko": "산요 본선(히메지~오카야마)",
-    "en": "Sanyo Main Line (Himeji–Okayama)"
+    "ja": "山陽本線(姫路～上郡)",
+    "kana": "さんようほんせん(ひめじ～かみごおり)",
+    "ko": "산요 본선(히메지~카미고리)",
+    "en": "Sanyo Main Line (Himeji–Kamigori)"
   },
-  "code": "",
-  "color": "#9F2DBE",
+  "code": "A",
+  "color": "#0070BF",
   "symbol": {
     "asset": null,
     "officialSymbolExists": false,
@@ -50,6 +50,19 @@
       "status": "REVIEW_REQUIRED",
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+      "official": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+      "verifiedDate": "2026-12-30",
+      "startJa": "姫路",
+      "endJa": "上郡",
+      "verified": true
+    },
+    "lineColor": {
+      "source": "Existing verified JR Kobe Line / NamuWiki title RGB",
+      "method": "Existing exact published A line RGB",
+      "value": "#0070BF"
     }
   },
   "legacy": {
@@ -57,5 +70,20 @@
     "coverage": "nationwide-source-line",
     "dataKind": "physicalRoute"
   },
-  "officialKoSource": null
+  "officialKoSource": null,
+  "routeInfo": {
+    "lineSymbol": "A",
+    "brandingSection": "神戸～上郡",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0"
+  },
+  "namuwikiDestination": {
+    "url": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+    "article": "산요 본선",
+    "scope": "NAMUWIKI_LINE_BOUNDARY",
+    "checkedDate": "2026-12-30",
+    "routeStartJa": "姫路",
+    "routeEndJa": "上郡",
+    "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
+    "scopeNotice": "Physical route partition; overlapping branding and actual train routes are distinct."
+  }
 }

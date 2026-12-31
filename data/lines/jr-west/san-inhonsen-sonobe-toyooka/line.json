@@ -5,13 +5,13 @@
   "operatorId": "jr-west",
   "category": "jr",
   "names": {
-    "ja": "山陰本線(園部～豊岡)",
-    "kana": "さんいんほんせん(そのべ～とよおか)",
-    "ko": "산인 본선(소노베~토요오카)",
-    "en": "San-in Main Line (Sonobe–Toyooka)"
+    "ja": "山陰本線(園部～城崎温泉)",
+    "kana": "さんいんほんせん(そのべ～きのさきおんせん)",
+    "ko": "산인 본선(소노베~키노사키온센)",
+    "en": "San-in Main Line (Sonobe–Kinosaki Onsen)"
   },
-  "code": "",
-  "color": "#878DDC",
+  "code": "E",
+  "color": "#7A87C1",
   "symbol": {
     "asset": null,
     "officialSymbolExists": false,
@@ -50,6 +50,14 @@
       "status": "REVIEW_REQUIRED",
       "canonicalPolicy": "namuwiki",
       "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0",
+      "verifiedDate": "2026-12-30",
+      "startJa": "園部",
+      "endJa": "城崎温泉",
+      "verified": true,
+      "official": "https://www.jr-odekake.net/eki/pdf/san.pdf"
     }
   },
   "legacy": {
@@ -62,10 +70,15 @@
     "url": "https://namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0",
     "article": "산인 본선",
     "scope": "NAMUWIKI_LINE_BOUNDARY",
-    "checkedDate": "2026-10-31",
+    "checkedDate": "2026-12-30",
     "routeStartJa": "園部",
-    "routeEndJa": "豊岡",
+    "routeEndJa": "城崎温泉",
     "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
     "scopeNotice": "Article may verify physical line or individual station name, not every current train timetable service"
+  },
+  "routeInfo": {
+    "lineSymbol": "E",
+    "brandingSection": "京都～城崎温泉",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9D%B8%20%EB%B3%B8%EC%84%A0"
   }
 }

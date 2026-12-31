@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "line-11611-r",
+  "legacyId": "line-11611-r",
+  "operatorId": "jr-west",
+  "category": "jr",
+  "names": {
+    "ja": "山陽本線(広島～岩国)",
+    "kana": "さんようほんせん(ひろしま～いわくに)",
+    "ko": "산요 본선(히로시마~이와쿠니)",
+    "en": "Sanyo Main Line (Hiroshima–Iwakuni)"
+  },
+  "code": "R",
+  "color": "#CB3B3A",
+  "symbol": {
+    "asset": null,
+    "officialSymbolExists": false,
+    "source": "",
+    "verified": false,
+    "identificationSource": "namuwiki-unresolved",
+    "identificationUrl": "",
+    "identificationSearch": "site:namu.wiki 山陽本線(三原～岩国) 산요우혼선미하라～이와쿠니 노선 심볼",
+    "sourceAccess": "blocked",
+    "assetSource": "none",
+    "assetSourceUrl": "",
+    "licenseVerified": false,
+    "identificationFamily": "namuwiki",
+    "identificationMethod": "unresolved",
+    "identificationVerified": false
+  },
+  "loop": false,
+  "stationSignTemplate": "jr-west",
+  "services": [],
+  "throughServiceIds": [],
+  "sources": {
+    "official": "",
+    "korean": "",
+    "geometry": "MLIT-N02-2025",
+    "koreanName": {
+      "family": "namuwiki",
+      "method": "unresolved",
+      "type": "namuwiki-unresolved",
+      "url": "",
+      "searchReference": "site:namu.wiki 山陽本線(三原～岩国) 산요우혼선미하라～이와쿠니 노선",
+      "sourceAccess": "blocked",
+      "namuwikiStatus": "access-blocked",
+      "verified": false,
+      "confidence": "MEDIUM",
+      "verifiedDate": null,
+      "status": "REVIEW_REQUIRED",
+      "canonicalPolicy": "namuwiki",
+      "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "routeBoundary": {
+      "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+      "official": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+      "verifiedDate": "2026-12-30",
+      "startJa": "広島",
+      "endJa": "岩国",
+      "verified": true
+    },
+    "lineColor": {
+      "source": "https://www.jr-odekake.net/eki/pdf/cnh.pdf",
+      "method": "Dominant/center solid map swatch pixels from official route map screenshot; raster-sampled, not exact source vector RGB",
+      "value": "#CB3B3A"
+    }
+  },
+  "legacy": {
+    "origin": "nationwide",
+    "coverage": "nationwide-source-line",
+    "dataKind": "physicalRoute"
+  },
+  "officialKoSource": null,
+  "routeInfo": {
+    "lineSymbol": "R",
+    "brandingSection": "広島～岩国",
+    "source": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0"
+  },
+  "namuwikiDestination": {
+    "url": "https://www.namu.moe/w/%EC%82%B0%EC%9A%94%20%EB%B3%B8%EC%84%A0",
+    "article": "산요 본선",
+    "scope": "NAMUWIKI_LINE_BOUNDARY",
+    "checkedDate": "2026-12-30",
+    "routeStartJa": "広島",
+    "routeEndJa": "岩国",
+    "status": "IDENTITY_AND_ROUTE_BOUNDS_CROSSCHECKED",
+    "scopeNotice": "Physical route partition; overlapping branding and actual train routes are distinct."
+  }
+}

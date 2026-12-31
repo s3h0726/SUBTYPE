@@ -1,0 +1,194 @@
+{
+  "source": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
+  "download": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip",
+  "license": "CC BY 4.0",
+  "method": "Operator- and railway-line-constrained shortest connected track paths with exact existing platform anchors; no synthetic straight-line links.",
+  "routes": {
+    "line-11231": {
+      "anchors": {
+        "岩切": {
+          "from": [
+            38.30072,
+            140.95446
+          ],
+          "graph": [
+            38.30072,
+            140.95446
+          ],
+          "offset_m": 0
+        },
+        "新利府": {
+          "from": [
+            38.31698,
+            140.97285
+          ],
+          "graph": [
+            38.31698,
+            140.97285
+          ],
+          "offset_m": 0
+        },
+        "利府": {
+          "from": [
+            38.33,
+            140.98543
+          ],
+          "graph": [
+            38.33,
+            140.98543
+          ],
+          "offset_m": 0
+        },
+        "陸前山王": {
+          "from": [
+            38.2995,
+            140.97857
+          ],
+          "graph": [
+            38.2995,
+            140.97857
+          ],
+          "offset_m": 0
+        }
+      },
+      "pairs": [
+        {
+          "from": "岩切",
+          "to": "陸前山王",
+          "length": 2187,
+          "straight": 2108,
+          "maxTurn": 9,
+          "points": 54
+        },
+        {
+          "from": "岩切",
+          "to": "新利府",
+          "length": 2461,
+          "straight": 2417,
+          "maxTurn": 15,
+          "points": 61
+        },
+        {
+          "from": "新利府",
+          "to": "利府",
+          "length": 1817,
+          "straight": 1817,
+          "maxTurn": 2,
+          "points": 38
+        }
+      ]
+    },
+    "line-11104": {
+      "anchors": {
+        "本輪西": {
+          "from": [
+            42.35875,
+            140.97894
+          ],
+          "graph": [
+            42.35875,
+            140.97894
+          ],
+          "offset_m": 0
+        },
+        "室蘭": {
+          "from": [
+            42.3179,
+            140.97581
+          ],
+          "graph": [
+            42.3179,
+            140.97581
+          ],
+          "offset_m": 0
+        },
+        "母恋": {
+          "from": [
+            42.3173,
+            140.98975
+          ],
+          "graph": [
+            42.3173,
+            140.98975
+          ],
+          "offset_m": 0
+        },
+        "御崎": {
+          "from": [
+            42.32896,
+            140.99385
+          ],
+          "graph": [
+            42.32896,
+            140.99385
+          ],
+          "offset_m": 0
+        },
+        "輪西": {
+          "from": [
+            42.33377,
+            141.00588
+          ],
+          "graph": [
+            42.33377,
+            141.00588
+          ],
+          "offset_m": 0
+        },
+        "東室蘭": {
+          "from": [
+            42.35007,
+            141.02754
+          ],
+          "graph": [
+            42.35007,
+            141.02754
+          ],
+          "offset_m": 0
+        }
+      },
+      "pairs": [
+        {
+          "from": "本輪西",
+          "to": "東室蘭",
+          "length": 4561,
+          "straight": 4108,
+          "maxTurn": 19,
+          "points": 49
+        },
+        {
+          "from": "室蘭",
+          "to": "母恋",
+          "length": 1154,
+          "straight": 1148,
+          "maxTurn": 9,
+          "points": 13
+        },
+        {
+          "from": "母恋",
+          "to": "御崎",
+          "length": 1669,
+          "straight": 1340,
+          "maxTurn": 19,
+          "points": 27
+        },
+        {
+          "from": "御崎",
+          "to": "輪西",
+          "length": 1845,
+          "straight": 1124,
+          "maxTurn": 22,
+          "points": 29
+        },
+        {
+          "from": "輪西",
+          "to": "東室蘭",
+          "length": 2587,
+          "straight": 2541,
+          "maxTurn": 16,
+          "points": 20
+        }
+      ]
+    }
+  }
+}

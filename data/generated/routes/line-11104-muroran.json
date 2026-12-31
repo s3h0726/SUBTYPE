@@ -1,0 +1,1083 @@
+{
+  "route": {
+    "id": "line-11104-muroran",
+    "legacyId": "line-11104-muroran",
+    "category": "jr",
+    "operatorId": "jr-hokkaido",
+    "operator": {
+      "ja": "JR北海道",
+      "ko": "JR 홋카이도",
+      "en": "JR Hokkaido"
+    },
+    "operatorSource": {
+      "family": "namuwiki",
+      "method": "namuwiki-search-crosschecked",
+      "type": "namuwiki-search-crosschecked",
+      "url": "https://namu.wiki/w/JR%20%ED%99%8B%EC%B9%B4%EC%9D%B4%EB%8F%84",
+      "searchReference": "\"https://namu.wiki/w/JR 홋카이도\"",
+      "sourceAccess": "search-index",
+      "namuwikiStatus": "search-result-confirmed",
+      "verified": true,
+      "crossVerified": true,
+      "confidence": "HIGH",
+      "verifiedDate": "2026-08-28",
+      "status": "NAMUWIKI_SEARCH_CROSSCHECKED",
+      "canonicalPolicy": "namuwiki",
+      "namuwikiEvidence": {
+        "query": "\"https://namu.wiki/w/JR 홋카이도\"",
+        "resultTitle": "JR 홋카이도/비판 및 사건 사고",
+        "resultUrl": "https://namu.wiki/w/JR%20%ED%99%8B%EC%B9%B4%EC%9D%B4%EB%8F%84"
+      },
+      "identityEvidence": {
+        "source": "official",
+        "nameJa": "JR北海道",
+        "legalNameJa": "北海道旅客鉄道株式会社",
+        "url": "https://www.jrhokkaido.co.jp/global/korean/"
+      }
+    },
+    "operatorAsset": {
+      "asset": "./data/operators/jr-hokkaido/logo.svg",
+      "label": "JR Hokkaido",
+      "source": "https://www.jrhokkaido.co.jp/assets/images/logo.svg",
+      "logoVerified": true,
+      "metadata": {
+        "asset": "./logo.svg",
+        "source": "https://www.jrhokkaido.co.jp/assets/images/logo.svg",
+        "verified": true,
+        "identificationSource": "namuwiki-unresolved",
+        "identificationUrl": "",
+        "identificationSearch": "site:namu.wiki JR北海道 JR 홋카이도 로고",
+        "sourceAccess": "blocked",
+        "assetSource": "official-or-external",
+        "assetSourceUrl": "https://www.jrhokkaido.co.jp/assets/images/logo.svg",
+        "licenseVerified": false,
+        "identificationFamily": "namuwiki",
+        "identificationMethod": "unresolved",
+        "identificationVerified": false
+      }
+    },
+    "line": {
+      "ja": "室蘭本線(室蘭～東室蘭)",
+      "kana": "むろらんほんせん(むろらん～ひがしむろらん)",
+      "ko": "무로란 본선(무로란~히가시무로란)",
+      "en": "Muroran Main Line (Muroran–Higashi-Muroran Branch)"
+    },
+    "koreanNameSource": {
+      "family": "namuwiki",
+      "method": "unresolved",
+      "type": "namuwiki-unresolved",
+      "url": "",
+      "searchReference": "site:namu.wiki 室蘭本線(長万部・室蘭～苫小牧) 무로란혼선초우만부·무로란～토마코마이 노선",
+      "sourceAccess": "blocked",
+      "namuwikiStatus": "access-blocked",
+      "verified": false,
+      "confidence": "MEDIUM",
+      "verifiedDate": null,
+      "status": "REVIEW_REQUIRED",
+      "canonicalPolicy": "namuwiki",
+      "normalizationBatch": "2026-10-07-line-koreanization"
+    },
+    "code": "M",
+    "lineColor": "#036FC2",
+    "symbolAsset": null,
+    "symbolMeta": {
+      "asset": null,
+      "officialSymbolExists": false,
+      "source": "",
+      "verified": false,
+      "identificationSource": "namuwiki-unresolved",
+      "identificationUrl": "",
+      "identificationSearch": "site:namu.wiki 室蘭本線(長万部・室蘭～苫小牧) 무로란혼선초우만부·무로란～토마코마이 노선 심볼",
+      "sourceAccess": "blocked",
+      "assetSource": "none",
+      "assetSourceUrl": "",
+      "licenseVerified": false,
+      "identificationFamily": "namuwiki",
+      "identificationMethod": "unresolved",
+      "identificationVerified": false
+    },
+    "officialSymbolExists": false,
+    "loop": false,
+    "stationSignTemplate": "jr-hokkaido",
+    "services": [],
+    "throughServiceIds": [],
+    "throughOperations": [],
+    "routeInfo": {
+      "physicalBranchNameJa": "室蘭支線",
+      "source": "https://www.namu.moe/w/%ED%9E%88%EA%B0%80%EC%8B%9C%EB%AC%B4%EB%A1%9C%EB%9E%80%EC%97%AD",
+      "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"
+    },
+    "stations": [
+      {
+        "id": "station-1110416",
+        "internalId": "station-1110416",
+        "stationMasterId": "station-1110416",
+        "sourceId": "station-1110416",
+        "ja": "室蘭",
+        "kana": "むろらん",
+        "ko": "무로란",
+        "romaji": "Muroran",
+        "koAliases": [],
+        "latitude": 42.3179,
+        "longitude": 140.97581,
+        "order": 1,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": {
+          "type": "none",
+          "url": "",
+          "verified": false,
+          "confidence": null,
+          "status": "NO_OFFICIAL_CODE"
+        },
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "namuwiki-unresolved",
+        "koSourceUrl": "",
+        "koSearchReference": "site:namu.wiki 室蘭駅 무로란 역",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 0,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
+        "id": "station-1110417",
+        "internalId": "station-1110417",
+        "stationMasterId": "station-1110417",
+        "sourceId": "station-1110417",
+        "ja": "母恋",
+        "kana": "ははこい",
+        "ko": "하하코이",
+        "romaji": "Hahakoi",
+        "koAliases": [],
+        "latitude": 42.3173,
+        "longitude": 140.98975,
+        "order": 2,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": {
+          "type": "none",
+          "url": "",
+          "verified": false,
+          "confidence": null,
+          "status": "NO_OFFICIAL_CODE"
+        },
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "namuwiki-unresolved",
+        "koSourceUrl": "",
+        "koSearchReference": "site:namu.wiki 母恋駅 하하코이 역",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 12,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
+        "id": "station-1110418",
+        "internalId": "station-1110418",
+        "stationMasterId": "station-1110418",
+        "sourceId": "station-1110418",
+        "ja": "御崎",
+        "kana": "おんざき",
+        "ko": "온자키",
+        "romaji": "Onzaki",
+        "koAliases": [],
+        "latitude": 42.32896,
+        "longitude": 140.99385,
+        "order": 3,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": {
+          "type": "none",
+          "url": "",
+          "verified": false,
+          "confidence": null,
+          "status": "NO_OFFICIAL_CODE"
+        },
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "namuwiki-unresolved",
+        "koSourceUrl": "",
+        "koSearchReference": "site:namu.wiki 御崎駅 온자키 역",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 38,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
+        "id": "station-1110419",
+        "internalId": "station-1110419",
+        "stationMasterId": "station-1110419",
+        "sourceId": "station-1110419",
+        "ja": "輪西",
+        "kana": "わにし",
+        "ko": "와니시",
+        "romaji": "Wanishi",
+        "koAliases": [],
+        "latitude": 42.33377,
+        "longitude": 141.00588,
+        "order": 4,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": {
+          "type": "none",
+          "url": "",
+          "verified": false,
+          "confidence": null,
+          "status": "NO_OFFICIAL_CODE"
+        },
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "namuwiki-unresolved",
+        "koSourceUrl": "",
+        "koSearchReference": "site:namu.wiki 輪西駅 와니시 역",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 66,
+        "coordinateSource": "line-track-geometry"
+      },
+      {
+        "id": "station-1110420",
+        "internalId": "station-1110420",
+        "stationMasterId": "station-1110420",
+        "sourceId": "station-1110420",
+        "ja": "東室蘭",
+        "kana": "ひがしむろらん",
+        "ko": "히가시무로란",
+        "romaji": "Higashimuroran",
+        "koAliases": [],
+        "latitude": 42.35007,
+        "longitude": 141.02754,
+        "order": 5,
+        "officialCode": "",
+        "stationCode": "",
+        "hasOfficialStationCode": false,
+        "stationCodeSource": {
+          "type": "none",
+          "url": "",
+          "verified": false,
+          "confidence": null,
+          "status": "NO_OFFICIAL_CODE"
+        },
+        "distanceKm": null,
+        "location": null,
+        "transfers": [],
+        "serviceStops": null,
+        "koSource": "namuwiki-unresolved",
+        "koSourceUrl": "",
+        "koSearchReference": "site:namu.wiki 東室蘭駅 히가시무로란 역",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "koVerified": false,
+        "koConfidence": "LOW",
+        "koReviewStatus": "REVIEW_REQUIRED",
+        "geometryIndex": 85,
+        "coordinateSource": "line-track-geometry"
+      }
+    ],
+    "geometry": [
+      [
+        42.3179,
+        140.97581
+      ],
+      [
+        42.31762,
+        140.97726
+      ],
+      [
+        42.31762,
+        140.97727
+      ],
+      [
+        42.31744,
+        140.97823
+      ],
+      [
+        42.3173,
+        140.97915
+      ],
+      [
+        42.31728,
+        140.97983
+      ],
+      [
+        42.31729,
+        140.98086
+      ],
+      [
+        42.3173,
+        140.98434
+      ],
+      [
+        42.3173,
+        140.98489
+      ],
+      [
+        42.31729,
+        140.98641
+      ],
+      [
+        42.31729,
+        140.98692
+      ],
+      [
+        42.31728,
+        140.98873
+      ],
+      [
+        42.3173,
+        140.98975
+      ],
+      [
+        42.31731,
+        140.99097
+      ],
+      [
+        42.31731,
+        140.99101
+      ],
+      [
+        42.31733,
+        140.99163
+      ],
+      [
+        42.31744,
+        140.99218
+      ],
+      [
+        42.31758,
+        140.99271
+      ],
+      [
+        42.31783,
+        140.99337
+      ],
+      [
+        42.31804,
+        140.99377
+      ],
+      [
+        42.31822,
+        140.99405
+      ],
+      [
+        42.31868,
+        140.9945
+      ],
+      [
+        42.31989,
+        140.99545
+      ],
+      [
+        42.32002,
+        140.99554
+      ],
+      [
+        42.32073,
+        140.99604
+      ],
+      [
+        42.32123,
+        140.99628
+      ],
+      [
+        42.32154,
+        140.99637
+      ],
+      [
+        42.32179,
+        140.99641
+      ],
+      [
+        42.32245,
+        140.99634
+      ],
+      [
+        42.32323,
+        140.99624
+      ],
+      [
+        42.32529,
+        140.99602
+      ],
+      [
+        42.32584,
+        140.99594
+      ],
+      [
+        42.32622,
+        140.99584
+      ],
+      [
+        42.32718,
+        140.99532
+      ],
+      [
+        42.32763,
+        140.99507
+      ],
+      [
+        42.32787,
+        140.9949
+      ],
+      [
+        42.32852,
+        140.9943
+      ],
+      [
+        42.32853,
+        140.99429
+      ],
+      [
+        42.32896,
+        140.99385
+      ],
+      [
+        42.32938,
+        140.99343
+      ],
+      [
+        42.32999,
+        140.99284
+      ],
+      [
+        42.33072,
+        140.99208
+      ],
+      [
+        42.33127,
+        140.99165
+      ],
+      [
+        42.33177,
+        140.99141
+      ],
+      [
+        42.33221,
+        140.99133
+      ],
+      [
+        42.33259,
+        140.99136
+      ],
+      [
+        42.33302,
+        140.99143
+      ],
+      [
+        42.33345,
+        140.99162
+      ],
+      [
+        42.33391,
+        140.99195
+      ],
+      [
+        42.3342,
+        140.99223
+      ],
+      [
+        42.33457,
+        140.99267
+      ],
+      [
+        42.33484,
+        140.99314
+      ],
+      [
+        42.33503,
+        140.99364
+      ],
+      [
+        42.33518,
+        140.99432
+      ],
+      [
+        42.33527,
+        140.99503
+      ],
+      [
+        42.33525,
+        140.99587
+      ],
+      [
+        42.3352,
+        140.99633
+      ],
+      [
+        42.33498,
+        140.99743
+      ],
+      [
+        42.33435,
+        141.0003
+      ],
+      [
+        42.33394,
+        141.00218
+      ],
+      [
+        42.33375,
+        141.00322
+      ],
+      [
+        42.33369,
+        141.00372
+      ],
+      [
+        42.33367,
+        141.00446
+      ],
+      [
+        42.33367,
+        141.0045
+      ],
+      [
+        42.33367,
+        141.00494
+      ],
+      [
+        42.33371,
+        141.00548
+      ],
+      [
+        42.33377,
+        141.00588
+      ],
+      [
+        42.33388,
+        141.00646
+      ],
+      [
+        42.33394,
+        141.00674
+      ],
+      [
+        42.33402,
+        141.00701
+      ],
+      [
+        42.33403,
+        141.00706
+      ],
+      [
+        42.33441,
+        141.00815
+      ],
+      [
+        42.335,
+        141.0094
+      ],
+      [
+        42.33546,
+        141.01017
+      ],
+      [
+        42.33585,
+        141.01074
+      ],
+      [
+        42.33691,
+        141.0124
+      ],
+      [
+        42.33784,
+        141.01382
+      ],
+      [
+        42.33835,
+        141.01437
+      ],
+      [
+        42.33892,
+        141.01491
+      ],
+      [
+        42.34248,
+        141.01812
+      ],
+      [
+        42.34299,
+        141.01857
+      ],
+      [
+        42.34541,
+        141.02076
+      ],
+      [
+        42.34678,
+        141.02206
+      ],
+      [
+        42.3478,
+        141.02376
+      ],
+      [
+        42.34851,
+        141.02488
+      ],
+      [
+        42.35007,
+        141.02754
+      ]
+    ],
+    "directedSegments": [
+      {
+        "fromStationId": "station-1110416",
+        "toStationId": "station-1110417",
+        "geometry": [
+          [
+            42.3179,
+            140.97581
+          ],
+          [
+            42.31762,
+            140.97726
+          ],
+          [
+            42.31762,
+            140.97727
+          ],
+          [
+            42.31744,
+            140.97823
+          ],
+          [
+            42.3173,
+            140.97915
+          ],
+          [
+            42.31728,
+            140.97983
+          ],
+          [
+            42.31729,
+            140.98086
+          ],
+          [
+            42.3173,
+            140.98434
+          ],
+          [
+            42.3173,
+            140.98489
+          ],
+          [
+            42.31729,
+            140.98641
+          ],
+          [
+            42.31729,
+            140.98692
+          ],
+          [
+            42.31728,
+            140.98873
+          ],
+          [
+            42.3173,
+            140.98975
+          ]
+        ],
+        "source": "MLIT N02-25 RailroadSection (CC BY 4.0); operator/line-constrained connected path, exact platform anchors",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-1110417",
+        "toStationId": "station-1110418",
+        "geometry": [
+          [
+            42.3173,
+            140.98975
+          ],
+          [
+            42.31731,
+            140.99097
+          ],
+          [
+            42.31731,
+            140.99101
+          ],
+          [
+            42.31733,
+            140.99163
+          ],
+          [
+            42.31744,
+            140.99218
+          ],
+          [
+            42.31758,
+            140.99271
+          ],
+          [
+            42.31783,
+            140.99337
+          ],
+          [
+            42.31804,
+            140.99377
+          ],
+          [
+            42.31822,
+            140.99405
+          ],
+          [
+            42.31868,
+            140.9945
+          ],
+          [
+            42.31989,
+            140.99545
+          ],
+          [
+            42.32002,
+            140.99554
+          ],
+          [
+            42.32073,
+            140.99604
+          ],
+          [
+            42.32123,
+            140.99628
+          ],
+          [
+            42.32154,
+            140.99637
+          ],
+          [
+            42.32179,
+            140.99641
+          ],
+          [
+            42.32245,
+            140.99634
+          ],
+          [
+            42.32323,
+            140.99624
+          ],
+          [
+            42.32529,
+            140.99602
+          ],
+          [
+            42.32584,
+            140.99594
+          ],
+          [
+            42.32622,
+            140.99584
+          ],
+          [
+            42.32718,
+            140.99532
+          ],
+          [
+            42.32763,
+            140.99507
+          ],
+          [
+            42.32787,
+            140.9949
+          ],
+          [
+            42.32852,
+            140.9943
+          ],
+          [
+            42.32853,
+            140.99429
+          ],
+          [
+            42.32896,
+            140.99385
+          ]
+        ],
+        "source": "MLIT N02-25 RailroadSection (CC BY 4.0); operator/line-constrained connected path, exact platform anchors",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-1110418",
+        "toStationId": "station-1110419",
+        "geometry": [
+          [
+            42.32896,
+            140.99385
+          ],
+          [
+            42.32938,
+            140.99343
+          ],
+          [
+            42.32999,
+            140.99284
+          ],
+          [
+            42.33072,
+            140.99208
+          ],
+          [
+            42.33127,
+            140.99165
+          ],
+          [
+            42.33177,
+            140.99141
+          ],
+          [
+            42.33221,
+            140.99133
+          ],
+          [
+            42.33259,
+            140.99136
+          ],
+          [
+            42.33302,
+            140.99143
+          ],
+          [
+            42.33345,
+            140.99162
+          ],
+          [
+            42.33391,
+            140.99195
+          ],
+          [
+            42.3342,
+            140.99223
+          ],
+          [
+            42.33457,
+            140.99267
+          ],
+          [
+            42.33484,
+            140.99314
+          ],
+          [
+            42.33503,
+            140.99364
+          ],
+          [
+            42.33518,
+            140.99432
+          ],
+          [
+            42.33527,
+            140.99503
+          ],
+          [
+            42.33525,
+            140.99587
+          ],
+          [
+            42.3352,
+            140.99633
+          ],
+          [
+            42.33498,
+            140.99743
+          ],
+          [
+            42.33435,
+            141.0003
+          ],
+          [
+            42.33394,
+            141.00218
+          ],
+          [
+            42.33375,
+            141.00322
+          ],
+          [
+            42.33369,
+            141.00372
+          ],
+          [
+            42.33367,
+            141.00446
+          ],
+          [
+            42.33367,
+            141.0045
+          ],
+          [
+            42.33367,
+            141.00494
+          ],
+          [
+            42.33371,
+            141.00548
+          ],
+          [
+            42.33377,
+            141.00588
+          ]
+        ],
+        "source": "MLIT N02-25 RailroadSection (CC BY 4.0); operator/line-constrained connected path, exact platform anchors",
+        "verified": true
+      },
+      {
+        "fromStationId": "station-1110419",
+        "toStationId": "station-1110420",
+        "geometry": [
+          [
+            42.33377,
+            141.00588
+          ],
+          [
+            42.33388,
+            141.00646
+          ],
+          [
+            42.33394,
+            141.00674
+          ],
+          [
+            42.33402,
+            141.00701
+          ],
+          [
+            42.33403,
+            141.00706
+          ],
+          [
+            42.33441,
+            141.00815
+          ],
+          [
+            42.335,
+            141.0094
+          ],
+          [
+            42.33546,
+            141.01017
+          ],
+          [
+            42.33585,
+            141.01074
+          ],
+          [
+            42.33691,
+            141.0124
+          ],
+          [
+            42.33784,
+            141.01382
+          ],
+          [
+            42.33835,
+            141.01437
+          ],
+          [
+            42.33892,
+            141.01491
+          ],
+          [
+            42.34248,
+            141.01812
+          ],
+          [
+            42.34299,
+            141.01857
+          ],
+          [
+            42.34541,
+            141.02076
+          ],
+          [
+            42.34678,
+            141.02206
+          ],
+          [
+            42.3478,
+            141.02376
+          ],
+          [
+            42.34851,
+            141.02488
+          ],
+          [
+            42.35007,
+            141.02754
+          ]
+        ],
+        "source": "MLIT N02-25 RailroadSection (CC BY 4.0); operator/line-constrained connected path, exact platform anchors",
+        "verified": true
+      }
+    ],
+    "geometryReady": true,
+    "missingSegments": [],
+    "reusedSegments": [],
+    "workspace": {
+      "folder": "data/lines/jr-hokkaido/muroran-branch",
+      "linePath": "data/lines/jr-hokkaido/muroran-branch/line.json",
+      "stationsPath": "data/lines/jr-hokkaido/muroran-branch/stations.json",
+      "geometryPath": "data/lines/jr-hokkaido/muroran-branch/geometry.json"
+    },
+    "sources": {
+      "official": "",
+      "korean": "",
+      "geometry": "MLIT-N02-2025",
+      "koreanName": {
+        "family": "namuwiki",
+        "method": "unresolved",
+        "type": "namuwiki-unresolved",
+        "url": "",
+        "searchReference": "site:namu.wiki 室蘭本線(長万部・室蘭～苫小牧) 무로란혼선초우만부·무로란～토마코마이 노선",
+        "sourceAccess": "blocked",
+        "namuwikiStatus": "access-blocked",
+        "verified": false,
+        "confidence": "MEDIUM",
+        "verifiedDate": null,
+        "status": "REVIEW_REQUIRED",
+        "canonicalPolicy": "namuwiki",
+        "normalizationBatch": "2026-10-07-line-koreanization"
+      },
+      "routeBoundary": {
+        "source": "https://www.namu.moe/w/%ED%9E%88%EA%B0%80%EC%8B%9C%EB%AC%B4%EB%A1%9C%EB%9E%80%EC%97%AD",
+        "geometrySource": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html",
+        "verified": true,
+        "verifiedDate": "2026-12-30",
+        "startJa": "室蘭",
+        "endJa": "東室蘭"
+      },
+      "lineColor": {
+        "source": "Existing user-reviewed NamuWiki parent line RGB",
+        "method": "Retain parent route RGB for its corresponding branch; no invented color",
+        "value": "#036FC2"
+      }
+    },
+    "dataKind": "physicalRoute",
+    "coverage": "nationwide-source-line"
+  }
+}

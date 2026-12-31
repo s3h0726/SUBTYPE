@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('js/app.js','utf8');
 const css=fs.readFileSync('css/platform-design.css','utf8')+fs.readFileSync('css/map-route-picker.css','utf8');
-const functions=['routeTransportGroup','nativeLineName','nativeLineLanguage','hongKongCard','routeCard'];
+const functions=['routeTransportGroup','nativeLineName','nativeLineLanguage','secondRouteCss','hongKongCard','routeCard'];
 const functionText=(name)=>{
  const token='function '+name+'(';
  const start=app.indexOf(token);assert.ok(start>=0,'Missing '+name);
@@ -64,6 +64,7 @@ sandbox.selected={id:'preview-hk',countryId:'hk',operator:hk.operator,line:hk.li
 sandbox.renderSelected();
 assert.ok(selectedPanel.innerHTML.includes('<p class="selected-line-native-name" lang="zh-Hant">荃灣綫</p>'),'Hong Kong preview native');
 
+assert.match(sandbox.routeCard({id:'dual-rgb-test',countryId:'uk',line:{ko:'Test',en:'Test'},operator:{ko:'Rail'},stations:[{},{}],lineColor:'#B01822',lineColor2:'#D9BB81'}),/--route-color:#B01822;--route-color2:#D9BB81/);
 assert.ok(!sandbox.routeCard({id:'kr-test',countryId:'kr',line:{ko:'경부선'},operator:{ko:'코레일'},stations:[{},{},{}],geometryReady:true}).includes('route-card-native-name'),'Keep Korean card unchanged');
 for(const k of ['route-card-native-name','selected-line-native-name'])assert.ok(css.includes(k),'Missing native subtitle styling '+k);
 for(const k of ['France selected panel','selected-line-native-name','Hong Kong']){/* markup assertions above cover card templates */}

@@ -2,9 +2,9 @@ name: Route card density regression
 on:
   push:
     branches: [main]
-    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs','tools/test-global-route-number-sort.cjs','js/app.js','js/app.bundle.js']
+    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs','tools/test-global-route-number-sort.cjs','tools/test-dual-rgb-nameplate.cjs','tools/test-jp-service-rgb-map.cjs','tools/test-map-route-picker.cjs','js/route-renderer.js','js/map-route-picker.js','js/network-map.js','js/result-journey-map.js','js/game.js','js/app.js','js/app.bundle.js']
   pull_request:
-    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs','tools/test-global-route-number-sort.cjs','js/app.js','js/app.bundle.js']
+    paths: ['css/platform-design.css','css/map-route-picker.css','index.html','tools/test-route-card-density.cjs','tools/test-global-route-number-sort.cjs','tools/test-dual-rgb-nameplate.cjs','tools/test-jp-service-rgb-map.cjs','tools/test-map-route-picker.cjs','js/route-renderer.js','js/map-route-picker.js','js/network-map.js','js/result-journey-map.js','js/game.js','js/app.js','js/app.bundle.js']
 jobs:
   compact-cards:
     runs-on: ubuntu-latest
@@ -16,3 +16,6 @@ jobs:
       - run: node tools/test-route-card-typography.cjs
       - run: node tools/test-native-route-card-names.cjs
       - run: node tools/test-global-route-number-sort.cjs
+      - run: node tools/test-dual-rgb-nameplate.cjs
+      - run: node --test tools/test-jp-service-rgb-map.cjs
+      - run: node tools/test-map-route-picker.cjs

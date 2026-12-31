@@ -9,7 +9,7 @@ vm.runInContext(read('js/japan-lite-index.js'),context);
 const {routes}=context.window.TRT_JAPAN_LITE_INDEX;
 const boundaries={
  'shinkansen-hokuriku':['上越妙高'],'line-11416':['猪谷'],'line-11409':['南小谷'],'line-11710':['児島'],
- 'line-11415':['敦賀','大聖寺'],'line-11421':['越前花堂'],'line-11407':['豊野'],'line-99403':['篠ノ井'],
+ 'line-11421':['越前花堂'],'line-11407':['豊野'],'line-99403':['篠ノ井'],
  'line-99108':['五稜郭'],'line-99323':['鹿島サッカースタジアム（臨）'],'line-11808':['若井']
 };
 const bundle=read('js/app.bundle.js');
@@ -53,5 +53,5 @@ for(const [i,raw] of routes.entries()){
 assert.equal(changed,Object.keys(boundaries).length);
 context.query='';
 context.operatorFilter='hapi-line-fukui';
-assert.deepEqual(Array.from(context.filteredRoutes(),r=>r.id).sort(),['line-11415','line-11421','line-hapi']);
+assert.deepEqual(Array.from(context.filteredRoutes(),r=>r.id).sort(),['line-11421','line-hapi']);
 console.log('PASS',routes.length,'Japanese routes,',changed,'multi-operator cards, filters, search and detail payloads');
