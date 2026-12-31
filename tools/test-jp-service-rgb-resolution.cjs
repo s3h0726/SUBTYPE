@@ -101,3 +101,8 @@ assert.equal(foreignPair.route.lineColor,physical.lineColor);
 assert.equal(foreignPair.service.color2,pair.color2);
 assert.equal(original.service.color2,undefined);
 console.log('PASS dual RGB exact, selected route fallback, explicit and foreign service pairs.');
+
+const shapePair={color:'#B01822',color2:'#D9BB81',colorShape:'thirds'};
+assert.equal(paint({'legacy:line-jp-test:old':shapePair},{kind:'legacy',legacyServiceId:'old'}).colorShape,'thirds');
+assert.equal(paint(shared,{kind:'through',throughSpecId:'th1'},{...dualRoute,lineColorShape:'five'}).colorShape,'five');
+globals.TRT_EDITOR_OVERRIDES={services:{old:shapePair}};assert.equal(context.applyJapanServicePaint(original,{...physical,countryId:'kr'},{kind:'legacy',legacyServiceId:'old'}).route.serviceColorShape,'thirds');

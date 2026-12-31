@@ -39,6 +39,7 @@ function mapHarness(){
    pointAtTrackDistance:(p,d)=> d>=p.total?p.segment.at(-1):p.segment[0],
    advanceTrackDistance:(_,target)=>target
  });
+ vm.runInContext(source('js/dual-shapes.js'),context);
  vm.runInContext(source('js/route-renderer.js')+'\nObject.assign(globalThis,{renderGameMap,gameMapDebug,renderSvg,jpDisplayServiceColor,routeDisplayPaint,vehicleIcon});',context);
  return {ctx:context, groups, maps, status};
 }
@@ -198,3 +199,5 @@ test('completed journey map applies dual RGB only to verified rail segments',()=
  layer.clearLayers();ctx.drawCompletedJourneyPaths(L,layer,parts,'#D0CA94','');
  assert.deepEqual(polyColors(layer),['#D0CA94','#9aa6a2','#D0CA94']);
 });
+
+test('2-color shape presets preserve the screenshot RGB1-RGB2-RGB1 thirds and five-band stripes',async()=>{const {ctx,groups}=mapHarness();for(const name of ['thirds','narrow','wide','dash','five']){const route={...testRoute({renderKey:'shape-'+name,serviceColor:'#B01822'}),serviceColor2:'#D9BB81',serviceColorShape:name};await ctx.renderGameMap(route,0,{motion:false});const strokes=groups[0].children.filter(x=>x.kind==='polyline');assert.equal(strokes[1].options.color,'#B01822');assert.equal(strokes[2].options.color,'#D9BB81');const widths=ctx.TRTDualShapes.widths(name,strokes[1].options.weight,5);assert.equal(strokes[2].options.weight,widths.center);if(name==='thirds')assert.equal(strokes[2].options.weight,strokes[1].options.weight/3);if(name==='five'){assert.equal(strokes[3].options.color,'#B01822');assert.equal(strokes[3].options.weight,widths.inner)}if(name==='dash')assert.equal(strokes[2].options.dashArray,'10 10');const container={};ctx.renderSvg(container,route);assert.match(container.innerHTML,/stroke="#D9BB81"/);if(name==='dash')assert.match(container.innerHTML,/stroke-dasharray="10 10"/);}});

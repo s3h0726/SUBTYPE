@@ -198,9 +198,9 @@ function applyRemote(){
   if(v?.ko)row[3]=v.ko;if(v?.color)row[6]=v.color;else row[6]=cssToHex(row[6]);
   row[8]=typeof v?.label==='string'?v.label:'';
   row[9]=colorRE.test(v?.labelColor||'')?v.labelColor.toUpperCase():DEFAULT_LABEL_COLOR;
-  row[10]=colorRE.test(v?.color2||'')?v.color2.toUpperCase():'';
+  row[10]=colorRE.test(v?.color2||'')?v.color2.toUpperCase():'';row[11]=['default','thirds','narrow','wide','dash','five'].includes(v?.colorShape)?v.colorShape:'default';
  }
- if(file==='services'){row[9]='';const v=remoteOverrides.services[row[0]];if(typeof v==='string')row[4]=v;else if(v&&typeof v==='object'){if(typeof v.ko==='string')row[4]=v.ko;if(colorRE.test(v.color||''))row[8]=v.color.toUpperCase();row[9]=colorRE.test(v.color2||'')?v.color2.toUpperCase():''}}
+ if(file==='services'){row[9]='';row[10]='default';const v=remoteOverrides.services[row[0]];if(typeof v==='string')row[4]=v;else if(v&&typeof v==='object'){if(typeof v.ko==='string')row[4]=v.ko;if(colorRE.test(v.color||''))row[8]=v.color.toUpperCase();row[9]=colorRE.test(v.color2||'')?v.color2.toUpperCase():'';row[10]=['default','thirds','narrow','wide','dash','five'].includes(v.colorShape)?v.colorShape:'default'}}
  if(file==='stations-by-line'&&country!=='fr'){
   const keys=country==='hk'?[row[2],...hongKongStationTargets(row[2],row[4])]:[row[2]];
   const v=keys.map(key=>remoteOverrides.stations[key]?.[row[4]]||remoteOverrides.stations[key]?.[row[5]]).find(Boolean);
@@ -229,23 +229,23 @@ function persist(){try{
  rows.forEach((r,i)=>{
   if(!isChanged(i))return;
   const id=rowKey(r);changes[id]=r;
-  if(file==='services')fields[id]=[['ko',4],['color',8],['color2',9]].filter(([,j])=>r[j]!==original[i]?.[j]).map(([field])=>field);
-  if(file==='lines')fields[id]=r[10]!==original[i]?.[10]?['color2']:[];
+  if(file==='services')fields[id]=[['ko',4],['color',8],['color2',9],['colorShape',10]].filter(([,j])=>r[j]!==original[i]?.[j]).map(([field])=>field);
+  if(file==='lines')fields[id]=[['ko',3],['color',6],['label',8],['labelColor',9],['color2',10],['colorShape',11]].filter(([,j])=>r[j]!==original[i]?.[j]).map(([field])=>field);
  });
  if(file==='services')changes.__serviceFields=fields;
- if(file==='lines')changes.__lineFields=fields;
+ if(file==='lines'){changes.__lineFields=fields;changes.__lineFieldVersion=2;}
  localStorage.setItem(draftKey(),JSON.stringify(changes));
 }catch(e){status.textContent='브라우저 저장 공간이 부족합니다. 지금 CSV로 저장하세요.'}}
 function applyDraft(){try{
  const old='metrot-korean-edit-'+DATA_VERSION+'-'+(country==='kr'&&file==='lines'?'korea-lines':file);
  const stored=localStorage.getItem(draftKey())||((country==='jp'||(country==='kr'&&file==='lines'))?localStorage.getItem(old):null);
  const draft=JSON.parse(stored||'{}'),current=new Map(rows.map((r,i)=>[rowKey(r),i]));
- for(const saved of Object.values(draft)){if(!Array.isArray(saved))continue;const index=current.get(rowKey(saved));if(index===undefined)continue;let item=saved.slice();if(file==='lines'&&item.length===8)item.push('',DEFAULT_LABEL_COLOR);if(file==='lines'&&item.length===10)item.push(rows[index][10]||'');if(file==='services'&&item.length===8)item.push(rows[index][8]||'#60736A');if(file==='services'&&item.length===9&&heads.length>=10)item.push(rows[index][9]||'');if(item.length!==heads.length)continue;
+ for(const saved of Object.values(draft)){if(!Array.isArray(saved))continue;const index=current.get(rowKey(saved));if(index===undefined)continue;let item=saved.slice();if(file==='lines'&&item.length===8)item.push('',DEFAULT_LABEL_COLOR);if(file==='lines'&&item.length===10)item.push(rows[index][10]||'');if(file==='services'&&item.length===8)item.push(rows[index][8]||'#60736A');if(file==='services'&&item.length===9&&heads.length>=10)item.push(rows[index][9]||'');if(file==='lines'&&item.length===11&&heads.length>=12)item.push(rows[index][11]||'default');if(file==='services'&&item.length===10&&heads.length>=11)item.push(rows[index][10]||'default');if(item.length!==heads.length)continue;
   if(file==='services'&&Array.isArray(draft.__serviceFields?.[saved[0]])){
    const fields=draft.__serviceFields[saved[0]],currentRow=rows[index].slice();
-   if(fields.includes('ko'))currentRow[4]=item[4];if(fields.includes('color'))currentRow[8]=item[8];if(fields.includes('color2'))currentRow[9]=item[9];
+   if(fields.includes('ko'))currentRow[4]=item[4];if(fields.includes('color'))currentRow[8]=item[8];if(fields.includes('color2'))currentRow[9]=item[9];if(fields.includes('colorShape'))currentRow[10]=item[10];
    rows[index]=currentRow;
-  }else {if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('color2'))item[10]=rows[index][10];rows[index]=item}
+  }else if(file==='lines'&&draft.__lineFieldVersion===2){const fields=draft.__lineFields?.[saved[2]]||[],currentRow=rows[index].slice();for(const [field,j] of [['ko',3],['color',6],['label',8],['labelColor',9],['color2',10],['colorShape',11]])if(fields.includes(field))currentRow[j]=item[j];rows[index]=currentRow;}else {if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('color2'))item[10]=rows[index][10];if(file==='lines'&&!draft.__lineFields?.[saved[2]]?.includes('colorShape')&&heads.length>=12)item[11]=rows[index][11];rows[index]=item}
  }
 }catch{}}
 async function serviceRows(){
@@ -595,8 +595,8 @@ async function load(name){if(!FILES.includes(name))return;
   await updateRouteSelector();const arr=await countryTable(name);
   if(sequence!==loadSequence)return;
   heads=arr.shift();rows=arr;
-  if(name==='lines'){heads=[...heads,'라벨','라벨 RGB','두 번째 RGB'];rows=rows.map(row=>[...row,'',DEFAULT_LABEL_COLOR,'']);}
-  if(name==='services'){heads=[...heads,'두 번째 RGB'];rows=rows.map(row=>[...row,'']);}
+  if(name==='lines'){heads=[...heads,'라벨','라벨 RGB','두 번째 RGB','투컬러 모양'];rows=rows.map(row=>[...row,'',DEFAULT_LABEL_COLOR,'','default']);}
+  if(name==='services'){heads=[...heads,'두 번째 RGB','투컬러 모양'];rows=rows.map(row=>[...row,'','default']);}
   const count=document.getElementById('count-'+name);if(count)count.textContent=rows.length.toLocaleString('ko-KR');
   try{await fetchOverrides()}catch(e){console.warn('Could not fetch editor overrides',e)}
   if(sequence!==loadSequence)return;
@@ -829,14 +829,15 @@ function refresh(){
  });
  page=Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));render()
 }
+function rgbShapePreview(a,b,shape){if(!colorRE.test(b||''))return a;if(shape==='five')return 'linear-gradient(180deg,'+a+' 0 20%,'+b+' 20% 40%,'+a+' 40% 60%,'+b+' 60% 80%,'+a+' 80% 100%)';if(shape==='dash')return 'repeating-linear-gradient(90deg,'+b+' 0 12px,'+a+' 12px 24px) center/100% 45% no-repeat,'+a;const ratio=({thirds:1/3,narrow:.18,wide:.65})[shape]||.5;const left=(1-ratio)*50,right=100-left;return 'linear-gradient(180deg,'+a+' 0 '+left+'%,'+b+' '+left+'% '+right+'%,'+a+' '+right+'% 100%)'}
 function render(){
- const e=Math.min(visible.length,(page+1)*size),part=visible.slice(page*size,e),edit=heads.indexOf(editNameCol[file]),rgb=heads.indexOf('RGB 색상'),label=heads.indexOf('라벨'),labelRgb=heads.indexOf('라벨 RGB'),rgb2=heads.indexOf('두 번째 RGB');
+ const e=Math.min(visible.length,(page+1)*size),part=visible.slice(page*size,e),edit=heads.indexOf(editNameCol[file]),rgb=heads.indexOf('RGB 색상'),label=heads.indexOf('라벨'),labelRgb=heads.indexOf('라벨 RGB'),rgb2=heads.indexOf('두 번째 RGB'),shape=heads.indexOf('투컬러 모양');
  table.querySelector('thead').innerHTML='<tr><th>#</th>'+(editingBuses()?'<th>버스 분류</th>':'')+heads.map(h=>'<th>'+escape(h)+'</th>').join('')+'</tr>';
  table.querySelector('tbody').innerHTML=part.map(i=>'<tr><td>'+(i+1)+'</td>'+groupCell(rows[i])+rows[i].map((v,j)=>{
-  const isColor=j===rgb||j===labelRgb,isEditable=j===edit||j===label||j===rgb2||isColor;
+  const isColor=j===rgb||j===labelRgb,isEditable=j===edit||j===label||j===rgb2||j===shape||isColor;
   if(!isEditable)return '<td>'+(heads[j]==='근거 URL'&&/^https:\/\//i.test(String(v))?'<a href="'+escape(v)+'" target="_blank" rel="noopener noreferrer">근거 보기</a>':escape(v))+'</td>';
   let contents='';
-  if(j===rgb2){const hex=colorRE.test(v||'')?String(v).toUpperCase():'';const primary=cssToHex(rows[i][rgb]);const preview=hex?'linear-gradient(90deg,'+primary+' 0 50%,'+hex+' 50% 100%)':primary;contents='<input type="color" data-r="'+i+'" data-c="'+j+'" value="'+escape(hex||primary)+'" style="width:46px;min-width:46px;vertical-align:middle" aria-label="두 번째 색 선택"><input data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" placeholder="없음" maxlength="7" style="width:90px;min-width:90px" aria-label="두 번째 RGB"><button type="button" data-clear-rgb2="'+i+'" aria-label="두 번째 RGB 지우기">×</button><span class="rgb-pair-preview" style="display:block;width:100%;height:8px;margin-top:4px;border-radius:4px;background:'+preview+'"></span>';}
+  if(j===shape){contents='<select data-r="'+i+'" data-c="'+j+'" aria-label="투컬러 선 모양">'+[['default','기본'],['thirds','3등분 (1–2–1)'],['narrow','가는 중앙선'],['wide','넓은 중앙선'],['dash','중앙 점선'],['five','5등분 (1–2–1–2–1)']].map(([k,n])=>'<option value="'+k+'" '+(v===k?'selected':'')+'>'+n+'</option>').join('')+'</select>';}else if(j===rgb2){const hex=colorRE.test(v||'')?String(v).toUpperCase():'';const primary=cssToHex(rows[i][rgb]);const preview=rgbShapePreview(primary,hex,rows[i][shape]);contents='<input type="color" data-r="'+i+'" data-c="'+j+'" value="'+escape(hex||primary)+'" style="width:46px;min-width:46px;vertical-align:middle" aria-label="두 번째 색 선택"><input data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" placeholder="없음" maxlength="7" style="width:90px;min-width:90px" aria-label="두 번째 RGB"><button type="button" data-clear-rgb2="'+i+'" aria-label="두 번째 RGB 지우기">×</button><span class="rgb-pair-preview" style="display:block;width:100%;height:16px;margin-top:4px;border-radius:4px;background:'+preview+'"></span>';}
   else if(isColor){const hex=cssToHex(v);contents='<input type="color" data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" style="width:46px;min-width:46px;vertical-align:middle"><input data-r="'+i+'" data-c="'+j+'" value="'+escape(hex)+'" style="width:90px;min-width:90px" aria-label="'+escape(heads[j])+'">';if(file==='services'&&remoteOverrides.services?.[rows[i][0]]?.routeFallbackColor&&cssToHex(remoteOverrides.services[rows[i][0]].routeFallbackColor)===hex)contents+='<small style="display:block">노선색 자동</small>';}
   else{contents='<input data-r="'+i+'" data-c="'+j+'" value="'+escape(v)+'" '+(j===label?'maxlength="'+LABEL_LIMIT+'" placeholder="라벨 없음" ':'')+'aria-label="'+escape(heads[j])+'">';}
   if(j===label){const color=cssToHex(rows[i][labelRgb]);contents+='<span class="label-preview" style="background:'+escape(color)+';color:'+labelTextColor(color)+'">'+escape(v||'라벨 미리보기')+'</span>';}
@@ -880,7 +881,7 @@ document.querySelector('#bulk-rgb-page').addEventListener('click',()=>applyBulkR
 document.querySelector('#bulk-rgb-results').addEventListener('click',()=>applyBulkRgb('results'));
 table.addEventListener('click',e=>{const button=e.target.closest('[data-clear-rgb2]');if(!button)return;const input=button.closest('td').querySelector('input:not([type=color])');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))});
 table.addEventListener('input',e=>{
- if(!e.target.matches('td input[data-r]'))return;
+ if(!e.target.matches('td input[data-r],td select[data-r]'))return;
  const el=e.target,r=+el.dataset.r,c=+el.dataset.c,isSecond=c===heads.indexOf('두 번째 RGB'),isColor=c===heads.indexOf('RGB 색상')||c===heads.indexOf('라벨 RGB')||isSecond;
  rows[r][c]=el.value;
  if(isColor){
@@ -890,7 +891,7 @@ table.addEventListener('input',e=>{
   if(isSecond){el.setCustomValidity(el.type==='color'||!el.value||colorRE.test(el.value)?'':'#RRGGBB 또는 빈칸으로 입력하세요.');}
  }
  const tr=el.closest('tr'),preview=tr.querySelector('.label-preview'),pair=tr.querySelector('.rgb-pair-preview');
- if(pair){const primary=cssToHex(rows[r][heads.indexOf('RGB 색상')]),secondary=rows[r][heads.indexOf('두 번째 RGB')];pair.style.background=colorRE.test(secondary||'')?'linear-gradient(90deg,'+primary+' 0 50%,'+secondary+' 50% 100%)':primary;}
+ if(pair){const primary=cssToHex(rows[r][heads.indexOf('RGB 색상')]),secondary=rows[r][heads.indexOf('두 번째 RGB')];pair.style.background=rgbShapePreview(primary,secondary,rows[r][heads.indexOf('투컬러 모양')]);}
  if(preview&&(c===heads.indexOf('라벨')||c===heads.indexOf('라벨 RGB'))){
   const color=cssToHex(rows[r][heads.indexOf('라벨 RGB')]);
   preview.textContent=rows[r][heads.indexOf('라벨')]||'라벨 미리보기';
@@ -930,7 +931,7 @@ function pendingEditorRows(){
   try{draft=JSON.parse(localStorage.getItem(key)||'{}')}
   catch{throw Error('임시 편집 파일을 읽을 수 없습니다: '+key)}
   for(const row of Object.values(draft||{}))
-   if(Array.isArray(row))pending.push({country:match[1],kind:match[2],row,fields:match[2]==='lines'?draft.__lineFields?.[row[2]]:draft.__serviceFields?.[row[0]]});
+   if(Array.isArray(row))pending.push({country:match[1],kind:match[2],row,fields:match[2]==='lines'?draft.__lineFields?.[row[2]]:draft.__serviceFields?.[row[0]],lineFieldVersion:draft.__lineFieldVersion});
   keys.push(key);
  }
  return{pending,keys};
@@ -992,15 +993,17 @@ async function saveToGame(){
   }
   if(!json||typeof json!=='object'||Array.isArray(json))throw Error('원격 설정 파일 형식이 올바르지 않습니다.');
   json.operators||={};json.lines||={};json.stations||={};json.services||={};
-  const serviceChanges={},lineSecondChanges={};
+  const serviceChanges={},lineSecondChanges={},lineShapeChanges={},lineChanges={};
   // Carry still-pending edits across sequential publishes before Pages deploys.
   try{
    const previous=JSON.parse(localStorage.getItem('subtype-editor-published-pending-v1')||'null'),age=Date.now()-previous?.savedAt;
    if(EDIT_BRANCH==='main'&&previous?.branch==='main'&&age>=0&&age<7200000){
+    for(const [id,change] of Object.entries(previous.lineChanges||{})){for(const [field,base] of Object.entries(change)){if((json.lines[id]?.[field]??null)===(previous.overrides?.lines?.[id]?.[field]??null)){lineChanges[id]||={};lineChanges[id][field]=base;}}}
     for(const [id,base] of Object.entries(previous.lineSecondChanges||{})){if(json.lines[id]?.color2===previous.overrides?.lines?.[id]?.color2)lineSecondChanges[id]=base;}
+    for(const [id,base] of Object.entries(previous.lineShapeChanges||{})){if(json.lines[id]?.colorShape===previous.overrides?.lines?.[id]?.colorShape)lineShapeChanges[id]=base;}
     for(const [id,change] of Object.entries(previous.serviceChanges||{})){
      const remote=canonicalServiceOverride(json.services[id]),target=canonicalServiceOverride(previous.overrides?.services?.[id]);
-     for(const field of ['ko','color','color2'])if(Object.prototype.hasOwnProperty.call(change,field)&&remote[field]===target[field]){
+     for(const field of ['ko','color','color2','colorShape'])if(Object.prototype.hasOwnProperty.call(change,field)&&remote[field]===target[field]){
       serviceChanges[id]||={};serviceChanges[id][field]=change[field];
      }
     }
@@ -1019,7 +1022,7 @@ async function saveToGame(){
    catch{throw Error('분류 병합 결과를 브라우저에 저장하지 못했습니다. 저장 공간을 확인하세요.')}
    applied++;
   }
-  for(const {country:targetCountry,kind,row,fields} of pending){
+  for(const {country:targetCountry,kind,row,fields,lineFieldVersion} of pending){
    if(kind==='services'&&row.length>=5){
     const id=String(row[0]||'').trim(),ko=String(row[4]||'').trim();
     if(!id||!ko)throw Error('운행계통 ID와 한글명을 확인하세요.');
@@ -1028,8 +1031,9 @@ async function saveToGame(){
     if(editFields.includes('ko'))next.ko=ko;
     if(editFields.includes('color')&&row.length>=9){const color=normalizeBulkRgb(row[8]);if(!color)throw Error('운행계통 RGB 색상을 확인하세요.');next.color=color;delete next.routeFallbackColor;}
     if(editFields.includes('color2')&&row.length>=10){const secondary=String(row[9]||'').trim().toUpperCase();if(secondary&&!colorRE.test(secondary))throw Error('두 번째 운행계통 RGB 색상을 확인하세요.');next.color2=secondary;if(secondary){if(!colorRE.test(next.color||'')){next.color=normalizeBulkRgb(row[8]);if(!next.color)throw Error('기본 운행계통 RGB 색상을 확인하세요.');}delete next.routeFallbackColor;}}
+    if(editFields.includes('colorShape')&&row.length>=11){if(!['default','thirds','narrow','wide','dash','five'].includes(row[10]))throw Error('투컬러 모양을 확인하세요.');next.colorShape=row[10];}
     const base=canonicalServiceOverride(previous);
-    for(const field of ['ko','color','color2'])if(next[field]!==base[field]){
+    for(const field of ['ko','color','color2','colorShape'])if(next[field]!==base[field]){
      serviceChanges[id]||={};
      if(!Object.prototype.hasOwnProperty.call(serviceChanges[id],field))serviceChanges[id][field]=base[field]??null;
     }
@@ -1045,9 +1049,11 @@ async function saveToGame(){
     if(label.length>LABEL_LIMIT)throw Error('라벨은 '+LABEL_LIMIT+'자 이내로 입력하세요.');
     const ids=targetCountry==='hk'?[id,...hongKongMemberRoutes(id).map(r=>r.id)]:[id];
     for(const targetId of new Set(ids)){
-     const next={...(json.lines[targetId]||{}),ko,color};
+     const next={...(json.lines[targetId]||{})};if(lineFieldVersion!==2||fields?.includes('ko'))next.ko=ko;if(lineFieldVersion!==2||fields?.includes('color'))next.color=color;
      if(fields?.includes('color2')&&row.length>=11){const secondary=String(row[10]||'').trim().toUpperCase();if(secondary&&!colorRE.test(secondary))throw Error('두 번째 노선 RGB 색상을 확인하세요.');if(next.color2!==secondary&&!Object.hasOwn(lineSecondChanges,targetId))lineSecondChanges[targetId]=next.color2??null;next.color2=secondary;}
-     if(label){next.label=label;next.labelColor=labelColor}else{delete next.label;delete next.labelColor}
+     if(fields?.includes('colorShape')&&row.length>=12){if(!['default','thirds','narrow','wide','dash','five'].includes(row[11]))throw Error('투컬러 모양을 확인하세요.');if(next.colorShape!==row[11]&&!Object.hasOwn(lineShapeChanges,targetId))lineShapeChanges[targetId]=next.colorShape??null;next.colorShape=row[11];}
+     if(lineFieldVersion!==2||fields?.includes('label')){if(label)next.label=label;else{delete next.label;delete next.labelColor}}if((lineFieldVersion!==2||fields?.includes('labelColor'))&&next.label)next.labelColor=labelColor;
+     for(const field of ['ko','color','label','labelColor','color2','colorShape'])if((next[field]??null)!==(json.lines[targetId]?.[field]??null)){lineChanges[targetId]||={};if(!Object.hasOwn(lineChanges[targetId],field))lineChanges[targetId][field]=json.lines[targetId]?.[field]??null;}
      json.lines[targetId]=next;
     }
     applied++;
@@ -1066,7 +1072,7 @@ async function saveToGame(){
   const content=btoa(unescape(encodeURIComponent(JSON.stringify(json,null,2)+'\n')));
   const put=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'data: apply unified Korean name editor changes to game',content,sha:current.sha,branch:EDIT_BRANCH})});
   if(!put.ok){const data=await put.text();throw Error('GitHub 저장 실패: '+put.status+' '+data.slice(0,220))}
-  if(EDIT_BRANCH==='main')try{localStorage.setItem('subtype-editor-published-pending-v1',JSON.stringify({branch:EDIT_BRANCH,savedAt:Date.now(),overrides:json,serviceChanges,lineSecondChanges}))}catch{}
+  if(EDIT_BRANCH==='main')try{localStorage.setItem('subtype-editor-published-pending-v1',JSON.stringify({branch:EDIT_BRANCH,savedAt:Date.now(),overrides:json,serviceChanges,lineSecondChanges,lineShapeChanges,lineChanges}))}catch{}
   for(const key of keys)localStorage.removeItem(key);
   if(groupDraft&&localStorage.getItem(groupKey)===groupSnapshot){
    localStorage.removeItem(groupKey);groupBase=json.busGroups;groupDirty=false;updateGroups();

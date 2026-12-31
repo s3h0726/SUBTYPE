@@ -31,9 +31,11 @@ function segmentPath(route,from,to){
  return first&&last&&Math.abs(a[0][0]-first[0])+Math.abs(a[0][1]-first[1])>Math.abs(a.at(-1)[0]-first[0])+Math.abs(a.at(-1)[1]-first[1])?a.reverse():a;
 }
 // Draw every verified RGB1 casing first so neighboring segment joins cannot cover RGB2.
-function drawCompletedJourneyPaths(L,map,parts,color,color2){
+function drawCompletedJourneyPaths(L,map,parts,color,color2,shapeName){
+ const shape=globalThis.TRTDualShapes?.widths(shapeName,11,7)||{center:7,inner:0};
  if(color2)for(const part of parts)if(part.verified)L.polyline(part.points,{color,weight:11,opacity:.95,lineCap:'round',interactive:false}).addTo(map);
- for(const part of parts)L.polyline(part.points,{color:part.verified?color2||color:'#9aa6a2',weight:part.verified?7:4,opacity:.95,dashArray:part.verified?null:'6 8',lineCap:'round'}).addTo(map);
+ for(const part of parts)L.polyline(part.points,{color:part.verified?color2||color:'#9aa6a2',weight:part.verified?(color2?shape.center:7):4,opacity:.95,dashArray:part.verified?(color2?shape.dashArray:null):'6 8',lineCap:'round'}).addTo(map);
+ if(color2&&shape.inner)for(const part of parts)if(part.verified)L.polyline(part.points,{color,weight:shape.inner,opacity:.95,lineCap:'round',interactive:false}).addTo(map);
 }
 let journeyMap=null,journeyTrain=null,trainAnimation=null,journeyLayer=null;
 function stopTrain(){if(trainAnimation!==null)cancelAnimationFrame(trainAnimation);trainAnimation=null;if(journeyMap){journeyMap.remove();journeyMap=null}journeyTrain=null}
@@ -64,7 +66,7 @@ async function showCompletedJourneyOnMap(result){
  journeyMap=L.map(box,{zoomControl:true,scrollWheelZoom:false,minZoom:5,maxZoom:18,attributionControl:true});
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:8,updateWhenIdle:true,attribution:'&copy; OpenStreetMap contributors'}).addTo(journeyMap);
  const color=jpDisplayServiceColor(route)||(/^#[0-9a-f]{3,8}$/i.test(route.lineColor||'')?route.lineColor:'#18a77c');
- drawCompletedJourneyPaths(L,journeyMap,parts,color,routeDisplayPaint2(route));
+ drawCompletedJourneyPaths(L,journeyMap,parts,color,routeDisplayPaint2(route),route.serviceColor?route.serviceColorShape:route.lineColorShape);
  const linePoints=[];
  for(const part of parts){
   linePoints.push(...(!linePoints.length?part.points:part.points.slice(1)));

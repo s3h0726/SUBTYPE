@@ -45,7 +45,7 @@ async function main(){
  const counts={};
  for(const r of rows){
   counts[r[1]]=(counts[r[1]]||0)+1;
-  assert.equal(r.length,10,'service editor schema '+r[0]);
+  assert.equal(r.length,11,'service editor schema '+r[0]);
   assert.match(r[8],/^#[0-9A-F]{6}$/,'invalid rendered RGB '+r[0]);
   const prev=base.services?.[r[0]],published=typeof prev==='string'?{ko:prev}:prev||{};
   if(exactSnapshot)assert.ok(Object.hasOwn(base.services,r[0]),'service row missing published override '+r[0]);
@@ -109,7 +109,7 @@ async function main(){
  // Replay actual saveToGame implementation with mocked API/credential. Every
  // source row gets an in-memory sentinel; assert all names and unknown fields
  // remain untouched. No requests leave this process.
- const pending=rows.map((r,i)=>{const changed=r.slice();changed[8]='#'+((0xD00000+i).toString(16).padStart(6,'0')).toUpperCase();if(i===0)changed[9]='#D9BB81';return {country:'jp',kind:'services',row:changed,fields:i===0?['color','color2']:['color']};});
+ const pending=rows.map((r,i)=>{const changed=r.slice();changed[8]='#'+((0xD00000+i).toString(16).padStart(6,'0')).toUpperCase();if(i===0){changed[9]='#D9BB81';changed[10]='five';}return {country:'jp',kind:'services',row:changed,fields:i===0?['color','color2','colorShape']:['color']};});
  let writes=[];
  ctx.pendingEditorRows=()=>({pending,keys:['test-draft']});ctx.persist=()=>{};ctx.refresh=()=>{};
  ctx.localStorage=makeStore();ctx.groupKey='test-group';ctx.EDIT_BRANCH='main';ctx.status={textContent:''};
@@ -128,17 +128,28 @@ async function main(){
  assert.equal(writes[0].sha,'fake-blob','editor should send read file sha as optimistic concurrency guard');
  const changed=JSON.parse(Buffer.from(writes[0].content,'base64').toString('utf8')),expected=clone(base);
  expected.services||={};
- for(const x of pending){const id=x.row[0],prev=expected.services[id];expected.services[id]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:x.row[8]};delete expected.services[id].routeFallbackColor;if(x.fields.includes('color2'))expected.services[id].color2=x.row[9];}
+ for(const x of pending){const id=x.row[0],prev=expected.services[id];expected.services[id]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:x.row[8]};delete expected.services[id].routeFallbackColor;if(x.fields.includes('color2'))expected.services[id].color2=x.row[9];if(x.fields.includes('colorShape'))expected.services[id].colorShape=x.row[10];}
  same(changed,expected,'editor full Japanese RGB write changed a non-color field or dropped an ID');
+ // A stale shape-only line draft must not clobber newer published identity or colors.
+ const lineId='shape-test-line',fresh={ko:'새 노선명',color:'#112233',color2:'#445566',label:'새 라벨',labelColor:'#778899'};
+ changed.lines[lineId]=fresh;
+ pending.splice(0,pending.length,{country:'jp',kind:'lines',row:['op','O',lineId,'오래된 이름','R','R','#000011','file','오래된 라벨','#223344','#556677','five'],fields:['colorShape'],lineFieldVersion:2});
+ ctx.LABEL_LIMIT=30;
+ ctx.fetch=async(url,options={})=>options.method==='PUT'?(writes.push(JSON.parse(options.body)),{ok:true,status:200,text:async()=>''}):{ok:true,json:async()=>({sha:'newer-blob',content:Buffer.from(JSON.stringify(changed)).toString('base64')})};
+ await ctx.saveToGame();
+ assert.equal(writes.length,2,'shape-only line publish did not write');
+ const shapeSaved=JSON.parse(Buffer.from(writes[1].content,'base64').toString('utf8'));
+ same(shapeSaved.lines[lineId],{...fresh,colorShape:'five'},'shape edit overwrote remote line fields');
+ 
  // Load runtime published and a local draft using the actual data-loader
  // implementation. The draft must alter only the selected identity.
  const loadCtx=vm.createContext({console,URL,Date,localStorage:makeStore(),document:{baseURI:'https://test.invalid/'},fetch:async()=>({ok:true,json:async()=>clone(base)})});
  vm.runInContext(between(loader,'let editorNameOverrides=','export function normalizeStation(').replace(/\bexport (?=(?:async )?function)/g,''),loadCtx);
  const published=await loadCtx.loadEditorNameOverrides();
  same(published.services,base.services,'runtime published read must preserve all service keys/values');
- const changedRow=rows[0].slice();changedRow[8]='#123ABC';changedRow[9]='#D9BB81';
- loadCtx.localStorage.setItem('metrot-korean-edit-20261102-nationwide-revalidated-jp-services',JSON.stringify({[changedRow[0]]:changedRow,__serviceFields:{[changedRow[0]]:['color','color2']}}));
- const draft=await loadCtx.loadEditorNameOverrides(),draftExpected=clone(base.services||{}),prev=draftExpected[changedRow[0]];draftExpected[changedRow[0]]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:'#123ABC',color2:'#D9BB81'};
+ const changedRow=rows[0].slice();changedRow[8]='#123ABC';changedRow[9]='#D9BB81';changedRow[10]='thirds';
+ loadCtx.localStorage.setItem('metrot-korean-edit-20261102-nationwide-revalidated-jp-services',JSON.stringify({[changedRow[0]]:changedRow,__serviceFields:{[changedRow[0]]:['color','color2','colorShape']}}));
+ const draft=await loadCtx.loadEditorNameOverrides(),draftExpected=clone(base.services||{}),prev=draftExpected[changedRow[0]];draftExpected[changedRow[0]]={...(typeof prev==='string'?{ko:prev}:prev||{}),color:'#123ABC',color2:'#D9BB81',colorShape:'thirds'};
  same(draft.services,draftExpected,'local editor draft alters wrong service or changes unrelated values');
  assert.equal(gitBlob(fs.readFileSync(path.join(root,dataPath))),gitBlob(bytes),'test must not mutate actual override file');
  console.log(JSON.stringify({status:'PASS',editorRows:rows.length,exactKeyChecks:isolatedChecks,publishedChecks,catalogReverseChecks:catalogChecks,unlinkedTrainTypeRows:unlinkedTypes,mockPublishRows:pending.length,localDraftRows:1,baselineBlob:gitBlob(bytes),note:'exact key contract only; separate runtime browser tests must check actual playable route and display targets'}));
