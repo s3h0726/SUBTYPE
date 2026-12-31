@@ -51,3 +51,22 @@ for(const {row} of require('./lib/kr-coverage-batches.cjs').coverageRows()){
 }
 assert.equal(csv.trimEnd().split(/\r?\n/).length-1,ids.size);
 console.log({cards:cards.size,journeys:ids.size,stops:stops.size});
+
+const audit='reports/kr-rebuild/national-bus/';
+const baseline=JSON.parse(read(audit+'baseline-1331.json'));
+const pending=new Set(baseline.map(([region,,id])=>region+':'+id));
+assert.equal(pending.size,1331);
+const lines=read(audit+'followup-1331.csv').trimEnd().split(/\r?\n/).slice(1);
+for(const line of lines){
+ const fields=Array.from(line.matchAll(/(?:^|,)"((?:""|[^"])*)"/g),m=>m[1].replace(/""/g,'"'));
+ assert.equal(fields.length,10,line);
+ const [region,,id,,status,card,local,reason,day,url]=fields;
+ assert(pending.delete(region+':'+id),line);
+ assert(day&&url,line);
+ if(status==='반영'){
+  const meta=routes.get(card);
+  assert(meta&&meta.sourceRouteIds.includes(local||id),line);
+  assert(cards.has(card),line);
+ }else assert(['보류','DRT 제외'].includes(status)&&!card&&reason,line);
+}
+assert.equal(pending.size,0);

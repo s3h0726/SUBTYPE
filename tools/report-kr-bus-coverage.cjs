@@ -54,7 +54,15 @@ for(const area of ['daegu','daejeon','gwangju','incheon','jeju','sejong','ulsan'
 const cross=json(dir+'jeonnam-bis.json');
 const external=new Map(cross.matched.map(x=>[x.id,x]));
 const routesById=new Map(all.map(r=>[r.id,r]));
+const village=new Map(json(dir+'sejong-villages.json').results.map(x=>[String(x.id),x]));
 for(const row of sources){
+ if(row.region==='세종특별자치시'){
+  const info=village.get(String(row.id));
+  if(info){
+   row.day=info.date;row.url=info.url;
+   if(row.status==='미연결')row.reason=info.reason||row.reason;
+  }
+ }
  if(row.region!=='광주광역시')continue;
  const match=external.get(String(row.id));if(!match)continue;
  row.day=cross.date;row.url=match.source;
@@ -71,12 +79,14 @@ const follow=baseline.map(([region,city,id,no])=>{
  const row=survey.get(key(region,id));assert(row,key(region,id));
  const match=region==='광주광역시'?external.get(id):null;
  const card=match?.card||post.get(key(region,id));
+ if(card)assert(routesById.get(card)?.sourceRouteIds.includes(match?.local||id),id);
  const excluded=/DRT|똑버스|수요응답/.test(no);
  assert(!excluded||!card);
  const status=card?'반영':excluded?'DRT 제외':'보류';
  const reason=card?'':excluded?'수요응답 노선':row.reason;
  return [region,city,id,no,status,card,match?.local,reason,row.day,row.url];
 });
+assert.equal(new Set(follow.map(([r,,id])=>key(r,id))).size,1331);
 table('followup-1331',[['지역','시군','기준 ID','노선명','상태','카드 ID','원 지자체 ID','사유','자료일','출처'],...follow]);
 table('comparison',[['지역','시군','공식 ID','노선명','자료일','원본 ID 반영','미연결 사유','조회 출처'],...sources.map(x=>Object.values(x))]);
 const rowsByArea=[['지역','시군','운영사','유형','카드 ID','한글명','모드','계통수','분류']];
@@ -99,13 +109,13 @@ for(const [p,names] of Object.entries(provinces))for(const city of names.split('
  municipalities.push([p,city,count||'',all.filter(r=>r.regionKo===p&&r.municipalityKo===city).length,count?'목록 대조':city==='춘천시'?'별도 게임 데이터':p==='제주특별자치도'?'도 통합 자료':'독립 목록 미확보']);
 }
 table('municipalities',municipalities);
-let md='# 전국 고정 노선 버스 대조 (2026-12-29)\n\n기준 022b6793. 강·하천 교통은 제외했다. 춘천의 별도 게임용 '+global.TRT_CHUNCHEON_GAME.length+'개 초안은 검증 공개 카드 수에서 제외했다. 공식 ID는 노선 및 운행계통을 포함하고 한 카드에 여러 ID가 연결될 수 있다. 비율은 확보한 표본의 ID 연결률이며 전국 실운행 노선 보급률은 아니다. 미연결에는 운행 여부 미검증, DRT 등 제외 대상도 들어 있다.\n\n|지역|자료일|공식 ID|기존 카드|기존 미연결 ID|신규 카드|추가 계통|최종 카드|잔여 미연결 ID|연결률|\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n';
+let md='# 전국 고정 노선 버스 대조 (2026-12-31)\n\n기준 022b6793. 강·하천 교통은 제외했다. 춘천의 별도 게임용 '+global.TRT_CHUNCHEON_GAME.length+'개 초안은 검증 공개 카드 수에서 제외했다. 공식 ID는 노선 및 운행계통을 포함하고 한 카드에 여러 ID가 연결될 수 있다. 비율은 확보한 표본의 ID 연결률이며 전국 실운행 노선 보급률은 아니다. 미연결에는 운행 여부 미검증, DRT 등 제외 대상도 들어 있다.\n\n|지역|자료일|공식 ID|기존 카드|기존 미연결 ID|신규 카드|추가 계통|최종 카드|잔여 미연결 ID|연결률|\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n';
 for(const p of regions){
  const list=sources.filter(r=>r.region===p),n=all.filter(r=>r.regionKo===p),fresh=n.filter(x=>newIds.has(x.id)).length,left=list.filter(r=>r.status==='미연결').length;
  assert(list.length);
  md+='|'+[p,list[0].day,list.length,n.length-fresh,list.filter(r=>r.status!=='기존').length,fresh,rows.filter(x=>x[0]===p).length,n.length,left,((list.length-left)/list.length*100).toFixed(1)+'%'].join('|')+'|\n';
 }
 md+='\n[1,331개 ID 재검토](followup-1331.csv)에서 '+follow.filter(x=>x[4]==='반영').length+'개를 연결했다. [전남 원 지자체 대조표](jeonnam-bis.json)의 원 ID는 광주 표본과 별도로 보관한다. 동일 카드에 복수 ID가 연결될 수 있다. 자료일이 다른 광주 행은 CSV에서 개별 확인할 수 있다.\n';
-md+='\n공개 도로 버스 '+(all.length-newIds.size)+' → '+all.length+'개. 신규 카드 '+newIds.size+'개와 기존 '+(added.size-newIds.size)+'개 카드의 추가 방향을 합쳐 '+rows.length+'개 계통을 추가했다. 시·군 표에서 지자체별 직접 대조는 '+municipalities.slice(1).filter(r=>r[2]).length+'곳이다. 공란은 자료 미확보 또는 광역 통합 집계이며 운행 노선 0개를 뜻하지 않는다.\n\n[전체 등록](registered.csv) · [추가 계통 및 출처](changes.csv) · [공식 ID 대조 및 미연결 사유](comparison.csv) · [시군별 확인 범위](municipalities.csv)\n';
+md+='\n공개 도로 버스 '+(all.length-newIds.size)+' → '+all.length+'개. 신규 카드 '+newIds.size+'개와 기존 '+(added.size-newIds.size)+'개 카드의 추가 방향을 합쳐 '+rows.length+'개 계통을 추가했다. 시·군 표에서 지자체별 직접 대조는 '+municipalities.slice(1).filter(r=>r[2]).length+'곳이다. 공란은 자료 미확보 또는 광역 통합 집계이며 운행 노선 0개를 뜻하지 않는다.\n\n[후속 조사 범위](followup.md) · [전체 등록](registered.csv) · [추가 계통 및 출처](changes.csv) · [공식 ID 대조 및 미연결 사유](comparison.csv) · [시군별 확인 범위](municipalities.csv)\n';
 fs.writeFileSync(dir+'README.md',md);
 console.log(rows.length,all.length,sources.length);
