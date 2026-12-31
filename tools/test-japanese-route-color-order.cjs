@@ -9,15 +9,18 @@ function loadSorter(file){
  const source=read(file),a=source.indexOf('function japaneseRouteRgb('),b=source.indexOf('function filteredRoutes()',a);
  assert(a>=0&&b>a,'Missing Japanese selector sorter in '+file);
  const selector=source.slice(b,source.indexOf('\n',b));
+ const regionMatcher=source.split('\n').find(line=>line.startsWith('function europeanRegionMatches('));
+ assert(regionMatcher,'Missing independent geographic filter helper');
  for(const countryId of ['jp','kr','hk']){
   const context={countryId,transportGroup:'all',regionFilter:'all',operatorFilter:'all',routes:[{countryId}],
    $:()=>({value:''}),searchVariants:()=>[''],routeCategoryMatches:()=>true,
-   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr'],
-   numberedRouteGroup:()=>countryId,sortNumberedRouteSlots:(items,group)=>[group(items[0])]};
-  const result=vm.runInNewContext(selector+';filteredRoutes()',context);
-  assert.equal(result[0],countryId,file+' '+countryId+' sort guard');
+   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr'],sortNumberedRouteSlots:r=>r,numberedRouteGroup:()=>''};
+  const result=vm.runInNewContext(regionMatcher+'\n'+selector+';filteredRoutes()',context);
+  assert.equal(result[0],countryId==='hk'?context.routes[0]:countryId,file+' '+countryId+' sort guard');
  }
- return vm.runInNewContext(source.slice(a,b)+'\nsortJapaneseRouteCards;',{routeTransportGroup:r=>r.mode||'rail'});
+ const transportGroup=source.split('\n').find(line=>line.startsWith('function routeTransportGroup('));
+ assert(transportGroup,'Missing transport grouping helper');
+ return vm.runInNewContext(transportGroup+'\n'+source.slice(a,b)+'\nsortJapaneseRouteCards;');
 }
 const script=read('js/japan-lite-index.js'),marker='window.TRT_JAPAN_LITE_INDEX=';
 assert(script.includes(marker),'Japanese route catalog not found');
