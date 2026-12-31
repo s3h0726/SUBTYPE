@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.6] — 2026-12-31
+
+- Keep Japanese validation harness compatible with regional filters * Load geographic selector helper in legacy Japanese VM tests * Include existing transport grouping in isolated RG
 ## [v0.24.5] — 2026-12-31
 
 - Fix editor dual-color refresh and shape-aware validation * fix: refresh editor RGB and shapes in open setup without disturbing active journey * test: preserve Sunrise RGB assertion
