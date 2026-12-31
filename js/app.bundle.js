@@ -63,6 +63,213 @@ function isRoadBus(route){
 // UK physical lines, operating patterns and shared railway geometry are distinct.
 const UK_CATEGORIES=[['all','전체'],['uk-underground','런던 지하철'],['uk-overground','런던 오버그라운드'],['uk-elizabeth','엘리자베스선'],['uk-dlr','DLR'],['rail','내셔널 레일'],['high_speed_rail','고속철도'],['international','국제철도'],['subway','지역 지하철'],['light_rail','메트로·경전철'],['tram','트램'],['custom','커스텀']];
 function ukCategory(route){return route.operatorId==='uk-london-underground'?'uk-underground':route.operatorId==='uk-first-rail-london'?'uk-overground':route.id==='uk-elizabeth'?'uk-elizabeth':route.id==='uk-dlr'?'uk-dlr':route.category}
+// Region membership is based on actual stops from released operating patterns.
+// Source: Eurostat GISCO NUTS 1 2021 (UK), corresponding to current ONS ITL1 geography.
+// Boundary audit and reproducible regeneration: tools/build-uk-region-membership.py.
+const UK_STOP_REGIONS=Object.freeze({
+ "uk-avanti-liverpool":["UKD","UKG","UKI","UKJ"],
+ "uk-avanti-manchester":["UKD","UKG","UKI","UKJ"],
+ "uk-avanti-west-coast-birmingham":["UKD","UKG","UKI","UKM"],
+ "uk-avanti-west-coast-trent":["UKD","UKI","UKM"],
+ "uk-bakerloo":["UKI"],
+ "uk-blackpool-tramway":["UKD"],
+ "uk-c2c-london-tilbury-southend":["UKH","UKI"],
+ "uk-caledonian-lowland":["UKD","UKH","UKI","UKM"],
+ "uk-central":["UKH","UKI"],
+ "uk-chiltern-aylesbury":["UKH","UKI","UKJ"],
+ "uk-chiltern-main":["UKG","UKI","UKJ"],
+ "uk-chiltern-oxford":["UKI","UKJ"],
+ "uk-chiltern-stratford":["UKG"],
+ "uk-circle":["UKI"],
+ "uk-crosscountry-manchester-bournemouth":["UKD","UKG","UKJ","UKK"],
+ "uk-crosscountry-nottingham-cardiff":["UKF","UKG","UKK","UKL"],
+ "uk-crosscountry-stansted":["UKF","UKG","UKH"],
+ "uk-district":["UKI"],
+ "uk-dlr":["UKI"],
+ "uk-edinburgh-trams":["UKM"],
+ "uk-elizabeth":["UKH","UKI","UKJ"],
+ "uk-emr-derwent-valley":["UKF"],
+ "uk-emr-lincolnshire":["UKE","UKF"],
+ "uk-emr-liverpool-norwich":["UKD","UKE","UKF","UKH"],
+ "uk-emr-midland-main":["UKE","UKF","UKH","UKI"],
+ "uk-emr-skegness":["UKF"],
+ "uk-eurostar-london-amsterdam":["UKI","international"],
+ "uk-eurostar-london-brussels":["UKI","international"],
+ "uk-eurostar-london-paris":["UKI","international"],
+ "uk-glasgow-subway":["UKM"],
+ "uk-grand-central-north-east":["UKC","UKE","UKI"],
+ "uk-great-northern-cambridge":["UKH","UKI"],
+ "uk-great-northern-fen":["UKH","UKI"],
+ "uk-great-northern-peterborough":["UKH","UKI"],
+ "uk-greater-anglia-breckland":["UKH"],
+ "uk-greater-anglia-east-suffolk":["UKH"],
+ "uk-greater-anglia-great-eastern":["UKH","UKI"],
+ "uk-greater-anglia-hertford":["UKH","UKI"],
+ "uk-greater-anglia-stansted":["UKH","UKI"],
+ "uk-greater-anglia-west-anglia":["UKH","UKI"],
+ "uk-gwr-atlantic-coast":["UKK"],
+ "uk-gwr-avocet-riviera":["UKK"],
+ "uk-gwr-cotswold":["UKG","UKI","UKJ","UKK"],
+ "uk-gwr-dartmoor":["UKK"],
+ "uk-gwr-didcot":["UKI","UKJ"],
+ "uk-gwr-great-western-intercity":["UKI","UKJ","UKK","UKL"],
+ "uk-gwr-henley":["UKJ"],
+ "uk-gwr-maidenhead-marlow":["UKJ"],
+ "uk-gwr-north-downs":["UKJ"],
+ "uk-gwr-reading-basingstoke":["UKJ"],
+ "uk-gwr-reading-taunton":["UKI","UKJ","UKK"],
+ "uk-gwr-severn-beach":["UKK"],
+ "uk-gwr-slough-windsor":["UKJ"],
+ "uk-gwr-st-ives":["UKK"],
+ "uk-gwr-tarka":["UKK"],
+ "uk-gwr-west-ealing-greenford":["UKI"],
+ "uk-hammersmith-city":["UKI"],
+ "uk-heathrow-express":["UKI"],
+ "uk-jubilee":["UKI"],
+ "uk-liberty":["UKI"],
+ "uk-lioness":["UKH","UKI"],
+ "uk-lner-east-coast":["UKC","UKE","UKF","UKH","UKI","UKM"],
+ "uk-lnwr-abbey":["UKH"],
+ "uk-lnwr-liverpool-birmingham":["UKD","UKG"],
+ "uk-lnwr-marston-vale":["UKH","UKJ"],
+ "uk-lnwr-northampton-birmingham":["UKF","UKG","UKH","UKI","UKJ"],
+ "uk-lnwr-west-coast":["UKH","UKI","UKJ"],
+ "uk-lumo-east-coast":["UKC","UKH","UKI","UKM"],
+ "uk-lumo-stirling":["UKD","UKG","UKI","UKJ","UKM"],
+ "uk-merseyrail-northern":["UKD"],
+ "uk-merseyrail-wirral":["UKD"],
+ "uk-metrolink":["UKD"],
+ "uk-metropolitan":["UKH","UKI","UKJ"],
+ "uk-mildmay":["UKI"],
+ "uk-net-hucknall-toton":["UKF"],
+ "uk-net-phoenix-clifton":["UKF"],
+ "uk-northern":["UKI"],
+ "uk-northern-buxton":["UKD","UKF"],
+ "uk-northern-crewe-manchester":["UKD","UKG"],
+ "uk-northern-cumbrian-coast":["UKD"],
+ "uk-northern-esk-valley":["UKC","UKE"],
+ "uk-northern-liverpool-manchester":["UKD"],
+ "uk-northern-settle-carlisle":["UKD","UKE"],
+ "uk-northern-sheffield-lincoln":["UKE","UKF"],
+ "uk-northern-south-fylde":["UKD"],
+ "uk-northern-tees-valley":["UKC"],
+ "uk-northern-tyne-valley":["UKC","UKD"],
+ "uk-northern-windermere":["UKD"],
+ "uk-piccadilly":["UKI"],
+ "uk-scotrail-aberdeen-inverness":["UKM"],
+ "uk-scotrail-alloa":["UKM"],
+ "uk-scotrail-argyle":["UKM"],
+ "uk-scotrail-ayrshire":["UKM"],
+ "uk-scotrail-borders":["UKM"],
+ "uk-scotrail-carstairs":["UKM"],
+ "uk-scotrail-cathcart":["UKM"],
+ "uk-scotrail-cumbernauld-falkirk":["UKM"],
+ "uk-scotrail-dunblane":["UKM"],
+ "uk-scotrail-east-kilbride":["UKM"],
+ "uk-scotrail-east-lothian":["UKM"],
+ "uk-scotrail-edinburgh-aberdeen":["UKM"],
+ "uk-scotrail-edinburgh-glasgow":["UKM"],
+ "uk-scotrail-far-north":["UKM"],
+ "uk-scotrail-fife":["UKM"],
+ "uk-scotrail-glasgow-dundee-aberdeen":["UKM"],
+ "uk-scotrail-glasgow-south-western":["UKD","UKM"],
+ "uk-scotrail-highland-main":["UKM"],
+ "uk-scotrail-inverclyde":["UKM"],
+ "uk-scotrail-kyle":["UKM"],
+ "uk-scotrail-lanark":["UKM"],
+ "uk-scotrail-maryhill":["UKM"],
+ "uk-scotrail-neilston":["UKM"],
+ "uk-scotrail-newton":["UKM"],
+ "uk-scotrail-north-clyde":["UKM"],
+ "uk-scotrail-paisley-canal":["UKM"],
+ "uk-scotrail-shotts":["UKM"],
+ "uk-scotrail-west-highland":["UKM"],
+ "uk-sheffield-blue":["UKE"],
+ "uk-sheffield-purple":["UKE"],
+ "uk-sheffield-tram-train":["UKE"],
+ "uk-sheffield-yellow":["UKE"],
+ "uk-southeastern-bromley-north":["UKI"],
+ "uk-southeastern-chatham":["UKI","UKJ"],
+ "uk-southeastern-grove-park":["UKI"],
+ "uk-southeastern-hastings":["UKI","UKJ"],
+ "uk-southeastern-hayes":["UKI"],
+ "uk-southeastern-hs1":["UKI","UKJ"],
+ "uk-southeastern-kent-main":["UKI","UKJ"],
+ "uk-southeastern-medway-valley":["UKJ"],
+ "uk-southern-marshlink":["UKJ"],
+ "uk-southern-uckfield":["UKI","UKJ"],
+ "uk-suffragette":["UKI"],
+ "uk-swr-alton":["UKI","UKJ"],
+ "uk-swr-ascot-aldershot":["UKJ"],
+ "uk-swr-farnham-guildford":["UKJ"],
+ "uk-swr-lymington":["UKJ"],
+ "uk-swr-portsmouth-direct":["UKI","UKJ"],
+ "uk-swr-portsmouth-eastleigh":["UKI","UKJ"],
+ "uk-swr-romsey":["UKJ","UKK"],
+ "uk-swr-shepperton":["UKI","UKJ"],
+ "uk-swr-south-west-main":["UKI","UKJ","UKK"],
+ "uk-swr-west-of-england":["UKI","UKJ","UKK"],
+ "uk-tfw-borderlands":["UKD","UKL"],
+ "uk-tfw-cambrian-coast":["UKL"],
+ "uk-tfw-cambrian-main":["UKG","UKL"],
+ "uk-tfw-cardiff-bay":["UKL"],
+ "uk-tfw-conwy-valley":["UKL"],
+ "uk-tfw-coryton-penarth":["UKL"],
+ "uk-tfw-ebbw-valley":["UKL"],
+ "uk-tfw-heart-of-wales":["UKG","UKL"],
+ "uk-tfw-marches":["UKD","UKG","UKL"],
+ "uk-tfw-north-wales-coast":["UKD","UKG","UKL"],
+ "uk-tfw-rhondda":["UKL"],
+ "uk-tfw-rhymney-vale":["UKL"],
+ "uk-tfw-severn-estuary":["UKK","UKL"],
+ "uk-tfw-west-wales":["UKD","UKG","UKL"],
+ "uk-tfw-west-wales-pembroke":["UKL"],
+ "uk-thameslink-bedford-brighton":["UKH","UKI","UKJ"],
+ "uk-thameslink-cambridge-brighton":["UKH","UKI","UKJ"],
+ "uk-thameslink-peterborough-horsham":["UKH","UKI","UKJ"],
+ "uk-tram":["UKI"],
+ "uk-transpennine-anglo-scottish":["UKD","UKM"],
+ "uk-tyne-wear-green":["UKC"],
+ "uk-tyne-wear-yellow":["UKC"],
+ "uk-victoria":["UKI"],
+ "uk-waterloo-city":["UKI"],
+ "uk-weaver":["UKH","UKI"],
+ "uk-west-midlands-metro":["UKG"],
+ "uk-windrush":["UKI"],
+ "uk-wmr-birmingham-hereford":["UKG"],
+ "uk-wmr-birmingham-shrewsbury":["UKG"],
+ "uk-wmr-camp-hill":["UKG"],
+ "uk-wmr-chase":["UKG"],
+ "uk-wmr-coventry":["UKG"],
+ "uk-wmr-cross-city":["UKG"],
+ "uk-wmr-snow-hill":["UKG"],
+ "uk-wmr-stourbridge":["UKG"]
+});
+const UK_REGION_INFO=[
+ ['UKI','uk-london','런던'],['UKH','uk-east','잉글랜드 동부'],['UKJ','uk-south-east','잉글랜드 남동부'],['UKK','uk-south-west','잉글랜드 남서부'],
+ ['UKF','uk-east-midlands','이스트미들랜즈'],['UKG','uk-west-midlands','웨스트미들랜즈'],['UKE','uk-yorkshire-humber','요크셔·험버'],
+ ['UKC','uk-north-east','잉글랜드 북동부'],['UKD','uk-north-west','잉글랜드 북서부'],['UKM','uk-scotland','스코틀랜드'],['UKL','uk-wales','웨일스'],['UKN','uk-northern-ireland','북아일랜드']
+];
+const UK_REGIONS=[['all','전체 지역'],...UK_REGION_INFO.map(([,id,label])=>[id,label]),['uk-interregional','복수 지역'],['uk-international','국경 간'],['uk-unclassified','지역 미확인']];
+function ukRouteRegions(route){
+ if(!route||route.countryId!=='uk'||route.category==='custom')return [];
+ const source=UK_STOP_REGIONS[route.id]||UK_STOP_REGIONS[route.canonicalLineId]||UK_STOP_REGIONS[route.physicalLineId]||(Array.isArray(route.regionCodes)?route.regionCodes:[]);
+ const codes=[...new Set(source)];
+ const result=UK_REGION_INFO.filter(([code])=>codes.includes(code)).map(([,id])=>id);
+ if(result.length>1)result.push('uk-interregional');
+ if(codes.includes('international')||route.category==='international'||route.international===true)result.push('uk-international');
+ return result.length?result:['uk-unclassified'];
+}
+function ukRegionMatches(route,id){return id==='all'||ukRouteRegions(route).includes(id);}
+function ukRegionTabs(routes){
+ const cards=(routes||[]).filter(r=>r.countryId==='uk'&&r.category!=='custom');
+ const used=new Set(cards.flatMap(ukRouteRegions));
+ return UK_REGIONS.filter(([id])=>id==='all'||used.has(id));
+}
+function ukRegionLabel(route){
+ const ids=ukRouteRegions(route).filter(id=>id!=='uk-interregional');
+ return UK_REGIONS.filter(([id])=>ids.includes(id)).map(([,label])=>label).join(' · ');
+}
 let ukNameEdits={operators:{},lines:{},stations:{},services:{}};
 let ukStationGroups=new Map(),ukUnambiguousNames=new Map();
 const ukName=value=>typeof value==='string'?value.normalize('NFC').trim():'';
@@ -146,6 +353,82 @@ const FRANCE_CATEGORIES = [
   ['subway', '지하철'], ['tram', '트램'], ['light_rail', '경전철'], ['funicular', '케이블 철도'],
   ['tram_train', '트램트레인'], ['international', '국제철도'], ['custom', '커스텀'],
 ];
+
+// French geographic regions are separate from the rail/service categories above.
+// IDs use the official INSEE COG region codes (https://www.insee.fr/fr/information/5230987).
+// A route can serve several regions; the same route remains selectable under each.
+const FRANCE_REGIONS = [
+  ['all', '전체 지역'],
+  ['fr-11', '일드프랑스 (파리)'],
+  ['fr-32', '오드프랑스 (릴·아미앵)'],
+  ['fr-44', '그랑테스트 (스트라스부르·메스)'],
+  ['fr-28', '노르망디 (루앙·캉)'],
+  ['fr-53', '브르타뉴 (렌·브레스트)'],
+  ['fr-52', '페이드라루아르 (낭트)'],
+  ['fr-24', '상트르발드루아르 (오를레앙·투르)'],
+  ['fr-27', '부르고뉴프랑슈콩테 (디종·브장송)'],
+  ['fr-75', '누벨아키텐 (보르도·리모주)'],
+  ['fr-84', '오베르뉴론알프 (리옹·그르노블)'],
+  ['fr-76', '옥시타니 (툴루즈·몽펠리에)'],
+  ['fr-93', '프로방스알프코트다쥐르 (마르세유·니스)'],
+  ['fr-94', '코르시카'],
+  ['fr-01', '과들루프'], ['fr-02', '마르티니크'], ['fr-03', '기아나'],
+  ['fr-04', '레위니옹'], ['fr-06', '마요트'],
+  ['fr-interregional', '복수 지역'],
+  ['fr-international', '국경 간'],
+  ['fr-unclassified', '지역 미분류'],
+];
+// 2026 service-stop audit: intersected all 1,683 distinct station coordinates from
+// all 171 playable route payloads with the French government's 2026 50 m regional
+// GeoJSON (https://contours-administratifs-files.data.gouv.fr/2026/geojson/regions-50m.geojson.gz).
+// Four pre-existing metadata tags include a region through which trains pass but
+// never stop. Remove only for the exact audited set of served stations; if a future
+// release changes those stations, its reviewed source regionCodes take precedence.
+const franceThroughOnlyRegions = new Map([
+  // Intercités de nuit Paris Austerlitz – Toulouse Matabiau
+  ["fr-intercites-night-paris-toulouse", {code:"75", stations:["fr-stop-0d8c5aeca04824f63eecaaea","fr-stop-239d09e60445622521a9d8b4","fr-stop-de0113fdb8f40ac99eb83849","fr-stop-5c70bd66bf06bdb15ab4de2c","fr-stop-340d5b33da1148649ed19823","fr-stop-d884f1a5d5e1a7868728a401","fr-stop-a2e1105d123bbe693af6594b","fr-stop-65572b3078241f14952130d3"]}],
+  // Paris Gare de Lyon – Perpignan
+  ["fr-tgv-paris-perpignan", {code:"27", stations:["fr-stop-d8e6b2977c07a13414f04e5a","fr-stop-ca372a196b7c7cc4eded4411","fr-stop-33be375310b92c3d80aea544","fr-stop-e3d57f378f2e2e7b57ca70a6","fr-stop-8b9073ada2f7de34c12e34ea","fr-stop-70af4bd3fc232c4600d3fb92","fr-stop-ef447ac4165191f5507ee147","fr-stop-97ac97b9adf64cdf4d74e95e","fr-stop-b595942530f5db1f39e2a354","fr-stop-38ed2d8cb639751ed2e3073b","fr-stop-e598addbc306f4aadf2a7d64"]}],
+  // Paris - Grenoble TGV
+  ["fr-sncf-23ae34d33581a884", {code:"27", stations:["fr-stop-d8e6b2977c07a13414f04e5a","fr-stop-f8d3c4489d25465d68cf5ded","fr-stop-708cbe499d8e632c7e648f43"]}],
+  // Paris  -  Genève
+  ["fr-sncf-70319b17a388c6f9", {code:"27", stations:["fr-stop-d8e6b2977c07a13414f04e5a","fr-stop-44c131ad08beeb78c53a5b08","fr-stop-0319f06ab735d196e5f1869a","fr-stop-d6b8df2514d3e5a4209276f6","fr-stop-7a6d3776c000d19f6ed842ec"]}],
+]);
+const franceRegionLabels = new Map(FRANCE_REGIONS);
+function franceAdministrativeRegionIds(route) {
+  if(route?.countryId!=='fr')return [];
+  let codes=Array.isArray(route.regionCodes)?route.regionCodes.map(code=>String(code).padStart(2,'0')):[];
+  const audited=franceThroughOnlyRegions.get(route.id);
+  const sequence=route.stationSequence?.length?route.stationSequence:
+    route.stationCatalog?.map(station=>station.id);
+  if(audited&&Array.isArray(sequence)&&sequence.length===audited.stations.length&&
+    audited.stations.every(id=>sequence.includes(id)))codes=codes.filter(code=>code!==audited.code);
+  return FRANCE_REGIONS.map(([id])=>id).filter(id=>
+    /^fr-\d{2}$/.test(id)&&codes.includes(id.slice(3)));
+}
+function franceRouteRegions(route) {
+  if(!route||route.countryId!=='fr'||route.category==='custom')return [];
+  const regions=franceAdministrativeRegionIds(route);
+  return [...regions,
+    ...(regions.length>1?['fr-interregional']:[]),
+    ...(route.international===true||route.category==='international'?['fr-international']:[]),
+    ...(!regions.length?['fr-unclassified']:[])];
+}
+function franceRegionMatches(route, region) {
+  return !region||region==='all'||franceRouteRegions(route).includes(region);
+}
+function franceRegionTabs(routes) {
+  // Empty regions stay hidden; newly released routes reveal their region automatically.
+  const used=new Set((routes||[]).flatMap(franceRouteRegions));
+  return FRANCE_REGIONS.filter(([id])=>id==='all'||used.has(id));
+}
+function franceRegionLabel(route) {
+  const regions=franceRouteRegions(route);
+  const names=regions.filter(id=>/^fr-\d{2}$/.test(id)).map(id=>franceRegionLabels.get(id).split(' (')[0]);
+  if(regions.includes('fr-international'))names.push('국경 간');
+  if(regions.includes('fr-unclassified'))names.push('지역 미분류');
+  return names.join(' · ');
+}
 
 let franceLineEdits = new Map();
 let franceSharedEdits = new Map();
@@ -6327,8 +6610,24 @@ function busCategories(){
 }
 function renderTransportFilters(){
   $('#category-tabs').removeAttribute('title');
+  $('#region-tabs').removeAttribute('title');
+  $('#region-tabs').setAttribute('aria-label','버스 지역');
   $('#category-tabs').setAttribute('aria-label','노선 세부 분류');
-  if(countryId==='mo'){const g=$('#transport-mode-tabs'),r=$('#region-tabs'),c=$('#category-tabs');g.hidden=true;r.hidden=true;c.hidden=false;renderTabs(c,[['all','전체'],['light_rail','경전철']],'category',category);return}if(countryId==='fr'||countryId==='uk'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),countryId==='fr'?FRANCE_CATEGORIES:UK_CATEGORIES,'category',category);return}if(countryId==='th'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),THAILAND_CATEGORIES,'category',category);return}const groupTabs=$('#transport-mode-tabs'),regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');if(countryId==='tw'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,TAIWAN_CATEGORIES,'category',category);return}if(countryId==='hk'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,HONG_KONG_CATEGORIES,'category',category);return}if(countryId==='jp'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,JP_CATEGORIES.filter(([id])=>id==='all'||id==='custom'||id==='limited-express'||routes.some(route=>routeGroup(route)===id)),'category',category);return}groupTabs.hidden=false;renderTabs(groupTabs,KR_GROUPS,'transport-group',transportGroup);regionTabs.hidden=transportGroup==='custom';if(!regionTabs.hidden)renderTabs(regionTabs,KR_REGIONS,'region',regionFilter);const items=transportGroup==='bus'?styledBusTabs():KR_CATEGORIES[transportGroup]||[];categoryTabs.hidden=!items.length;if(items.length)renderTabs(categoryTabs,items,'category',category);
+  if(countryId==='mo'){const g=$('#transport-mode-tabs'),r=$('#region-tabs'),c=$('#category-tabs');g.hidden=true;r.hidden=true;c.hidden=false;renderTabs(c,[['all','전체'],['light_rail','경전철']],'category',category);return}if(countryId==='fr'||countryId==='uk'){
+    $('#transport-mode-tabs').hidden=true;
+    const regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');
+    regionTabs.hidden=false;categoryTabs.hidden=false;
+    regionTabs.setAttribute('aria-label','철도 지역 분류');
+    regionTabs.title='정차역 기준 지역 분류 · 복수 지역에 걸친 노선은 각 지역에서 선택할 수 있습니다.';
+    categoryTabs.setAttribute('aria-label','철도 종류 분류');
+    const regionalRoutes=routes.filter(route=>route.countryId===countryId&&route.category!=='custom');
+    const regionItems=(countryId==='fr'?franceRegionTabs(regionalRoutes):ukRegionTabs(regionalRoutes));
+    const matches=countryId==='fr'?franceRegionMatches:ukRegionMatches;
+    if(!regionItems.some(([id])=>id===regionFilter))regionFilter='all';
+    renderTabs(regionTabs,regionItems.map(([id,label])=>[id,label+' '+regionalRoutes.filter(route=>matches(route,id)).length]),'region',regionFilter);
+    renderTabs(categoryTabs,countryId==='fr'?FRANCE_CATEGORIES:UK_CATEGORIES,'category',category);
+    return;
+  }if(countryId==='th'){$('#transport-mode-tabs').hidden=true;$('#region-tabs').hidden=true;$('#category-tabs').hidden=false;renderTabs($('#category-tabs'),THAILAND_CATEGORIES,'category',category);return}const groupTabs=$('#transport-mode-tabs'),regionTabs=$('#region-tabs'),categoryTabs=$('#category-tabs');if(countryId==='tw'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,TAIWAN_CATEGORIES,'category',category);return}if(countryId==='hk'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,HONG_KONG_CATEGORIES,'category',category);return}if(countryId==='jp'){groupTabs.hidden=true;regionTabs.hidden=true;categoryTabs.hidden=false;renderTabs(categoryTabs,JP_CATEGORIES.filter(([id])=>id==='all'||id==='custom'||id==='limited-express'||routes.some(route=>routeGroup(route)===id)),'category',category);return}groupTabs.hidden=false;renderTabs(groupTabs,KR_GROUPS,'transport-group',transportGroup);regionTabs.hidden=transportGroup==='custom';if(!regionTabs.hidden)renderTabs(regionTabs,KR_REGIONS,'region',regionFilter);const items=transportGroup==='bus'?styledBusTabs():KR_CATEGORIES[transportGroup]||[];categoryTabs.hidden=!items.length;if(items.length)renderTabs(categoryTabs,items,'category',category);
   if(transportGroup==='bus'&&regionFilter!=='all'){
     categoryTabs.setAttribute('aria-label','지역 버스 유형 및 운행 특성 (중복 포함)');
     categoryTabs.title='한 노선이 여러 유형에 포함될 수 있습니다.';
@@ -6442,7 +6741,8 @@ const operatorLogo=operatorLogoMarkup;
 // Company marks belong on every route card, including Tokyo Metro.
 const lineSurfaceOperatorLogo=(route,className)=>operatorLogoMarkup(route,className);
 function operatorKey(route){return route?.operatorId||route?.operator?.en}
-function operatorScopeRoutes(){return routes.filter(route=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(route)===transportGroup)&&(countryId!=='kr'||transportGroup!=='bus'||regionFilter==='all'||route.regionId===regionFilter)&&routeCategoryMatches(route))}
+function europeanRegionMatches(route){return route.countryId==='uk'?ukRegionMatches(route,regionFilter):route.countryId==='fr'?franceRegionMatches(route,regionFilter):true;}
+function operatorScopeRoutes(){return routes.filter(route=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(route)===transportGroup)&&(countryId!=='kr'||transportGroup!=='bus'||regionFilter==='all'||route.regionId===regionFilter)&&europeanRegionMatches(route)&&routeCategoryMatches(route))}
 function renderOperatorFilters(){const context=operatorScopeRoutes(),unique=[...new Map(context.flatMap(japanOperatorOptions).map(route=>[operatorKey(route),route])).values()].sort((a,b)=>(a.operator.ko||'').localeCompare(b.operator.ko||'','ko')),target=$('#operator-filters');if(operatorFilter!=='all'&&!unique.some(route=>operatorKey(route)===operatorFilter))operatorFilter='all';target.innerHTML=unique.length?`<button class="${operatorFilter==='all'?'active':''}" data-operator="all">전체 운영사</button>`+unique.map(route=>`<button class="${operatorFilter===operatorKey(route)?'active':''}" data-operator="${escapeHtml(operatorKey(route))}">${operatorLogo(route,'filter-logo')}<span>${route.countryId==='tw'?escapeHtml(getTaiwanDisplayNames(route.operator).ko):escapeHtml(route.operator.ko||'MISSING_KOREAN_NAME')}</span></button>`).join(''):'<p class="operator-filter-empty" role="status">해당 카테고리의 운영사가 없습니다.</p>'}
 // Each branch is an independent track in free drive and custom routing.
 function jpNetworkPaths(route){
@@ -6532,7 +6832,7 @@ function isDedicatedKoreanAirportBus(route){
   return [route.normalizedCategory,route.routeType,route.category,route.categoryKo,route.regionalCategory]
     .some(value=>/^(?:airport[_ -]?(?:bus|limousine)|공항\s*(?:버스|리무진))$/iu.test(String(value||'').trim()));
 }
-function routeCategoryMatches(route){if(category==='all')return true;if(route.countryId==='fr'&&category==='international')return route.international===true||route.category==='international';if(countryId==='kr'&&transportGroup==='bus'){
+function routeCategoryMatches(route){if(category==='all')return true;if(route.countryId==='uk')return ukCategory(route)===category;if(route.countryId==='fr'&&category==='international')return route.international===true||route.category==='international';if(countryId==='kr'&&transportGroup==='bus'){
   if(routeTransportGroup(route)!=='bus')return false;
   if(category.startsWith('user-'))return customBusGroups().get(category.slice(5))?.ids.has(route.id)===true;
   if(category.startsWith('local-'))return regionalBusLabels(route).some(label=>regionalBusKey(label)===category);
@@ -6679,7 +6979,7 @@ function sortKoreanBusRoutes(items){
   bus.sort(compareKrBusRoutes);
   return sortNumberedRouteSlots(nonBus,numberedRouteGroup).concat(bus);
 }
-function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter||(r.countryId==='jp'&&r.operatorIds?.includes(operatorFilter)))&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):sortNumberedRouteSlots(filtered,numberedRouteGroup);}
+function filteredRoutes(){const queries=searchVariants($('#route-search').value);const filtered=routes.filter(r=>(countryId==='jp'||transportGroup==='all'||routeTransportGroup(r)===transportGroup)&&(countryId!=='kr'||regionFilter==='all'||r.regionId===regionFilter)&&europeanRegionMatches(r)&&routeCategoryMatches(r)&&(operatorFilter==='all'||operatorKey(r)===operatorFilter||(r.countryId==='jp'&&r.operatorIds?.includes(operatorFilter)))&&(!queries[0]||queries.some(query=>searchable(r).includes(query))));return countryId==='jp'?sortJapaneseRouteCards(filtered):countryId==='kr'?sortKoreanBusRoutes(filtered):sortNumberedRouteSlots(filtered,numberedRouteGroup);}
 function stopWord(route){return['bus','village_bus','express_bus','brt'].includes(route.mode)?'정류장':['river_bus','ferry'].includes(route.mode)?'선착장':'역'}
 function krLineFamily(r){if(/^kr-service-\d+$/.test(r?.id||''))return r.passengerLineId||r.id;return r.countryId==='kr'?(r.passengerLineId||r.id):null}
 function krRouteLabel(r){return r?.integratedLine1===true?'수도권 전철 1호선':koreanRouteDisplayText(String(r.passengerLineName||r.line?.ko||r.id).trim(),r)}
@@ -6758,8 +7058,10 @@ function routeCard(r){
 const nativeName=r.countryId==='kr'?'':nativeLineName(r);
 const cardTitle=r.countryId==='kr'?krRouteLabel(r):(r.line?.ko||nativeName);
 const nativeCaption=nativeName?`<p class="route-card-native-name" lang="${nativeLineLanguage(r)}">${escapeHtml(nativeName)}</p>`:'';
+const regionLabel=r.countryId==='uk'?ukRegionLabel(r):r.countryId==='fr'?franceRegionLabel(r):'';
+const regionCaption=regionLabel?'<p class="route-card-region" title="'+escapeHtml(regionLabel)+'">지역 · '+escapeHtml(regionLabel)+'</p>':'';
 const secondLine=r.countryId==='kr'?`<p class="route-card-secondary">${escapeHtml(reason||(routeTransportGroup(r)==='bus'?krBusLabel(r):krRouteLabel(r)))}</p>`:(reason?`<p class="route-card-secondary">${escapeHtml(reason)}</p>`:'');
-return`<button ${reason?'disabled aria-disabled="true" title="'+escapeHtml(reason)+'"':''} class="line-card ${reason?'unplayable':''} ${selected?.id===r.id?'selected':''} ${r.category==='shinkansen'?'shinkansen-card':''}" style="--route-color:${r.lineColor}${secondRouteCss(r)}" data-route="${r.id}"><div class="line-card-identity"><span class="operator">${escapeHtml(r.operator.ko)}</span><h3 class="line-card-line-name" lang="ko">${escapeHtml(cardTitle)}</h3></div>${nativeCaption}${secondLine}<footer><span>${r.id==='kr-rail-national-gtx-a'?('북부 '+(r.stationCount||r.stations.length)+'역 · 남부 4역'):((r.stationCount||r.stations.length)+'개 '+word)}</span><span>${action} ${reason?'':'→'}</span></footer></button>`}
+return`<button ${reason?'disabled aria-disabled="true" title="'+escapeHtml(reason)+'"':''} class="line-card ${reason?'unplayable':''} ${selected?.id===r.id?'selected':''} ${r.category==='shinkansen'?'shinkansen-card':''}" style="--route-color:${r.lineColor}${secondRouteCss(r)}" data-route="${r.id}"><div class="line-card-identity"><span class="operator">${escapeHtml(r.operator.ko)}</span><h3 class="line-card-line-name" lang="ko">${escapeHtml(cardTitle)}</h3></div>${nativeCaption}${regionCaption}${secondLine}<footer><span>${r.id==='kr-rail-national-gtx-a'?('북부 '+(r.stationCount||r.stations.length)+'역 · 남부 4역'):((r.stationCount||r.stations.length)+'개 '+word)}</span><span>${action} ${reason?'':'→'}</span></footer></button>`}
 function renderRoutes(){const filtered=filteredRoutes(),query=$('#route-search').value;const allVisible=filtered,visible=countryId==='hk'?allVisible:allVisible.slice(0,routeRenderLimit);$('#route-count').textContent=`${filtered.length}개 노선 · ${visible.length}개 표시`;const random=category==='all'&&transportGroup==='all'&&operatorFilter==='all'&&!query&&(countryId!=='kr'||filtered.some(r=>!koreanRouteUnavailableReason(r)))?`<button class="line-card random" style="--route-color:#45c985" data-random-route><span class="operator">${countryId==='fr'?'프랑스 철도':countryId==='uk'?'영국 철도':countryId==='th'?'태국 철도':countryId==='tw'?'대만 철도':countryId==='kr'?'대한민국 대중교통':countryId==='hk'?'홍콩 철도':'JAPAN RAIL NETWORK'}</span><h3>${['kr','fr'].includes(countryId)?'무작위 노선':'RANDOM'}</h3><p>${countryId==='fr'?'프랑스':countryId==='uk'?'영국':countryId==='th'?'태국':countryId==='tw'?'대만':countryId==='kr'?'대한민국':countryId==='hk'?'홍콩':'일본 전국'} 랜덤 노선</p><footer><span>${['kr','fr'].includes(countryId)?'플레이 가능한 노선':'PLAYABLE ROUTES'}</span><span>${['kr','fr'].includes(countryId)?'선택 →':'SELECT →'}</span></footer></button>`:'';const more=allVisible.length>visible.length?`<button class="line-card route-more" data-route-more><span class="operator">노선 더 보기</span><h3>＋ ${Math.min(96,allVisible.length-visible.length)}개 더 보기</h3><p>${allVisible.length-visible.length}개 노선 남음</p></button>`:'';$('#route-grid').innerHTML=random+(visible.length?(countryId==='kr'?krRouteCards(visible):countryId==='hk'?hongKongRouteCards(visible):visible.map(routeCard).join(''))+more:(countryId==='jp'&&category==='limited-express'&&famousExpressLoading?'<p class="muted" role="status">특급열차의 실제 선로와 정차역을 불러오는 중...</p>':'<p class="muted">검색 결과가 없습니다.</p>'));if(countryId==='hk')$('#route-count').textContent=`${filtered.length}개 운행방향 · ${document.querySelectorAll('#route-grid [data-hk-line-family],#route-grid [data-hk-tram-family]').length}개 노선 카드`}
 function renderSelected(){const panel=$('#selected-line-preview');
  globalThis.TRTTransit?.selectedRoute(selected);
@@ -8406,8 +8708,8 @@ async function loadKoreanEditorNetwork(){
 window.addEventListener('trt:screenchange',e=>{const name=e.detail.name;if(currentScreen==='game'&&name!=='game'){game?.stop(false);const controls=$('#game-free-drive-options'),tabs=$('#game-free-drive-tabs');if(controls)controls.hidden=true;if(tabs)tabs.hidden=true}currentScreen=name;if(name==='rail-map')renderRoutes();if(name==='records')renderStats();if(name==='home'){if(countryId==='hk')document.title='SUBTYPE — 홍콩 철도 타이핑';renderHome();renderHomeNetwork()}if(name==='free-drive')freeDrive?.render?.();if(name==='custom-list')renderCustomLibrary();if(name==='custom-editor'){void editor.activate();if(countryId==='kr')void loadKoreanEditorNetwork();if(countryId==='hk')void loadHongKongEditorNetwork()}});
 document.querySelector('.country-switch').addEventListener('click',async event=>{const button=event.target.closest('[data-country]');if(!button||!isCountryEnabled(button.dataset.country)||button.dataset.country===countryId)return;countryId=button.dataset.country;localStorage.setItem('trt-country',countryId);$('#route-search').value='';transportGroup='all';category='all';regionFilter='all';operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;applyCountryUi();refreshCountryCopy();await reloadRailData();renderTransportFilters();renderOperatorFilters();renderRoutes();refreshFeatureCounts();renderSelected();toast(countryId==='fr'?'프랑스 철도 데이터로 전환했습니다.':countryId==='uk'?'영국 철도 데이터로 전환했습니다.':countryId==='th'?'태국 철도 데이터로 전환했습니다.':countryId==='hk'?'홍콩 철도 데이터로 전환했습니다.':countryId==='kr'?'대한민국 교통 데이터로 전환했습니다.':'일본 철도 데이터로 전환했습니다.')});
 $('#transport-mode-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-transport-group]');if(!button)return;transportGroup=button.dataset.transportGroup;category='all';regionFilter='all';operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected()});
-$('#region-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-region]');if(!button)return;regionFilter=button.dataset.region;category='all';operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected()});
-$('#category-tabs').addEventListener('click',e=>{const button=e.target.closest('[data-category]');if(!button)return;category=button.dataset.category;operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected();if(countryId==='jp'&&category==='limited-express')void ensureFamousExpressRoutes()});
+$('#region-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-region]');if(!button)return;regionFilter=button.dataset.region;if(countryId!=='uk'&&countryId!=='fr'){category='all';operatorFilter='all';}routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected()});
+$('#category-tabs').addEventListener('click',e=>{const button=e.target.closest('[data-category]');if(!button)return;category=button.dataset.category;if(countryId!=='uk'&&countryId!=='fr')operatorFilter='all';routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderTransportFilters();renderOperatorFilters();renderRoutes();renderSelected();if(countryId==='jp'&&category==='limited-express')void ensureFamousExpressRoutes()});
 $('#operator-filters').addEventListener('click',e=>{const button=e.target.closest('[data-operator]');if(!button)return;operatorFilter=button.dataset.operator;routeSelectionRevision++;selected=null;selectedGroup=null;routeRenderLimit=96;renderOperatorFilters();renderRoutes();renderSelected()});
 $('#route-search').addEventListener('input',debounce(()=>{routeRenderLimit=96;renderRoutes()},140));
 $('#route-grid').addEventListener('click',e=>{const hkLine=e.target.closest('[data-hk-line-family]');if(hkLine){const r=filteredRoutes().find(r=>r.countryId==='hk'&&r.canonicalLineId===hkLine.dataset.hkLineFamily&&!koreanRouteUnavailableReason(r));if(r){selectedGroup=null;void chooseRoute(r.id)}else toast('선택 가능한 홍콩 운행계통이 없습니다.');return}const hkTram=e.target.closest('[data-hk-tram-family]');if(hkTram){const r=filteredRoutes().find(r=>r.countryId==='hk'&&r.canonicalLineId==='hk-tramway'&&!koreanRouteUnavailableReason(r));if(r){selectedGroup=null;void chooseRoute(r.id)}else toast('선택 가능한 홍콩 트램 계통이 없습니다.');return}const krFamily=e.target.closest('[data-kr-family]');if(krFamily){const r=filteredRoutes().find(r=>krLineFamily(r)===krFamily.dataset.krFamily);if(r){selectedGroup=null;void chooseRoute(r.id)}return}if(e.target.closest('[data-route-more]')){routeRenderLimit+=96;renderRoutes();return}const group=e.target.closest('[data-route-group]');if(group){routeSelectionRevision++;selected=null;selectedGroup=group.dataset.routeGroup;renderSelected();renderRoutes();return}const random=e.target.closest('[data-random-route]');if(random){const playable=filteredRoutes().filter(r=>!koreanRouteUnavailableReason(r));if(playable.length)chooseRoute(playable[Math.floor(Math.random()*playable.length)].id);return}const card=e.target.closest('[data-route]');if(card){selectedGroup=null;chooseRoute(card.dataset.route)}});

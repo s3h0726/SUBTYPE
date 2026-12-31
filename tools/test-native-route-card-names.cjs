@@ -21,6 +21,7 @@ const sandbox={
  koreanRouteUnavailableReason:()=>'',stopWord:()=> '역',krRouteLabel:r=>r.line.ko
 };
 vm.createContext(sandbox);
+for(const file of ['js/uk-network.js','js/france-network.js'])vm.runInContext(fs.readFileSync(file,'utf8').replace(/\bexport\s+/g,''),sandbox);
 vm.runInContext(functions.map(functionText).join('\n'),sandbox);
 const examples=[
  ['fr',{fr:'Métro ligne 1',ko:'파리 지하철 1호선'},'fr','Métro ligne 1'],

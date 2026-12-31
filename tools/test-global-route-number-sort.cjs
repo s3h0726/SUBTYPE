@@ -10,7 +10,7 @@ const start=source.indexOf('function japaneseRouteRgb('),end=source.indexOf('fun
 assert(start>=0&&end>start);
 const block=source.slice(start,end).replace(/\r\n/g,'\n');
 assert(bundle.includes(block),'Published runtime must contain identical sorting logic');
-const context=vm.createContext({Intl,console,countryId:'jp',routes:[],transportGroup:'all',regionFilter:'all',operatorFilter:'all',searchVariants:()=>[''],searchable:()=>'',routeCategoryMatches:()=>true,$:()=>({value:''}),operatorKey:r=>r.operatorId,routeTransportGroup:r=>['bus','village_bus','express_bus','brt'].includes(r.mode)?'bus':r.mode==='ferry'?'water':'rail'});
+const context=vm.createContext({Intl,console,countryId:'jp',routes:[],transportGroup:'all',regionFilter:'all',operatorFilter:'all',searchVariants:()=>[''],searchable:()=>'',routeCategoryMatches:()=>true,europeanRegionMatches:()=>true,$:()=>({value:''}),operatorKey:r=>r.operatorId,routeTransportGroup:r=>['bus','village_bus','express_bus','brt'].includes(r.mode)?'bus':r.mode==='ferry'?'water':'rail'});
 vm.runInContext(block,context);
 const r=(country,id,label,extra={})=>({countryId:country,id,mode:'rail',operatorId:'operator-a',line:{ko:label},lineColor:'#AA0000',...extra});
 const ids=items=>Array.from(items,x=>x.id);
