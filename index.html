@@ -112,6 +112,21 @@
  line-height:1.4!important;white-space:nowrap!important;gap:6px!important
 }
 #screen-select #category-tabs button>i{display:block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #8886}
+
+/* Geography is a distinct, visible filter above rail type for the European networks. */
+html:is([data-country="uk"],[data-country="fr"]) #screen-select #region-tabs:not([hidden]){
+ flex-wrap:wrap!important;overflow-x:visible!important;overflow-y:visible!important;gap:5px!important;
+}
+html:is([data-country="uk"],[data-country="fr"]) #screen-select #region-tabs:not([hidden])::before,
+html:is([data-country="uk"],[data-country="fr"]) #screen-select #category-tabs:not([hidden])::before{
+ color:var(--muted);font-size:12px;font-weight:700;padding:0 8px;flex:0 0 auto;white-space:nowrap
+}
+html:is([data-country="uk"],[data-country="fr"]) #screen-select #region-tabs:not([hidden])::before{content:'지역'}
+html:is([data-country="uk"],[data-country="fr"]) #screen-select #category-tabs:not([hidden])::before{content:'종류'}
+html:is([data-country="uk"],[data-country="fr"]) #screen-select #route-grid .line-card .route-card-region{
+ display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+
 </style>
 <style id="dual-rgb-colors">
 /* Two-color nameplate: primary RGB = solid background, secondary RGB = lettering.
@@ -718,7 +733,7 @@ html:root #screen-setup #operating-selected[data-service-color2] :is(b,strong,h3
   <script defer src="./js/airport-free-drive.js?v=20261118-multiterminal"></script>
   <script defer src="./js/dual-shapes.js?v=5be765a3f2ce"></script>
   <script defer src="./js/map-route-picker.js?v=b7928653a292"></script>
-  <script defer src="./js/app.bundle.js?v=4b13f19b059b"></script>
+  <script defer src="./js/app.bundle.js?v=65bc53e1f79b"></script>
   <script defer src="./js/route-card-labels.js?v=20261129-operator-row-v2"></script>
   <script defer src="./js/operator-nameplate-identity.js?v=20261115-all-operators"></script>
   <script defer src="./js/country-home.js?v=20261115-hk-mo-dialog-fix"></script>
