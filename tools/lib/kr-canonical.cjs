@@ -83,7 +83,8 @@ function assembleCanonicalRoutes(batches){
   if(!target||target.countryId!==route.countryId||target.mode!==route.mode||target.operatorId!==route.operatorId){rejected.push({batch,id:route.id,errors:['병합 대상·교통수단·운영사 불일치']});continue}
   const duplicate=new Set(target.verifiedJourneys.map(j=>j.id));if(route.verifiedJourneys.some(j=>duplicate.has(j.id))){rejected.push({batch,id:route.id,errors:['병합 운행계통 식별자 중복']});continue}
   const evidence=Object.fromEntries(target.verifiedJourneys.map(j=>[j.id,target.operationalEvidence]));
-  target.operationalEvidenceByJourney={...evidence,...target.operationalEvidenceByJourney,...Object.fromEntries(route.verifiedJourneys.map(j=>[j.id,route.operationalEvidence]))};
+  target.operationalEvidenceByJourney={...evidence,...target.operationalEvidenceByJourney,...Object.fromEntries(route.verifiedJourneys.map(j=>[j.id,route.operationalEvidence])),...route.operationalEvidenceByJourney};
+  if(route.sourceRouteIds?.length)target.sourceRouteIds=[...new Set([...(target.sourceRouteIds||[]),...route.sourceRouteIds])];
   target.verifiedJourneys=[...target.verifiedJourneys,...route.verifiedJourneys];
   target.sourceRefs=[...new Map([...(target.sourceRefs||[]),...(route.sourceRefs||[])].map(s=>[JSON.stringify(s),s])).values()];
   target.mergedRecords=[...(target.mergedRecords||[]),{id:route.id,journeys:route.verifiedJourneys.map(j=>j.id),sourceRefs:route.sourceRefs}];
