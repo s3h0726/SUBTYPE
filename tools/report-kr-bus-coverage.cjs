@@ -6,9 +6,9 @@ const all=json('data/kr/generated/index.json').routes.filter(r=>['bus','express_
 require('../js/chuncheon-game-index.js');
 const regions=[...new Set(all.map(r=>r.regionKo))].sort();
 const rows=[],newIds=new Set,added=new Map;
-const programs=['seoul','gyeonggi','busan','gangwon','jeonbuk','jeonnam','gyeongnam'];
-for(const area of programs){
- for(const route of json(base+'zzz-'+area+'-coverage-batch.json').routes){
+const addedSources=new Set();
+for(const {row:route} of require('./lib/kr-coverage-batches.cjs').coverageRows()){
+ for(const source of route.sourceRouteIds||[])addedSources.add(route.regionKo+':'+source);
   const id=route.mergeIntoRouteId||route.id;
   if(!route.mergeIntoRouteId)newIds.add(id);
   added.set(id,route.verifiedJourneys.length);
@@ -16,7 +16,6 @@ for(const area of programs){
    const s=j.stations,ref=route.operationalEvidenceByJourney?.[j.id]||route.operationalEvidence;
    rows.push([route.regionKo,route.municipalityKo,route.mergeIntoRouteId?'방향 보완':'신규',id,[ref,...(ref.additionalPatterns||[])].map(x=>x.routeId).join(' / '),route.aliases?.[0]||route.routeNumber,route.operator.ko,route.categoryKo,route.lineColor||route.color,j.id,j.patternName.ko,s[0].ko,s.at(-1).ko,s.length,j.geometry.length,ref.checkedAt,[ref,...(ref.additionalPatterns||[])].map(x=>x.url).join(" / ")]);
   }
- }
 }
 table('changes',[['지역','시군','구분','카드 ID','원본 ID','노선번호','운영사','유형','색상','계통 ID','계통명','첫 정류장','끝 정류장','정류장 수','선형 점','조회일','출처'],...rows]);
 const sources=[],pre=new Map,post=new Map;
@@ -24,7 +23,7 @@ for(const r of all){
  for(const source of r.sourceRouteIds?.length?r.sourceRouteIds:[r.id.split('-').at(-1)]){
   const key=r.regionKo+':'+source;
   post.set(key,r.id);
-  if(!newIds.has(r.id))pre.set(key,r.id);
+  if(!newIds.has(r.id)&&!addedSources.has(key))pre.set(key,r.id);
  }
 }
 const add=(region,city,id,no,day,reason='',url='')=>{
@@ -51,6 +50,34 @@ for(const area of ['daegu','daejeon','gwangju','incheon','jeju','sejong','ulsan'
     o.status==='PUBLISHED'?'공식 ID 연결 재검토':o.reason?.includes('ENOENT')?'상세 파일 미확보':o.reason||o.status,area+'-source/inventory.json');
  }
 }
+// Gwangju line IDs are aliases, not local South Jeolla route IDs.
+const cross=json(dir+'jeonnam-bis.json');
+const external=new Map(cross.matched.map(x=>[x.id,x]));
+const routesById=new Map(all.map(r=>[r.id,r]));
+for(const row of sources){
+ if(row.region!=='광주광역시')continue;
+ const match=external.get(String(row.id));if(!match)continue;
+ row.day=cross.date;row.url=match.source;
+ if(match.card){
+  assert(routesById.get(match.card)?.sourceRouteIds.includes(match.local),match.local);
+  row.status='신규';row.reason='';
+ }else row.reason=match.reason;
+}
+const key=(region,id)=>region+':'+id;
+const survey=new Map(sources.map(x=>[key(x.region,x.id),x]));
+const baseline=json(dir+'baseline-1331.json');
+assert.equal(baseline.length,1331);
+const follow=baseline.map(([region,city,id,no])=>{
+ const row=survey.get(key(region,id));assert(row,key(region,id));
+ const match=region==='광주광역시'?external.get(id):null;
+ const card=match?.card||post.get(key(region,id));
+ const excluded=/DRT|똑버스|수요응답/.test(no);
+ assert(!excluded||!card);
+ const status=card?'반영':excluded?'DRT 제외':'보류';
+ const reason=card?'':excluded?'수요응답 노선':row.reason;
+ return [region,city,id,no,status,card,match?.local,reason,row.day,row.url];
+});
+table('followup-1331',[['지역','시군','기준 ID','노선명','상태','카드 ID','원 지자체 ID','사유','자료일','출처'],...follow]);
 table('comparison',[['지역','시군','공식 ID','노선명','자료일','원본 ID 반영','미연결 사유','조회 출처'],...sources.map(x=>Object.values(x))]);
 const rowsByArea=[['지역','시군','운영사','유형','카드 ID','한글명','모드','계통수','분류']];
 for(const r of [...all,...global.TRT_CHUNCHEON_GAME])rowsByArea.push([r.regionKo,r.municipalityKo||(r.id.includes('chuncheon')?'춘천시':''),r.operator.ko,r.categoryKo,r.id,r.line.ko,r.mode,r.serviceCount,r.releaseStatus]);
@@ -68,7 +95,7 @@ const provinces={
 };
 const municipalities=[['지역','시군','대조 ID 수','공개 카드','상태']];
 for(const [p,names] of Object.entries(provinces))for(const city of names.split(' ')){
- const count=sources.filter(x=>x.region===p&&x.city===city).length;
+ const count=sources.filter(x=>x.region===p&&x.city===city).length+cross.sources.filter(x=>x.town===city).length;
  municipalities.push([p,city,count||'',all.filter(r=>r.regionKo===p&&r.municipalityKo===city).length,count?'목록 대조':city==='춘천시'?'별도 게임 데이터':p==='제주특별자치도'?'도 통합 자료':'독립 목록 미확보']);
 }
 table('municipalities',municipalities);
@@ -78,6 +105,7 @@ for(const p of regions){
  assert(list.length);
  md+='|'+[p,list[0].day,list.length,n.length-fresh,list.filter(r=>r.status!=='기존').length,fresh,rows.filter(x=>x[0]===p).length,n.length,left,((list.length-left)/list.length*100).toFixed(1)+'%'].join('|')+'|\n';
 }
+md+='\n[1,331개 ID 재검토](followup-1331.csv)에서 '+follow.filter(x=>x[4]==='반영').length+'개를 연결했다. [전남 원 지자체 대조표](jeonnam-bis.json)의 원 ID는 광주 표본과 별도로 보관한다. 동일 카드에 복수 ID가 연결될 수 있다. 자료일이 다른 광주 행은 CSV에서 개별 확인할 수 있다.\n';
 md+='\n공개 도로 버스 '+(all.length-newIds.size)+' → '+all.length+'개. 신규 카드 '+newIds.size+'개와 기존 '+(added.size-newIds.size)+'개 카드의 추가 방향을 합쳐 '+rows.length+'개 계통을 추가했다. 시·군 표에서 지자체별 직접 대조는 '+municipalities.slice(1).filter(r=>r[2]).length+'곳이다. 공란은 자료 미확보 또는 광역 통합 집계이며 운행 노선 0개를 뜻하지 않는다.\n\n[전체 등록](registered.csv) · [추가 계통 및 출처](changes.csv) · [공식 ID 대조 및 미연결 사유](comparison.csv) · [시군별 확인 범위](municipalities.csv)\n';
 fs.writeFileSync(dir+'README.md',md);
 console.log(rows.length,all.length,sources.length);
