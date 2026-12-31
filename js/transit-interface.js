@@ -83,12 +83,12 @@
     directory.favorites = directory.toggleFavorite(directory.countryId);
     renderDirectory();
   });
-  function stopRows(target, rows, title, color, secondary) {
+  function stopRows(target, rows, title, color, secondary, shape) {
     target.replaceChildren();
     target.hidden = !rows.length;
     if (!rows.length) return;
     target.style.setProperty('--route-color', color || 'var(--interactive)');
-    if(/^#[0-9a-f]{6}$/i.test(secondary||'')){target.style.setProperty('--route-color2',secondary);target.dataset.dualRgb='true';}else{target.style.removeProperty?.('--route-color2');delete target.dataset.dualRgb;}
+    if(/^#[0-9a-f]{6}$/i.test(secondary||'')){target.style.setProperty('--route-color2',secondary);target.dataset.dualRgb='true';target.dataset.dualShape=shape||'default';const bg=globalThis.TRTDualShapes?.gradient(shape,color,secondary);if(bg)target.style.setProperty('--dual-shape-gradient',bg);}else{target.style.removeProperty?.('--route-color2');delete target.dataset.dualRgb;delete target.dataset.dualShape;target.style.removeProperty?.('--dual-shape-gradient');}
     const heading = doc.createElement('h4');
     heading.textContent = title;
     const list = doc.createElement('ol');
@@ -133,15 +133,15 @@
     },
     selectedRoute(route) {
       const stops = (route?.stations || []).filter(station => !station.loopArrivalOnly);
-      stopRows($('selected-route-stops'), terminalRows(stops), `${stops.length}개 정차역`, route?.lineColor, route?.lineColor2);
+      stopRows($('selected-route-stops'), terminalRows(stops), `${stops.length}개 정차역`, route?.lineColor, route?.lineColor2,route?.lineColorShape);
       $('selected-route-plan').hidden = stops.length < 2;
     },
-    servicePattern(route, stops, serviceColor, serviceColor2) {
+    servicePattern(route, stops, serviceColor, serviceColor2, serviceColorShape) {
       const actual = (stops || []).filter(station => !station.loopArrivalOnly);
       const rows = patternRows(route?.stations || [], actual);
       const selected = (route?.countryId === 'jp'||/^#[0-9a-f]{6}$/i.test(serviceColor2||'')) && /^#[0-9a-f]{6}$/i.test(serviceColor || '');
       const color = selected ? serviceColor.toUpperCase() : route?.lineColor;
-      stopRows($('service-stop-pattern'), rows, `정차 ${actual.length} · 통과 ${rows.filter(row => row.kind === 'pass').length}`, color, selected?serviceColor2:route?.lineColor2);
+      stopRows($('service-stop-pattern'), rows, `정차 ${actual.length} · 통과 ${rows.filter(row => row.kind === 'pass').length}`, color, selected?serviceColor2:route?.lineColor2,selected?serviceColorShape:route?.lineColorShape);
     },
     journeyProgress(value,caption) {
       const meter=$('journey-progress-meter'),label=$('journey-progress-caption');
