@@ -49,7 +49,9 @@ for(const line of Object.values(catalog.lines))for(const p of line.patterns||[])
 assert.ok(neighbor['line-99426'].includes('line-hapi'));assert.ok(!neighbor['line-11415'].includes('line-99426'));
 assert.ok(!neighbor['line-11106'].includes('line-11107'));assert.ok(!neighbor['line-11616'].includes('line-99609'));
 assert.equal(overrides.services['catalog:11702:676'].color,'#003D8C');
-assert.deepEqual(overrides.services['catalog:11701:203'],{color:'#D0CA94',color2:'#C84323'});
+const sunrisePaint=overrides.services['catalog:11701:203'];
+assert.equal(sunrisePaint.color,'#D0CA94');assert.equal(sunrisePaint.color2,'#C84323');
+assert.ok(sunrisePaint.colorShape===undefined||['default','thirds','narrow','wide','dash','five'].includes(sunrisePaint.colorShape),'invalid optional user-selected Sunrise shape');
 console.log('PASS JR section card, geometry, source, catalog, RGB and interchange consistency (8 routes)');
 
 require('./test-jr-branch-topology.cjs');

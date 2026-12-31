@@ -60,3 +60,12 @@ assert.equal(pending[0].fields[0],'ko');
 console.log('editor service draft persistence field regression passed');
 
 }
+
+// Existing game setup must re-read the editor's color-only storage edits without
+// losing the selected service or touching an active game.
+(async()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../js/app.js'),'utf8');const start=app.indexOf('const editorRgbFields='),end=app.indexOf("window.addEventListener('storage',event=>{if(event.key==='subtype-thai-names-v1'",start);assert.ok(start>=0&&end>start);
+ const old={lines:{L:{color:'#111111',color2:'#EEEEEE',colorShape:'thirds'}},services:{S:{color:'#111111',color2:'#EEEEEE',colorShape:'thirds'}}},next={lines:{L:{color:'#111111',color2:'#EEEEEE',colorShape:'five'}},services:{S:{color:'#111111',color2:'#EEEEEE',colorShape:'five'}}};const route={id:'L',lineColor:'#111111',lineColor2:'#EEEEEE',lineColorShape:'thirds'};let loaded=0,reconfigured=[];
+ const ctx=vm.createContext({console,document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},currentScreen:'game',dataLoading:false,builtin:[route],routes:[route],selected:route,countryId:'jp',TRT_EDITOR_OVERRIDES:old,loadEditorNameOverrides:async()=>{loaded++;ctx.TRT_EDITOR_OVERRIDES=next;return next},$:selector=>selector==='#journey-destination'?{value:'exact-choice'}:{style:{setProperty(){}}},configureJourneyPicker:id=>reconfigured.push(id),clearTimeout(){},setTimeout(){return 1}});
+ vm.runInContext(app.slice(start,end),ctx);await ctx.refreshEditorRgbFromStorage();assert.equal(loaded,0,'active game must not reload editor data');assert.equal(route.lineColorShape,'thirds');ctx.currentScreen='game-setup';await ctx.refreshEditorRgbFromStorage();assert.equal(loaded,1);assert.equal(route.lineColorShape,'five');assert.deepEqual(reconfigured,['exact-choice']);await ctx.refreshEditorRgbFromStorage();assert.deepEqual(reconfigured,['exact-choice'],'unchanged colors must not rebuild the picker');console.log('PASS live editor RGB refresh preserves active game and exact selected choice');
+})().catch(e=>{console.error(e);process.exit(1)});
