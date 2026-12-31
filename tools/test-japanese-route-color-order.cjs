@@ -18,7 +18,9 @@ function loadSorter(file){
   const result=vm.runInNewContext(regionMatcher+'\n'+selector+';filteredRoutes()',context);
   assert.equal(result[0],countryId==='hk'?context.routes[0]:countryId,file+' '+countryId+' sort guard');
  }
- return vm.runInNewContext(source.slice(a,b)+'\nsortJapaneseRouteCards;');
+ const transportGroup=source.split('\n').find(line=>line.startsWith('function routeTransportGroup('));
+ assert(transportGroup,'Missing transport grouping helper');
+ return vm.runInNewContext(transportGroup+'\n'+source.slice(a,b)+'\nsortJapaneseRouteCards;');
 }
 const script=read('js/japan-lite-index.js'),marker='window.TRT_JAPAN_LITE_INDEX=';
 assert(script.includes(marker),'Japanese route catalog not found');
