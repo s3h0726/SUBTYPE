@@ -16,7 +16,7 @@ for(const route of [umi,yama]){
  assert.equal(route.missingSegments.length,0);
  assert.equal(route.reusedSegments.length,0);
 }
-const geometryCode=read('js/route-integrity.js').replace(/^export /gm,'');
+const geometryCode=['hong-kong-policy','route-integrity'].map(name=>read('js/'+name+'.js').replace(/^import[^;]+;/gm,'').replace(/^export /gm,'')).join('\n');
 const runner={};vm.createContext(runner);
 vm.runInContext(geometryCode+';globalThis.resolvePlayableRoute=resolvePlayableRoute;',runner);
 for(const route of [umi,yama])for(const direction of ['forward','reverse']){

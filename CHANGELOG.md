@@ -1,8 +1,14 @@
 # SUBTYPE 변경 이력
 
+## [Unreleased]
+
+- 국내 버스 카드 192개와 운행계통 478개를 추가하고 미연결 ID별 근거와 보류 사유를 기록했다.
+- 홍콩 노선 선택 정렬과 완주 검증 환경을 최신 게임에 맞췄다.
+
 ## [v0.24.6] — 2026-12-31
 
 - Keep Japanese validation harness compatible with regional filters * Load geographic selector helper in legacy Japanese VM tests * Include existing transport grouping in isolated RG
+
 ## [v0.24.5] — 2026-12-31
 
 - Fix editor dual-color refresh and shape-aware validation * fix: refresh editor RGB and shapes in open setup without disturbing active journey * test: preserve Sunrise RGB assertion

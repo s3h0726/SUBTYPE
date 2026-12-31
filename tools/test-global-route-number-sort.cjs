@@ -8,7 +8,7 @@ const source=fs.readFileSync(path.join(root,'js/app.js'),'utf8');
 const bundle=fs.readFileSync(path.join(root,'js/app.bundle.js'),'utf8');
 const start=source.indexOf('function japaneseRouteRgb('),end=source.indexOf('function stopWord(',start);
 assert(start>=0&&end>start);
-const block=source.slice(start,end);
+const block=source.slice(start,end).replace(/\r\n/g,'\n');
 assert(bundle.includes(block),'Published runtime must contain identical sorting logic');
 const context=vm.createContext({Intl,console,countryId:'jp',routes:[],transportGroup:'all',regionFilter:'all',operatorFilter:'all',searchVariants:()=>[''],searchable:()=>'',routeCategoryMatches:()=>true,europeanRegionMatches:()=>true,$:()=>({value:''}),operatorKey:r=>r.operatorId,routeTransportGroup:r=>['bus','village_bus','express_bus','brt'].includes(r.mode)?'bus':r.mode==='ferry'?'water':'rail'});
 vm.runInContext(block,context);

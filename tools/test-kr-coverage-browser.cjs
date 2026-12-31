@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require(process.env.SUBTYPE_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..');
-const tasks=['seoul','gyeonggi','busan','gangwon','jeonbuk','jeonnam','gyeongnam'].flatMap(area=>require('../data/kr/canonical/zzz-'+area+'-coverage-batch.json').routes.map(r=>[r.mergeIntoRouteId||r.id,r.verifiedJourneys.map(j=>j.id)]));
+const tasks=Array.from(require('./lib/kr-coverage-batches.cjs').coverageRows(),({row:r})=>[r.mergeIntoRouteId||r.id,r.verifiedJourneys.map(j=>j.id)]);
 const hook='globalThis.busQA={game,chooseRoute,hydrate:async id=>railDataRepository.resolveRoute(await hydrateRailLine(routes.find(r=>r.id===id))),actualOperatingChoices,resolveOperatingChoice,operatingChoiceStatus,ready:()=>!dataLoading&&routes.length,find:id=>routes.find(r=>r.id===id),draw:renderGameMap,layer:()=>gameRail?.railLayer?.getLayers().length,skip:()=>{renderGameMap=()=>Promise.resolve()}};';
 const server=http.createServer((req,res)=>{
  const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html',file=path.resolve(root,rel);

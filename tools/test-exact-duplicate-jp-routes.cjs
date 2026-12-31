@@ -13,8 +13,17 @@ for(const [name,routes] of [['index',index],['workspace',workspace]]){
  assert.equal(ids.size,routes.length,'Duplicate IDs in '+name);
  for(const old of oldIds)assert(!ids.has(old),'Retired duplicate still in '+name+': '+old);
  for(const id of canonicalIds)assert(ids.has(id),'Canonical route missing in '+name+': '+id);
- assert(routes.length>=590&&routes.length<=610,'Unexpected line count '+name+': '+routes.length);
+ assert(routes.length>=590,'Incomplete catalog '+name);
 }
+// The published catalog replaces Iyo and adds branch/extension cards.
+// Verify membership, not a fixed ceiling that rejects new verified cards.
+const expected=new Set(workspace.map(r=>r.id));
+assert(expected.delete('line-99809'));
+for(const id of ['line-99809-1','line-99809-2','line-11231-rifu','line-11104-muroran','line-11609-s','line-11611-r','line-11610-x','line-hapi','line-99345']){
+ assert(index.find(r=>r.id===id)?.stationCount>=2,'Missing branch '+id);
+ expected.add(id);
+}
+assert.deepEqual(new Set(index.map(r=>r.id)),expected);
 const routeSeq=r=>(r?.searchStations||[]).filter((_,i)=>i%2===0).join('>');
 for(const [old,id] of Object.entries(aliases)){
  const original=index.find(r=>r.id===id);
@@ -22,15 +31,16 @@ for(const [old,id] of Object.entries(aliases)){
  assert(routeSeq(original),'Canonical route station search missing '+id);
 }
 const chunkDir=path.join(root,'data/jp-canonical');
-let count=0;
+const chunkIds=new Set();let count=0;
 for(const file of fs.readdirSync(chunkDir).filter(x=>/^chunk-\d+\.json$/.test(x))){
  const pack=JSON.parse(read('data/jp-canonical/'+file));
  for(const route of pack.routes){
   assert(!oldIds.includes(route.id),'Stale duplicate in '+file);
   assert(route.stations?.length>=2,'Missing station payload for '+route.id);
-  count++;
+  chunkIds.add(route.id);count++;
  }
 }
+assert.deepEqual(chunkIds,new Set(workspace.map(r=>r.id)));
 assert.equal(count,workspace.length,'Chunk/workspace count mismatch');
 for(const file of ['js/feature-flags.js','js/app.bundle.js']){
  const text=read(file);

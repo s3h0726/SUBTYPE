@@ -9,9 +9,7 @@ assert.equal(routes.size,index.routes.length);
 const operators=new Set(index.operators.map(o=>o.id));
 const ids=new Set(), stops=new Map(), cards=new Set();
 const csv=read('reports/kr-rebuild/national-bus/changes.csv');
-for(const area of ['seoul','busan','gyeonggi','gangwon','jeonbuk','jeonnam','gyeongnam']){
- const batch=JSON.parse(read('data/kr/canonical/zzz-'+area+'-coverage-batch.json'));
- for(const row of batch.routes){
+for(const {row} of require('./lib/kr-coverage-batches.cjs').coverageRows()){
   const id=row.mergeIntoRouteId||row.id, meta=routes.get(id);
   assert(meta?.lazy&&operators.has(meta.operatorId)&&meta.operator?.ko,id);
   assert.match(meta.lineColor||meta.color,/^#[\da-f]{6}$/i);
@@ -19,6 +17,7 @@ for(const area of ['seoul','busan','gyeonggi','gangwon','jeonbuk','jeonnam','gye
   assert.equal(route.id,id);
   assert.deepEqual(validateRoute(route),[],id);
   assert.equal(meta.lineColor||meta.color,route.lineColor||route.color,id);
+  for(const key of row.sourceRouteIds||[])assert(meta.sourceRouteIds.includes(key),key);
   cards.add(id);
   const signatures=new Set(), covered=new Set();
   const isTS=id.startsWith('kr-bus-ts-bis-');
@@ -49,7 +48,25 @@ for(const area of ['seoul','busan','gyeonggi','gangwon','jeonbuk','jeonnam','gye
    }
   }
   if(isTS)assert.deepEqual(covered,new Set(row.sourceRouteIds),id);
- }
 }
 assert.equal(csv.trimEnd().split(/\r?\n/).length-1,ids.size);
 console.log({cards:cards.size,journeys:ids.size,stops:stops.size});
+
+const audit='reports/kr-rebuild/national-bus/';
+const baseline=JSON.parse(read(audit+'baseline-1331.json'));
+const pending=new Set(baseline.map(([region,,id])=>region+':'+id));
+assert.equal(pending.size,1331);
+const lines=read(audit+'followup-1331.csv').trimEnd().split(/\r?\n/).slice(1);
+for(const line of lines){
+ const fields=Array.from(line.matchAll(/(?:^|,)"((?:""|[^"])*)"/g),m=>m[1].replace(/""/g,'"'));
+ assert.equal(fields.length,10,line);
+ const [region,,id,,status,card,local,reason,day,url]=fields;
+ assert(pending.delete(region+':'+id),line);
+ assert(day&&url,line);
+ if(status==='반영'){
+  const meta=routes.get(card);
+  assert(meta&&meta.sourceRouteIds.includes(local||id),line);
+  assert(cards.has(card),line);
+ }else assert(['보류','DRT 제외'].includes(status)&&!card&&reason,line);
+}
+assert.equal(pending.size,0);

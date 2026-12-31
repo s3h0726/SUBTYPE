@@ -10,6 +10,7 @@ const inventory=JSON.parse(fs.readFileSync(path.join(dir,'inventory.json')));
 const previous=new Map(require('../data/kr/canonical/tsbis-source/inventory.json').routes.map(r=>[r.route_id,r]));
 const current=require('../data/kr/generated/index.json').routes.filter(r=>r.id.startsWith('kr-bus-ts-bis-'));
 const published=new Set(current.flatMap(r=>r.sourceRouteIds));
+const follow=process.argv.includes('--follow-up');
 const groups=new Map,results=[],points=new Map;
 const operators={
  '337000001':{name:'해남교통',cities:['해남군'],region:['jeonnam','전라남도'],url:'https://council.haenam.go.kr/record/recordView.do?key=f62dff9b4b989d616b8cdf593aa8d446fa50cd0324b2d21a234c3a9bd57aad33e92771ad71b4a10c'},
@@ -62,22 +63,28 @@ function service(r,old,company){
  operatorId:company.operatorId||'kr-ts-bis-operator-'+old.company_id,operator:{ko:company.name},line:{ko:r.adminNm2+' '+r.routeNm+'번'},routeNumber:r.routeNm,lineColor:'#2a9d64',releaseStatus:'verified',geometryReady:true,
  sourceRefs:[...['line','stations','timetables'].map(k=>ref(base+k,'한국교통안전공단 TS-BIS')),ref(company.url,'지자체 농어촌버스 안내')],
  operationalEvidence:evidence,verifiedJourneys:journeys,stations:journeys[0].stations,geometry:journeys[0].geometry};
+ if(r.routeTy==='13')Object.assign(route,{category:'city_bus',normalizedCategory:'city_bus',categoryKo:'시내버스'});
+ if(company.identitySource){
+  route.operationalEvidence.operatorReference={route:company.identitySource,companyId:old.company_id};
+  route.sourceRefs.at(-1).attribution='TS-BIS 운영사 ID 대조';
+ }
+ if(company.allocation)route.sourceRefs.push(ref(company.allocation,'하동군 노선 개편 보도'));
  const issues=validateRoute(route);if(issues.length)throw Error(issues.join(','));
  return route;
 }
 for(const row of inventory){
- const id=row.routeId,old=previous.get(id),company=operators[old?.company_id],item={id,city:row.adminNm2,province:row.adminNm1,number:row.routeNm};
+ const id=row.routeId,old=previous.get(id),company=follow?require("./lib/kr-followup-operators.cjs").assignment(row,old,current):operators[old?.company_id],item={id,city:row.adminNm2,province:row.adminNm1,number:row.routeNm};
  results.push(item);
  if(published.has(id)){item.status='existing';continue}
  try{
   assert(company?.cities.includes(row.adminNm2)&&(!company.numbers||company.numbers.has(row.routeNm)),'운영사 배정 미검증');
-  assert(old.route_nm===row.routeNm&&old.admin_id===row.adminId&&old.st_sta_id===row.stStaId&&old.ed_sta_id===row.edStaId&&row.routeTy==='23','기존 노선 식별정보 변경');
+  assert((company.publicSystem||old.route_nm===row.routeNm&&old.admin_id===row.adminId&&old.st_sta_id===row.stStaId&&old.ed_sta_id===row.edStaId)&&['23','13'].includes(row.routeTy),'기존 노선 식별정보 변경');
   assert(!/DRT|똑버스|마을버스|공영|수요응답|임시|콜버스/.test(row.routeNm+' '+row.routeEx),'고정 운행 또는 운영사 확인 필요');
   const route=service(row,old,company);
-  const key=[row.adminId,old.company_id,row.routeNm,row.routeTy].join('|');
+  const key=[row.adminId,route.operatorId,row.routeNm,row.routeTy].join('|');
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(route);item.status='new';item.added=route.verifiedJourneys.length;
- }catch(e){item.status='pending';item.reason=e.code==='ENOENT'?'정차열·선형 수집 미완료':e.message.slice(0,110)}
+ }catch(e){if(process.argv.includes('--explain')&&e.message!=='운영사 배정 미검증')console.log(row.adminNm2,row.routeNm,id,e.message.slice(0,70));item.status='pending';item.reason=e.code==='ENOENT'?'정차열·선형 수집 미완료':e.message.slice(0,110)}
 }
 const byRegion={};
 for(const members of groups.values()){
@@ -87,6 +94,19 @@ for(const members of groups.values()){
  parent.sourceRefs=[...new Map(members.flatMap(r=>r.sourceRefs).map(x=>[x.url,x])).values()];
  parent.operationalEvidenceByJourney=Object.fromEntries(members.flatMap(r=>r.verifiedJourneys.map(j=>[j.id,r.operationalEvidence])));
  require('./lib/kr-tsbis-patterns.cjs').coalesce(parent);
+ if(follow){
+  const targets=current.filter(r=>r.municipalityKo===parent.municipalityKo&&r.operatorId===parent.operatorId&&r.routeNumber===parent.routeNumber&&r.category===parent.category);
+  if(targets.length>1)throw Error('ambiguous target '+parent.id);
+  if(targets.length){
+   const prior=require('./lib/kr-payload.cjs').decode(JSON.parse(fs.readFileSync(targets[0].lazySource))).route;
+   const duplicate=parent.verifiedJourneys.some(j=>prior.verifiedJourneys.some(p=>j.service.stops.join()===p.stations.map(s=>s.id).join()));
+   if(duplicate){
+    for(const id of parent.sourceRouteIds)Object.assign(results.find(r=>r.id===id),{status:'pending',reason:'기존 동일 정차열의 경로 대조 필요',added:0});
+    continue;
+   }
+   parent.mergeIntoRouteId=targets[0].id;
+  }
+ }
  assert.deepEqual(validateRoute(parent),[]);
  (byRegion[parent.regionId]??=[]).push(parent);
 }
@@ -101,11 +121,12 @@ if(process.argv.includes('--write')){
   assert.equal(known.size,results.length);
   for(const r of results){
    const prev=known.get(r.id);assert(prev);
+   if(follow&&r.status==='pending'&&r.reason==='운영사 배정 미검증')Object.assign(r,prev);
    if(prev.status==='new'){assert.equal(r.status,'existing');Object.assign(r,prev)}
   }
  }
  for(const [region,routes] of Object.entries(byRegion)){
- const file=out+'zzz-'+region+'-coverage-batch.json';assert(!fs.existsSync(file));
+ const file=out+'zzz-'+(follow?'followup-':'')+region+'-coverage-batch.json';assert(!fs.existsSync(file));
  fs.writeFileSync(file,JSON.stringify({schemaVersion:2,generatedBy:'tools/kr-coverage-tsbis.cjs',date,routes})+'\n');
  }
  fs.writeFileSync(reports+'tsbis.json',JSON.stringify({date,results})+'\n');
