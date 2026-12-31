@@ -16,7 +16,7 @@ const bundle=read('js/app.bundle.js');
 const moduleSource=read('js/japan-operators.js').replace(/\r\n/g,'\n').replace(/\bexport /g,'');
 assert(bundle.replace(/\r\n/g,'\n').includes(moduleSource));
 vm.runInContext(moduleSource,context);
-for(const name of ['operatorKey','filteredRoutes','searchable']){
+for(const name of ['operatorKey','europeanRegionMatches','filteredRoutes','searchable']){
   vm.runInContext(bundle.split('\n').find(line=>line.startsWith('function '+name+'(')),context);
 }
 context.routes=routes.map(r=>context.withJapanOperators(r));

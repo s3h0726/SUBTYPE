@@ -9,11 +9,13 @@ function loadSorter(file){
  const source=read(file),a=source.indexOf('function japaneseRouteRgb('),b=source.indexOf('function filteredRoutes()',a);
  assert(a>=0&&b>a,'Missing Japanese selector sorter in '+file);
  const selector=source.slice(b,source.indexOf('\n',b));
+ const regionMatcher=source.split('\n').find(line=>line.startsWith('function europeanRegionMatches('));
+ assert(regionMatcher,'Missing independent geographic filter helper');
  for(const countryId of ['jp','kr','hk']){
   const context={countryId,transportGroup:'all',regionFilter:'all',operatorFilter:'all',routes:[{countryId}],
    $:()=>({value:''}),searchVariants:()=>[''],routeCategoryMatches:()=>true,
-   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr']};
-  const result=vm.runInNewContext(selector+';filteredRoutes()',context);
+   sortJapaneseRouteCards:()=>['jp'],sortKoreanBusRoutes:()=>['kr'],sortNumberedRouteSlots:r=>r,numberedRouteGroup:()=>''};
+  const result=vm.runInNewContext(regionMatcher+'\n'+selector+';filteredRoutes()',context);
   assert.equal(result[0],countryId==='hk'?context.routes[0]:countryId,file+' '+countryId+' sort guard');
  }
  return vm.runInNewContext(source.slice(a,b)+'\nsortJapaneseRouteCards;');
