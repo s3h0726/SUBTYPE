@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.7] — 2026-12-31
+
+- Merge pull request #184 from s3h0726/feat/kr-bus-recheck 국내 버스 192개 노선·478계통 추가 및 홍콩 회귀 검사 갱신
 ## [Unreleased]
 
 - 국내 버스 카드 192개와 운행계통 478개를 추가하고 미연결 ID별 근거와 보류 사유를 기록했다.
