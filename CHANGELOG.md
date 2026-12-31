@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.5] — 2026-12-31
+
+- Fix editor dual-color refresh and shape-aware validation * fix: refresh editor RGB and shapes in open setup without disturbing active journey * test: preserve Sunrise RGB assertion
 ## [v0.24.4] — 2026-12-31
 
 - Add selectable dual-RGB track shapes * feat: selectable two-colour track shapes with equal thirds and five stripes * fix: isolate line shape edits from stale fields and align dashe
