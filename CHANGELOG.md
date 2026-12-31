@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.4] — 2026-12-31
+
+- Add selectable dual-RGB track shapes * feat: selectable two-colour track shapes with equal thirds and five stripes * fix: isolate line shape edits from stale fields and align dashe
 ## [v0.24.3] — 2026-12-31
 
 - Correct JR long-distance section boundaries and preserve through services * Correct JR San-in, Hokuriku and Nemuro physical section boundaries * Align reviewed timetable, operator 
