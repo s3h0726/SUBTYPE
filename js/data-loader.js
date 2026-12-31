@@ -16,6 +16,7 @@ const cleanDisplayLineName=value=>text(value).replace(/^JR/,'').replace(/^東京
 // The editor saves a small JSON file independently of the generated catalog.
 // Apply it in the browser as well: a failed bulk rebuild must not hide edits.
 let editorNameOverrides={operators:{},lines:{},stations:{},services:{}};
+let editorPublishedSnapshot={};
 const EDITOR_DRAFT_PREFIX='metrot-korean-edit-20261102-nationwide-revalidated-';
 const EDITOR_PENDING_KEY='subtype-editor-published-pending-v1';
 const EDITOR_PENDING_MAX_AGE=2*60*60*1000;
@@ -111,12 +112,12 @@ function localEditorNameOverrides(published={}){
   return result;
 }
 export async function loadEditorNameOverrides(){
-  let published={};
+  let published=editorPublishedSnapshot;
   try{
     const response=await fetch(new URL('data/editor-overrides.json',document.baseURI),{cache:'no-store'});
     if(!response.ok)throw Error('HTTP '+response.status);
-    published=await response.json();
-  }catch(error){console.warn('Published editor names unavailable; using built names and local drafts',error)}
+    published=await response.json();editorPublishedSnapshot=published;
+  }catch(error){console.warn('Published editor names unavailable; using last published names and local drafts',error)}
   editorNameOverrides=mergeEditorNameOverrides(published,localEditorNameOverrides(published));
   let busGroups=published.busGroups;
   try{

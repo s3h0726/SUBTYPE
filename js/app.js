@@ -1370,6 +1370,7 @@ function operatingDirectionLabel(choice){if(choice.kind==='uk'&&choice.direction
   return choice.direction==='reverse'?'역방향':'정방향'
 }
 function configureJourneyPicker(){
+  const preserveChoiceId=arguments[0]||'';
   // Source of truth remains the real operating choice objects and the original
   // select IDs, so the game receives exactly the same journey/direction/route.
   const display=value=>{if(selected?.countryId==='tw')return getTaiwanDisplayNames(value).ko;const name=journeyLabel(value);return typeof koreanStationDisplayName==='function'&&selected?.countryId==='kr'?koreanStationDisplayName(name,'kr',selected):name};
@@ -1638,9 +1639,10 @@ function configureJourneyPicker(){
   };
   if(more)more.onclick=()=>{visibleLimit+=48;renderJourneys()};
   if(search){search.value='';search.oninput=()=>{activeSearch=search.value.trim().toLowerCase();visibleLimit=24;renderPatterns();renderJourneys();}};
-  const initial=preferred(choices);
+  const preserved=preserveChoiceId&&choices.find(choice=>choice.id===preserveChoiceId);
+  const initial=preserved||preferred(choices);
   pattern.value=initial?operatingPatternKey(initial):(patternGroups[0]?.[0]||'');
-  renderDirections();renderPatterns();
+  renderDirections();if(preserved){directionPicker.value=directionKey(preserved);renderOrigins();chooseJourney(preserved)}renderPatterns();
 }
 function taiwanSetupStationRows(stations){
  return stations.filter(station=>!station.loopArrivalOnly).map(station=>{
@@ -2352,4 +2354,60 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-retry-data]'))r
 function runSanityChecks(){console.assert(routes.length>0,'Transport data must contain routes');if(countryId==='jp'){console.assert(routes.some(line=>line.id==='line-11302'),'Yamanote line is required');console.assert(routes.some(line=>line.id==='line-28001'),'Ginza line is required')}else console.assert(routes.length>0,'Korean catalog must contain routes');console.assert(routes.every(line=>line.lazy||(Array.isArray(line.stations)&&(line.stations.length>=2||(line.countryId==='tw'&&line.taiwanRoundTrip)))),'Every visible route must be playable or lazy-loadable')}
 await reloadRailData();refreshFeatureCounts();if(['localhost','127.0.0.1'].includes(location.hostname))runSanityChecks();
 
+// The editor and game share an origin. Re-read RGB-only edits without resetting a
+// chosen service/direction or interrupting a journey already in progress.
+const editorRgbFields=['color','color2','colorShape','routeFallbackColor'];
+const editorRgbView=(edit,section)=>Object.entries(edit?.[section]||{}).map(([id,row])=>[id,...editorRgbFields.map(k=>row?.[k]??null)]).filter(row=>row.slice(1).some(v=>v!==null));
+const editorRgbSignature=edit=>JSON.stringify([editorRgbView(edit,'lines'),editorRgbView(edit,'services')]);
+const editorRgbRouteBase=new WeakMap();
+function refreshPhysicalRouteRgb(route,oldOverrides,newOverrides){
+  if(!route?.id)return;
+  if(!editorRgbRouteBase.has(route))editorRgbRouteBase.set(route,route.lineColor);
+  const ids=[route.id,route.canonicalLineId,route.physicalLineId].filter(Boolean);
+  const find=(edits,key)=>ids.map(id=>edits?.lines?.[id]?.[key]).find(v=>v!==undefined);
+  const oldColor=find(oldOverrides,'color'),newColor=find(newOverrides,'color');
+  const oldSecondary=find(oldOverrides,'color2'),secondary=find(newOverrides,'color2');
+  const oldShape=find(oldOverrides,'colorShape'),shape=find(newOverrides,'colorShape');
+  if(/^#[0-9a-f]{6}$/i.test(newColor||'')){route.lineColor=newColor;route.lineTheme={...(route.lineTheme||{}),color:newColor};}
+  else if(oldColor!==undefined){const base=globalThis.TRT_LINE_THEMES?.[route.id]?.color||editorRgbRouteBase.get(route);if(base){route.lineColor=base;route.lineTheme={...(route.lineTheme||{}),color:base}}}
+  // A blank or removed optional field explicitly returns to the single/default appearance.
+  if(oldSecondary!==undefined||secondary!==undefined)route.lineColor2=/^#[0-9a-f]{6}$/i.test(secondary||'')?secondary:'';
+  if(oldShape!==undefined||shape!==undefined)route.lineColorShape=shape||'default';
+}
+let editorRgbRefreshPending=false,editorRgbRefreshBusy=false,editorRgbRefreshTimer=0,editorRgbDeferredBefore=null;
+function scheduleEditorRgbRefresh(){
+  editorRgbRefreshPending=true;
+  if(editorRgbRefreshBusy||document.hidden||currentScreen==='game'||currentScreen==='free-drive')return;
+  clearTimeout(editorRgbRefreshTimer);
+  editorRgbRefreshTimer=setTimeout(()=>void refreshEditorRgbFromStorage(),180);
+}
+async function refreshEditorRgbFromStorage(){
+  if(editorRgbRefreshBusy||document.hidden||currentScreen==='game'||currentScreen==='free-drive')return;
+  if(dataLoading){scheduleEditorRgbRefresh();return;}
+  editorRgbRefreshBusy=true;editorRgbRefreshPending=false;
+  const before=editorRgbDeferredBefore||globalThis.TRT_EDITOR_OVERRIDES||{},signature=editorRgbSignature(before);
+  try{
+    const after=await loadEditorNameOverrides();
+    if(currentScreen==='game'||currentScreen==='free-drive'||document.hidden){editorRgbDeferredBefore=before;editorRgbRefreshPending=true;return}
+    editorRgbDeferredBefore=null;
+    if(signature===editorRgbSignature(after))return;
+    for(const route of new Set([...builtin,...routes,selected].filter(Boolean)))refreshPhysicalRouteRgb(route,before,after);
+    if(currentScreen==='rail-map'){renderRoutes();renderSelected();}
+    else if(currentScreen==='game-setup'&&selected){
+      const choiceId=$('#journey-destination')?.value||'';
+      $('#setup-route')?.style.setProperty('--ticket-color',selected.lineColor);
+      $('#screen-setup')?.style.setProperty('--svc-accent',selected.lineColor);
+      if(choiceId)configureJourneyPicker(choiceId);
+      else window.TRTMapPicker?.update({countryId:selected.countryId||countryId,selected,hydrate:hydrateRailLine});
+    }
+  }catch(error){console.warn('Editor RGB refresh failed:',error);}
+  finally{editorRgbRefreshBusy=false;if(editorRgbRefreshPending)scheduleEditorRgbRefresh()}
+}
+window.addEventListener('storage',event=>{
+  const key=event.key||'';
+  if(key==='subtype-editor-published-pending-v1'||(key.startsWith('metrot-korean-edit-')&&/-(?:lines|services)(?:-|$)/.test(key)))scheduleEditorRgbRefresh();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleEditorRgbRefresh()});
+window.addEventListener('focus',scheduleEditorRgbRefresh);
+window.addEventListener('trt:screenchange',()=>{if(editorRgbRefreshPending&&currentScreen!=='game'&&currentScreen!=='free-drive')scheduleEditorRgbRefresh()});
 window.addEventListener('storage',event=>{if(event.key==='subtype-thai-names-v1'&&countryId==='th'){builtin.forEach(thailandPresentation);refreshRoutes();renderRoutes();renderSelected();renderHome();if(game?.route?.countryId==='th'&&!game.finished){thailandPresentation(game.route);for(const station of game.sequence||[])Object.assign(station,thailandNames(station));game.fitPrompt();if(game.phase==='TYPING'){game.typing.setTarget(game.answerValues(game.targetStation()));game.renderKoreanProgress();game.syncDebug()}}}});
