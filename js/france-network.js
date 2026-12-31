@@ -5,6 +5,82 @@ export const FRANCE_CATEGORIES = [
   ['tram_train', '트램트레인'], ['international', '국제철도'], ['custom', '커스텀'],
 ];
 
+// French geographic regions are separate from the rail/service categories above.
+// IDs use the official INSEE COG region codes (https://www.insee.fr/fr/information/5230987).
+// A route can serve several regions; the same route remains selectable under each.
+export const FRANCE_REGIONS = [
+  ['all', '전체 지역'],
+  ['fr-11', '일드프랑스 (파리)'],
+  ['fr-32', '오드프랑스 (릴·아미앵)'],
+  ['fr-44', '그랑테스트 (스트라스부르·메스)'],
+  ['fr-28', '노르망디 (루앙·캉)'],
+  ['fr-53', '브르타뉴 (렌·브레스트)'],
+  ['fr-52', '페이드라루아르 (낭트)'],
+  ['fr-24', '상트르발드루아르 (오를레앙·투르)'],
+  ['fr-27', '부르고뉴프랑슈콩테 (디종·브장송)'],
+  ['fr-75', '누벨아키텐 (보르도·리모주)'],
+  ['fr-84', '오베르뉴론알프 (리옹·그르노블)'],
+  ['fr-76', '옥시타니 (툴루즈·몽펠리에)'],
+  ['fr-93', '프로방스알프코트다쥐르 (마르세유·니스)'],
+  ['fr-94', '코르시카'],
+  ['fr-01', '과들루프'], ['fr-02', '마르티니크'], ['fr-03', '기아나'],
+  ['fr-04', '레위니옹'], ['fr-06', '마요트'],
+  ['fr-interregional', '복수 지역'],
+  ['fr-international', '국경 간'],
+  ['fr-unclassified', '지역 미분류'],
+];
+// 2026 service-stop audit: intersected all 1,683 distinct station coordinates from
+// all 171 playable route payloads with the French government's 2026 50 m regional
+// GeoJSON (https://contours-administratifs-files.data.gouv.fr/2026/geojson/regions-50m.geojson.gz).
+// Four pre-existing metadata tags include a region through which trains pass but
+// never stop. Remove only for the exact audited set of served stations; if a future
+// release changes those stations, its reviewed source regionCodes take precedence.
+const franceThroughOnlyRegions = new Map([
+  // Intercités de nuit Paris Austerlitz – Toulouse Matabiau
+  ["fr-intercites-night-paris-toulouse", {code:"75", stations:["fr-stop-0d8c5aeca04824f63eecaaea","fr-stop-239d09e60445622521a9d8b4","fr-stop-de0113fdb8f40ac99eb83849","fr-stop-5c70bd66bf06bdb15ab4de2c","fr-stop-340d5b33da1148649ed19823","fr-stop-d884f1a5d5e1a7868728a401","fr-stop-a2e1105d123bbe693af6594b","fr-stop-65572b3078241f14952130d3"]}],
+  // Paris Gare de Lyon – Perpignan
+  ["fr-tgv-paris-perpignan", {code:"27", stations:["fr-stop-d8e6b2977c07a13414f04e5a","fr-stop-ca372a196b7c7cc4eded4411","fr-stop-33be375310b92c3d80aea544","fr-stop-e3d57f378f2e2e7b57ca70a6","fr-stop-8b9073ada2f7de34c12e34ea","fr-stop-70af4bd3fc232c4600d3fb92","fr-stop-ef447ac4165191f5507ee147","fr-stop-97ac97b9adf64cdf4d74e95e","fr-stop-b595942530f5db1f39e2a354","fr-stop-38ed2d8cb639751ed2e3073b","fr-stop-e598addbc306f4aadf2a7d64"]}],
+  // Paris - Grenoble TGV
+  ["fr-sncf-23ae34d33581a884", {code:"27", stations:["fr-stop-d8e6b2977c07a13414f04e5a","fr-stop-f8d3c4489d25465d68cf5ded","fr-stop-708cbe499d8e632c7e648f43"]}],
+  // Paris  -  Genève
+  ["fr-sncf-70319b17a388c6f9", {code:"27", stations:["fr-stop-d8e6b2977c07a13414f04e5a","fr-stop-44c131ad08beeb78c53a5b08","fr-stop-0319f06ab735d196e5f1869a","fr-stop-d6b8df2514d3e5a4209276f6","fr-stop-7a6d3776c000d19f6ed842ec"]}],
+]);
+const franceRegionLabels = new Map(FRANCE_REGIONS);
+function franceAdministrativeRegionIds(route) {
+  if(route?.countryId!=='fr')return [];
+  let codes=Array.isArray(route.regionCodes)?route.regionCodes.map(code=>String(code).padStart(2,'0')):[];
+  const audited=franceThroughOnlyRegions.get(route.id);
+  const sequence=route.stationSequence?.length?route.stationSequence:
+    route.stationCatalog?.map(station=>station.id);
+  if(audited&&Array.isArray(sequence)&&sequence.length===audited.stations.length&&
+    audited.stations.every(id=>sequence.includes(id)))codes=codes.filter(code=>code!==audited.code);
+  return FRANCE_REGIONS.map(([id])=>id).filter(id=>
+    /^fr-\d{2}$/.test(id)&&codes.includes(id.slice(3)));
+}
+export function franceRouteRegions(route) {
+  if(!route||route.countryId!=='fr'||route.category==='custom')return [];
+  const regions=franceAdministrativeRegionIds(route);
+  return [...regions,
+    ...(regions.length>1?['fr-interregional']:[]),
+    ...(route.international===true||route.category==='international'?['fr-international']:[]),
+    ...(!regions.length?['fr-unclassified']:[])];
+}
+export function franceRegionMatches(route, region) {
+  return !region||region==='all'||franceRouteRegions(route).includes(region);
+}
+export function franceRegionTabs(routes) {
+  // Empty regions stay hidden; newly released routes reveal their region automatically.
+  const used=new Set((routes||[]).flatMap(franceRouteRegions));
+  return FRANCE_REGIONS.filter(([id])=>id==='all'||used.has(id));
+}
+export function franceRegionLabel(route) {
+  const regions=franceRouteRegions(route);
+  const names=regions.filter(id=>/^fr-\d{2}$/.test(id)).map(id=>franceRegionLabels.get(id).split(' (')[0]);
+  if(regions.includes('fr-international'))names.push('국경 간');
+  if(regions.includes('fr-unclassified'))names.push('지역 미분류');
+  return names.join(' · ');
+}
+
 let franceLineEdits = new Map();
 let franceSharedEdits = new Map();
 let franceNameGroups = new Map();

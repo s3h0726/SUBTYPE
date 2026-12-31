@@ -21,6 +21,10 @@ jobs:
       - run: node tools/build-app-bundle.js && node --check js/app.bundle.js
       - name: Install pinned browser test harness
         run: npm install --prefix "$RUNNER_TEMP/uk-playwright" --no-package-lock playwright@1.62.1
+      - name: Verify UK and France region filters in Chrome
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/uk-playwright/node_modules/playwright" node tools/test-europe-region-browser.cjs
       - name: Complete every UK service in Chrome
         env:
           CHROME_PATH: /usr/bin/google-chrome
