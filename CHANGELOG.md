@@ -1,5 +1,8 @@
 # SUBTYPE 변경 이력
 
+## [v0.24.8] — 2027-01-01
+
+- data: apply unified Korean name editor changes to game
 ## [v0.24.7] — 2026-12-31
 
 - Merge pull request #184 from s3h0726/feat/kr-bus-recheck 국내 버스 192개 노선·478계통 추가 및 홍콩 회귀 검사 갱신
